@@ -90,12 +90,19 @@ new-broadcast: "{glyph:trophy} &6{player} &eтеперь носит трофей
 
 ## Права
 
-| Право | По умолчанию |
-|-------|--------------|
-| `trophyfy.admin` | op |
-| `trophyfy.eligible` | true — может быть выбран носителем |
-| `trophyfy.track` | true |
-| `trophyfy.use` | true |
+Ноды объявлены с children и дефолтами — корректно подхватываются **PermissionsEx** и **LuckPerms** (wildcard раскрывается автоматически).
+
+| Право | По умолчанию | Описание |
+|-------|--------------|----------|
+| `trophyfy.*` | op | всё сразу (children: admin + use + track + eligible) |
+| `trophyfy.admin` | op | управление охотой; наследует use/track/eligible |
+| `trophyfy.use` | true | базовые команды (status/top/balance) |
+| `trophyfy.track` | true | `/trophy track` |
+| `trophyfy.eligible` | true | может быть выбран носителем трофея |
+
+- **Для всех** (по умолчанию `true`): участие в охоте и базовые команды — работает сразу, без настройки прав.
+- **Для `/op`** (по умолчанию `op`): админ-ноды. Любой оператор получает полный доступ.
+- В PEX/LuckPerms достаточно выдать группе `trophyfy.*` или `trophyfy.admin` — остальное подтянется через children.
 
 ---
 

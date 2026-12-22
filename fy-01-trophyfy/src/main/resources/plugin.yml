@@ -19,16 +19,33 @@ commands:
     aliases: [trophy, tf]
     usage: /trophy help
 
+# Permission nodes. Declared with children + defaults so PermissionsEx and
+# LuckPerms pick them up and expand wildcards correctly.
+#   - everyone (default: true) can take part and use the basic commands;
+#   - anyone with /op (default: op) gets the admin node, which inherits the rest;
+#   - grant trophyfy.* (or trophyfy.admin) to a group in PEX/LuckPerms for full access.
 permissions:
-  trophyfy.admin:
-    description: Manage hunts (start/stop/give/remove/reload).
+  trophyfy.*:
+    description: Grants every TrophyFy permission.
     default: op
-  trophyfy.eligible:
-    description: Player can be chosen as a trophy bearer.
+    children:
+      trophyfy.admin: true
+      trophyfy.use: true
+      trophyfy.track: true
+      trophyfy.eligible: true
+  trophyfy.admin:
+    description: Manage hunts (start/stop/give/remove/reload). Inherits the basic nodes.
+    default: op
+    children:
+      trophyfy.use: true
+      trophyfy.track: true
+      trophyfy.eligible: true
+  trophyfy.use:
+    description: Use basic commands (status/top/balance).
     default: true
   trophyfy.track:
     description: Use /trophy track to point a compass at the nearest bearer.
     default: true
-  trophyfy.use:
-    description: Use basic commands (status/top/balance).
+  trophyfy.eligible:
+    description: Player can be chosen as a trophy bearer.
     default: true
