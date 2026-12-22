@@ -1,0 +1,195 @@
+# Тексты TotemsFy. Цвета: &a, &#RRGGBB, <gradient:#a:#b>текст</gradient>, <rainbow>.
+# Глифы: {glyph:имя}. Работают плейсхолдеры PlaceholderAPI. Пустая строка "" отключает сообщение.
+prefix: "<gradient:#FFD447:#FF7A3D>&lTotemsFy</gradient> &8» &r"
+
+item:
+  # {description} - строки описания тотема, {bar} - шкала зарядов
+  lore:
+    - "&7{description}"
+    - ""
+    - "&8Заряды: {bar} &a{charges}&8/{max}"
+    - "&8Держи в руке."
+  charge-full: "&a◆"
+  charge-empty: "&8◇"
+
+use:
+  actionbar: "{totem} &7сработал. Осталось зарядов: &a{charges}"
+  actionbar-last: "{totem} &7сработал в последний раз"
+  lucky: "&aПовезло: заряд не потрачен!"
+  cooldown: "{totem} &cперезаряжается, ещё {time} с."
+
+shop:
+  title: "<gradient:#C2410C:#7C2D12>&lМагазин тотемов</gradient> &8{page}/{pages}"
+  offer-lore:
+    - ""
+    - "&7Цена: &#FFD447{price}"
+    - "&aНажми, чтобы купить"
+  buttons:
+    previous: {name: "&eНазад", lore: []}
+    next: {name: "&eВперёд", lore: []}
+    close: {name: "&cЗакрыть", lore: []}
+    balance: {name: "&#FFD447Баланс: &f{balance}", lore: []}
+  bought: "&aКуплено: {totem} &ax{amount} за &#FFD447{price}"
+  no-money: "&cНе хватает денег: нужно {price}, у тебя {balance}."
+  no-space: "&cНужно свободных слотов: {need}, есть {free}."
+  no-economy: "&cЭкономика для этой покупки недоступна. Сообщи администрации."
+  failed: "&cОплата не прошла, деньги не списаны."
+  not-sold: "&cЭтот тотем не продаётся."
+  bad-amount: "&cКоличество должно быть от 1 до {max}."
+  disabled: "&cМагазин выключен."
+
+list:
+  line: " &8• &7{id} &8- {totem} &8- &#FFD447{price}&8, зарядов: &a{charges}"
+
+give:
+  done: "&aВыдано игроку {player}: {totem} &ax{amount}"
+
+eco:
+  balance: "&7Баланс {player}: &#FFD447{balance}"
+  usage: "&cИспользование: /totems eco <give|take|set|balance> <игрок> [сумма] (встроенная экономика)"
+
+pack:
+  zip: "&aРесурспак готов: &f{file}"
+  installed: "&aРесурспак добавлен: &f{places}&a. Теперь перезагрузи паки в самом плагине (/nexo reload all, /oraxen reload all, /iazip)."
+  nowhere: "&eNexo, Oraxen и ItemsAdder не найдены. Готовый архив: plugins/TotemsFy/pack/TotemsFy.zip"
+
+export:
+  done: "&aМеню записано: &f{file}"
+  usage: "&cИспользование: /totems export <deluxemenus|chestcommands>"
+
+general:
+  no-permission: "&cНедостаточно прав."
+  player-only: "&cКоманда для игроков."
+  no-player: "&cИгрок не найден."
+  no-totem: "&cТакого тотема нет. Список: /totems list"
+  reloaded: "&aПерезагружено, тотемов: {count}"
+  error: "&cНе удалось записать файл, подробности в консоли."
+
+help:
+  player:
+    - "&e/totems &8- &7магазин тотемов"
+    - "&e/totems buy <id> [кол-во] &8- &7купить тотем"
+    - "&e/totems list &8- &7все тотемы"
+    - "&e/totems balance &8- &7баланс"
+  admin:
+    - "&e/totems &8- &7магазин тотемов"
+    - "&e/totems shop <игрок> &8- &7открыть магазин игроку"
+    - "&e/totems buy <id> [кол-во] [игрок] &8- &7купить (игрок платит сам)"
+    - "&e/totems give <игрок> <id|all> [кол-во] &8- &7выдать"
+    - "&e/totems eco <give|take|set|balance> <игрок> [сумма] &8- &7встроенная экономика"
+    - "&e/totems pack [install] &8- &7собрать ресурспак / добавить в Nexo, Oraxen, ItemsAdder"
+    - "&e/totems export <deluxemenus|chestcommands> &8- &7готовое меню"
+    - "&e/totems list, balance, reload"
+
+# --- totems ---
+totems:
+  spring:
+    name: "<gradient:#8CFFB0:#55D585>&lТотем Родника</gradient>"
+    description:
+      - "Полностью восстанавливает здоровье и сытость"
+  wave:
+    name: "<gradient:#7DF9FF:#0D7FD1>&lТотем Волны</gradient>"
+    description:
+      - "Отбрасывает всех врагов вокруг"
+  blessing:
+    name: "<gradient:#FFFFFF:#F5C542>&lТотем Благословения</gradient>"
+    description:
+      - "5 секунд полной неуязвимости"
+  detonation:
+    name: "<gradient:#FF9A5A:#E46035>&lТотем Детонации</gradient>"
+    description:
+      - "Взрыв на месте срабатывания"
+      - "Хозяину и блокам не вредит"
+  power:
+    name: "<gradient:#FFE14D:#E0531F>&lТотем Силы</gradient>"
+    description:
+      - "Даёт силу, скорость и прыгучесть"
+  storm:
+    name: "<gradient:#FFF58A:#5B5FEF>&lТотем Грозы</gradient>"
+    description:
+      - "Бьёт молнией по врагам рядом"
+  frost:
+    name: "<gradient:#E8FBFF:#4FA8E0>&lТотем Мороза</gradient>"
+    description:
+      - "Сковывает врагов холодом на 6 секунд"
+  phoenix:
+    name: "<gradient:#FFD23F:#F27E27>&lТотем Феникса</gradient>"
+    description:
+      - "Поджигает врагов кольцом огня"
+      - "Защищает тебя от огня"
+  singularity:
+    name: "<gradient:#D08BFF:#8651B7>&lТотем Сингулярности</gradient>"
+    description:
+      - "Стягивает врагов к тебе и ослепляет"
+  ender:
+    name: "<gradient:#7CFFCB:#52B48F>&lТотем Края</gradient>"
+    description:
+      - "Переносит в случайное место рядом"
+  hearth:
+    name: "<gradient:#FFCF99:#D49768>&lТотем Очага</gradient>"
+    description:
+      - "Возвращает домой, к кровати"
+      - "Нет кровати: на точку спавна мира"
+  wind:
+    name: "<gradient:#F2FFF9:#8FCFC0>&lТотем Ветра</gradient>"
+    description:
+      - "Подбрасывает вверх и плавно опускает"
+  vampire:
+    name: "<gradient:#FF5C7A:#B6334B>&lТотем Вампира</gradient>"
+    description:
+      - "Вытягивает жизнь из врагов рядом"
+  pack:
+    name: "<gradient:#E6E0D4:#AFA496>&lТотем Стаи</gradient>"
+    description:
+      - "Призывает трёх волков на 25 секунд"
+  guardian:
+    name: "<gradient:#F4F1EA:#9C6B4A>&lТотем Стража</gradient>"
+    description:
+      - "Призывает железного голема на 20 секунд"
+  ghost:
+    name: "<gradient:#E9EEFF:#7A86B8>&lТотем Призрака</gradient>"
+    description:
+      - "Полная невидимость на 6 секунд"
+      - "Скрывает даже броню и предметы"
+  mirror:
+    name: "<gradient:#FFB3F5:#C477C5>&lТотем Подмены</gradient>"
+    description:
+      - "Меняет тебя местами с нападавшим"
+  retribution:
+    name: "<gradient:#B7FF6A:#7FBC42>&lТотем Возмездия</gradient>"
+    description:
+      - "10 секунд возвращает 60% урона обидчику"
+  smith:
+    name: "<gradient:#FFC78F:#B5987D>&lТотем Кузнеца</gradient>"
+    description:
+      - "Чинит надетую броню на 50%"
+  gravity:
+    name: "<gradient:#C9B6FF:#907FD8>&lТотем Невесомости</gradient>"
+    description:
+      - "Поднимает врагов в воздух на 4 секунды"
+  plague:
+    name: "<gradient:#C6F135:#89AE25>&lТотем Чумы</gradient>"
+    description:
+      - "Отравляет и иссушает врагов рядом"
+  time:
+    name: "<gradient:#FFEFA8:#CAB569>&lТотем Времени</gradient>"
+    description:
+      - "Отматывает тебя на 8 секунд назад"
+  void:
+    name: "<gradient:#9A6BFF:#5A3E9B>&lТотем Бездны</gradient>"
+    description:
+      - "Спасает даже от падения в бездну"
+      - "Возвращает на последнюю твёрдую землю"
+  luck:
+    name: "<gradient:#A8FF78:#6AD35D>&lТотем Удачи</gradient>"
+    description:
+      - "С шансом 40% заряд не тратится"
+      - "Даёт 150 опыта"
+  archer:
+    name: "<gradient:#F7E7C1:#BFA078>&lТотем Лучника</gradient>"
+    description:
+      - "Выпускает кольцо из 20 стрел"
+  darkness:
+    name: "<gradient:#8E8CA3:#575568>&lТотем Мрака</gradient>"
+    description:
+      - "Ослепляет врагов, тебе даёт скорость"

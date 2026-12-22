@@ -1,0 +1,195 @@
+# TotemsFy texts. Colours: &a, &#RRGGBB, <gradient:#a:#b>text</gradient>, <rainbow>.
+# Glyphs: {glyph:name}. PlaceholderAPI works too. An empty "" switches a message off.
+prefix: "<gradient:#FFD447:#FF7A3D>&lTotemsFy</gradient> &8» &r"
+
+item:
+  # {description} - description lines of the totem, {bar} - charge bar
+  lore:
+    - "&7{description}"
+    - ""
+    - "&8Charges: {bar} &a{charges}&8/{max}"
+    - "&8Keep it in your hand."
+  charge-full: "&a◆"
+  charge-empty: "&8◇"
+
+use:
+  actionbar: "{totem} &7saved you. Charges left: &a{charges}"
+  actionbar-last: "{totem} &7saved you for the last time"
+  lucky: "&aLucky: no charge was spent!"
+  cooldown: "{totem} &cis recharging, {time} s left."
+
+shop:
+  title: "<gradient:#C2410C:#7C2D12>&lTotem shop</gradient> &8{page}/{pages}"
+  offer-lore:
+    - ""
+    - "&7Price: &#FFD447{price}"
+    - "&aClick to buy"
+  buttons:
+    previous: {name: "&eBack", lore: []}
+    next: {name: "&eNext", lore: []}
+    close: {name: "&cClose", lore: []}
+    balance: {name: "&#FFD447Balance: &f{balance}", lore: []}
+  bought: "&aBought: {totem} &ax{amount} for &#FFD447{price}"
+  no-money: "&cNot enough money: {price} needed, you have {balance}."
+  no-space: "&cFree slots needed: {need}, you have {free}."
+  no-economy: "&cThe economy for this purchase is unavailable. Tell the staff."
+  failed: "&cPayment failed, no money was taken."
+  not-sold: "&cThis totem is not for sale."
+  bad-amount: "&cThe amount must be from 1 to {max}."
+  disabled: "&cThe shop is switched off."
+
+list:
+  line: " &8• &7{id} &8- {totem} &8- &#FFD447{price}&8, charges: &a{charges}"
+
+give:
+  done: "&aGiven to {player}: {totem} &ax{amount}"
+
+eco:
+  balance: "&7Balance of {player}: &#FFD447{balance}"
+  usage: "&cUsage: /totems eco <give|take|set|balance> <player> [amount] (built-in economy)"
+
+pack:
+  zip: "&aResource pack ready: &f{file}"
+  installed: "&aResource pack added: &f{places}&a. Now reload the packs in that plugin (/nexo reload all, /oraxen reload all, /iazip)."
+  nowhere: "&eNexo, Oraxen and ItemsAdder were not found. The archive: plugins/TotemsFy/pack/TotemsFy.zip"
+
+export:
+  done: "&aMenu written: &f{file}"
+  usage: "&cUsage: /totems export <deluxemenus|chestcommands>"
+
+general:
+  no-permission: "&cYou don't have permission."
+  player-only: "&cPlayers only."
+  no-player: "&cPlayer not found."
+  no-totem: "&cNo such totem. See /totems list"
+  reloaded: "&aReloaded, totems: {count}"
+  error: "&cCould not write the file, see the console."
+
+help:
+  player:
+    - "&e/totems &8- &7totem shop"
+    - "&e/totems buy <id> [amount] &8- &7buy a totem"
+    - "&e/totems list &8- &7all totems"
+    - "&e/totems balance &8- &7your balance"
+  admin:
+    - "&e/totems &8- &7totem shop"
+    - "&e/totems shop <player> &8- &7open the shop for a player"
+    - "&e/totems buy <id> [amount] [player] &8- &7buy (the player pays)"
+    - "&e/totems give <player> <id|all> [amount] &8- &7give"
+    - "&e/totems eco <give|take|set|balance> <player> [amount] &8- &7built-in economy"
+    - "&e/totems pack [install] &8- &7build the resource pack / add it to Nexo, Oraxen, ItemsAdder"
+    - "&e/totems export <deluxemenus|chestcommands> &8- &7ready menu file"
+    - "&e/totems list, balance, reload"
+
+# --- totems ---
+totems:
+  spring:
+    name: "<gradient:#8CFFB0:#55D585>&lTotem of the Spring</gradient>"
+    description:
+      - "Fully restores health and hunger"
+  wave:
+    name: "<gradient:#7DF9FF:#0D7FD1>&lTotem of the Wave</gradient>"
+    description:
+      - "Throws back every enemy around you"
+  blessing:
+    name: "<gradient:#FFFFFF:#F5C542>&lTotem of Blessing</gradient>"
+    description:
+      - "5 seconds of full invulnerability"
+  detonation:
+    name: "<gradient:#FF9A5A:#E46035>&lTotem of Detonation</gradient>"
+    description:
+      - "Explodes where it saved you"
+      - "Harmless to you and to blocks"
+  power:
+    name: "<gradient:#FFE14D:#E0531F>&lTotem of Power</gradient>"
+    description:
+      - "Grants strength, speed and jump boost"
+  storm:
+    name: "<gradient:#FFF58A:#5B5FEF>&lTotem of the Storm</gradient>"
+    description:
+      - "Strikes nearby enemies with lightning"
+  frost:
+    name: "<gradient:#E8FBFF:#4FA8E0>&lTotem of Frost</gradient>"
+    description:
+      - "Freezes enemies in place for 6 seconds"
+  phoenix:
+    name: "<gradient:#FFD23F:#F27E27>&lTotem of the Phoenix</gradient>"
+    description:
+      - "Ignites enemies with a ring of fire"
+      - "Protects you from fire"
+  singularity:
+    name: "<gradient:#D08BFF:#8651B7>&lTotem of Singularity</gradient>"
+    description:
+      - "Pulls enemies in and blinds them"
+  ender:
+    name: "<gradient:#7CFFCB:#52B48F>&lTotem of the End</gradient>"
+    description:
+      - "Teleports you to a random spot nearby"
+  hearth:
+    name: "<gradient:#FFCF99:#D49768>&lTotem of the Hearth</gradient>"
+    description:
+      - "Takes you home to your bed"
+      - "No bed: to the world spawn"
+  wind:
+    name: "<gradient:#F2FFF9:#8FCFC0>&lTotem of the Wind</gradient>"
+    description:
+      - "Launches you up and lets you glide down"
+  vampire:
+    name: "<gradient:#FF5C7A:#B6334B>&lTotem of the Vampire</gradient>"
+    description:
+      - "Drains life from nearby enemies"
+  pack:
+    name: "<gradient:#E6E0D4:#AFA496>&lTotem of the Pack</gradient>"
+    description:
+      - "Summons three wolves for 25 seconds"
+  guardian:
+    name: "<gradient:#F4F1EA:#9C6B4A>&lTotem of the Guardian</gradient>"
+    description:
+      - "Summons an iron golem for 20 seconds"
+  ghost:
+    name: "<gradient:#E9EEFF:#7A86B8>&lTotem of the Ghost</gradient>"
+    description:
+      - "Total invisibility for 6 seconds"
+      - "Hides even armor and items"
+  mirror:
+    name: "<gradient:#FFB3F5:#C477C5>&lTotem of the Switch</gradient>"
+    description:
+      - "Swaps places with your attacker"
+  retribution:
+    name: "<gradient:#B7FF6A:#7FBC42>&lTotem of Retribution</gradient>"
+    description:
+      - "Returns 60% of damage for 10 seconds"
+  smith:
+    name: "<gradient:#FFC78F:#B5987D>&lTotem of the Smith</gradient>"
+    description:
+      - "Repairs worn armor by 50%"
+  gravity:
+    name: "<gradient:#C9B6FF:#907FD8>&lTotem of Weightlessness</gradient>"
+    description:
+      - "Lifts enemies into the air for 4 seconds"
+  plague:
+    name: "<gradient:#C6F135:#89AE25>&lTotem of the Plague</gradient>"
+    description:
+      - "Poisons and withers nearby enemies"
+  time:
+    name: "<gradient:#FFEFA8:#CAB569>&lTotem of Time</gradient>"
+    description:
+      - "Rewinds you 8 seconds back"
+  void:
+    name: "<gradient:#9A6BFF:#5A3E9B>&lTotem of the Abyss</gradient>"
+    description:
+      - "Saves you even from the void"
+      - "Returns you to the last solid ground"
+  luck:
+    name: "<gradient:#A8FF78:#6AD35D>&lTotem of Luck</gradient>"
+    description:
+      - "40% chance not to spend a charge"
+      - "Grants 150 experience"
+  archer:
+    name: "<gradient:#F7E7C1:#BFA078>&lTotem of the Archer</gradient>"
+    description:
+      - "Fires a ring of 20 arrows"
+  darkness:
+    name: "<gradient:#8E8CA3:#575568>&lTotem of Darkness</gradient>"
+    description:
+      - "Blinds enemies and gives you speed"

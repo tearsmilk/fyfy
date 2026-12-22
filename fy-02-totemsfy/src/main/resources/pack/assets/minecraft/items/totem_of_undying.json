@@ -1,0 +1,202 @@
+{
+ "model": {
+  "type": "minecraft:range_dispatch",
+  "property": "minecraft:custom_model_data",
+  "index": 0,
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "minecraft:item/totem_of_undying"
+  },
+  "entries": [
+   {
+    "threshold": 7101,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/spring"
+    }
+   },
+   {
+    "threshold": 7102,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/wave"
+    }
+   },
+   {
+    "threshold": 7103,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/blessing"
+    }
+   },
+   {
+    "threshold": 7104,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/detonation"
+    }
+   },
+   {
+    "threshold": 7105,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/power"
+    }
+   },
+   {
+    "threshold": 7106,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/storm"
+    }
+   },
+   {
+    "threshold": 7107,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/frost"
+    }
+   },
+   {
+    "threshold": 7108,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/phoenix"
+    }
+   },
+   {
+    "threshold": 7109,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/singularity"
+    }
+   },
+   {
+    "threshold": 7110,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/ender"
+    }
+   },
+   {
+    "threshold": 7111,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/hearth"
+    }
+   },
+   {
+    "threshold": 7112,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/wind"
+    }
+   },
+   {
+    "threshold": 7113,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/vampire"
+    }
+   },
+   {
+    "threshold": 7114,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/pack"
+    }
+   },
+   {
+    "threshold": 7115,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/guardian"
+    }
+   },
+   {
+    "threshold": 7116,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/ghost"
+    }
+   },
+   {
+    "threshold": 7117,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/mirror"
+    }
+   },
+   {
+    "threshold": 7118,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/retribution"
+    }
+   },
+   {
+    "threshold": 7119,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/smith"
+    }
+   },
+   {
+    "threshold": 7120,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/gravity"
+    }
+   },
+   {
+    "threshold": 7121,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/plague"
+    }
+   },
+   {
+    "threshold": 7122,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/time"
+    }
+   },
+   {
+    "threshold": 7123,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/void"
+    }
+   },
+   {
+    "threshold": 7124,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/luck"
+    }
+   },
+   {
+    "threshold": 7125,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/archer"
+    }
+   },
+   {
+    "threshold": 7126,
+    "model": {
+     "type": "minecraft:model",
+     "model": "totemsfy:item/darkness"
+    }
+   },
+   {
+    "threshold": 7127,
+    "model": {
+     "type": "minecraft:model",
+     "model": "minecraft:item/totem_of_undying"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "providers": [
+  {
+   "type": "bitmap",
+   "file": "totemsfy:font/overlay.png",
+   "ascent": 61,
+   "height": 128,
+   "chars": [
+    ""
+   ]
+  }
+ ]
+}

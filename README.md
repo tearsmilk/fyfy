@@ -12,7 +12,7 @@
 
 - **Автор:** tearsmilk
 - **Лицензия:** MIT (для всех плагинов)
-- **Платформа:** Paper/Spigot, Minecraft 1.21.11
+- **Платформа:** Paper/Spigot, Minecraft 1.16.5 - 26.4
 
 ## Структура
 
@@ -31,3 +31,4 @@
 | Версия | Имя | Описание | Папка |
 |--------|-----|----------|-------|
 | `fy-01` | TrophyFy | Охота за трофеями: носители трофеев получают доход, остальные их выслеживают. Vault/PlayerPoints/CMI/своя эко/опыт, Folia, глифы Nexo/Oraxen/ItemsAdder. | [`fy-01-trophyfy/`](fy-01-trophyfy/) |
+| `fy-02` | TotemsFy | 26 тотемов с зарядами и способностями, магазин, Vault/CMI/PlayerPoints/своя эко, Nexo/Oraxen/ItemsAdder, ресурспак и core-шейдеры, Folia. | [`fy-02-totemsfy/`](fy-02-totemsfy/) |
