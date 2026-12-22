@@ -1,0 +1,34 @@
+name: TrophyFy
+version: '${project.version}'
+main: me.tearsmilk.trophyfy.TrophyFyPlugin
+api-version: '1.16'
+folia-supported: true
+author: tearsmilk
+description: Trophy hunt — chosen players carry trophies and earn income while others hunt them down.
+website: https://github.com/tearsmilk/fyfy
+
+# Everything here is optional (reached by reflection). Listed as soft-depend so
+# TrophyFy loads AFTER them when present, but never requires any of them:
+#   economy -> Vault, PlayerPoints, CMI
+#   glyphs  -> Nexo, Oraxen, ItemsAdder
+softdepend: [Vault, PlayerPoints, CMI, Nexo, Oraxen, ItemsAdder]
+
+commands:
+  trophyfy:
+    description: TrophyFy main command.
+    aliases: [trophy, tf]
+    usage: /trophy help
+
+permissions:
+  trophyfy.admin:
+    description: Manage hunts (start/stop/give/remove/reload).
+    default: op
+  trophyfy.eligible:
+    description: Player can be chosen as a trophy bearer.
+    default: true
+  trophyfy.track:
+    description: Use /trophy track to point a compass at the nearest bearer.
+    default: true
+  trophyfy.use:
+    description: Use basic commands (status/top/balance).
+    default: true

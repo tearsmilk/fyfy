@@ -1,0 +1,113 @@
+# ============================================================================
+#  TrophyFy  (fy-01)  —  by tearsmilk
+#  Free & open-source trophy-hunt plugin.  https://github.com/tearsmilk/fyfy
+# ============================================================================
+#
+# How it works:
+#   While a hunt is active, one or more players are chosen as TROPHY BEARERS.
+#   Bearers earn income every interval while they hold a trophy. Everyone else
+#   hunts them. Killing a bearer either STEALS the trophy (killer becomes the
+#   new bearer) or pays a BOUNTY and re-rolls a new bearer — your choice below.
+#
+# Colors: use '&' codes and hex '&#RRGGBB' (hex works on 1.16+).
+# ----------------------------------------------------------------------------
+
+settings:
+  # How often (seconds) player stats are flushed to stats.yml.
+  save-interval-seconds: 300
+
+hunt:
+  # Start a hunt automatically once enough players are online.
+  auto-start: true
+  # Minimum online (eligible) players required for a hunt to run.
+  min-players: 2
+  # Base number of simultaneous trophy bearers.
+  trophies: 1
+  # Add +1 bearer for every N online players (0 = disabled).
+  trophies-per-players: 10
+  # Hard cap on simultaneous bearers.
+  max-trophies: 5
+  # Delay before a lost/vacated trophy is re-rolled to a new bearer.
+  respawn-delay-seconds: 10
+  # Round length in seconds. 0 = endless (no winner, never resets).
+  round-duration-seconds: 0
+  # When a timed round ends, wait this long before the next one starts.
+  restart-delay-seconds: 30
+
+eligibility:
+  # whitelist = only the worlds listed can host bearers; blacklist = all but them.
+  worlds-mode: blacklist
+  worlds: []
+  # Only these game-modes can be chosen / keep a trophy.
+  allow-gamemodes: [SURVIVAL, ADVENTURE]
+  # A player just removed as a bearer can't be re-picked for this long.
+  reselect-cooldown-seconds: 120
+
+income:
+  # Pay bearers every this many seconds.
+  interval-seconds: 15
+  # Base payout per interval.
+  base-amount: 25.0
+  streak:
+    # Reward grows the longer a trophy is held.
+    enabled: true
+    # Added to the multiplier each interval (0.1 = +10% per interval).
+    per-interval-bonus: 0.1
+    # Multiplier cap.
+    max-multiplier: 3.0
+
+kill:
+  # steal  = killer takes the trophy and becomes the new bearer.
+  # bounty = killer is paid a bounty, the trophy re-rolls to someone random.
+  mode: steal
+  # Lump sum paid to the killer in 'steal' mode (besides taking the trophy).
+  reward-on-steal: 100.0
+  # Lump sum paid to the killer in 'bounty' mode.
+  bounty-amount: 150.0
+
+reward:
+  # money  = pay through the economy provider below.
+  # points = always pay PlayerPoints.
+  # exp    = always pay experience.
+  type: money
+  # Shown next to money amounts.
+  currency-name: "$"
+  # When paying exp (reward.type=exp, or money with no economy available):
+  #   points = raw experience points, levels = whole levels.
+  exp-mode: points
+
+economy:
+  # auto = try vault -> cmi -> playerpoints -> builtin, then fall back to exp.
+  # Or force one of: vault | cmi | playerpoints | builtin | exp
+  provider: auto
+
+logout:
+  # keep = a bearer keeps the trophy across logout.
+  # drop = the trophy is removed (and re-rolled) when a bearer logs out.
+  on-bearer-logout: drop
+  # Seconds a bearer may stay offline before 'drop' takes effect (0 = instant).
+  grace-seconds: 0
+
+visual:
+  # Make bearers glow (visible to everyone).
+  glow: true
+  bossbar:
+    enabled: true
+    # PINK BLUE RED GREEN YELLOW PURPLE WHITE
+    color: YELLOW
+    # SOLID SEGMENTED_6 SEGMENTED_10 SEGMENTED_12 SEGMENTED_20
+    style: SOLID
+  # Allow /trophy track to retarget a player's compass at the nearest bearer.
+  compass-tracking: true
+
+announce:
+  new-bearer: true
+  steal: true
+  income-actionbar: true
+  titles: true
+
+sound:
+  enabled: true
+  # Bukkit Sound enum names.
+  new-bearer: ENTITY_PLAYER_LEVELUP
+  steal: ENTITY_ENDER_DRAGON_GROWL
