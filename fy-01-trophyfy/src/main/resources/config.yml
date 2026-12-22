@@ -1,95 +1,100 @@
 # ============================================================================
-#  TrophyFy  (fy-01)  —  by tearsmilk
-#  Free & open-source trophy-hunt plugin.  https://github.com/tearsmilk/fyfy
+#  TrophyFy  (fy-01)  —  автор tearsmilk
+#  Бесплатный плагин «охота за трофеями» с открытым кодом.
+#  https://github.com/tearsmilk/fyfy
 # ============================================================================
 #
-# How it works:
-#   While a hunt is active, one or more players are chosen as TROPHY BEARERS.
-#   Bearers earn income every interval while they hold a trophy. Everyone else
-#   hunts them. Killing a bearer either STEALS the trophy (killer becomes the
-#   new bearer) or pays a BOUNTY and re-rolls a new bearer — your choice below.
+# Как это работает:
+#   Пока идёт охота, один или несколько игроков становятся НОСИТЕЛЯМИ ТРОФЕЯ.
+#   Носитель получает доход каждый интервал, пока держит трофей. Остальные на
+#   него охотятся. Убийство носителя либо ПЕРЕДАЁТ трофей убийце (steal), либо
+#   выплачивает НАГРАДУ ЗА ГОЛОВУ и переразыгрывает нового носителя (bounty).
 #
-# Colors: use '&' codes and hex '&#RRGGBB' (hex works on 1.16+).
+# Цвета: коды '&' и hex '&#RRGGBB' (hex работает на 1.16+).
 # ----------------------------------------------------------------------------
 
 settings:
-  # How often (seconds) player stats are flushed to stats.yml.
+  # Язык сообщений. Грузится файл messages_<язык>.yml из папки плагина.
+  # В комплекте: ru_ru, en_en. Можно создать свой файл (напр. messages_uk_ua.yml)
+  # и указать его код здесь. Если файла нет — откат на ru_ru.
+  language: ru_ru
+  # Как часто (сек) статистика сбрасывается в stats.yml.
   save-interval-seconds: 300
 
 hunt:
-  # Start a hunt automatically once enough players are online.
+  # Автоматически запускать охоту, как только онлайн достаточно игроков.
   auto-start: true
-  # Minimum online (eligible) players required for a hunt to run.
+  # Минимум подходящих игроков онлайн для старта охоты.
   min-players: 2
-  # Base number of simultaneous trophy bearers.
+  # Базовое число одновременных носителей трофея.
   trophies: 1
-  # Add +1 bearer for every N online players (0 = disabled).
+  # +1 носитель за каждые N игроков онлайн (0 = выключено).
   trophies-per-players: 10
-  # Hard cap on simultaneous bearers.
+  # Жёсткий максимум одновременных носителей.
   max-trophies: 5
-  # Delay before a lost/vacated trophy is re-rolled to a new bearer.
+  # Задержка перед переразыгрышем потерянного/освободившегося трофея.
   respawn-delay-seconds: 10
-  # Round length in seconds. 0 = endless (no winner, never resets).
+  # Длина раунда в секундах. 0 = бесконечно (без победителя и сброса).
   round-duration-seconds: 0
-  # When a timed round ends, wait this long before the next one starts.
+  # Пауза перед следующим раундом после завершения таймерного раунда.
   restart-delay-seconds: 30
 
 eligibility:
-  # whitelist = only the worlds listed can host bearers; blacklist = all but them.
+  # whitelist = носители только в перечисленных мирах; blacklist = везде, кроме них.
   worlds-mode: blacklist
   worlds: []
-  # Only these game-modes can be chosen / keep a trophy.
+  # Носителем могут стать / держать трофей только эти режимы игры.
   allow-gamemodes: [SURVIVAL, ADVENTURE]
-  # A player just removed as a bearer can't be re-picked for this long.
+  # Игрока, только что снятого с роли носителя, нельзя переизбрать столько секунд.
   reselect-cooldown-seconds: 120
 
 income:
-  # Pay bearers every this many seconds.
+  # Платить носителям каждые столько секунд.
   interval-seconds: 15
-  # Base payout per interval.
+  # Базовая выплата за интервал.
   base-amount: 25.0
   streak:
-    # Reward grows the longer a trophy is held.
+    # Награда растёт, чем дольше держат трофей.
     enabled: true
-    # Added to the multiplier each interval (0.1 = +10% per interval).
+    # Прибавка к множителю за каждый интервал (0.1 = +10% за интервал).
     per-interval-bonus: 0.1
-    # Multiplier cap.
+    # Потолок множителя.
     max-multiplier: 3.0
 
 kill:
-  # steal  = killer takes the trophy and becomes the new bearer.
-  # bounty = killer is paid a bounty, the trophy re-rolls to someone random.
+  # steal  = убийца забирает трофей и становится новым носителем.
+  # bounty = убийце платят награду за голову, трофей переходит случайному игроку.
   mode: steal
-  # Lump sum paid to the killer in 'steal' mode (besides taking the trophy).
+  # Разовая выплата убийце в режиме 'steal' (помимо самого трофея).
   reward-on-steal: 100.0
-  # Lump sum paid to the killer in 'bounty' mode.
+  # Разовая выплата убийце в режиме 'bounty'.
   bounty-amount: 150.0
 
 reward:
-  # money  = pay through the economy provider below.
-  # points = always pay PlayerPoints.
-  # exp    = always pay experience.
+  # money  = платить через провайдер экономики ниже.
+  # points = всегда платить PlayerPoints.
+  # exp    = всегда платить опытом.
   type: money
-  # Shown next to money amounts.
+  # Показывается рядом с денежными суммами.
   currency-name: "$"
-  # When paying exp (reward.type=exp, or money with no economy available):
-  #   points = raw experience points, levels = whole levels.
+  # Когда платим опытом (reward.type=exp, либо money без доступной экономики):
+  #   points = сырой опыт, levels = целые уровни.
   exp-mode: points
 
 economy:
-  # auto = try vault -> cmi -> playerpoints -> builtin, then fall back to exp.
-  # Or force one of: vault | cmi | playerpoints | builtin | exp
+  # auto = по очереди vault -> cmi -> playerpoints -> builtin, затем откат на опыт.
+  # Либо жёстко: vault | cmi | playerpoints | builtin | exp
   provider: auto
 
 logout:
-  # keep = a bearer keeps the trophy across logout.
-  # drop = the trophy is removed (and re-rolled) when a bearer logs out.
+  # keep = носитель сохраняет трофей при выходе с сервера.
+  # drop = трофей снимается (и переразыгрывается) при выходе носителя.
   on-bearer-logout: drop
-  # Seconds a bearer may stay offline before 'drop' takes effect (0 = instant).
+  # Сколько секунд носитель может быть оффлайн до срабатывания 'drop' (0 = сразу).
   grace-seconds: 0
 
 visual:
-  # Make bearers glow (visible to everyone).
+  # Подсвечивать носителей (видно всем).
   glow: true
   bossbar:
     enabled: true
@@ -97,7 +102,7 @@ visual:
     color: YELLOW
     # SOLID SEGMENTED_6 SEGMENTED_10 SEGMENTED_12 SEGMENTED_20
     style: SOLID
-  # Allow /trophy track to retarget a player's compass at the nearest bearer.
+  # Разрешить /trophy track наводить компас игрока на ближайшего носителя.
   compass-tracking: true
 
 announce:
@@ -108,6 +113,6 @@ announce:
 
 sound:
   enabled: true
-  # Bukkit Sound enum names.
+  # Названия из Bukkit Sound.
   new-bearer: ENTITY_PLAYER_LEVELUP
   steal: ENTITY_ENDER_DRAGON_GROWL

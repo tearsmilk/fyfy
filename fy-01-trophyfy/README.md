@@ -109,9 +109,11 @@ new-broadcast: "{glyph:trophy} &6{player} &eтеперь носит трофей
 ## Файлы
 
 - `config.yml` — все настройки (подробно прокомментированы).
-- `messages.yml` — все тексты (цвета `&`, hex `&#RRGGBB`, глифы `{glyph:имя}`).
+- `messages_ru_ru.yml`, `messages_en_en.yml` — тексты по языкам (цвета `&`, hex `&#RRGGBB`, глифы `{glyph:имя}`).
 - `stats.yml` — статистика игроков (заработок, кражи, рекорд удержания).
 - `balances.yml` — балансы встроенной экономики.
+
+**Язык:** в `config.yml` → `settings.language` (по умолчанию `ru_ru`). Грузится файл `messages_<язык>.yml`. В комплекте `ru_ru` и `en_en`; можно создать свой (напр. `messages_uk_ua.yml`) и указать его код. Если файла нет — откат на `ru_ru`.
 
 > Изменение `reward.*` и `economy.provider` применяется после перезапуска сервера; остальное — по `/trophy reload`.
 

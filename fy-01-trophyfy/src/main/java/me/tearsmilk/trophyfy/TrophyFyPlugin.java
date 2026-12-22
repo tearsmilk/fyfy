@@ -31,22 +31,13 @@ public final class TrophyFyPlugin extends JavaPlugin {
     private EligibilityService eligibility;
     private HuntManager hunt;
 
-    private File messagesFile;
-
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        this.messagesFile = new File(getDataFolder(), "messages.yml");
-        if (!messagesFile.exists()) {
-            saveResource("messages.yml", false);
-        }
-
         this.config = new TrophyConfig(getConfig());
         this.scheduler = Schedulers.create(this);
         this.glyphs = new GlyphService(getLogger());
-
-        this.messages = new Messages(messagesFile);
-        this.messages.setGlyphs(glyphs);
+        this.messages = loadMessages();
 
         Notify notify = new Notify(scheduler);
         this.stats = new StatsManager(getDataFolder(), getLogger());
@@ -100,9 +91,43 @@ public final class TrophyFyPlugin extends JavaPlugin {
     public void reloadAll() {
         reloadConfig();
         this.config = new TrophyConfig(getConfig());
-        this.messages.load(messagesFile);
-        this.messages.setGlyphs(glyphs);
+        this.messages = loadMessages();
         this.hunt.applyReload(config, messages);
+    }
+
+    /**
+     * Load the message file for the configured language (settings.language),
+     * e.g. messages_ru_ru.yml. Bundled: ru_ru, en_en. Falls back to ru_ru when
+     * the requested file is missing.
+     */
+    private Messages loadMessages() {
+        saveResourceIfMissing("messages_ru_ru.yml");
+        saveResourceIfMissing("messages_en_en.yml");
+
+        String lang = config.language;
+        File file = new File(getDataFolder(), "messages_" + lang + ".yml");
+        if (!file.exists()) {
+            try {
+                saveResource("messages_" + lang + ".yml", false); // bundled extra language?
+            } catch (IllegalArgumentException ignored) {
+                // not a bundled language and no user file present
+            }
+        }
+        if (!file.exists()) {
+            getLogger().warning("Language file messages_" + lang + ".yml not found; using ru_ru.");
+            file = new File(getDataFolder(), "messages_ru_ru.yml");
+        } else {
+            getLogger().info("Language: " + lang);
+        }
+        Messages loaded = new Messages(file);
+        loaded.setGlyphs(glyphs);
+        return loaded;
+    }
+
+    private void saveResourceIfMissing(String name) {
+        if (!new File(getDataFolder(), name).exists()) {
+            saveResource(name, false);
+        }
     }
 
     // ---- accessors for the command layer ----

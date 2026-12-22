@@ -19,6 +19,7 @@ public final class TrophyConfig {
     public enum LogoutPolicy { KEEP, DROP }
 
     // settings
+    public final String language;
     public final int saveIntervalSeconds;
 
     // hunt
@@ -80,6 +81,7 @@ public final class TrophyConfig {
     public final String soundSteal;
 
     public TrophyConfig(FileConfiguration c) {
+        this.language = c.getString("settings.language", "ru_ru").toLowerCase(Locale.ROOT).trim();
         this.saveIntervalSeconds = Math.max(30, c.getInt("settings.save-interval-seconds", 300));
 
         this.autoStart = c.getBoolean("hunt.auto-start", true);

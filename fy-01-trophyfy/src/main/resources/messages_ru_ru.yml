@@ -1,0 +1,86 @@
+# ============================================================================
+#  Тексты TrophyFy (ru_ru) — полностью настраиваются.
+#  Плейсхолдеры в {фигурных}.  Цвета: коды '&' и hex '&#RRGGBB'.
+#  Пустое значение "" скрывает строку.
+#  Глифы: пиши {glyph:имя}, чтобы вставить глиф из ресурс-пака
+#         Nexo / Oraxen / ItemsAdder (какой установлен).
+# ============================================================================
+
+prefix: "&#FFD447&lTrophy&#FF8A3D&lFy &8» &r"
+
+general:
+  no-permission: "&cУ тебя нет прав на это."
+  player-only: "&cЭто доступно только игроку."
+  reload: "&aКонфигурация перезагружена."
+  unknown-command: "&cНеизвестная под-команда. Используй &e/trophy help&c."
+
+hunt:
+  started: "&aОхота за трофеями началась!"
+  stopped: "&eОхота за трофеями завершена."
+  already-running: "&cОхота уже идёт."
+  not-running: "&cСейчас охота не идёт."
+  not-enough-players: "&cНужно минимум &e{min}&c подходящих игроков (онлайн: {online})."
+  no-eligible: "&7Сейчас некому вручить трофей."
+
+bearer:
+  new-broadcast: "&6{player} &eтеперь носит трофей! Выследите его ради награды."
+  new-title: "&#FFD447У тебя трофей!"
+  new-subtitle: "&7Выживай и зарабатывай — за тобой уже идут."
+  income-actionbar: "&a+{amount}{currency} &7(x{multiplier}) &8| удержание {time}"
+  bossbar: "&#FFD447Трофей &7| удержание {time} &8| &ax{multiplier}"
+  lost: "&cТвой трофей забрал {killer}!"
+  logout-dropped: "&e{player} вышел с сервера и потерял трофей."
+
+kill:
+  steal-broadcast: "&c{killer} &7украл трофей у &c{victim}&7!"
+  steal-reward: "&aТы украл трофей и получил &e{amount}{currency}&a!"
+  bounty-broadcast: "&c{killer} &7забрал награду за голову &c{victim}&7!"
+  bounty-reward: "&aНаграда за голову получена: &e{amount}{currency}&a!"
+
+round:
+  winner: "&6Раунд окончен! &e{player} &6победил с заработком &a{amount}{currency}&6."
+  no-winner: "&eРаунд окончен — в этот раз никто ничего не заработал."
+
+status:
+  header: "&8&m        &r &#FFD447Trophy&#FF8A3DFy &7статус &8&m        "
+  no-hunt: "&7Охота не активна."
+  bearers-line: "&7Носители (&e{count}&7): &f{players}"
+  no-bearers: "&7Активных носителей трофеев нет."
+  your-stats: "&7Ты — заработано &a{earned}{currency}&7, краж &e{kills}&7, рекорд удержания &b{hold}&7."
+
+top:
+  header: "&8&m      &r &#FFD447Топ &7— {category} &8&m      "
+  line: "&7{rank}. &f{player} &8» &e{value}"
+  empty: "&7Пока нет рекордов."
+
+track:
+  success: "&aКомпас теперь указывает на &e{player} &7(&f{distance}м&7)."
+  none: "&7Нет носителей трофеев для отслеживания."
+  no-compass: "&cВозьми компас в руку, чтобы отслеживать носителя."
+
+admin:
+  give-success: "&a{player} теперь носит трофей."
+  remove-success: "&e{player} больше не носит трофей."
+  target-not-found: "&cИгрок не найден или оффлайн."
+  already-bearer: "&c{player} уже носит трофей."
+  not-bearer: "&c{player} не носит трофей."
+  not-eligible: "&c{player} не подходит (мир / режим игры)."
+
+economy:
+  builtin-only: "&cЭта команда работает только со встроенной экономикой."
+  balance-self: "&7Твой баланс: &a{amount}{currency}&7."
+  balance-other: "&7Баланс {player}: &a{amount}{currency}&7."
+  fallback-warning: "&eЭкономика не найдена — награды выдаются опытом."
+
+help:
+  header: "&8&m      &r &#FFD447Trophy&#FF8A3DFy &7помощь &8&m      "
+  lines:
+    - "&e/trophy status &8- &7текущая охота и твоя статистика"
+    - "&e/trophy top [earned|steals|hold] &8- &7таблицы лидеров"
+    - "&e/trophy track &8- &7навести компас на ближайшего носителя"
+    - "&e/trophy balance [игрок] &8- &7баланс встроенной экономики"
+    - "&e/trophy start &8- &7начать охоту &8(админ)"
+    - "&e/trophy stop &8- &7остановить охоту &8(админ)"
+    - "&e/trophy give <игрок> &8- &7выдать трофей игроку &8(админ)"
+    - "&e/trophy remove <игрок> &8- &7забрать трофей &8(админ)"
+    - "&e/trophy reload &8- &7перезагрузить конфиг &8(админ)"
