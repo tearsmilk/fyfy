@@ -14,6 +14,7 @@ public final class TrophyConfig {
 
     public enum WorldsMode { WHITELIST, BLACKLIST }
     public enum KillMode { STEAL, BOUNTY }
+    public enum TrophyMode { ITEM, VIRTUAL }
     public enum RewardType { MONEY, POINTS, EXP }
     public enum ExpMode { POINTS, LEVELS }
     public enum LogoutPolicy { KEEP, DROP }
@@ -44,6 +45,28 @@ public final class TrophyConfig {
     public final boolean streakEnabled;
     public final double streakPerInterval;
     public final double streakMaxMultiplier;
+
+    // trophy (item mode)
+    public final TrophyMode trophyMode;
+    public final String itemMaterial;
+    public final String itemName;
+    public final List<String> itemLore;
+    public final boolean itemGlow;
+    public final int itemCustomModelData;
+    public final boolean dropGlow;
+    public final boolean preventDespawn;
+
+    // combat / anti-relog
+    public final boolean combatEnabled;
+    public final int combatTagSeconds;
+    public final boolean combatDenyCommands;
+    public final Set<String> combatBlockedCommands;
+
+    // region
+    public final boolean regionEnabled;
+    public final String regionProvider;
+    public final String regionId;
+    public final boolean regionDropOnLeave;
 
     // kill
     public final KillMode killMode;
@@ -103,6 +126,32 @@ public final class TrophyConfig {
         this.streakEnabled = c.getBoolean("income.streak.enabled", true);
         this.streakPerInterval = Math.max(0D, c.getDouble("income.streak.per-interval-bonus", 0.1));
         this.streakMaxMultiplier = Math.max(1D, c.getDouble("income.streak.max-multiplier", 3.0));
+
+        this.trophyMode = enumOr(TrophyMode.class, c.getString("trophy.mode"), TrophyMode.ITEM);
+        this.itemMaterial = c.getString("trophy.item.material", "NETHER_STAR");
+        this.itemName = c.getString("trophy.item.name", "&6&lTrophy");
+        this.itemLore = c.getStringList("trophy.item.lore");
+        this.itemGlow = c.getBoolean("trophy.item.glow", true);
+        this.itemCustomModelData = Math.max(0, c.getInt("trophy.item.custom-model-data", 0));
+        this.dropGlow = c.getBoolean("trophy.drop-glow", true);
+        this.preventDespawn = c.getBoolean("trophy.prevent-despawn", true);
+
+        this.combatEnabled = c.getBoolean("combat.enabled", true);
+        this.combatTagSeconds = Math.max(1, c.getInt("combat.tag-seconds", 15));
+        this.combatDenyCommands = c.getBoolean("combat.deny-commands", true);
+        Set<String> blocked = new java.util.HashSet<>();
+        for (String cmd : c.getStringList("combat.blocked-commands")) {
+            if (cmd != null && !cmd.trim().isEmpty()) {
+                String norm = cmd.toLowerCase(Locale.ROOT).trim();
+                blocked.add(norm.startsWith("/") ? norm.substring(1) : norm);
+            }
+        }
+        this.combatBlockedCommands = blocked;
+
+        this.regionEnabled = c.getBoolean("region.enabled", false);
+        this.regionProvider = c.getString("region.provider", "auto").toLowerCase(Locale.ROOT).trim();
+        this.regionId = c.getString("region.id", "").trim();
+        this.regionDropOnLeave = c.getBoolean("region.drop-trophy-on-leave", false);
 
         this.killMode = enumOr(KillMode.class, c.getString("kill.mode"), KillMode.STEAL);
         this.rewardOnSteal = Math.max(0D, c.getDouble("kill.reward-on-steal", 100.0));

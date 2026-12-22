@@ -71,6 +71,19 @@ economy:
   balance-other: "&7{player}'s balance: &a{amount}{currency}&7."
   fallback-warning: "&eNo money economy found — rewards are paid as experience."
 
+combat:
+  tagged: "&cYou're in combat! Logging out now means death ({time}s)."
+  command-blocked: "&cYou can't use this command while in combat."
+  logout-death: "&c{player} logged out in combat and died!"
+
+trophy:
+  picked-up: "&aYou picked up a trophy — income started!"
+  dropped: "&e{player} dropped a trophy — grab it!"
+
+region:
+  left: "&cYou left the event region."
+  left-dropped: "&cYou left the event region and dropped the trophy."
+
 help:
   header: "&8&m      &r &#FFD447Trophy&#FF8A3DFy &7help &8&m      "
   lines:

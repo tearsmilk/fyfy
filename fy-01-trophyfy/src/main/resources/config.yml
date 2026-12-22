@@ -48,6 +48,47 @@ eligibility:
   # Игрока, только что снятого с роли носителя, нельзя переизбрать столько секунд.
   reselect-cooldown-seconds: 120
 
+trophy:
+  # item    = трофей это реальный ПРЕДМЕТ: выпадает при смерти, кто залутал —
+  #           тот новый носитель (цепочка передачи через лут).
+  # virtual = трофей это невидимый статус (без предмета, передаётся по правилам kill.mode).
+  mode: item
+  item:
+    # Материал предмета-трофея (имя из Bukkit Material).
+    material: NETHER_STAR
+    name: "&6&lТрофей"
+    # Строки лора.
+    lore:
+      - "&7Держи его — и будет капать доход."
+      - "&cУмрёшь — выронишь его."
+    # Зачаровательный блеск на предмете.
+    glow: true
+    # CustomModelData для текстуры из ресурспака (0 = выключено).
+    custom-model-data: 0
+  # Выпавший на землю трофей подсвечивается.
+  drop-glow: true
+  # Выпавший трофей не исчезает по таймеру (чтобы не потерялся).
+  prevent-despawn: true
+
+combat:
+  # Боевой тег + анти-релог: вышел в бою = смерть (вещи и трофей выпадают).
+  enabled: true
+  # Сколько секунд игрок «в бою» после удара по/от игроку.
+  tag-seconds: 15
+  # Блокировать перечисленные команды, пока игрок в бою.
+  deny-commands: true
+  blocked-commands: [spawn, tpa, tpahere, home, warp, rtp, back, hub, lobby]
+
+region:
+  # Привязать ивент к региону: носитель/доход работают только внутри него.
+  enabled: false
+  # auto = worldguard, иначе protectionstones. Либо жёстко: worldguard | protectionstones
+  provider: auto
+  # ID региона WorldGuard / claim ProtectionStones. Пусто = любой регион этого плагина.
+  id: ""
+  # Ронять трофей, если носитель вышел за пределы региона.
+  drop-trophy-on-leave: false
+
 income:
   # Платить носителям каждые столько секунд.
   interval-seconds: 15

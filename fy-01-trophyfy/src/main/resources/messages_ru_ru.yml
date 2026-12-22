@@ -72,6 +72,19 @@ economy:
   balance-other: "&7Баланс {player}: &a{amount}{currency}&7."
   fallback-warning: "&eЭкономика не найдена — награды выдаются опытом."
 
+combat:
+  tagged: "&cТы в бою! Выйдешь с сервера — погибнешь ({time}с)."
+  command-blocked: "&cЭту команду нельзя использовать в бою."
+  logout-death: "&c{player} вышел с сервера во время боя и погиб!"
+
+trophy:
+  picked-up: "&aТы подобрал трофей — доход пошёл!"
+  dropped: "&e{player} выронил трофей — хватайте!"
+
+region:
+  left: "&cТы покинул зону ивента."
+  left-dropped: "&cТы вышел из зоны ивента и выронил трофей."
+
 help:
   header: "&8&m      &r &#FFD447Trophy&#FF8A3DFy &7помощь &8&m      "
   lines:
