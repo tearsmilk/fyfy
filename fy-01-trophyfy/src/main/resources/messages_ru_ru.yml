@@ -19,7 +19,7 @@ hunt:
   stopped: "&eОхота за трофеями завершена."
   already-running: "&cОхота уже идёт."
   not-running: "&cСейчас охота не идёт."
-  not-enough-players: "&cНужно минимум &e{min}&c подходящих игроков (онлайн: {online})."
+  not-enough-players: "&cНужно минимум &e{min}&c подходящих игроков (сейчас подходят: {online}). Подходящий = выживание/адвентура, нужный мир и право trophyfy.eligible."
   no-eligible: "&7Сейчас некому вручить трофей."
 
 bearer:

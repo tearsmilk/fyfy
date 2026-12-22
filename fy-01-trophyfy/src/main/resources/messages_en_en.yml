@@ -18,7 +18,7 @@ hunt:
   stopped: "&eThe trophy hunt has ended."
   already-running: "&cA hunt is already running."
   not-running: "&cNo hunt is running right now."
-  not-enough-players: "&cNeed at least &e{min}&c eligible players to start (online: {online})."
+  not-enough-players: "&cNeed at least &e{min}&c eligible players (eligible now: {online}). Eligible = survival/adventure, allowed world and trophyfy.eligible."
   no-eligible: "&7No eligible players to carry a trophy right now."
 
 bearer:
