@@ -123,7 +123,7 @@ new-broadcast: "{glyph:trophy} &6{player} &eтеперь носит трофей
 mvn -B package
 ```
 
-Готовый `TrophyFy-fy-01.jar` появится в `target/`. Нужна JDK 8+ и Maven; единственная внешняя зависимость — Spigot API (provided).
+Готовый `TrophyFy.jar` появится в `target/` (версия `fy-01` зашита в `plugin.yml`). Нужна JDK 8+ и Maven; единственная внешняя зависимость — Spigot API (provided).
 
 ---
 

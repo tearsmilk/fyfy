@@ -47,7 +47,7 @@
     </dependencies>
 
     <build>
-        <finalName>TrophyFy-${project.version}</finalName>
+        <finalName>TrophyFy</finalName>
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
