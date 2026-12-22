@@ -3,17 +3,22 @@ package me.tearsmilk.trophyfy.hunt;
 import me.tearsmilk.trophyfy.config.Messages;
 import me.tearsmilk.trophyfy.config.TrophyConfig;
 import me.tearsmilk.trophyfy.economy.EconomyService;
+import me.tearsmilk.trophyfy.region.RegionService;
 import me.tearsmilk.trophyfy.scheduler.SchedulerAdapter;
 import me.tearsmilk.trophyfy.scheduler.TrophyTask;
 import me.tearsmilk.trophyfy.stats.PlayerStats;
 import me.tearsmilk.trophyfy.stats.StatsManager;
+import me.tearsmilk.trophyfy.trophy.TrophyItemFactory;
 import me.tearsmilk.trophyfy.util.Notify;
 import me.tearsmilk.trophyfy.util.Times;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.boss.BossBar;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
@@ -32,6 +37,8 @@ public final class HuntManager {
     private final EconomyService economy;
     private final StatsManager stats;
     private final EligibilityService eligibility;
+    private final TrophyItemFactory trophyItems;
+    private final RegionService region;
 
     private volatile TrophyConfig config;
     private volatile Messages messages;
@@ -43,16 +50,23 @@ public final class HuntManager {
     private volatile long nextFillAllowedMillis;
 
     public HuntManager(Plugin plugin, SchedulerAdapter scheduler, Notify notify,
-                       EconomyService economy, StatsManager stats,
-                       EligibilityService eligibility, TrophyConfig config, Messages messages) {
+                       EconomyService economy, StatsManager stats, EligibilityService eligibility,
+                       TrophyItemFactory trophyItems, RegionService region,
+                       TrophyConfig config, Messages messages) {
         this.plugin = plugin;
         this.scheduler = scheduler;
         this.notify = notify;
         this.economy = economy;
         this.stats = stats;
         this.eligibility = eligibility;
+        this.trophyItems = trophyItems;
+        this.region = region;
         this.config = config;
         this.messages = messages;
+    }
+
+    public boolean itemMode() {
+        return config.trophyMode == TrophyConfig.TrophyMode.ITEM;
     }
 
     // ---- lifecycle ---------------------------------------------------------
@@ -145,8 +159,17 @@ public final class HuntManager {
         return names;
     }
 
-    /** Make a player a bearer. Returns false if not eligible by world/game-mode. */
+    /** Make a player a bearer (gives the trophy item in item mode). */
     public boolean assignBearer(Player player) {
+        return assignBearer(player, itemMode());
+    }
+
+    /**
+     * Register a player as a bearer. When {@code giveItem} is true and item mode
+     * is on, the trophy item is placed in their inventory; otherwise they are
+     * assumed to already hold it (e.g. just picked it up).
+     */
+    public boolean assignBearer(Player player, boolean giveItem) {
         if (player == null || !player.isOnline()) {
             return false;
         }
@@ -162,6 +185,9 @@ public final class HuntManager {
         bearers.put(uuid, bearer);
         stats.get(uuid, player.getName()).addBearer();
 
+        if (itemMode() && giveItem) {
+            giveTrophyItem(player);
+        }
         if (config.glow) {
             setGlow(player, true);
         }
@@ -178,6 +204,21 @@ public final class HuntManager {
             notify.sound(player, config.soundNewBearer, 1f, 1f);
         }
         return true;
+    }
+
+    /** Item mode: a player picked up a trophy item and becomes its bearer. */
+    public void onTrophyPickedUp(Player player) {
+        if (!running || !itemMode() || player == null || bearers.containsKey(player.getUniqueId())) {
+            return;
+        }
+        if (assignBearer(player, false)) {
+            messages.send(player, "trophy.picked-up");
+        }
+    }
+
+    /** Item mode: a player no longer holds a trophy (dropped / died / logged out). */
+    public void onTrophyReleased(UUID uuid) {
+        removeBearer(uuid, false);
     }
 
     /** Remove a bearer, record their hold, and optionally re-roll a replacement. */
@@ -200,7 +241,8 @@ public final class HuntManager {
         if (bar != null) {
             scheduler.runGlobal(bar::removeAll);
         }
-        if (running && reroll) {
+        // In item mode the trophy item itself stays in play, so never re-roll.
+        if (running && reroll && !itemMode()) {
             scheduleFill();
         }
     }
@@ -245,6 +287,19 @@ public final class HuntManager {
                 removeBearer(bearer.uuid(), true); // drifted into a safe/disallowed state
                 continue;
             }
+            // Item-mode sanity: if they somehow no longer hold a trophy, release them.
+            if (itemMode() && !playerHoldsTrophy(player)) {
+                onTrophyReleased(bearer.uuid());
+                continue;
+            }
+            // Region gating: no income (and optionally drop the trophy) outside the region.
+            if (region.enabled() && !region.isInside(player.getLocation())) {
+                if (itemMode() && config.regionDropOnLeave) {
+                    dropTrophyFrom(player);
+                    messages.send(player, "region.left-dropped");
+                }
+                continue;
+            }
             double multiplier = multiplier(bearer.intervalsHeld());
             double payout = config.baseAmount * multiplier;
             economy.reward(player, payout);
@@ -263,7 +318,9 @@ public final class HuntManager {
                         "time", Times.format(bearer.heldSeconds())));
             }
         }
-        fillBearers();
+        if (!itemMode()) {
+            fillBearers(); // item mode keeps a fixed set of physical trophies
+        }
     }
 
     private double multiplier(int intervalsHeld) {
@@ -281,6 +338,9 @@ public final class HuntManager {
 
     /** Handle a bearer being killed by {@code killer}. No-op if victim isn't a bearer. */
     public void handleKill(UUID victimId, Player killer) {
+        if (itemMode()) {
+            return; // item mode: the dropped trophy item is looted instead
+        }
         TrophyBearer bearer = bearers.get(victimId);
         if (bearer == null || killer == null) {
             return;
@@ -411,6 +471,100 @@ public final class HuntManager {
         scheduler.runAtEntity(player, () -> player.setGlowing(glowing));
     }
 
+    // ---- trophy item helpers (item mode) -----------------------------------
+
+    private void giveTrophyItem(Player player) {
+        ItemStack item = trophyItems.create();
+        scheduler.runAtEntity(player, () -> {
+            java.util.Map<Integer, ItemStack> leftover = player.getInventory().addItem(item);
+            for (ItemStack rest : leftover.values()) {
+                decorateDroppedTrophy(player.getWorld().dropItem(player.getLocation(), rest));
+            }
+        });
+    }
+
+    public boolean playerHoldsTrophy(Player player) {
+        if (player == null) {
+            return false;
+        }
+        for (ItemStack it : player.getInventory().getContents()) {
+            if (trophyItems.isTrophy(it)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private ItemStack removeOneTrophyFrom(Player player) {
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int i = 0; i < contents.length; i++) {
+            ItemStack it = contents[i];
+            if (trophyItems.isTrophy(it)) {
+                ItemStack one = it.clone();
+                one.setAmount(1);
+                if (it.getAmount() > 1) {
+                    it.setAmount(it.getAmount() - 1);
+                    player.getInventory().setItem(i, it);
+                } else {
+                    player.getInventory().setItem(i, null);
+                }
+                return one;
+            }
+        }
+        return null;
+    }
+
+    /** Eject the player's trophy onto the ground and release their bearer status. */
+    public void dropTrophyFrom(Player player) {
+        if (player == null) {
+            return;
+        }
+        final Location where = player.getLocation();
+        scheduler.runAtEntity(player, () -> {
+            ItemStack one = removeOneTrophyFrom(player);
+            if (one != null) {
+                decorateDroppedTrophy(player.getWorld().dropItem(where, one));
+            }
+        });
+        onTrophyReleased(player.getUniqueId());
+    }
+
+    /** Drop the player's trophy right here on the current thread (for quit events). */
+    public void dropTrophyNow(Player player) {
+        if (player == null) {
+            return;
+        }
+        ItemStack one = removeOneTrophyFrom(player);
+        if (one != null) {
+            decorateDroppedTrophy(player.getWorld().dropItem(player.getLocation(), one));
+        }
+        onTrophyReleased(player.getUniqueId());
+    }
+
+    /** Make a dropped trophy item glow, show its name, and resist destruction. */
+    public void decorateDroppedTrophy(Item entity) {
+        if (entity == null) {
+            return;
+        }
+        try {
+            if (config.dropGlow) {
+                entity.setGlowing(true);
+            }
+            ItemStack stack = entity.getItemStack();
+            if (stack.hasItemMeta() && stack.getItemMeta().hasDisplayName()) {
+                entity.setCustomName(stack.getItemMeta().getDisplayName());
+                entity.setCustomNameVisible(true);
+            }
+            entity.setInvulnerable(true);
+        } catch (Throwable ignored) {
+            // older API without some setters; glow/name are best-effort
+        }
+    }
+
+    public TrophyItemFactory trophyItems() {
+        return trophyItems;
+    }
+
     private void createBossBar(TrophyBearer bearer, Player player) {
         BarColor color = enumOr(BarColor.class, config.bossbarColor, BarColor.YELLOW);
         BarStyle style = enumOr(BarStyle.class, config.bossbarStyle, BarStyle.SOLID);
@@ -445,7 +599,7 @@ public final class HuntManager {
         });
     }
 
-    private void broadcast(String message) {
+    public void broadcast(String message) {
         if (message == null || message.isEmpty()) {
             return;
         }
@@ -473,6 +627,8 @@ public final class HuntManager {
         this.config = newConfig;
         this.messages = newMessages;
         this.eligibility.updateConfig(newConfig);
+        this.region.updateConfig(newConfig);
+        this.trophyItems.updateConfig(newConfig);
         if (running && intervalChanged && incomeTask != null) {
             incomeTask.cancel();
             startIncomeTask();

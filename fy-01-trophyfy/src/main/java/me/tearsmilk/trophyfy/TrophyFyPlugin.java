@@ -1,5 +1,6 @@
 package me.tearsmilk.trophyfy;
 
+import me.tearsmilk.trophyfy.combat.CombatTagService;
 import me.tearsmilk.trophyfy.commands.TrophyCommand;
 import me.tearsmilk.trophyfy.commands.TrophyTabCompleter;
 import me.tearsmilk.trophyfy.config.Messages;
@@ -9,9 +10,12 @@ import me.tearsmilk.trophyfy.hunt.EligibilityService;
 import me.tearsmilk.trophyfy.hunt.HuntManager;
 import me.tearsmilk.trophyfy.listeners.CombatListener;
 import me.tearsmilk.trophyfy.listeners.PlayerConnectionListener;
+import me.tearsmilk.trophyfy.listeners.TrophyItemListener;
+import me.tearsmilk.trophyfy.region.RegionService;
 import me.tearsmilk.trophyfy.scheduler.SchedulerAdapter;
 import me.tearsmilk.trophyfy.scheduler.Schedulers;
 import me.tearsmilk.trophyfy.stats.StatsManager;
+import me.tearsmilk.trophyfy.trophy.TrophyItemFactory;
 import me.tearsmilk.trophyfy.util.GlyphService;
 import me.tearsmilk.trophyfy.util.Notify;
 import org.bukkit.command.PluginCommand;
@@ -29,6 +33,9 @@ public final class TrophyFyPlugin extends JavaPlugin {
     private StatsManager stats;
     private EconomyService economy;
     private EligibilityService eligibility;
+    private TrophyItemFactory trophyItems;
+    private RegionService region;
+    private CombatTagService combat;
     private HuntManager hunt;
 
     @Override
@@ -42,9 +49,13 @@ public final class TrophyFyPlugin extends JavaPlugin {
         Notify notify = new Notify(scheduler);
         this.stats = new StatsManager(getDataFolder(), getLogger());
         this.economy = new EconomyService(config, scheduler, getDataFolder(), getLogger());
+        this.trophyItems = new TrophyItemFactory(this, config);
+        this.region = new RegionService(getLogger(), config);
+        this.combat = new CombatTagService(config);
         this.eligibility = new EligibilityService(config,
-                uuid -> hunt != null && hunt.isBearer(uuid));
-        this.hunt = new HuntManager(this, scheduler, notify, economy, stats, eligibility, config, messages);
+                uuid -> hunt != null && hunt.isBearer(uuid), region);
+        this.hunt = new HuntManager(this, scheduler, notify, economy, stats, eligibility,
+                trophyItems, region, config, messages);
 
         PluginCommand cmd = getCommand("trophyfy");
         if (cmd != null) {
@@ -52,8 +63,9 @@ public final class TrophyFyPlugin extends JavaPlugin {
             cmd.setTabCompleter(new TrophyTabCompleter());
         }
 
-        getServer().getPluginManager().registerEvents(new CombatListener(hunt), this);
-        getServer().getPluginManager().registerEvents(new PlayerConnectionListener(hunt, scheduler), this);
+        getServer().getPluginManager().registerEvents(new CombatListener(this), this);
+        getServer().getPluginManager().registerEvents(new PlayerConnectionListener(this, scheduler), this);
+        getServer().getPluginManager().registerEvents(new TrophyItemListener(this), this);
 
         long saveTicks = config.saveIntervalSeconds * 20L;
         scheduler.runGlobalTimer(this::saveData, saveTicks, saveTicks);
@@ -92,6 +104,7 @@ public final class TrophyFyPlugin extends JavaPlugin {
         reloadConfig();
         this.config = new TrophyConfig(getConfig());
         this.messages = loadMessages();
+        this.combat.updateConfig(config);
         this.hunt.applyReload(config, messages);
     }
 
@@ -142,6 +155,10 @@ public final class TrophyFyPlugin extends JavaPlugin {
 
     public HuntManager hunt() {
         return hunt;
+    }
+
+    public CombatTagService combat() {
+        return combat;
     }
 
     public EconomyService economy() {

@@ -1,6 +1,7 @@
 package me.tearsmilk.trophyfy.hunt;
 
 import me.tearsmilk.trophyfy.config.TrophyConfig;
+import me.tearsmilk.trophyfy.region.RegionService;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -19,11 +20,13 @@ public final class EligibilityService {
 
     private TrophyConfig config;
     private final Predicate<UUID> isBearer;
+    private final RegionService region;
     private final Map<UUID, Long> reselectCooldown = new ConcurrentHashMap<>();
 
-    public EligibilityService(TrophyConfig config, Predicate<UUID> isBearer) {
+    public EligibilityService(TrophyConfig config, Predicate<UUID> isBearer, RegionService region) {
         this.config = config;
         this.isBearer = isBearer;
+        this.region = region;
     }
 
     public void updateConfig(TrophyConfig config) {
@@ -44,6 +47,9 @@ public final class EligibilityService {
             return false;
         }
         if (isOnCooldown(player.getUniqueId())) {
+            return false;
+        }
+        if (region.enabled() && !region.isInside(player.getLocation())) {
             return false;
         }
         return !isBearer.test(player.getUniqueId());

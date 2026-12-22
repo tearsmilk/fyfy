@@ -11,7 +11,8 @@ website: https://github.com/tearsmilk/fyfy
 # TrophyFy loads AFTER them when present, but never requires any of them:
 #   economy -> Vault, PlayerPoints, CMI
 #   glyphs  -> Nexo, Oraxen, ItemsAdder
-softdepend: [Vault, PlayerPoints, CMI, Nexo, Oraxen, ItemsAdder]
+#   regions -> WorldGuard, ProtectionStones
+softdepend: [Vault, PlayerPoints, CMI, Nexo, Oraxen, ItemsAdder, WorldGuard, ProtectionStones]
 
 commands:
   trophyfy:
