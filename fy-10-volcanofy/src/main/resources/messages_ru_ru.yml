@@ -1,0 +1,612 @@
+# Тексты VolcanoFy. Цвета: &a, &#RRGGBB, <gradient:#a:#b>текст</gradient>, <rainbow>.
+# Глифы: {glyph:имя}. Пустая строка "" отключает сообщение. Работают плейсхолдеры PlaceholderAPI.
+# Про вулкан можно вставить: {kind} {world} {x} {y} {z} {phase} {time} {players} {player}
+prefix: "<gradient:#FFB23D:#FF3D1F>&lВулкан</gradient> &7» &r"
+
+time:
+  day: " д"
+  hour: " ч"
+  minute: " мин"
+  second: " с"
+
+# Названия частей события.
+phase:
+  searching: "ищет место"
+  countdown: "скоро начнётся"
+  tremor: "земля дрожит"
+  growth: "гора растёт"
+  rumble: "сейчас рванёт"
+  eruption: "извержение"
+  cooling: "остывает"
+  sinking: "уходит под землю"
+  over: "окончен"
+
+# Что писать в чат, когда начинается новая часть.
+announce:
+  countdown: "{kind} &7проснётся через &f{time}&7. {world}&7: &e{x} {y} {z}"
+  summoned: "&f{player} &7посадил семя вулкана."
+  tremor: "&7Земля дрожит у &e{x} {y} {z}&7. {kind} &7просыпается!"
+  growth: "&7Гора растёт! Отойди от &e{x} {z}&7, если не хочешь подняться вместе с ней."
+  rumble: "&6Гул нарастает. &7Извержение через &f{time}&7."
+  eruption: "{kind} &cизвергается! &7Лови добычу у &e{x} {z}&7, раскалённую бери, когда остынет."
+  cooling: "&7Извержение окончено. &6Сердце вулкана &7лежит в кратере!"
+  sinking: "&7Вулкан уходит под землю."
+  cancelled: "&7Вулкан так и не проснулся."
+  over: "{kind} &7уснул. Больше всех собрали:"
+  over-nobody: "{kind} &7уснул. Добычу никто не собрал."
+
+result:
+  line: "&e{place}. &f{player} &7- {count}"
+  line-heart: "&e{place}. &f{player} &7- {count} &6+ сердце"
+
+title:
+  countdown: ["{kind}", "&7через {time}: &e{x} {z}"]
+  tremor: ["&6Земля дрожит", "&e{x} {z}"]
+  eruption: ["&cИзвержение!", "{kind}"]
+  cooling: ["&6Сердце в кратере", "&7забери его первым"]
+
+bossbar:
+  countdown: "{kind} &7через &f{time}"
+  tremor: "{kind} &7| &6земля дрожит"
+  growth: "{kind} &7| &6гора растёт"
+  rumble: "{kind} &7| &eизвержение через &f{time}"
+  eruption: "{kind} &7| &cизвержение &f{time}"
+  cooling: "{kind} &7| &6остывает &f{time}"
+  sinking: "{kind} &7| уходит под землю"
+
+arrow: "&6{arrow} &f{distance} &7блоков до вулкана"
+
+teleport:
+  button: "&a[К вулкану]"
+  hover: "&7Нажми, чтобы перенестись на край зоны"
+  disabled: "&cТелепорт к вулкану выключен."
+  nothing: "&cСейчас нет вулкана."
+  already: "&cТы уже у вулкана."
+  combat: "&cНельзя: ты недавно дрался с игроком."
+  wait: "&7Не двигайся &f{time}&7..."
+  moved: "&cТы сдвинулся, телепорт отменён."
+  no-spot: "&cНе нашлось безопасного места. Попробуй ещё раз."
+  done: "&aТы у вулкана. &7Добыча летит из кратера, берегись лавовых бомб."
+
+info:
+  searching: "&7Новый вулкан ищет себе место."
+  countdown: "{kind} &7проснётся через &f{time}&7: {world}, &e{x} {y} {z}"
+  tremor: "{kind}&7: земля дрожит, {world}, &e{x} {y} {z}"
+  growth: "{kind}&7: гора растёт, {world}, &e{x} {y} {z}"
+  rumble: "{kind}&7: извержение через &f{time}&7, {world}, &e{x} {y} {z}"
+  eruption: "{kind}&7: извержение, ещё &f{time}&7, игроков рядом {players}, {world}, &e{x} {y} {z}"
+  cooling: "{kind}&7: остывает, ещё &f{time}&7, {world}, &e{x} {y} {z}"
+  sinking: "{kind}&7: уходит под землю."
+  next: "&7Следующий вулкан через &f{time}"
+  waiting: "&7Вулкан ждёт игроков, нужно {count}."
+  none: "&7Сейчас вулкана нет, расписание выключено."
+
+list:
+  title: "&7Вулканов: &f{count}"
+  line: "{kind} &7({id})"
+
+command:
+  unknown: "&cНет такой команды. &7Список: &e/{label} help"
+  no-permission: "&cНет прав."
+  players-only: "&cЭто команда для игрока."
+  no-kind: "&cНет вулкана &f{id}&c. Список: &e/volcano list"
+  no-player: "&cНет игрока &f{player}&c."
+
+start:
+  accepted: "&aИщу место..."
+  placed: "&aМесто найдено: &e{x} {y} {z}&a, {world}."
+  busy: "&cУже есть вулкан. Остановить его: &e/volcano stop"
+  impossible: "&cНегде или нечему появиться: проверь place в config.yml и volcanoes.yml."
+stop:
+  done: "&aВулкан остановлен, местность возвращается."
+  none: "&cСейчас нет вулкана."
+
+# Почему вулкан не начался.
+fail:
+  no-place: "&cНе нашлось подходящего места."
+  stopped: "&cВулкан остановлен."
+  changed: "&cПока шёл отсчёт, на этом месте что-то построили."
+  error: "&cОшибка, подробности в консоли."
+  cancelled: "&cДругой плагин отменил вулкан."
+  shutdown: "&cСервер выключается."
+
+point:
+  added: "&aТочка добавлена, всего: &f{count}"
+  removed: "&aТочка удалена."
+  unknown: "&cНет такой точки. Список: &e/volcano point list"
+  none: "&7Точек пока нет. Добавить ту, где стоишь: &e/volcano point add"
+  title: "&7Точек: &f{count}"
+  in-air: "&cВстань на землю."
+
+reload:
+  done: "&aПерезагружено, вулканов: &f{kinds}"
+  problems: "&eПерезагружено, вулканов: &f{kinds}&e, ошибок в файлах: &f{count}"
+
+help:
+  title: "<gradient:#FFB23D:#FF3D1F>&lКоманды</gradient>"
+  menu: "&e/volcano &7меню"
+  info: "&e/volcano info &7что сейчас идёт и когда следующий"
+  tp: "&e/volcano tp &7к вулкану"
+  top: "&e/volcano top [loot|hearts|wins|kills|money] &7лучшие игроки"
+  rewards: "&e/volcano rewards [take] &7забрать то, что не поместилось"
+  list: "&e/volcano list &7все вулканы"
+  buy: "&e/volcano buy [вид|random] &7купить семя вулкана"
+  start: "&e/volcano start [вид|random] [here|point [номер]|random] &7начать вулкан"
+  stop: "&e/volcano stop &7остановить, местность вернётся"
+  point: "&e/volcano point add|remove <номер>|list &7постоянные точки"
+  item: "&e/volcano item save|list|give|remove <имя> &7свои предметы из руки"
+  seed: "&e/volcano seed give <игрок> [вид|random] [сколько] &7выдать семя"
+  loot: "&e/volcano loot [список|вид] &7редактор добычи"
+  eco: "&e/volcano eco give|take|set|balance <игрок> [сумма] &7деньги плагина"
+  export: "&e/volcano export deluxemenus|chestcommands &7готовое меню"
+  reload: "&e/volcano reload &7перечитать файлы"
+
+# ------------------------------------------------------------------ меню, магазин, топ. Вид предметов: menus.yml
+# Коротко о том, что происходит: меню и %volcanofy_state%
+state:
+  countdown: "{kind} &fчерез {time}"
+  tremor: "{kind}&f: дрожит земля"
+  growth: "{kind}&f: растёт гора"
+  rumble: "{kind}&f: извержение через {time}"
+  eruption: "{kind}&f: извержение, ещё {time}"
+  cooling: "{kind}&f: остывает, ещё {time}"
+  sinking: "{kind}&f: уходит под землю"
+  next: "&fСледующий через {time}"
+  waiting: "&fЖдёт игроков, нужно {count}"
+  none: "&fВулкан можно вызвать семенем"
+
+# Названия счётчиков.
+stats:
+  loot: "Собрано добычи"
+  hearts: "Сердец вулкана"
+  money: "Заработано"
+  volcanoes: "Вулканов с добычей"
+  wins: "Первых мест"
+  kills: "Убито игроков"
+
+shop:
+  source: "&eмагазин"
+  bought: "&aКуплено: {seed} &aза &e{price}"
+  price-line: "&7Цена: &e{price}"
+  no-money: "&cНе хватает: &e{missing}"
+  no-economy: "&cДеньги не подключены"
+  no-permission: "&cНет прав на покупку."
+  not-sold: "&cЭто семя не продаётся."
+  not-for-sale: "&7не продаётся"
+
+top:
+  line: "&e{place}. &f{player} &7- {stat}: &f{value}"
+  nobody: "&7Пока никого."
+
+editor:
+  added: "&aДобавлено в список &f{name}&a. Предмет остался у тебя."
+  removed: "&aСтрока удалена."
+  changed: "&eЭтот список только что изменил кто-то другой."
+  failed: "&cНе вышло: такого списка больше нет."
+  no-list: "&cНет списка или вулкана &f{id}"
+
+eco:
+  balance: "&7Баланс &f{player}&7: &e{balance}"
+  not-enough: "&cНе вышло. Баланс &f{player}&c: &e{balance}"
+  bad-sum: "&cНеверная сумма."
+  not-used: "&7Деньги плагина сейчас не главные: см. economy.provider в config.yml"
+
+export:
+  done: "&aГотово: &f{file}"
+  next-deluxemenus: "&7Скопируй файл в plugins/DeluxeMenus/gui_menus, впиши его в config.yml DeluxeMenus (gui_menus) и выполни &e/dm reload"
+  next-chestcommands: "&7Скопируй файл в plugins/ChestCommands/menu и выполни &e/chestcommands reload"
+  shop-off: "&eМагазин выключен (shop.enabled в config.yml), кнопки ничего не продадут."
+  no-papi: "&eБез PlaceholderAPI в этом меню не покажется, что сейчас с вулканом."
+  failed: "&cНе удалось записать, подробности в консоли."
+
+gui:
+  common:
+    back: {name: "&fНазад"}
+    next: {name: "&fДальше"}
+    previous: {name: "&fРаньше"}
+    me:
+      name: "&f{player}"
+      lore:
+        - "&7Баланс: &e{balance}"
+        - ""
+        - "&7Собрано добычи: &f{loot}"
+        - "&7Сердец вулкана: &f{hearts}"
+        - "&7Первых мест: &f{wins}"
+        - "&7Убито игроков: &f{kills}"
+  main:
+    title: "<gradient:#FF8A2B:#C2210F>&lВулкан</gradient>"
+    active:
+      leader: "&7Впереди: &f{name} &7({loot})"
+      go: "&aНажми, чтобы попасть к вулкану"
+      stay: "&7Перенестись сейчас нельзя"
+      name: "{kind}"
+      lore:
+        - "&7Сейчас: {phase}"
+        - "&7Осталось: &f{time}"
+        - "&7Место: &e{x} {y} {z}&7, {world}"
+        - "&7Игроков рядом: &f{players}"
+        - ""
+        - "&7Твоя добыча: &f{loot}"
+        - "{leader}"
+        - ""
+        - "{action}"
+    quiet:
+      name: "&eСейчас тихо"
+      lore:
+        - "{state}"
+        - ""
+        - "&7Когда вулкан проснётся, координаты"
+        - "&7напишут в чат и на полосе вверху."
+    catalog:
+      name: "<gradient:#FFB347:#E0301E>&lВулканы</gradient>"
+      lore:
+        - "&7Всего видов: &f{count}"
+        - "&7Какие бывают и что из них летит."
+        - ""
+        - "&aНажми, чтобы посмотреть"
+    shop:
+      name: "<gradient:#FFE259:#FF7A18>&lСемена</gradient>"
+      lore:
+        - "&7Посади семя и вызови вулкан сам."
+        - "&7Баланс: &e{balance}"
+        - ""
+        - "&aНажми, чтобы выбрать"
+    top:
+      name: "<gradient:#FFD65A:#FF9A2F>&lЛучшие</gradient>"
+      lore:
+        - "&7Собрано тобой: &f{loot}"
+        - "&7Сердец вулкана: &f{hearts}"
+        - ""
+        - "&aНажми, чтобы посмотреть"
+    rewards:
+      name: "<gradient:#9BFFB0:#2FBF71>&lТвои награды</gradient>"
+      lore:
+        - "&7Ждёт: &f{rewards}"
+        - "&7Сюда приходит всё,"
+        - "&7что не поместилось в инвентарь."
+        - ""
+        - "&aНажми, чтобы забрать"
+    loot:
+      name: "&eРедактор добычи"
+      lore:
+        - "&7Что вылетает из вулканов."
+        - "&7Видишь только ты и администраторы."
+  catalog:
+    title: "<gradient:#FFB347:#E0301E>&lВулканы</gradient>"
+    kind:
+      name: "{kind}"
+      lore:
+        - "{lore}"
+        - ""
+        - "&7Высота: &f{height}&7, ширина: &f{width}"
+        - "&7Залпов добычи: &f{waves}"
+        - "&7Семя: &e{price}"
+        - ""
+        - "&aНажми, чтобы увидеть добычу"
+  kind:
+    title: "{kind}"
+    from-loot: "&7Шанс у каждого куска добычи: &f{percent}%"
+    from-heart: "&6Из сердца вулкана: &f{percent}%"
+    amount: "&7Количество: &f{amount}"
+    rare: "&dРедкая добыча"
+    info:
+      name: "{kind}"
+      lore:
+        - "{lore}"
+        - ""
+        - "&7Высота: &f{height}&7, ширина: &f{width}"
+        - "&7Залпов добычи: &f{waves}"
+        - ""
+        - "&7Ниже всё, что может вылететь."
+        - "&7Сердце достаётся тому, кто"
+        - "&7заберёт его из кратера в конце."
+    money: {name: "&e{money}"}
+    special: {name: "&d{what}"}
+  shop:
+    title: "<gradient:#FFE259:#FF7A18>&lСемена вулканов</gradient>"
+    can-buy: "&aНажми, чтобы купить"
+    more: "&7ПКМ: что из него летит"
+    too-expensive: "&cНе хватает: &e{missing}"
+    random: {name: "&fСлучайный вулкан"}
+    any:
+      about: ["&7Какой вулкан вырастет, решит случай."]
+      name: "{seed}"
+      lore:
+        - "&7Какой вулкан вырастет,"
+        - "&7решит случай."
+        - ""
+        - "&7Цена: &e{price}"
+        - "{action}"
+    seed:
+      name: "{seed}"
+      lore:
+        - "{lore}"
+        - ""
+        - "&7Цена: &e{price}"
+        - "{action}"
+        - "{more}"
+    help:
+      name: "&eКак посадить"
+      lore:
+        - "&7Возьми семя в руку и нажми &fПКМ"
+        - "&7на открытом месте, подальше от построек."
+        - "&7Вулкан вырастет неподалёку."
+        - "&7Не нашлось места: семя останется у тебя."
+  top:
+    title: "&6&l{stat}"
+    player:
+      name: "&e{place}. &f{player}"
+      lore: ["&7{stat}: &f{value}"]
+    nobody:
+      name: "&7Пока никого"
+      lore: ["&7Стань первым у следующего вулкана."]
+    loot: {name: "&eСобрано добычи", lore: ["&7У тебя: &f{value}", "&7Твоё место: &f{place}"]}
+    hearts: {name: "&eСердца вулкана", lore: ["&7У тебя: &f{value}", "&7Твоё место: &f{place}"]}
+    wins: {name: "&eПервые места", lore: ["&7Больше всех добычи у вулкана.", "&7У тебя: &f{value}", "&7Твоё место: &f{place}"]}
+    kills: {name: "&eУбито игроков", lore: ["&7В зоне вулкана.", "&7У тебя: &f{value}", "&7Твоё место: &f{place}"]}
+    money: {name: "&eЗаработано", lore: ["&7У тебя: &f{value}", "&7Твоё место: &f{place}"]}
+  rewards:
+    title: "<gradient:#9BFFB0:#2FBF71>&lТвои награды</gradient>"
+    item:
+      lore:
+        - ""
+        - "&7Откуда: {source}"
+        - "&7Лежит здесь: &f{ago}"
+        - "&aНажми, чтобы забрать"
+    empty:
+      name: "&7Здесь пусто"
+      lore: ["&7Всё уже у тебя."]
+    all:
+      name: "&aЗабрать всё"
+      lore: ["&7Наград: &f{count}"]
+    money: {name: "&e{money}"}
+    special: {name: "&d{what}"}
+  export:
+    state: "&eВулкан"
+  # -------------------------------------------------------- редактор добычи
+  tables:
+    title: "&6&lСписки добычи"
+    heart: "&7(сердце)"
+    best: "&fпризы лучшим"
+    nobody: "&7никто"
+    table:
+      name: "&e{name}"
+      lore:
+        - "&7Имя в файлах: &f{id}"
+        - "&7Строк: &f{count}"
+        - "&7Кто берёт отсюда:"
+        - "&7- {users}"
+        - ""
+        - "&aНажми, чтобы изменить"
+    help:
+      name: "&eЧто это"
+      lore:
+        - "&7Каждый вулкан кидает добычу из своего списка."
+        - "&7Какой список у какого вулкана: volcanoes.yml,"
+        - "&7строки loot. Новый список: loot.yml."
+  table:
+    title: "&6&lДобыча: &r{name}"
+    help:
+      name: "&e{name}"
+      lore:
+        - "&7Строк: &f{count}"
+        - ""
+        - "&7Добавить предмет: нажми на него"
+        - "&7в &fсвоём инвентаре &7внизу. Сохранится"
+        - "&7всё: чары, имя, модель. Сам предмет"
+        - "&7останется у тебя."
+        - "&7Изменить строку: нажми на неё."
+    entry:
+      lore:
+        - ""
+        - "&7Вес &f{weight}&7, шанс &f{chance}%"
+        - "&7Выпадает в &f{percent}% &7случаев"
+        - "&aНажми, чтобы изменить"
+    money:
+      name: "&eДобавить деньги"
+      lore: ["&7Появится строка 100-300,", "&7сумму поменяешь в ней."]
+    inner:
+      name: "&eСписок: &f{name}"
+      lore: ["&7Предмет берётся из списка &f{id}"]
+    unknown:
+      name: "&cНет такого предмета"
+      lore: ["&7{item}", "&7Этот сервер его не знает."]
+  entry:
+    title: "&6&lСтрока: &r{name}"
+    is: "&aда"
+    is-not: "&7нет"
+    less: {name: "&c-{step}"}
+    more: {name: "&a+{step}"}
+    weight:
+      name: "&eВес: &f{value}"
+      lore: ["&7Чем больше вес, тем чаще", "&7выбирается эта строка. 0 = никогда."]
+    chance:
+      name: "&eШанс: &f{value}%"
+      lore: ["&7Когда строка выбрана, она выпадет", "&7с этим шансом. Обычно 100."]
+    min: {name: "&eНе меньше: &f{value}"}
+    max: {name: "&eНе больше: &f{value}"}
+    money-min: {name: "&eСумма от: &f{value}"}
+    money-max: {name: "&eСумма до: &f{value}"}
+    rare:
+      name: "&dРедкая добыча: {state}"
+      lore: ["&7Светится ярче, и все узнают,", "&7кто её поднял.", "", "&aНажми, чтобы переключить"]
+    remove:
+      name: "&cУдалить строку"
+      lore: ["&7Нажми с зажатым &fShift"]
+
+# ------------------------------------------------------------------ добыча, сердце, семена
+loot:
+  # Над добычей: {item} {amount} {seconds}
+  hot: "{item} &#FF9A3D{seconds} с"
+  ready: "{item} &fx{amount}"
+  ready-one: "{item}"
+  comma: "&7, "
+  # Над инвентарём.
+  still-hot: "{item} &#FF9A3Dостынет через {seconds} с"
+  got: "&a+{amount} &f{item}"
+  got-one: "&a+ &f{item}"
+  full: "&cИнвентарь полон"
+  money: "&eДеньги: {amount}"
+  surprise: "&dСюрприз"
+  # Откуда вещь, для меню наград.
+  source: "&7добыча вулкана"
+  rare: "&f{player} &7поймал из вулкана: {item}"
+
+heart:
+  appeared: "&6Сердце вулкана &7в кратере. &fВынеси его с горы &7за {seconds} с, и приз твой."
+  appeared-hold: "&6Сердце вулкана &7в кратере. &fПобудь рядом с ним&7, пока другие тебя не выбили."
+  hot: "&6Сердце вулкана &#FF9A3D{seconds} с"
+  ready: "&6Сердце вулкана &7вынеси с горы: &f{seconds} с"
+  hold: "&6Сердце вулкана &7стой рядом"
+  holding: "&6Держись ещё &f{seconds} с"
+  taken: "&f{player} &7схватил &6сердце вулкана&7! Останови его."
+  # Когда до конца 15 секунд: один раз в чат и отсчёт над инвентарём.
+  warning: "&cГора скоро уйдёт! &fВынеси сердце за {seconds} с&7, иначе оно пропадёт. Осталось блоков: &f{blocks}"
+  hurry: "&cВынеси сердце: &f{seconds} с&c, иначе пропадёт! &7Осталось блоков: {blocks}"
+  carrying: "&6Сердце у тебя! &7Неси его от горы, осталось блоков: &f{blocks}"
+  dropped: "&f{player} &7потерял &6сердце&7. Оно лежит на &e{x} {y} {z}"
+  too-heavy: "&cС сердцем так нельзя: только пешком."
+  won: "&f{player} &7забрал &6сердце вулкана&7: {prizes}"
+  won-nothing: "&f{player} &7забрал &6сердце вулкана&7."
+  lost: "&7Сердце вулкана остыло и никому не досталось."
+  source: "&6сердце вулкана"
+
+best:
+  won: "&e{place}. &f{player} &7собрал {loot} и получает: {prizes}"
+  source: "&eприз лучшему собирателю"
+
+danger:
+  # Что написать, если игрок погиб от вулкана. "" = обычное сообщение игры.
+  death-bomb: "&f{player} &7не увернулся от лавовой бомбы"
+  death-stream: "&f{player} &7попал под поток лавы"
+
+rewards:
+  nothing: "&7Наград пока нет. Поймай что-нибудь у вулкана."
+  stored: "&7Не всё поместилось. Ждёт тебя (&f{count}&7): &e/volcano rewards"
+  waiting: "&7Тебя ждут награды: &f{count}&7. Забрать: &e/volcano rewards"
+  full: "&cНе хватает места. Осталось наград: &f{count}"
+  special: "&dОсобая награда"
+  no-economy: "&cДеньги не выданы: нет валюты {currency}. Награда сохранена."
+
+seed:
+  name: "&#FFB347Семя: {kind}"
+  name-random: "&#FFB347Семя вулкана"
+  lore:
+    - "&7Нажми &fПКМ &7на открытом месте:"
+    - "&7неподалёку вырастет {kind}"
+  lore-random:
+    - "&7Нажми &fПКМ &7на открытом месте:"
+    - "&7неподалёку вырастет вулкан."
+    - "&7Какой именно, решит случай."
+  looking: "&7Семя ушло в землю, ищу место рядом..."
+  placed: "&aЕсть! {kind} &aвырастет на &e{x} {y} {z}"
+  back: "{reason} &7Семя вернулось к тебе."
+  busy: "&cСейчас уже есть вулкан. Дождись конца, семя осталось у тебя."
+  wait: "&7Твоё семя уже ищет место."
+  impossible: "&cЗдесь вулкан вырасти не может, семя осталось у тебя."
+  unknown: "&cТакого вулкана больше нет."
+  source: "&eсемя вулкана"
+
+# Команда /volcano item
+item-cmd:
+  saved: "&aСохранено. В loot.yml это &fsaved:{name}"
+  saved-into: "&aСохранено как &f{name} &aи добавлено в список &f{list}"
+  empty-hand: "&cВозьми предмет в руку."
+  no-list: "&cНет списка &f{list}&c. Есть: &f{lists}"
+  no-player: "&cИгрок &f{player} &cне в сети."
+  removed: "&aУдалено: &f{name}"
+  unknown: "&cНет предмета &f{name}&c. Список: &e/volcano item list"
+  none: "&7Сохранённых предметов нет. Возьми предмет и набери &e/volcano item save имя"
+  list: "&7Сохранено: &f{names}"
+  given: "&aВыдано: &f{player} &7{item} &fx{amount}"
+  source: "&7от администратора"
+
+# Названия предметов. Чего здесь нет, пишется по-английски: Iron ingot
+items:
+  IRON_INGOT: "Железный слиток"
+  GOLD_INGOT: "Золотой слиток"
+  GOLD_NUGGET: "Кусочек золота"
+  IRON_NUGGET: "Кусочек железа"
+  COPPER_INGOT: "Медный слиток"
+  COAL: "Уголь"
+  REDSTONE: "Редстоун"
+  LAPIS_LAZULI: "Лазурит"
+  OBSIDIAN: "Обсидиан"
+  CRYING_OBSIDIAN: "Плачущий обсидиан"
+  QUARTZ: "Кварц"
+  BLAZE_POWDER: "Огненный порошок"
+  BLAZE_ROD: "Огненный стержень"
+  MAGMA_CREAM: "Сгусток магмы"
+  MAGMA_BLOCK: "Блок магмы"
+  DIAMOND: "Алмаз"
+  DIAMOND_BLOCK: "Алмазный блок"
+  EMERALD: "Изумруд"
+  EMERALD_BLOCK: "Изумрудный блок"
+  IRON_BLOCK: "Железный блок"
+  GOLD_BLOCK: "Золотой блок"
+  GOLDEN_APPLE: "Золотое яблоко"
+  ENCHANTED_GOLDEN_APPLE: "Зачарованное золотое яблоко"
+  ENDER_PEARL: "Эндер-жемчуг"
+  EXPERIENCE_BOTTLE: "Пузырёк опыта"
+  GHAST_TEAR: "Слеза гаста"
+  NETHERITE_SCRAP: "Незеритовый лом"
+  NETHERITE_INGOT: "Незеритовый слиток"
+  NETHERITE_BLOCK: "Незеритовый блок"
+  ANCIENT_DEBRIS: "Древние обломки"
+  TOTEM_OF_UNDYING: "Тотем бессмертия"
+  BASALT: "Базальт"
+  POLISHED_BASALT: "Полированный базальт"
+  GILDED_BLACKSTONE: "Позолоченный чернит"
+  AMETHYST_SHARD: "Осколок аметиста"
+  CHORUS_FRUIT: "Плод хоруса"
+  NETHER_WART: "Адский нарост"
+  NETHER_STAR: "Звезда Нижнего мира"
+  GUNPOWDER: "Порох"
+  GLOWSTONE_DUST: "Светящаяся пыль"
+  BLUE_ICE: "Синий лёд"
+  PRISMARINE_CRYSTALS: "Кристаллы призмарина"
+  WITHER_SKELETON_SKULL: "Череп визер-скелета"
+  DIAMOND_SWORD: "Алмазный меч"
+  DIAMOND_PICKAXE: "Алмазная кирка"
+  DIAMOND_AXE: "Алмазный топор"
+  DIAMOND_HELMET: "Алмазный шлем"
+  DIAMOND_CHESTPLATE: "Алмазный нагрудник"
+  DIAMOND_LEGGINGS: "Алмазные поножи"
+  DIAMOND_BOOTS: "Алмазные ботинки"
+  NETHERITE_SWORD: "Незеритовый меч"
+  NETHERITE_PICKAXE: "Незеритовая кирка"
+  NETHERITE_AXE: "Незеритовый топор"
+  NETHERITE_HELMET: "Незеритовый шлем"
+  NETHERITE_CHESTPLATE: "Незеритовый нагрудник"
+  NETHERITE_LEGGINGS: "Незеритовые поножи"
+  NETHERITE_BOOTS: "Незеритовые ботинки"
+  ELYTRA: "Элитры"
+  SHULKER_BOX: "Шалкеровый ящик"
+  SHULKER_SHELL: "Панцирь шалкера"
+  ENCHANTED_BOOK: "Зачарованная книга"
+  BOOK: "Книга"
+  BOW: "Лук"
+  CROSSBOW: "Арбалет"
+  TRIDENT: "Трезубец"
+  SHIELD: "Щит"
+  ARROW: "Стрела"
+  SPAWNER: "Спаунер"
+  BEACON: "Маяк"
+  TNT: "ТНТ"
+  SLIME_BALL: "Сгусток слизи"
+  STRING: "Нить"
+  LEATHER: "Кожа"
+  BREAD: "Хлеб"
+  COOKED_BEEF: "Жареная говядина"
+  APPLE: "Яблоко"
+  STONE: "Камень"
+  COBBLESTONE: "Булыжник"
+  DIRT: "Земля"
+  SAND: "Песок"
+  STICK: "Палка"
+  PAPER: "Бумага"
+  SUNFLOWER: "Подсолнух"
+  CHEST: "Сундук"
+
+terrain:
+  protected: "&#FF6A2B▲ &7Здесь ничего нельзя ломать и строить, пока не ушёл вулкан."

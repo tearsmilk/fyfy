@@ -1,0 +1,17 @@
+holo:
+  frame: YELLOW_STAINED_GLASS_PANE
+  corner: ORANGE_STAINED_GLASS_PANE
+  one: NAME_TAG
+  create: EMERALD
+holo-edit:
+  frame: YELLOW_STAINED_GLASS_PANE
+  corner: ORANGE_STAINED_GLASS_PANE
+  line: PAPER
+  add: EMERALD
+  item: DIAMOND_SWORD
+  here: ENDER_PEARL
+  options: COMPARATOR
+  add-page: BOOK
+  next-page: ARROW
+  remove-page: SHEARS
+  delete: LAVA_BUCKET

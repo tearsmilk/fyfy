@@ -1,0 +1,18 @@
+# Меню домов, варпов и наборов. Как писать предметы: menus/core.yml
+homes:
+  frame: ORANGE_STAINED_GLASS_PANE
+  corner: BROWN_STAINED_GLASS_PANE
+  add: LIME_DYE
+  world-normal: GRASS_BLOCK
+  world-nether: NETHERRACK
+  world-the_end: END_STONE
+  world-home: BARRIER
+warps:
+  frame: LIGHT_BLUE_STAINED_GLASS_PANE
+  corner: BLUE_STAINED_GLASS_PANE
+kits:
+  frame: YELLOW_STAINED_GLASS_PANE
+  corner: ORANGE_STAINED_GLASS_PANE
+kit-inside:
+  frame: YELLOW_STAINED_GLASS_PANE
+  corner: ORANGE_STAINED_GLASS_PANE

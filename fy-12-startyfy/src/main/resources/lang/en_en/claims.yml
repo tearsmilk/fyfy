@@ -1,0 +1,126 @@
+# Texts of the claims
+claims:
+  denied: "&cThis is the claim &f{claim}&c, owner: &f{owner}"
+  denied-world: "&cYou cannot do that here in this world."
+  no-pvp: "&cNo fights here."
+  greeting: "&a{text}"
+  farewell: "&7{text}"
+  wand: "&aThe axe is yours. &7Left click a block &f- first corner&7, right click &f- second&7. Then: &f/rg claim name"
+  no-selection: "&cMark two corners first: &f/rg wand"
+  made: "&aClaim &f{claim} &ais ready: {width}x{height}x{length}. &7Add a friend: &f/rg add name"
+  removed: "&7Claim &f{claim} &7is gone."
+  resized: "&aClaim &f{claim} &ais now {width}x{height}x{length}."
+  renamed: "&aClaim &f{old} &ais now called &f{claim}&a."
+  bad-name: "&cA name: up to 32 letters, digits, - and _. &7Names of flags do not fit either."
+  name-taken: "&cThe name &f{claim} &cis taken."
+  too-many: "&cNo more claims, your limit is &f{limit}"
+  too-big: "&cToo many blocks: &f{count}&c. You may use up to &f{limit}&c."
+  too-small: "&cEvery side needs at least &f{side}&c."
+  overlaps: "&cThere is the claim &f{claim}&c already, owner: &f{owner}"
+  too-near: "&cToo close to the claim &f{claim}&c. Keep a distance of &f{gap}&c."
+  closed-world: "&cNo claims in this world."
+  other-world: "&cThis claim is in another world."
+  block-size: "&cThe size of this claim depends on its block."
+  block-owner: "&cThis block holds a claim. Only the owner may take it."
+  break-block: "&7To end the protection break the block of the claim: &f{x} {y} {z}"
+  nobody-here: "&7Nobody has claimed this place."
+  unknown: "&cNo claim &f{claim}&c."
+  not-yours: "&cThe claim &f{claim} &cis not yours."
+  console: "&cThe console can use: &frg info NAME &cand &frg give PLAYER BLOCK"
+  shown: "&7The border of &f{claim} &7is visible for 15 seconds."
+  list: "&7Claims with &f{player}&7: &f{names}"
+  home-set: "&aHome of &f{claim} &ais here. &7Come back: &f/rg home {claim}"
+  no-home: "&cThe claim &f{claim} &chas no home. &7Stand inside and type: &f/rg sethome"
+  priority: "&7Priority of &f{claim}&7: &f{value}"
+  bypass-on: "&eClaims of others do not stop you."
+  bypass-off: "&7Claims of others count for you too now."
+  no-player: "&cPlayer &f{player} &chas never been here."
+  member-added: "&a{player} &acan build in &f{claim} &anow."
+  member-removed: "&7{player} &7is no longer in the claim &f{claim}&7."
+  owner-added: "&a{player} &ais an owner of &f{claim} &atoo."
+  owner-removed: "&7{player} &7is no longer an owner of &f{claim}&7."
+  already: "&7{player} &7is there already."
+  not-in: "&7{player} &7is not in this claim."
+  last-owner: "&cYou are the last owner. &7Remove the claim: &f/rg remove"
+  no-flag: "&cNo flag &f{flag}&c. &7There are: &f{flags}"
+  flag-value: "&cA value is &fallow&c, &fdeny &cor &freset &c(as usual)"
+  flag-set: "&7{claim}: &f{flag} &7= {value}"
+  no-kind: "&cNo such claim block: &f{kind}"
+  given: "&aGiven to &f{player}&a: {kind} x{count}"
+  no-room: "&cYour inventory is full."
+  no-money: "&cNot enough money. It costs &f{price}&c."
+  bought: "&aThe claim block is yours. &7Place it in the middle of your land."
+  type-name: "&7The new name of the claim?"
+  type-player: "&7Whom to add? Type the name."
+  type-text: "&7Which text to show?"
+  whole-height: "full height"
+  free-land: "free land"
+  nobody: "none"
+  role: {none: "", owner: "owner", member: "member", stranger: "stranger"}
+  value: {allow: "&aallowed", deny: "&cforbidden", reset: "&7as usual", usual: " &7(as usual)"}
+  flag-hint:
+    locked: []
+    text: ["", "&eLeft click &7- write, &eright click &7- remove"]
+    switch: ["", "&eLeft click &7- change, &eright click &7- as usual"]
+  info-title: "&7Claim &f{claim}"
+  info:
+    - "&7Owner: &f{owners}"
+    - "&7Members: &f{members}"
+    - "&7Place: &f{world}&7, from &f{from} &7to &f{to}"
+    - "&7Size: &f{width}x{height}x{length}"
+    - "&7Changed rules: &f{flags}"
+help:
+  rg: "claims: menu, making, friends, rules"
+usage:
+  rg: "{label} [claim|info|list|show|add|kick|owner|flag|home|sethome|rename|resize|remove|blocks] ..."
+gui:
+  claims:
+    title: "My claims"
+    help: {name: "&aClaims: {count} of {limit}", lore: ["&7You are here: &f{claim}", "", "&71. &f/rg wand &7and mark two corners", "&72. &f/rg claim name"]}
+    own: {name: "&a{claim}", lore: ["&7Size: &f{width}x{height}x{length}", "&7Place: &f{world}&7, &f{from}", "&7Members: &f{members}", "", "&eClick &7- open"]}
+    guest: {name: "&b{claim}", lore: ["&7Owner: &f{owners}", "&7Place: &f{world}&7, &f{from}", "", "&eClick &7- open"]}
+    wand: {name: "&eAxe for corners", lore: ["&f/rg wand"]}
+    shop: {name: "&eClaim blocks", lore: ["&7Place one and the land is safe", "&f/rg blocks"]}
+    private-block: {name: "&aClaim block", lore: ["&7Protects &f{width}x{width}&7, height: &f{height}", "&7Place it in the middle of your land.", "&7Break it to end the protection."]}
+  claim:
+    title: "Claim {claim}"
+    info: {name: "&a{claim}", lore: ["&7Owner: &f{owners}", "&7Members: &f{members}", "&7Size: &f{width}x{height}x{length}", "&7From &f{from} &7to &f{to}"]}
+    people: {name: "&aPeople", lore: ["&7Who can build here"]}
+    flags: {name: "&eRules", lore: ["&7What strangers may do,", "&7explosions, fire, fights"]}
+    border: {name: "&bShow the border", lore: ["&7Only you will see it"]}
+    home: {name: "&aHome", lore: ["&7Set the place with", "&f/rg sethome"]}
+    rename: {name: "&eRename", lore: []}
+    remove: {name: "&cRemove the claim", lore: ["&7The buildings stay,", "&7the protection ends"]}
+  claim-remove:
+    title: "Remove {claim}?"
+    "yes": {name: "&aYes, remove &f{claim}", lore: ["&7The protection ends"]}
+    "no": {name: "&cNo, keep it", lore: []}
+  claim-people:
+    title: "People: {claim}"
+    owner: {name: "&6{player}", lore: ["&7Owner"]}
+    member: {name: "&a{player}", lore: ["&7Can build", "", "&eClick &7- remove"]}
+    member-view: {name: "&a{player}", lore: ["&7Can build"]}
+    add: {name: "&aAdd", lore: ["&7Type the name in the chat"]}
+  claim-flags:
+    title: "Rules: {claim}"
+    build: {name: "&fStrangers break and place", lore: ["{value}"]}
+    use: {name: "&fStrangers use doors and buttons", lore: ["{value}"]}
+    chests: {name: "&fStrangers open chests", lore: ["{value}"]}
+    animals: {name: "&fStrangers touch animals", lore: ["{value}"]}
+    vehicles: {name: "&fStrangers take boats and carts", lore: ["{value}"]}
+    entry: {name: "&fStrangers come in", lore: ["{value}"]}
+    pearls: {name: "&fStrangers throw pearls here", lore: ["{value}"]}
+    pickup: {name: "&fStrangers pick up items", lore: ["{value}"]}
+    pvp: {name: "&fFights", lore: ["{value}"]}
+    monsters: {name: "&fMonsters appear", lore: ["{value}"]}
+    explosions: {name: "&fExplosions break blocks", lore: ["{value}"]}
+    fire: {name: "&fFire spreads", lore: ["{value}"]}
+    mob-grief: {name: "&fMobs damage blocks", lore: ["{value}"]}
+    leaves: {name: "&fLeaves decay", lore: ["{value}"]}
+    hunger: {name: "&fHunger", lore: ["{value}"]}
+    greeting: {name: "&fGreeting", lore: ["&7{value}"]}
+    farewell: {name: "&fFarewell", lore: ["&7{value}"]}
+  claim-shop:
+    title: "Claim blocks"
+    sale: {name: "&aProtects {width}x{width}", lore: ["&7Height: &f{height}", "&7Price: &6{price}", "", "&eClick &7- buy"]}
+    view: {name: "&aProtects {width}x{width}", lore: ["&7Height: &f{height}", "&7Given by the admins"]}

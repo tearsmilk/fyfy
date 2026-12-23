@@ -1,0 +1,126 @@
+# Тексты приватов
+claims:
+  denied: "&cЭто приват &f{claim}&c, хозяин: &f{owner}"
+  denied-world: "&cВ этом мире здесь так нельзя."
+  no-pvp: "&cЗдесь драться нельзя."
+  greeting: "&a{text}"
+  farewell: "&7{text}"
+  wand: "&aТопорик у тебя. &7Левый щелчок по блоку &f- первый угол&7, правый &f- второй&7. Потом: &f/rg claim название"
+  no-selection: "&cСначала отметь два угла: &f/rg wand"
+  made: "&aПриват &f{claim} &aготов: {width}x{height}x{length}. &7Добавить друга: &f/rg add ник"
+  removed: "&7Привата &f{claim} &7больше нет."
+  resized: "&aПриват &f{claim} &aтеперь {width}x{height}x{length}."
+  renamed: "&aПриват &f{old} &aтеперь называется &f{claim}&a."
+  bad-name: "&cНазвание: до 32 букв, цифр, - и _. &7Названия флагов тоже не подходят."
+  name-taken: "&cНазвание &f{claim} &cуже занято."
+  too-many: "&cБольше приватов нельзя, твой предел: &f{limit}"
+  too-big: "&cСлишком много блоков: &f{count}&c. Можно до &f{limit}&c."
+  too-small: "&cКаждая сторона должна быть хотя бы &f{side}&c."
+  overlaps: "&cЗдесь уже есть приват &f{claim}&c, хозяин: &f{owner}"
+  too-near: "&cСлишком близко к привату &f{claim}&c. Нужно отступить на &f{gap}&c."
+  closed-world: "&cВ этом мире приватить нельзя."
+  other-world: "&cЭтот приват в другом мире."
+  block-size: "&cРазмер этого привата зависит от его блока."
+  block-owner: "&cЭтот блок держит приват. Снять его может только хозяин."
+  break-block: "&7Чтобы снять защиту, сломай блок привата: &f{x} {y} {z}"
+  nobody-here: "&7Здесь ничей приват."
+  unknown: "&cНет привата &f{claim}&c."
+  not-yours: "&cПриват &f{claim} &cне твой."
+  console: "&cИз консоли работают: &frg info НАЗВАНИЕ &cи &frg give ИГРОК БЛОК"
+  shown: "&7Границы &f{claim} &7видны 15 секунд."
+  list: "&7Приваты, где есть &f{player}&7: &f{names}"
+  home-set: "&aДом привата &f{claim} &aздесь. &7Вернуться: &f/rg home {claim}"
+  no-home: "&cУ привата &f{claim} &cнет дома. &7Встань внутри и напиши: &f/rg sethome"
+  priority: "&7Приоритет &f{claim}&7: &f{value}"
+  bypass-on: "&eЧужие приваты тебя не останавливают."
+  bypass-off: "&7Теперь чужие приваты действуют и на тебя."
+  no-player: "&cИгрок &f{player} &cни разу не заходил на сервер."
+  member-added: "&a{player} &aтеперь может строить в &f{claim}&a."
+  member-removed: "&7{player} &7больше не в привате &f{claim}&7."
+  owner-added: "&a{player} &aтеперь тоже хозяин &f{claim}&a."
+  owner-removed: "&7{player} &7больше не хозяин &f{claim}&7."
+  already: "&7{player} &7уже там."
+  not-in: "&7{player} &7и так не в этом привате."
+  last-owner: "&cТы последний хозяин. &7Убрать приват: &f/rg remove"
+  no-flag: "&cНет флага &f{flag}&c. &7Есть: &f{flags}"
+  flag-value: "&cЗначение: &fallow &c(можно), &fdeny &c(нельзя) или &freset &c(как обычно)"
+  flag-set: "&7{claim}: &f{flag} &7= {value}"
+  no-kind: "&cНет такого блока привата: &f{kind}"
+  given: "&aВыдано &f{player}&a: {kind} x{count}"
+  no-room: "&cВ инвентаре нет места."
+  no-money: "&cНе хватает денег. Нужно &f{price}&c."
+  bought: "&aБлок привата у тебя. &7Поставь его посередине своей земли."
+  type-name: "&7Новое название привата?"
+  type-player: "&7Кого добавить? Напиши ник."
+  type-text: "&7Какой текст показывать?"
+  whole-height: "на всю высоту"
+  free-land: "ничья земля"
+  nobody: "нет"
+  role: {none: "", owner: "хозяин", member: "свой", stranger: "чужой"}
+  value: {allow: "&aможно", deny: "&cнельзя", reset: "&7как обычно", usual: " &7(как обычно)"}
+  flag-hint:
+    locked: []
+    text: ["", "&eЛевый щелчок &7- написать, &eправый &7- убрать"]
+    switch: ["", "&eЛевый щелчок &7- поменять, &eправый &7- как обычно"]
+  info-title: "&7Приват &f{claim}"
+  info:
+    - "&7Хозяин: &f{owners}"
+    - "&7Свои: &f{members}"
+    - "&7Место: &f{world}&7, от &f{from} &7до &f{to}"
+    - "&7Размер: &f{width}x{height}x{length}"
+    - "&7Изменённые правила: &f{flags}"
+help:
+  rg: "приваты: меню, создание, друзья, правила"
+usage:
+  rg: "{label} [claim|info|list|show|add|kick|owner|flag|home|sethome|rename|resize|remove|blocks] ..."
+gui:
+  claims:
+    title: "Мои приваты"
+    help: {name: "&aПриваты: {count} из {limit}", lore: ["&7Ты сейчас здесь: &f{claim}", "", "&71. &f/rg wand &7и отметь два угла", "&72. &f/rg claim название"]}
+    own: {name: "&a{claim}", lore: ["&7Размер: &f{width}x{height}x{length}", "&7Место: &f{world}&7, &f{from}", "&7Свои: &f{members}", "", "&eЩелчок &7- открыть"]}
+    guest: {name: "&b{claim}", lore: ["&7Хозяин: &f{owners}", "&7Место: &f{world}&7, &f{from}", "", "&eЩелчок &7- открыть"]}
+    wand: {name: "&eТопорик для углов", lore: ["&f/rg wand"]}
+    shop: {name: "&eБлоки приватов", lore: ["&7Поставил - земля защищена", "&f/rg blocks"]}
+    private-block: {name: "&aБлок привата", lore: ["&7Защитит &f{width}x{width}&7, высота: &f{height}", "&7Поставь посередине своей земли.", "&7Сломаешь - защита снимется."]}
+  claim:
+    title: "Приват {claim}"
+    info: {name: "&a{claim}", lore: ["&7Хозяин: &f{owners}", "&7Свои: &f{members}", "&7Размер: &f{width}x{height}x{length}", "&7От &f{from} &7до &f{to}"]}
+    people: {name: "&aЛюди", lore: ["&7Кто может здесь строить"]}
+    flags: {name: "&eПравила", lore: ["&7Что можно чужим,", "&7взрывы, огонь, драки"]}
+    border: {name: "&bПоказать границы", lore: ["&7Их увидишь только ты"]}
+    home: {name: "&aДомой", lore: ["&7Место ставится командой", "&f/rg sethome"]}
+    rename: {name: "&eПереименовать", lore: []}
+    remove: {name: "&cУбрать приват", lore: ["&7Постройки останутся,", "&7но защиты не будет"]}
+  claim-remove:
+    title: "Убрать {claim}?"
+    "yes": {name: "&aДа, убрать &f{claim}", lore: ["&7Защиты больше не будет"]}
+    "no": {name: "&cНет, оставить", lore: []}
+  claim-people:
+    title: "Люди: {claim}"
+    owner: {name: "&6{player}", lore: ["&7Хозяин"]}
+    member: {name: "&a{player}", lore: ["&7Может строить", "", "&eЩелчок &7- убрать"]}
+    member-view: {name: "&a{player}", lore: ["&7Может строить"]}
+    add: {name: "&aДобавить", lore: ["&7Напишешь ник в чат"]}
+  claim-flags:
+    title: "Правила: {claim}"
+    build: {name: "&fЧужие ломают и ставят", lore: ["{value}"]}
+    use: {name: "&fЧужие открывают двери, жмут кнопки", lore: ["{value}"]}
+    chests: {name: "&fЧужие открывают сундуки", lore: ["{value}"]}
+    animals: {name: "&fЧужие трогают животных", lore: ["{value}"]}
+    vehicles: {name: "&fЧужие берут лодки и вагонетки", lore: ["{value}"]}
+    entry: {name: "&fЧужие входят", lore: ["{value}"]}
+    pearls: {name: "&fЧужие бросают сюда жемчуг", lore: ["{value}"]}
+    pickup: {name: "&fЧужие подбирают предметы", lore: ["{value}"]}
+    pvp: {name: "&fДраки", lore: ["{value}"]}
+    monsters: {name: "&fПоявление монстров", lore: ["{value}"]}
+    explosions: {name: "&fВзрывы ломают", lore: ["{value}"]}
+    fire: {name: "&fОгонь расходится", lore: ["{value}"]}
+    mob-grief: {name: "&fМобы портят блоки", lore: ["{value}"]}
+    leaves: {name: "&fЛиства опадает", lore: ["{value}"]}
+    hunger: {name: "&fГолод", lore: ["{value}"]}
+    greeting: {name: "&fПривет на входе", lore: ["&7{value}"]}
+    farewell: {name: "&fПока на выходе", lore: ["&7{value}"]}
+  claim-shop:
+    title: "Блоки приватов"
+    sale: {name: "&aЗащита {width}x{width}", lore: ["&7Высота: &f{height}", "&7Цена: &6{price}", "", "&eЩелчок &7- купить"]}
+    view: {name: "&aЗащита {width}x{width}", lore: ["&7Высота: &f{height}", "&7Выдаёт администрация"]}

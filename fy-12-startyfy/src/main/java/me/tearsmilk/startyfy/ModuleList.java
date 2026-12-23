@@ -1,0 +1,32 @@
+package me.tearsmilk.startyfy;
+
+import me.tearsmilk.startyfy.auth.AuthModule;
+import me.tearsmilk.startyfy.axe.AxeModule;
+import me.tearsmilk.startyfy.base.BaseModule;
+import me.tearsmilk.startyfy.chat.ChatModule;
+import me.tearsmilk.startyfy.claims.ClaimsModule;
+import me.tearsmilk.startyfy.holo.HoloModule;
+import me.tearsmilk.startyfy.module.Modules;
+import me.tearsmilk.startyfy.npc.NpcModule;
+import me.tearsmilk.startyfy.premium.PremiumModule;
+import me.tearsmilk.startyfy.skins.SkinsModule;
+import me.tearsmilk.startyfy.tab.TabModule;
+
+/** The order matters: a module may use the ones above it. */
+final class ModuleList {
+
+    private ModuleList() {}
+
+    static void fill(StartyFyPlugin plugin, Modules to) {
+        to.add(new AuthModule(plugin));
+        to.add(new PremiumModule(plugin));
+        to.add(new BaseModule(plugin));
+        to.add(new SkinsModule(plugin));
+        to.add(new ChatModule(plugin));
+        to.add(new ClaimsModule(plugin));
+        to.add(new AxeModule(plugin));
+        to.add(new HoloModule(plugin));
+        to.add(new NpcModule(plugin));
+        to.add(new TabModule(plugin));
+    }
+}

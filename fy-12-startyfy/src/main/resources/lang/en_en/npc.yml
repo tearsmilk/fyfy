@@ -1,0 +1,50 @@
+# Texts of the npcs
+npc:
+  created: "&aNpc &f{name} &ais ready. &7Edit: &f/npc edit {name}"
+  deleted: "&7Npc &f{name} &7is gone."
+  changed: "&aNpc &f{name} &ais changed."
+  list: "&7Npcs: &f{names}"
+  unknown: "&cNo npc &f{name}&c."
+  exists: "&cNpc &f{name} &cexists already."
+  bad-name: "&cA name: up to 32 letters, digits, - and _"
+  no-world: "&cThe world of this npc is not loaded."
+  no-type: "&cNo such kind: &f{type}"
+  looking: "&7Looking for the skin..."
+  no-skin: "&cNo skin &f{name}&c. &7It needs the name of a licensed account."
+  no-permission: "&cIt does not answer you: a permission is needed."
+  wait: "&cWait &f{time} &cmore."
+  no-money: "&cNot enough money. It costs &f{price}&c."
+  paid: "&7Paid: &f{price}"
+  type-name: "&7Name of the new npc?"
+  type-skin: "&7Whose skin (licensed name)? &fme &7- your own"
+  type-text: "&7What to write above the head? New line: &f|&7, remove: &fclear"
+  type-click: "&7What to do on a click? &fplayer: spawn&7, &fconsole: give {player} apple&7, &fsay: Hello"
+  type-cooldown: "&7How long to wait between clicks? For example: &f30s&7, &f1h&7, &f0"
+  type-price: "&7What does a click cost? &f0 &7- nothing"
+  "yes": "&ayes"
+  "no": "&cno"
+  slot: {hand: "Hand", off_hand: "Left hand", head: "Head", chest: "Chest", legs: "Legs", feet: "Feet"}
+help:
+  npc: "npcs: menu and editing"
+usage:
+  npc: "{label} [create|edit|type|skin|text|gear|click|look|cooldown|price|permission|here|tp|copy|delete|list] <name> ..."
+gui:
+  npc:
+    title: "Npcs"
+    one: {name: "&d{name}", lore: ["&7Kind: &f{type}", "&7World: &f{world}", "", "&eClick &7- edit"]}
+    create: {name: "&aNew npc", lore: ["&7It appears where you stand"]}
+  npc-edit:
+    title: "Npc {name}"
+    type: {name: "&eKind: &f{type}", lore: ["&eClick &7- choose another"]}
+    skin: {name: "&eSkin: &f{skin}", lore: ["&7By a licensed name"]}
+    text: {name: "&eText above the head", lore: ["{text}"]}
+    look: {name: "&eLooks at players", lore: ["{value}"]}
+    here: {name: "&bMove it here", lore: []}
+    click: {name: "&eOn a click", lore: ["&f{list}", "", "&eClick &7- add a command", "&eShift+right &7- remove all"]}
+    cooldown: {name: "&eTime between clicks", lore: ["&f{time}"]}
+    price: {name: "&ePrice of a click", lore: ["&f{price}"]}
+    gear: {name: "&f{slot}", lore: ["&eLeft &7- wear what is in your hand", "&eRight &7- take off"]}
+    delete: {name: "&cDelete", lore: ["&eShift+click"]}
+  npc-type:
+    title: "Kind: {name}"
+    one: {name: "&f{type}", lore: []}

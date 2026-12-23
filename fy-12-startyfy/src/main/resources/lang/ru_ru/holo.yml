@@ -1,0 +1,39 @@
+# Тексты голограмм
+holo:
+  first-line: "&eНовая голограмма &f{name}"
+  created: "&aГолограмма &f{name} &aготова. &7Править: &f/holo edit {name}"
+  deleted: "&7Голограммы &f{name} &7больше нет."
+  changed: "&aГолограмма &f{name} &aизменена."
+  list: "&7Голограммы: &f{names}"
+  unknown: "&cНет голограммы &f{name}&c."
+  exists: "&cГолограмма &f{name} &cуже есть."
+  bad-name: "&cИмя: до 32 букв, цифр, - и _"
+  no-line: "&cНет такой строки. &7Вторая строка: &f2&7, на третьей странице: &f3:2"
+  no-page: "&cТакой страницы нет или она последняя."
+  no-item: "&cНет такого предмета: &f{item}"
+  no-world: "&cМир этой голограммы не загружен."
+  full: "&cБольше не поместится: до 60 строк и 50 страниц."
+  options: "&7Сейчас: &f{list}"
+  bad-option: "&cНе подходит: &f{option} {value}"
+  type-name: "&7Имя новой голограммы?"
+  type-line: "&7Текст строки? Можно цвета и %placeholder%, предмет: &fitem: DIAMOND"
+help:
+  holo: "голограммы: меню и правка"
+usage:
+  holo: "{label} [create|edit|add|set|insert|remove|item|page|click|option|here|up|down|tp|copy|delete|list] <имя> ..."
+gui:
+  holo:
+    title: "Голограммы"
+    one: {name: "&e{name}", lore: ["&7{text}", "&7Мир: &f{world}&7, страниц: &f{pages}", "", "&eЩелчок &7- править"]}
+    create: {name: "&aНовая голограмма", lore: ["&7Появится перед тобой"]}
+  holo-edit:
+    title: "{name}: страница {page} из {pages}"
+    line: {name: "&fСтрока {number}", lore: ["{text}", "", "&eЛевый &7- изменить, &eправый &7- удалить", "&eShift+левый &7- выше, &eShift+правый &7- ниже"]}
+    add: {name: "&aДобавить строку", lore: ["&7Напишешь текст в чат"]}
+    item: {name: "&aДобавить предмет", lore: ["&7Тот, что у тебя в руке"]}
+    here: {name: "&bПеренести сюда", lore: []}
+    options: {name: "&eНастройки и команды", lore: ["&7По щелчку: &f{clicks}", "", "&f/holo option {name} scale 1.5", "&f/holo click {name} player: spawn", "&f/holo click {name} console: give {player} apple"]}
+    add-page: {name: "&aДобавить страницу", lore: ["&7Игроки листают щелчком"]}
+    next-page: {name: "&eДругая страница", lore: []}
+    remove-page: {name: "&cУдалить страницу", lore: []}
+    delete: {name: "&cУдалить голограмму", lore: ["&eShift+щелчок"]}

@@ -1,0 +1,952 @@
+# Перки. Каждый собирается из готовых эффектов, код не нужен. После правок: /skillsfy reload
+# Дерево рисуется само по requires, порядок перков как в файле.
+#
+#   skill         к какому навыку относится
+#   max-level     сколько уровней у перка
+#   level         какой уровень навыка нужен для первого уровня перка, level-step: сколько прибавляет каждый следующий
+#   cost          сколько очков стоит уровень
+#   requires      какие перки нужны раньше: {айди: уровень}
+#   permission    право, без которого перк не взять (можно не писать)
+#   active        включается жестом. Без этого раздела перк работает всегда
+#     gesture     sneak-use (присесть + правая кнопка), use (правая), sneak-attack (присесть + левая),
+#                 swap (клавиша F), sneak-swap (присесть + F), double-jump (второй прыжок в воздухе)
+#     tool        что должно быть в руке
+#     cooldown    отдых в секундах, energy: сколько тратит энергии, time: сколько секунд действует
+#   effects       эффекты, полный список с настройками: README.md
+#
+# Числа: 5 всегда одинаково, "5..25" ровно от первого уровня до последнего, "5+3" первый уровень и прибавка, [5, 9, 15] своё для каждого.
+# chance и percent в процентах, время в секундах, урон и здоровье в единицах (2 = одно сердце).
+# В описании {chance} подставит число первого эффекта, где оно есть, {2.chance} второго эффекта.
+# Названия и списки (#ores) те же, что в skills.yml.
+
+perks:
+
+  # ---------------------------------------------------------------- Рудокоп
+  second_glint:
+    skill: mining
+    name: "Второй отблеск"
+    description: ["Руда с шансом &f{chance}%", "даёт добычу ещё раз"]
+    icon: RAW_IRON|IRON_ORE
+    max-level: 5
+    level: 1
+    level-step: 8
+    cost: 1
+    effects:
+      - {type: extra-drop, chance: "4..20", when: {blocks: "#ores"}}
+  kind_handle:
+    skill: mining
+    name: "Добрая рукоять"
+    description: ["Кирка с шансом &f{chance}%", "не теряет прочность"]
+    icon: STICK
+    max-level: 5
+    level: 5
+    level-step: 7
+    cost: 1
+    requires: {second_glint: 1}
+    effects:
+      - {type: keep-tool, chance: "6..30", when: {tool: "#picks"}}
+  lamp_eyes:
+    skill: mining
+    name: "Глаза-лампады"
+    description: ["Под землёй в темноте", "видно как днём"]
+    icon: LANTERN
+    max-level: 1
+    level: 15
+    cost: 2
+    requires: {second_glint: 1}
+    effects:
+      - {type: potion, effect: NIGHT_VISION, when: {roof: true, light-below: 6}}
+  pocket_forge:
+    skill: mining
+    name: "Карманная горнушка"
+    description: ["Добытая руда с шансом &f{chance}%", "сразу становится слитком"]
+    icon: BLAST_FURNACE
+    max-level: 5
+    level: 25
+    level-step: 8
+    cost: "1+0.5"
+    requires: {kind_handle: 2}
+    effects:
+      - {type: smelt, chance: "20..100", when: {blocks: "#ores"}}
+  geode_luck:
+    skill: mining
+    name: "Жеода"
+    description: ["В простом камне с шансом &f{chance}%", "прячется самоцвет"]
+    icon: LAPIS_LAZULI
+    max-level: 5
+    level: 20
+    level-step: 10
+    cost: 1
+    requires: {second_glint: 3}
+    effects:
+      - {type: bonus-item, from: block, chance: "0.1..0.5", items: {LAPIS_LAZULI: 40, REDSTONE: 40, QUARTZ: 15, EMERALD: 4, DIAMOND: 1}, when: {blocks: "#rock", tool: "#picks"}}
+  stone_whisper:
+    skill: mining
+    name: "Шёпот камня"
+    description: ["Показывает руду вокруг", "на &f{radius}&7 блоков, &f{time}&7 сек."]
+    icon: ENDER_EYE
+    max-level: 3
+    level: 35
+    level-step: 15
+    cost: 2
+    requires: {lamp_eyes: 1}
+    active: {gesture: sneak-use, tool: "#picks", cooldown: "150..90", energy: 40}
+    effects:
+      - {type: sense, blocks: "#ores", radius: "5..9", time: 6}
+  whole_seam:
+    skill: mining
+    name: "Вся жила"
+    description: ["&f{time}&7 секунд жила ломается целиком,", "до &f{max}&7 блоков за раз"]
+    icon: DIAMOND_PICKAXE
+    max-level: 5
+    level: 40
+    level-step: 10
+    cost: "2+0.5"
+    requires: {geode_luck: 2, kind_handle: 3}
+    active: {gesture: swap, tool: "#picks", cooldown: "90..45", energy: 35, time: "6..12"}
+    effects:
+      - {type: chain, shape: vein, max: "6..30", when: {blocks: "#ores"}}
+
+  # ---------------------------------------------------------------- Лесовик
+  thick_rings:
+    skill: woodcutting
+    name: "Толстые кольца"
+    description: ["Бревно с шансом &f{chance}%", "даёт ещё одно"]
+    icon: OAK_LOG
+    max-level: 5
+    level: 1
+    level-step: 8
+    cost: 1
+    effects:
+      - {type: extra-drop, chance: "6..30", when: {blocks: "#logs"}}
+  leaf_gifts:
+    skill: woodcutting
+    name: "Дары листвы"
+    description: ["В листве с шансом &f{chance}%", "находится что-нибудь вкусное"]
+    icon: APPLE
+    max-level: 5
+    level: 5
+    level-step: 8
+    cost: 1
+    requires: {thick_rings: 1}
+    effects:
+      - {type: bonus-item, from: block, chance: "0.5..2.5", items: {APPLE: 60, STICK: 25, SWEET_BERRIES: 14, GOLDEN_APPLE: 1}, when: {blocks: "*_LEAVES"}}
+  sharp_edge:
+    skill: woodcutting
+    name: "Точёная кромка"
+    description: ["Топор с шансом &f{chance}%", "не тупится о дерево"]
+    icon: GRINDSTONE
+    max-level: 5
+    level: 8
+    level-step: 7
+    cost: 1
+    requires: {thick_rings: 1}
+    effects:
+      - {type: keep-tool, chance: "6..30", when: {tool: "#axes", blocks: "#logs"}}
+  young_sprout:
+    skill: woodcutting
+    name: "Молодая поросль"
+    description: ["Саженцы рядом растут быстрее,", "радиус &f{radius}"]
+    icon: OAK_SAPLING
+    max-level: 3
+    level: 20
+    level-step: 12
+    cost: 1
+    requires: {leaf_gifts: 2}
+    effects:
+      - {type: grow, blocks: "*_SAPLING", radius: "3..5", chance: "2..5", when: {sneak: true}}
+  sap_strength:
+    skill: woodcutting
+    name: "Древесный сок"
+    description: ["Срубил бревно - с шансом &f{chance}%", "вернулось &f{amount}&7 здоровья"]
+    icon: HONEY_BOTTLE
+    max-level: 5
+    level: 25
+    level-step: 8
+    cost: 1
+    requires: {sharp_edge: 2}
+    effects:
+      - {type: heal, after: block, chance: "5..15", amount: 1, when: {blocks: "#logs"}}
+  tall_timber:
+    skill: woodcutting
+    name: "Берегись!"
+    description: ["&f{time}&7 секунд дерево падает целиком,", "до &f{max}&7 брёвен"]
+    icon: DIAMOND_AXE
+    max-level: 5
+    level: 35
+    level-step: 10
+    cost: "2+0.5"
+    requires: {thick_rings: 3, sharp_edge: 2}
+    active: {gesture: sneak-use, tool: "#axes", cooldown: "80..40", energy: 35, time: "6..12"}
+    effects:
+      - {type: chain, shape: tree, max: "16..80", when: {blocks: "#logs"}}
+
+  # ---------------------------------------------------------------- Землекоп
+  loose_soil:
+    skill: digging
+    name: "Рыхлая земля"
+    description: ["С лопатой в руке", "спешка &f{level}"]
+    icon: DIRT
+    max-level: 2
+    level: 1
+    level-step: 30
+    cost: 2
+    effects:
+      - {type: potion, effect: HASTE, level: "1+1", when: {tool: "#spades"}}
+  lost_things:
+    skill: digging
+    name: "Чужие потеряшки"
+    description: ["В земле с шансом &f{chance}%", "лежит чья-то пропажа"]
+    icon: GOLD_NUGGET
+    max-level: 5
+    level: 5
+    level-step: 9
+    cost: 1
+    requires: {loose_soil: 1}
+    effects:
+      - {type: bonus-item, from: block, chance: "0.3..1.5", items: {IRON_NUGGET: 40, GOLD_NUGGET: 25, BONE: 15, CLAY_BALL: 10, STRING: 8, NAME_TAG: 1, SADDLE: 1}, when: {blocks: "#soil", tool: "#spades"}}
+  double_scoop:
+    skill: digging
+    name: "Полная лопата"
+    description: ["Глина, гравий и песок с шансом &f{chance}%", "дают вдвое больше"]
+    icon: CLAY_BALL
+    max-level: 5
+    level: 8
+    level-step: 8
+    cost: 1
+    requires: {loose_soil: 1}
+    effects:
+      - {type: extra-drop, chance: "5..25", when: {blocks: [CLAY, GRAVEL, SAND, RED_SAND, SOUL_SAND]}}
+  mole_step:
+    skill: digging
+    name: "Кротовий шаг"
+    description: ["Под землёй скорость", "выше на &f{amount}%"]
+    icon: RABBIT_HIDE
+    max-level: 3
+    level: 20
+    level-step: 12
+    cost: 1
+    requires: {lost_things: 2}
+    effects:
+      - {type: attribute, attribute: MOVEMENT_SPEED, amount: "4..12", percent: true, when: {roof: true}}
+  quiet_shovel:
+    skill: digging
+    name: "Крепкий черенок"
+    description: ["Лопата с шансом &f{chance}%", "не теряет прочность"]
+    icon: STONE_SHOVEL
+    max-level: 5
+    level: 18
+    level-step: 8
+    cost: 1
+    requires: {double_scoop: 2}
+    effects:
+      - {type: keep-tool, chance: "8..40", when: {tool: "#spades"}}
+  wide_pit:
+    skill: digging
+    name: "Широкий замах"
+    description: ["&f{time}&7 секунд копает", "сразу квадрат 3 на 3"]
+    icon: DIAMOND_SHOVEL
+    max-level: 5
+    level: 30
+    level-step: 10
+    cost: 2
+    requires: {double_scoop: 2, lost_things: 2}
+    active: {gesture: sneak-use, tool: "#spades", cooldown: "80..40", energy: 30, time: "5..13"}
+    effects:
+      - {type: chain, shape: square, radius: 1, max: 8, when: {blocks: "#soil"}}
+
+  # ---------------------------------------------------------------- Хлебороб
+  generous_field:
+    skill: farming
+    name: "Щедрое поле"
+    description: ["Созревшее с шансом &f{chance}%", "даёт урожай ещё раз"]
+    icon: BREAD
+    max-level: 5
+    level: 1
+    level-step: 8
+    cost: 1
+    effects:
+      - {type: extra-drop, chance: "8..40", when: {blocks: "#crops"}}
+  same_place:
+    skill: farming
+    name: "Семечко на место"
+    description: ["Урожай с шансом &f{chance}%", "сажается заново сам"]
+    icon: WHEAT_SEEDS
+    max-level: 5
+    level: 5
+    level-step: 7
+    cost: 1
+    requires: {generous_field: 1}
+    effects:
+      - {type: replant, chance: "20..100", when: {blocks: "#crops"}}
+  shepherd_word:
+    skill: farming
+    name: "Слово пастуха"
+    description: ["С шансом &f{chance}%", "рождается двойня"]
+    icon: LEAD
+    max-level: 5
+    level: 10
+    level-step: 8
+    cost: 1
+    requires: {generous_field: 1}
+    effects:
+      - {type: twins, chance: "5..25"}
+  warm_rain:
+    skill: farming
+    name: "Тёплый дождь"
+    description: ["Присядь среди грядок:", "растут быстрее, радиус &f{radius}"]
+    icon: BONE_MEAL
+    max-level: 5
+    level: 20
+    level-step: 8
+    cost: 1
+    requires: {same_place: 2}
+    effects:
+      - {type: grow, blocks: [WHEAT, CARROTS, POTATOES, BEETROOTS, NETHER_WART], radius: "2..5", chance: "2..6", when: {sneak: true}}
+  hearty_meal:
+    skill: farming
+    name: "Сытный стол"
+    description: ["Еда насыщает больше:", "&f+{food}&7 голода и &f+{saturation}&7 сытости"]
+    icon: COOKED_BEEF
+    max-level: 4
+    level: 18
+    level-step: 10
+    cost: 1
+    requires: {shepherd_word: 1}
+    effects:
+      - {type: food, food: "1..3", saturation: "1..4"}
+  wide_scythe:
+    skill: farming
+    name: "Широкая коса"
+    description: ["&f{time}&7 секунд собирает созревшее", "вокруг, до &f{max}&7 растений"]
+    icon: DIAMOND_HOE
+    max-level: 5
+    level: 30
+    level-step: 10
+    cost: 2
+    requires: {same_place: 3, generous_field: 3}
+    active: {gesture: sneak-use, tool: "#hoes", cooldown: "70..35", energy: 30, time: "6..14"}
+    effects:
+      - {type: chain, shape: vein, max: "8..40", reach: 4, when: {blocks: "#crops"}}
+
+  # ---------------------------------------------------------------- Рыбак
+  quick_float:
+    skill: fishing
+    name: "Чуткий поплавок"
+    description: ["Клюёт быстрее", "на &f{percent}%"]
+    icon: FISHING_ROD
+    max-level: 5
+    level: 1
+    level-step: 8
+    cost: 1
+    effects:
+      - {type: bite, percent: "6..30"}
+  two_on_hook:
+    skill: fishing
+    name: "Две на крючок"
+    description: ["С шансом &f{chance}%", "рыба приводит подругу"]
+    icon: SALMON
+    max-level: 5
+    level: 5
+    level-step: 8
+    cost: 1
+    requires: {quick_float: 1}
+    effects:
+      - {type: extra-drop, from: fish, chance: "8..40"}
+  silver_net:
+    skill: fishing
+    name: "Серебряная сеть"
+    description: ["За улов на &f{percent}%&7 больше", "обычного опыта"]
+    icon: EXPERIENCE_BOTTLE
+    max-level: 5
+    level: 8
+    level-step: 8
+    cost: 1
+    requires: {quick_float: 1}
+    effects:
+      - {type: exp, from: fish, percent: "20..100"}
+  drowned_chest:
+    skill: fishing
+    name: "Чужой сундучок"
+    description: ["С шансом &f{chance}%&7 вместе с рыбой", "всплывает находка"]
+    icon: CHEST
+    max-level: 5
+    level: 20
+    level-step: 9
+    cost: "1+0.5"
+    requires: {two_on_hook: 2}
+    effects:
+      - {type: bonus-item, from: fish, chance: "1..5", items: {PRISMARINE_SHARD: 30, PRISMARINE_CRYSTALS: 20, GOLD_INGOT: 25, NAUTILUS_SHELL: 12, EMERALD: 10, HEART_OF_THE_SEA: 1, EXPERIENCE_BOTTLE: 30}}
+  wet_boots:
+    skill: fishing
+    name: "Своя вода"
+    description: ["В воде дышится легко,", "а плывётся быстрее"]
+    icon: TURTLE_HELMET
+    max-level: 1
+    level: 30
+    cost: 3
+    requires: {silver_net: 2}
+    effects:
+      - {type: potion, effect: WATER_BREATHING, when: {water: true}}
+      - {type: potion, effect: DOLPHINS_GRACE, when: {water: true}}
+  strong_line:
+    skill: fishing
+    name: "Подсечка"
+    description: ["Притягивает всё, что лежит рядом,", "радиус &f{radius}"]
+    icon: TRIPWIRE_HOOK
+    max-level: 3
+    level: 40
+    level-step: 15
+    cost: 2
+    requires: {drowned_chest: 1, silver_net: 2}
+    active: {gesture: sneak-attack, tool: FISHING_ROD, cooldown: "40..20", energy: 20}
+    effects:
+      - {type: pull, radius: "6..12"}
+
+  # ---------------------------------------------------------------- Мечник
+  steady_hand:
+    skill: swords
+    name: "Твёрдая рука"
+    description: ["Урон мечом", "выше на &f{percent}%"]
+    icon: IRON_SWORD
+    max-level: 5
+    level: 1
+    level-step: 9
+    cost: 1
+    effects:
+      - {type: damage, percent: "3..15", when: {tool: "#swords"}}
+  thin_cut:
+    skill: swords
+    name: "Тонкий порез"
+    description: ["С шансом &f{chance}%&7 рана кровоточит:", "&f{damage}&7 урона каждую секунду, &f{time}&7 сек."]
+    icon: REDSTONE
+    max-level: 5
+    level: 8
+    level-step: 8
+    cost: 1
+    requires: {steady_hand: 1}
+    effects:
+      - {type: bleed, chance: "8..20", damage: "0.5..1.5", time: 4, when: {tool: "#swords"}}
+  light_step:
+    skill: swords
+    name: "Полшага в сторону"
+    description: ["С мечом в руке", "&f{chance}%&7 ударов мимо"]
+    icon: RABBIT_FOOT
+    max-level: 5
+    level: 10
+    level-step: 8
+    cost: 1
+    requires: {steady_hand: 1}
+    effects:
+      - {type: dodge, chance: "2..10", when: {tool: "#swords", cause: ENTITY_ATTACK}}
+  first_word:
+    skill: swords
+    name: "Первое слово"
+    description: ["По здоровому врагу", "урон выше на &f{percent}%"]
+    icon: GOLDEN_SWORD
+    max-level: 5
+    level: 20
+    level-step: 8
+    cost: 1
+    requires: {thin_cut: 2}
+    effects:
+      - {type: damage, percent: "8..30", when: {tool: "#swords", target-health-above: 95}}
+  red_thread:
+    skill: swords
+    name: "Красная нить"
+    description: ["Победа мечом возвращает", "&f{amount}&7 здоровья"]
+    icon: RED_DYE
+    max-level: 5
+    level: 22
+    level-step: 8
+    cost: 1
+    requires: {light_step: 2}
+    effects:
+      - {type: heal, after: kill, amount: "1..4", when: {tool: "#swords"}}
+  silver_circle:
+    skill: swords
+    name: "Серебряный круг"
+    description: ["&f{time}&7 секунд каждый удар задевает", "всех рядом на &f{percent}%&7 урона"]
+    icon: DIAMOND_SWORD
+    max-level: 5
+    level: 35
+    level-step: 10
+    cost: "2+0.5"
+    requires: {first_word: 1, red_thread: 1}
+    active: {gesture: sneak-use, tool: "#swords", cooldown: "75..45", energy: 40, time: "5..9"}
+    effects:
+      - {type: cleave, percent: "30..70", radius: 3, when: {tool: "#swords"}}
+      - {type: attribute, attribute: ATTACK_SPEED, amount: 20, percent: true}
+
+  # ---------------------------------------------------------------- Рубака
+  heavy_swing:
+    skill: axes
+    name: "Тяжёлый замах"
+    description: ["Урон топором", "выше на &f{percent}%"]
+    icon: IRON_AXE
+    max-level: 5
+    level: 1
+    level-step: 9
+    cost: 1
+    effects:
+      - {type: damage, percent: "3..15", when: {tool: "#axes"}}
+  ringing_ears:
+    skill: axes
+    name: "Звон в ушах"
+    description: ["С шансом &f{chance}%&7 враг", "оглушён на &f{time}&7 сек."]
+    icon: BELL
+    max-level: 5
+    level: 8
+    level-step: 8
+    cost: 1
+    requires: {heavy_swing: 1}
+    effects:
+      - {type: hit-effect, effect: SLOWNESS, level: 3, chance: "5..15", time: "1..2", when: {tool: "#axes"}}
+  far_throw:
+    skill: axes
+    name: "Лети подальше"
+    description: ["Удар с разбега", "отбрасывает врага"]
+    icon: PISTON
+    max-level: 3
+    level: 10
+    level-step: 10
+    cost: 1
+    requires: {heavy_swing: 1}
+    effects:
+      - {type: knock, strength: "0.4..1", when: {tool: "#axes", sprint: true}}
+  last_chop:
+    skill: axes
+    name: "Последний удар"
+    description: ["По раненому врагу", "урон выше на &f{percent}%"]
+    icon: NETHERITE_AXE
+    max-level: 5
+    level: 20
+    level-step: 8
+    cost: 1
+    requires: {ringing_ears: 2}
+    effects:
+      - {type: damage, percent: "10..35", when: {tool: "#axes", target-health-below: 30}}
+  trophy_eye:
+    skill: axes
+    name: "Глаз трофейщика"
+    description: ["Добыча с моба с шансом &f{chance}%", "выпадает ещё раз"]
+    icon: BONE
+    max-level: 5
+    level: 25
+    level-step: 8
+    cost: 1
+    requires: {far_throw: 1}
+    effects:
+      - {type: extra-drop, from: mob, chance: "4..20", when: {tool: "#axes"}}
+  ground_crack:
+    skill: axes
+    name: "Трещина"
+    description: ["Удар о землю: &f{damage}&7 урона", "всем в радиусе &f{radius}"]
+    icon: CRACKED_STONE_BRICKS
+    max-level: 5
+    level: 35
+    level-step: 10
+    cost: "2+0.5"
+    requires: {last_chop: 1, trophy_eye: 1}
+    active: {gesture: sneak-use, tool: "#axes", cooldown: "50..30", energy: 40}
+    effects:
+      - {type: shock, damage: "4..10", radius: "3..5", knock: 0.7}
+
+  # ---------------------------------------------------------------- Стрелок
+  tight_string:
+    skill: archery
+    name: "Тугая тетива"
+    description: ["Стрелы летят быстрее", "на &f{percent}%"]
+    icon: STRING
+    max-level: 5
+    level: 1
+    level-step: 9
+    cost: 1
+    effects:
+      - {type: arrow-speed, percent: "4..20"}
+  full_quiver:
+    skill: archery
+    name: "Полный колчан"
+    description: ["С шансом &f{chance}%", "стрела не тратится"]
+    icon: ARROW
+    max-level: 5
+    level: 5
+    level-step: 8
+    cost: 1
+    requires: {tight_string: 1}
+    effects:
+      - {type: arrow-save, chance: "8..40"}
+  far_eye:
+    skill: archery
+    name: "Дальний глаз"
+    description: ["По цели дальше &f20&7 блоков", "урон выше на &f{percent}%"]
+    icon: SPYGLASS|GLASS_PANE
+    max-level: 5
+    level: 10
+    level-step: 8
+    cost: 1
+    requires: {tight_string: 1}
+    effects:
+      - {type: damage, percent: "8..30", when: {shot: true, far: 20}}
+  sticky_tip:
+    skill: archery
+    name: "Липкий наконечник"
+    description: ["С шансом &f{chance}%&7 цель", "вязнет на &f{time}&7 сек."]
+    icon: SLIME_BALL
+    max-level: 5
+    level: 20
+    level-step: 8
+    cost: 1
+    requires: {full_quiver: 2}
+    effects:
+      - {type: hit-effect, effect: SLOWNESS, level: 2, chance: "8..25", time: "2..4", when: {shot: true}}
+  light_boots:
+    skill: archery
+    name: "Отскок"
+    description: ["Прыжок назад", "от того, кто подошёл близко"]
+    icon: LEATHER_BOOTS
+    max-level: 3
+    level: 25
+    level-step: 12
+    cost: 1
+    requires: {far_eye: 1}
+    active: {gesture: sneak-attack, tool: "#bows", cooldown: "20..10", energy: 20, time: 2}
+    effects:
+      - {type: launch, forward: "-0.9..-1.4", up: 0.45}
+      - {type: guard, percent: 100, when: {cause: FALL}}
+  star_rain:
+    skill: archery
+    name: "Три струны"
+    description: ["&f{time}&7 секунд вместе со стрелой", "летят ещё &f{arrows}"]
+    icon: SPECTRAL_ARROW
+    max-level: 3
+    level: 40
+    level-step: 15
+    cost: 3
+    requires: {sticky_tip: 1, far_eye: 2}
+    active: {gesture: swap, tool: "#bows", cooldown: "80..50", energy: 45, time: "5..9"}
+    effects:
+      - {type: volley, arrows: "2..4", spread: 6}
+  honest_arrow:
+    skill: archery
+    name: "Стрела помнит"
+    description: ["С шансом &f{chance}%&7 стрела", "сама доворачивает к цели"]
+    icon: COMPASS
+    max-level: 3
+    level: 30
+    level-step: 12
+    cost: 2
+    requires: {tight_string: 3}
+    effects:
+      - {type: seek, chance: "10..30", range: 10, strength: 0.25}
+
+  # ---------------------------------------------------------------- Стойкость
+  thick_skin:
+    skill: defence
+    name: "Толстая шкура"
+    description: ["Удары слабее", "на &f{percent}%"]
+    icon: LEATHER_CHESTPLATE
+    max-level: 5
+    level: 1
+    level-step: 9
+    cost: 1
+    effects:
+      - {type: guard, percent: "2..10", when: {cause: [ENTITY_ATTACK, ENTITY_SWEEP_ATTACK]}}
+  warm_heart:
+    skill: defence
+    name: "Большое сердце"
+    description: ["Здоровья больше", "на &f{amount}"]
+    icon: RED_DYE
+    max-level: 4
+    level: 10
+    level-step: 15
+    cost: 2
+    requires: {thick_skin: 1}
+    effects:
+      - {type: attribute, attribute: MAX_HEALTH, amount: "1+1"}
+  needle_coat:
+    skill: defence
+    name: "Колючий характер"
+    description: ["Врагу возвращается", "&f{percent}%&7 его удара"]
+    icon: CACTUS
+    max-level: 5
+    level: 8
+    level-step: 8
+    cost: 1
+    requires: {thick_skin: 1}
+    effects:
+      - {type: reflect, percent: "5..20", when: {cause: [ENTITY_ATTACK, ENTITY_SWEEP_ATTACK]}}
+  spark_proof:
+    skill: defence
+    name: "Не подпалить"
+    description: ["Огонь, лава и взрывы", "слабее на &f{percent}%"]
+    icon: MAGMA_CREAM
+    max-level: 5
+    level: 18
+    level-step: 8
+    cost: 1
+    requires: {warm_heart: 1}
+    effects:
+      - {type: guard, percent: "6..30", when: {cause: [FIRE, FIRE_TICK, LAVA, HOT_FLOOR, ENTITY_EXPLOSION, BLOCK_EXPLOSION]}}
+  stubborn_step:
+    skill: defence
+    name: "С места не сдвинуть"
+    description: ["Отбрасывание слабее", "на &f{amount}%"]
+    icon: ANVIL
+    max-level: 5
+    level: 20
+    level-step: 8
+    cost: 1
+    requires: {needle_coat: 1}
+    effects:
+      - {type: attribute, attribute: KNOCKBACK_RESISTANCE, amount: "10..40", hundredth: true}
+  not_today:
+    skill: defence
+    name: "Не сегодня"
+    description: ["Смертельный удар оставляет", "&f{health}&7 здоровья. Раз в &f{wait}&7 сек."]
+    icon: TOTEM_OF_UNDYING
+    max-level: 3
+    level: 50
+    level-step: 20
+    cost: 4
+    requires: {spark_proof: 2, stubborn_step: 2}
+    effects:
+      - {type: last-stand, health: "2..6", wait: "900..420"}
+  shield_wall:
+    skill: defence
+    name: "Каменная стойка"
+    description: ["&f{time}&7 секунд урон", "слабее на &f{percent}%"]
+    icon: SHIELD
+    max-level: 5
+    level: 30
+    level-step: 10
+    cost: "1+0.5"
+    requires: {thick_skin: 3}
+    active: {gesture: sneak-swap, cooldown: "90..60", energy: 45, time: "4..8"}
+    effects:
+      - {type: guard, percent: "20..45"}
+      - {type: potion, effect: SLOWNESS, level: 1}
+
+  # ---------------------------------------------------------------- Попрыгун
+  soft_landing:
+    skill: acrobatics
+    name: "Мягкие коленки"
+    description: ["Урон от падения", "меньше на &f{percent}%"]
+    icon: SLIME_BLOCK
+    max-level: 5
+    level: 1
+    level-step: 8
+    cost: 1
+    effects:
+      - {type: guard, percent: "10..40", when: {cause: FALL}}
+  forward_roll:
+    skill: acrobatics
+    name: "Кувырок"
+    description: ["Присядь перед землёй:", "падение слабее ещё на &f{percent}%"]
+    icon: HAY_BLOCK
+    max-level: 5
+    level: 5
+    level-step: 8
+    cost: 1
+    requires: {soft_landing: 1}
+    effects:
+      - {type: guard, percent: "15..50", when: {cause: FALL, sneak: true}}
+  wind_at_back:
+    skill: acrobatics
+    name: "Ветер в спину"
+    description: ["Скорость бега", "выше на &f{amount}%"]
+    icon: SUGAR
+    max-level: 5
+    level: 8
+    level-step: 9
+    cost: 1
+    requires: {soft_landing: 1}
+    effects:
+      - {type: attribute, attribute: MOVEMENT_SPEED, amount: "2..10", percent: true, when: {sprint: true}}
+  hard_to_hit:
+    skill: acrobatics
+    name: "Попробуй попади"
+    description: ["На бегу &f{chance}%&7 стрел", "пролетает мимо"]
+    icon: FEATHER
+    max-level: 5
+    level: 20
+    level-step: 8
+    cost: 1
+    requires: {forward_roll: 2}
+    effects:
+      - {type: dodge, chance: "5..25", when: {cause: PROJECTILE, sprint: true}}
+  long_breath:
+    skill: acrobatics
+    name: "Второе дыхание"
+    description: ["Энергии больше на &f{max}&7,", "копится быстрее на &f{regen}&7 в сек."]
+    icon: GLASS_BOTTLE
+    max-level: 5
+    level: 18
+    level-step: 8
+    cost: 1
+    requires: {wind_at_back: 2}
+    effects:
+      - {type: energy, max: "10..50", regen: "0.2..1"}
+  second_jump:
+    skill: acrobatics
+    name: "Прыжок от воздуха"
+    description: ["Нажми прыжок ещё раз,", "пока летишь"]
+    icon: RABBIT_FOOT
+    max-level: 3
+    level: 35
+    level-step: 15
+    cost: 3
+    requires: {forward_roll: 2, wind_at_back: 2}
+    active: {gesture: double-jump, cooldown: "12..6", energy: 20}
+    effects:
+      - {type: launch, forward: "0.5..0.8", up: "0.55..0.7"}
+
+  # ---------------------------------------------------------------- Зельевар
+  slow_sip:
+    skill: alchemy
+    name: "Долгий глоток"
+    description: ["Выпитые зелья действуют", "дольше на &f{percent}%"]
+    icon: POTION
+    max-level: 5
+    level: 1
+    level-step: 8
+    cost: 1
+    effects:
+      - {type: potion-time, percent: "10..50"}
+  thrifty_pinch:
+    skill: alchemy
+    name: "Щепотка в запасе"
+    description: ["Ингредиент с шансом &f{chance}%", "остаётся в стойке"]
+    icon: NETHER_WART
+    max-level: 5
+    level: 5
+    level-step: 8
+    cost: 1
+    requires: {slow_sip: 1}
+    effects:
+      - {type: brew-save, chance: "8..35"}
+  bitter_root:
+    skill: alchemy
+    name: "Горький корешок"
+    description: ["Яд, иссушение и магия", "слабее на &f{percent}%"]
+    icon: FERMENTED_SPIDER_EYE
+    max-level: 5
+    level: 8
+    level-step: 8
+    cost: 1
+    requires: {slow_sip: 1}
+    effects:
+      - {type: guard, percent: "10..50", when: {cause: [POISON, WITHER, MAGIC]}}
+  shared_cup:
+    skill: alchemy
+    name: "Общая чаша"
+    description: ["Выпил сам - друзья рядом", "получают &f{percent}%&7 времени"]
+    icon: CAULDRON
+    max-level: 5
+    level: 25
+    level-step: 8
+    cost: 1
+    requires: {thrifty_pinch: 2}
+    effects:
+      - {type: potion-share, percent: "20..60", radius: 6}
+  odd_harvest:
+    skill: alchemy
+    name: "Странный урожай"
+    description: ["С мобов с шансом &f{chance}%", "падает что-нибудь для зелий"]
+    icon: BLAZE_POWDER
+    max-level: 5
+    level: 20
+    level-step: 9
+    cost: 1
+    requires: {bitter_root: 1}
+    effects:
+      - {type: bonus-item, from: mob, chance: "1..5", items: {SPIDER_EYE: 30, SUGAR: 25, REDSTONE: 20, GLOWSTONE_DUST: 15, MAGMA_CREAM: 6, BLAZE_POWDER: 5, GHAST_TEAR: 1}}
+  clear_head:
+    skill: alchemy
+    name: "Трезвая голова"
+    description: ["Снимает всё дурное", "и лечит &f{amount}&7 здоровья"]
+    icon: MILK_BUCKET
+    max-level: 4
+    level: 40
+    level-step: 12
+    cost: 2
+    requires: {bitter_root: 2, shared_cup: 1}
+    active: {gesture: sneak-swap, tool: [POTION, GLASS_BOTTLE, SPLASH_POTION], cooldown: "120..60", energy: 50}
+    effects:
+      - {type: cleanse}
+      - {type: heal, after: use, amount: "3..9"}
+
+  # ---------------------------------------------------------------- Чароплёт
+  spare_letters:
+    skill: enchanting
+    name: "Лишние буквы"
+    description: ["С шансом &f{chance}%&7 стол", "возвращает потраченные уровни"]
+    icon: BOOK
+    max-level: 5
+    level: 1
+    level-step: 8
+    cost: 1
+    effects:
+      - {type: enchant-refund, chance: "8..40"}
+  bright_mind:
+    skill: enchanting
+    name: "Ясный ум"
+    description: ["С мобов обычного опыта", "больше на &f{percent}%"]
+    icon: EXPERIENCE_BOTTLE
+    max-level: 5
+    level: 5
+    level-step: 8
+    cost: 1
+    requires: {spare_letters: 1}
+    effects:
+      - {type: exp, from: mob, percent: "8..40"}
+  soft_hammer:
+    skill: enchanting
+    name: "Мягкий молот"
+    description: ["Наковальня берёт уровней", "меньше на &f{percent}%"]
+    icon: ANVIL
+    max-level: 5
+    level: 10
+    level-step: 8
+    cost: 1
+    requires: {spare_letters: 1}
+    effects:
+      - {type: anvil-cost, percent: "6..30"}
+  bold_stroke:
+    skill: enchanting
+    name: "Смелый росчерк"
+    description: ["С шансом &f{chance}%&7 одно из чар", "выходит на уровень сильнее"]
+    icon: ENCHANTED_BOOK
+    max-level: 5
+    level: 25
+    level-step: 9
+    cost: "1+0.5"
+    requires: {bright_mind: 2}
+    effects:
+      - {type: enchant-bonus, chance: "4..20"}
+  glass_memory:
+    skill: enchanting
+    name: "Прилежный ученик"
+    description: ["Опыт всех навыков", "выше на &f{percent}%"]
+    icon: LECTERN
+    max-level: 5
+    level: 20
+    level-step: 10
+    cost: 2
+    requires: {soft_hammer: 2}
+    effects:
+      - {type: skill-xp, skill: "*", percent: "2..10"}
+  pull_of_words:
+    skill: enchanting
+    name: "Слово-магнит"
+    description: ["&f{time}&7 секунд добытое", "само ложится в инвентарь"]
+    icon: LODESTONE
+    max-level: 3
+    level: 35
+    level-step: 15
+    cost: 2
+    requires: {bold_stroke: 1, soft_hammer: 2}
+    active: {gesture: sneak-swap, tool: ["#picks", "#axes", "#spades", "#hoes", "#swords"], cooldown: "120..80", energy: 30, time: "20..40"}
+    effects:
+      - {type: magnet}
+      - {type: hurry, seconds: 1, after: kill}

@@ -1,0 +1,69 @@
+# Предметы-кнопки меню. Одна строка: МАТЕРИАЛ, nexo:id, oraxen:id или itemsadder:пространство:id.
+# После материала можно дописать: glow (блеск), cmd=1001 (custom-model-data), model=пространство:id (1.21.4+).
+# Несколько вариантов для разных версий сервера: SPYGLASS|COMPASS (берётся первый известный).
+# Тексты и заголовки лежат в messages_<язык>.yml, раздел gui. Туда же вставляются глифы: {glyph:имя}.
+# Значки навыков и перков задаются в skills.yml и perks.yml.
+common:
+  frame: LIGHT_BLUE_STAINED_GLASS_PANE
+  corner: BLUE_STAINED_GLASS_PANE
+  previous: ARROW
+  next: ARROW
+  back: ARROW
+# Профиль. Голова игрока и навыки рисуются сами.
+profile:
+  shop: EMERALD
+  tops: GOLDEN_HELMET
+  claims: CHEST
+  settings: COMPARATOR
+  no-skills: BARRIER
+# Дерево перков одного навыка.
+tree:
+  # Линии между перками: от взятого, к доступному, к закрытому.
+  line-taken: LIME_STAINED_GLASS_PANE
+  line-open: YELLOW_STAINED_GLASS_PANE
+  line-locked: GRAY_STAINED_GLASS_PANE
+  # Чем показан закрытый перк. Пусто = его собственный значок.
+  locked: GRAY_DYE
+  bottom: BLACK_STAINED_GLASS_PANE
+  points: NETHER_STAR
+  reset: TNT
+  top: GOLDEN_HELMET
+  no-perks: BARRIER
+confirm:
+  frame: RED_STAINED_GLASS_PANE
+  corner: BLACK_STAINED_GLASS_PANE
+  accept: LIME_DYE
+  deny: ARROW
+shop:
+  frame: LIME_STAINED_GLASS_PANE
+  corner: GREEN_STAINED_GLASS_PANE
+  balance: PLAYER_HEAD
+  active: CLOCK
+  empty: BARRIER
+tops:
+  frame: YELLOW_STAINED_GLASS_PANE
+  corner: ORANGE_STAINED_GLASS_PANE
+  all: NETHER_STAR
+  me: PLAYER_HEAD
+  nobody: PAPER
+claims:
+  frame: ORANGE_STAINED_GLASS_PANE
+  corner: BROWN_STAINED_GLASS_PANE
+  all: HOPPER
+  nothing: BARRIER
+  unreadable: BARRIER
+settings:
+  bar: EXPERIENCE_BOTTLE
+  level: FIREWORK_ROCKET
+  sound: NOTE_BLOCK
+  gestures: BLAZE_ROD
+# Редактор игрока для администратора.
+editor:
+  frame: RED_STAINED_GLASS_PANE
+  corner: BLACK_STAINED_GLASS_PANE
+  points: NETHER_STAR
+  points-info: NETHER_STAR
+  tree: BOOKSHELF
+  xp: EXPERIENCE_BOTTLE
+  level: ANVIL
+  reset: TNT

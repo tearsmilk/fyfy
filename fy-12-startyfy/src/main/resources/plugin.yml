@@ -1,0 +1,20 @@
+name: StartyFy
+version: '${project.version}'
+main: me.tearsmilk.startyfy.StartyFyPlugin
+api-version: '1.16'
+folia-supported: true
+author: tearsmilk
+description: Everything a fresh server needs - login, licence link, spawn, homes, warps, chat, tab, holograms, NPCs, claims, world editing, skins.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, LuckPerms, WorldEdit, FastAsyncWorldEdit, WorldGuard, AuthMe, SkinsRestorer, TAB, Citizens, Essentials, EssentialsChat, EssentialsSpawn, DecentHolograms, HolographicDisplays, FancyHolograms, FancyNpcs, ViaVersion, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, Multiverse-Core]
+
+commands:
+  starty:
+    description: StartyFy - modules, help, reload.
+    aliases: [startyfy]
+    usage: /starty help
+
+permissions:
+  startyfy.admin:
+    description: /starty menu, status, on, off, reload.
+    default: op

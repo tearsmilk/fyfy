@@ -1,0 +1,79 @@
+# Общие тексты. Цвета: &a, &#RRGGBB, <#RRGGBB>, <gradient:#FF0000:#00FF00>текст</gradient>. Пустая строка выключает сообщение.
+prefix: "<gradient:#38BDF8:#818CF8><bold>StartyFy</bold></gradient> &7» "
+command:
+  usage: "&7Напиши так: &f{usage}"
+  no-permission: "&cУ тебя нет права на это. &7Право: &f{permission}"
+  players-only: "&cЭта команда только для игроков."
+  module-off: "&cЭта часть плагина выключена. &7Включить: &f/starty on {module}"
+  error: "&cЧто-то сломалось. Подробности в консоли сервера."
+  no-player: "&cИгрока &f{player} &cнет на сервере."
+  number: "&cНужно число, а не &f{text}&c."
+prompt:
+  hint: "&7Напиши ответ в чат. Другие его не увидят. Передумал: &fотмена"
+time:
+  day: " д"
+  hour: " ч"
+  minute: " мин"
+  second: " с"
+usage:
+  starty: "{label} <menu|help|status|on|off|reload|export> [часть]"
+starty:
+  reloaded: "&aНастройки прочитаны заново."
+  reloaded-problems: "&eНастройки прочитаны, но есть ошибки: &f{count}"
+  console-only: "&cВход выключается только из консоли сервера: &f/starty off {module}"
+  exported: "&aМеню записано: &f{file}&a. &7Скопируй файл в папку того плагина."
+  status: "&7Версия &f{version}&7. Части плагина:"
+  module-line: "&7- &f{name} &7({module}): {state}"
+  left: "&7Заняты другими плагинами: &f{list}&7. Забрать себе: файл commands.yml"
+  help: "&7Команды по частям плагина:"
+  help-module: "&f/starty help {module} &7- {about}"
+  help-line: "&f/{usage} &7- {about}"
+  state:
+    "on": "&aработает"
+    "off": "&cвыключено"
+    aside: "&eуступает плагину &f{why}"
+    unable: "&eне может работать: &f{why}"
+    failed: "&cошибка, смотри консоль"
+module:
+  auth: {name: "Вход по паролю", about: "регистрация и вход"}
+  premium: {name: "Вход по лицензии", about: "привязка ника к лицензии"}
+  base: {name: "Основа", about: "спавн, варпы, дома, телепорты, режимы игры"}
+  skins: {name: "Скины", about: "скины по нику лицензии"}
+  chat: {name: "Чат", about: "формат чата, мут, сообщения входа"}
+  claims: {name: "Приваты", about: "защита построек"}
+  axe: {name: "Топорик", about: "правка мира большими кусками"}
+  holo: {name: "Голограммы", about: "висящий в воздухе текст"}
+  npc: {name: "Персонажи", about: "НПС с командами"}
+  tab: {name: "Таб", about: "список игроков и ники над головой"}
+log:
+  aside: "Часть {module} не включена: её работу делает {plugin}. Включить всё равно: force: true в modules/{module}.yml"
+  unable: "Часть {module} не включена: {why}"
+  left: "Эти команды есть у других плагинов, StartyFy их не занял: {list} (забрать: commands.yml)"
+select: # общие для топорика и приватов
+  one: "&aПервый угол: &f{x} {y} {z}{size}"
+  two: "&bВторой угол: &f{x} {y} {z}{size}"
+  size: " &7({width}x{height}x{length}, блоков: {count})"
+gui:
+  select:
+    wand: {name: "&bТопорик для углов", lore: ["&7Левый щелчок по блоку: первый угол", "&7Правый щелчок: второй угол"]}
+  common:
+    previous: {name: "&eНазад по списку", lore: []}
+    next: {name: "&eДальше", lore: []}
+    back: {name: "&eНазад", lore: []}
+  starty:
+    title: "StartyFy: части плагина"
+    module:
+      name: "<#38BDF8>{name}"
+      lore: ["&7{about}", "", "&7Сейчас: {state}", "", "&eЛевый щелчок &7- включить или выключить", "&eПравый щелчок &7- команды"]
+    reload: {name: "&aПрочитать настройки заново", lore: ["&7То же самое, что &f/starty reload"]}
+gate:
+  closed: "&cСервер пока закрыт.\n&7Проверка входа не запустилась, админ уже видит ошибку в консоли."
+export: # главное меню для DeluxeMenus и ChestCommands
+  title: "&#0369A1Меню сервера"
+  spawn: {name: "&aСпавн", lore: ["&7Вернуться на спавн"]}
+  warps: {name: "&bВарпы", lore: ["&7Интересные места"]}
+  homes: {name: "&6Дома", lore: ["&7Твои точки возврата"]}
+  kits: {name: "&eНаборы", lore: ["&7Вещи раз в какое-то время"]}
+  skins: {name: "&dСкин", lore: ["&7Сменить внешность"]}
+  claims: {name: "&2Приват", lore: ["&7Защитить постройку"]}
+  premium: {name: "&6Вход по лицензии", lore: ["&7Закрепить ник за собой навсегда"]}

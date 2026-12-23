@@ -1,0 +1,45 @@
+# Награды за уровни. После правок: /skillsfy reload
+# Каждый уровень каждого навыка награждается один раз навсегда, сброс и правки администратора его не повторят.
+#
+#   skill      навык, список навыков или "*" для всех
+#   every      каждый такой уровень, from: начиная с какого. Или levels: [10, 25, 50]
+#   money      деньги: 500, "500 playerpoints", "100+20" (100 на первом уровне и ещё 20 за каждый следующий)
+#   points     очки перков сверх обычных
+#   items      предметы: "DIAMOND 3", "nexo:ruby", "saved:имя" (сохранить предмет из руки: /skillsfy item save имя),
+#              "scroll:mining:500" (свиток опыта), "booster:mining:2:1h", "global-booster:*:1.5:30m", "points:1"
+#              Что не поместилось в инвентарь, ждёт игрока в /skills claim
+#   commands   команды консоли. Подставляется {player} {uuid} {skill} {skill_name} {level}
+#   message    строка игроку, она же видна в меню
+
+rewards:
+  pocket-money:
+    skill: "*"
+    every: 5
+    money: "50+10"
+  tenth:
+    skill: "*"
+    every: 10
+    items: ["EXPERIENCE_BOTTLE 8"]
+  miner-start:
+    skill: mining
+    levels: [15]
+    items: ["IRON_PICKAXE", "TORCH 64"]
+    message: "&7Кирка и факелы в подарок: дальше глубже."
+  booster-25:
+    skill: "*"
+    levels: [25]
+    items: ["booster:*:1.5:30m"]
+    message: "&7Ускоритель опыта x1.5 на полчаса"
+  half-way:
+    skill: "*"
+    levels: [50]
+    points: 1
+    items: ["DIAMOND 5"]
+    message: "&7Половина пути пройдена"
+  master:
+    skill: "*"
+    levels: [100]
+    points: 3
+    items: ["NETHERITE_INGOT", "global-booster:*:1.5:30m"]
+    commands: ["say {player}: {skill_name}, уровень {level}!"]
+    message: "&eНавык освоен полностью"

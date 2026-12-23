@@ -1,0 +1,71 @@
+# Чат: вид строк, рядом или на весь сервер, фильтр, мут, сообщения входа и смерти.
+# Строки приходят от сервера, поэтому за чужой чат игроков не выкидывает и красных меток нет.
+config-version: 1
+enabled: true
+force: false
+
+local:
+  # true = обычный текст слышно рядом, а всем пишут с "!" в начале. false = всегда всем.
+  enabled: true
+  blocks: 100
+  shout: "!"
+
+# Вид по группам LuckPerms или Vault, сверху вниз первая подходящая. Без групп: право startyfy.chat.format.<имя>
+# {prefix} {suffix} из LuckPerms/Vault, {name}, {text}, {group}, {world}, любые %плейсхолдеры%.
+formats:
+  admin:
+    local: "&a[рядом] {prefix}&c{name}{suffix}&7: &f{text}"
+    global: "&6[всем] {prefix}&c{name}{suffix}&7: &f{text}"
+  default:
+    local: "&a[рядом] &7{prefix}&f{name}{suffix}&7: &f{text}"
+    global: "&6[всем] &7{prefix}&f{name}{suffix}&7: &f{text}"
+
+name:
+  # Что видно, если навести мышь на ник.
+  hover:
+    - "&f{name}"
+    - "&7Щелчок: написать лично"
+  # "?" = только вписать в строку чата, без него команда выполнится. "" = ничего.
+  click: "?/msg {name} "
+
+mentions:
+  # Ник игрока в тексте подсвечивается, а сам игрок слышит звук.
+  enabled: true
+  sound: "block.note_block.pling"
+
+# Обойти фильтр можно с правом startyfy.chat.bypass
+filter:
+  pause-seconds: 1
+  # Не повторять ту же строку столько секунд.
+  repeat-seconds: 30
+  lines-per-30-seconds: 12
+  # Больше стольких процентов больших букв: строка станет маленькими. 100 = не трогать.
+  caps-percent: 60
+  caps-from-letters: 8
+  # "приветтттттт" станет "приветтт"
+  shorten-stretched: true
+  # Не пропускать адреса сайтов и серверов. Можно всем: список ниже, или право startyfy.chat.links
+  block-addresses: true
+  allowed-addresses: [youtube.com, youtu.be]
+  # Слова, которые станут звёздочками. *слово* = и внутри других слов.
+  words: []
+
+# Эти команды тоже разговор: мут и фильтр действуют и на них.
+commands-for-talking: [me, say, teammsg, tm]
+
+join:
+  # Свои строки входа и выхода (тексты в lang, chat.join). После входа по паролю, а не до.
+  enabled: true
+
+# Свои строки о смерти (тексты в lang, chat.death).
+deaths: true
+
+# Подсказки по времени. Строка: текст || /команда || что видно при наведении. Несколько строк: список в списке.
+notes:
+  enabled: true
+  every-seconds: 600
+  least-players: 1
+  random: false
+  list:
+    - "&7Точка возврата: поставь дом командой &f/sethome || ?/sethome || &7Нажми, чтобы вписать команду"
+    - ["&7Хочешь другой скин?", "&f/skin ник || ?/skin || &7Нажми, чтобы вписать команду"]

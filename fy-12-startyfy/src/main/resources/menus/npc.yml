@@ -1,0 +1,19 @@
+npc:
+  frame: PINK_STAINED_GLASS_PANE
+  corner: MAGENTA_STAINED_GLASS_PANE
+  create: EMERALD
+npc-edit:
+  frame: PINK_STAINED_GLASS_PANE
+  corner: MAGENTA_STAINED_GLASS_PANE
+  skin: "LEATHER_CHESTPLATE #55AAFF"
+  text: NAME_TAG
+  look: ENDER_EYE
+  here: ENDER_PEARL
+  click: COMMAND_BLOCK
+  cooldown: CLOCK
+  price: GOLD_INGOT
+  gear: LIGHT_GRAY_STAINED_GLASS_PANE
+  delete: LAVA_BUCKET
+npc-type:
+  frame: PINK_STAINED_GLASS_PANE
+  corner: MAGENTA_STAINED_GLASS_PANE

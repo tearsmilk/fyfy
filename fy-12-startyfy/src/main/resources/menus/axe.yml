@@ -1,0 +1,33 @@
+axe:
+  frame: LIGHT_BLUE_STAINED_GLASS_PANE
+  corner: BLUE_STAINED_GLASS_PANE
+  selection: STRUCTURE_VOID
+  wand: WOODEN_AXE glow
+  pos1: LIME_DYE
+  pos2: RED_DYE
+  vert: LADDER
+  size: PAPER
+  undo: ARROW
+  redo: SPECTRAL_ARROW
+  set: BRICKS
+  clear: BARRIER
+  walls: STONE_BRICK_WALL
+  hollow: GLASS
+  smooth: SNOWBALL
+  naturalize: GRASS_BLOCK
+  drain: BUCKET
+  copy: SHEARS
+  cut: IRON_SWORD
+  paste: SLIME_BALL
+  rotate: COMPASS
+  flip: ITEM_FRAME
+  stack: PISTON
+  cancel: REDSTONE_BLOCK
+  brush: BLAZE_ROD
+  brush-smooth: STICK
+  schem: CHEST
+  help: BOOK
+axe-schem:
+  frame: LIGHT_BLUE_STAINED_GLASS_PANE
+  corner: BLUE_STAINED_GLASS_PANE
+  file: FILLED_MAP

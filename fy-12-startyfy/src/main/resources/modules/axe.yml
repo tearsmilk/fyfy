@@ -1,0 +1,32 @@
+# Топорик: правка мира большими кусками. Меню: /axe, список команд: /starty help axe
+config-version: 1
+enabled: true
+# Если стоит WorldEdit, топорик не включается. true = включить всё равно.
+force: false
+
+# Чем отмечать углы. Обычные топоры остаются обычными: работает только предмет из //wand
+wand: WOODEN_AXE glow
+
+# Сколько блоков за одно действие можно без прав startyfy.axe.limit.ЧИСЛО
+# (например startyfy.axe.limit.500000) и startyfy.axe.limit.unlimited (есть у опов).
+limit: 50000
+# Больше этого нельзя никому: копия хранится в памяти сервера.
+most: 10000000
+
+# Сколько миллисекунд от каждого тика (их 50) топорик может забрать себе.
+# Больше = быстрее правки, но заметнее для игроков.
+ms-per-tick: 12
+
+undo:
+  # Сколько последних действий каждого игрока можно отменить, даже после перезапуска.
+  keep: 30
+  # Сколько дней хранить.
+  days: 7
+
+brush:
+  max-size: 12
+  # С какого расстояния кисть достаёт, в блоках.
+  range: 120
+
+# Эти блоки ставить и убирать можно только с правом startyfy.axe.admin-blocks (есть у опов).
+admin-blocks: [command_block, chain_command_block, repeating_command_block, structure_block, jigsaw, barrier, bedrock, light, end_portal_frame, end_portal, nether_portal, end_gateway, spawner]

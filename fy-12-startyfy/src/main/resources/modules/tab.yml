@@ -1,0 +1,45 @@
+# Таб (список игроков), ники над головой и доска сбоку
+# Во всех текстах: {name} {prefix} {suffix} {group} {ping} {online} {most} {world} и %placeholder% других плагинов.
+# {prefix}, {suffix} и {group} берутся из LuckPerms или Vault.
+config-version: 1
+enabled: true
+# Если стоит плагин TAB или CMI, эта часть не включается. true = включить всё равно.
+force: false
+
+# Как часто обновлять, в тиках (20 = секунда). С каждым обновлением показывается следующий кадр.
+refresh-ticks: 20
+
+list:
+  # Кадры по очереди. Один кадр = один список строк.
+  header:
+    - ["", "<gradient:#38BDF8:#818CF8><bold>Мой сервер</bold></gradient>", ""]
+  footer:
+    - ["", "&7Игроков: &f{online}&7/{most}   &7Пинг: &f{ping}", ""]
+  # Строка игрока. Пусто = как в игре.
+  name: "{prefix}{name}{suffix}"
+
+# Кто выше в списке. Группы, которых здесь нет, идут после.
+order: [owner, admin, moderator, helper, vip, default]
+
+# Над головой
+names:
+  enabled: true
+  # Цвет ника = последний цвет приставки.
+  prefix: "{prefix}"
+  suffix: "{suffix}"
+
+# Доска справа. Игрок убирает её себе командой /board
+board:
+  enabled: false
+  title:
+    - "<gradient:#38BDF8:#818CF8><bold>Мой сервер</bold></gradient>"
+  # До 15 строк.
+  lines:
+    - ""
+    - "&7Ник: &f{name}"
+    - "&7Группа: &f{group}"
+    - ""
+    - "&7Игроков: &f{online}"
+    - "&7Пинг: &f{ping}"
+  # В этих мирах доски нет.
+  not-in: []

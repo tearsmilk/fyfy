@@ -1,0 +1,39 @@
+# Texts of the holograms
+holo:
+  first-line: "&eNew hologram &f{name}"
+  created: "&aHologram &f{name} &ais ready. &7Edit: &f/holo edit {name}"
+  deleted: "&7Hologram &f{name} &7is gone."
+  changed: "&aHologram &f{name} &ais changed."
+  list: "&7Holograms: &f{names}"
+  unknown: "&cNo hologram &f{name}&c."
+  exists: "&cHologram &f{name} &cexists already."
+  bad-name: "&cA name: up to 32 letters, digits, - and _"
+  no-line: "&cNo such line. &7Second line: &f2&7, on the third page: &f3:2"
+  no-page: "&cNo such page, or it is the last one."
+  no-item: "&cNo such item: &f{item}"
+  no-world: "&cThe world of this hologram is not loaded."
+  full: "&cNo more room: up to 60 lines and 50 pages."
+  options: "&7Now: &f{list}"
+  bad-option: "&cThis does not fit: &f{option} {value}"
+  type-name: "&7Name of the new hologram?"
+  type-line: "&7Text of the line? Colours and %placeholder% work, an item: &fitem: DIAMOND"
+help:
+  holo: "holograms: menu and editing"
+usage:
+  holo: "{label} [create|edit|add|set|insert|remove|item|page|click|option|here|up|down|tp|copy|delete|list] <name> ..."
+gui:
+  holo:
+    title: "Holograms"
+    one: {name: "&e{name}", lore: ["&7{text}", "&7World: &f{world}&7, pages: &f{pages}", "", "&eClick &7- edit"]}
+    create: {name: "&aNew hologram", lore: ["&7It appears in front of you"]}
+  holo-edit:
+    title: "{name}: page {page} of {pages}"
+    line: {name: "&fLine {number}", lore: ["{text}", "", "&eLeft &7- change, &eright &7- delete", "&eShift+left &7- up, &eShift+right &7- down"]}
+    add: {name: "&aAdd a line", lore: ["&7Type it in the chat"]}
+    item: {name: "&aAdd an item", lore: ["&7The one in your hand"]}
+    here: {name: "&bMove it here", lore: []}
+    options: {name: "&eOptions and commands", lore: ["&7On a click: &f{clicks}", "", "&f/holo option {name} scale 1.5", "&f/holo click {name} player: spawn", "&f/holo click {name} console: give {player} apple"]}
+    add-page: {name: "&aAdd a page", lore: ["&7Players turn pages with a click"]}
+    next-page: {name: "&eAnother page", lore: []}
+    remove-page: {name: "&cDelete the page", lore: []}
+    delete: {name: "&cDelete the hologram", lore: ["&eShift+click"]}

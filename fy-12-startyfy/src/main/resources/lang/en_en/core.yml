@@ -1,0 +1,79 @@
+# Common texts. Colours: &a, &#RRGGBB, <#RRGGBB>, <gradient:#FF0000:#00FF00>text</gradient>. An empty line switches a message off.
+prefix: "<gradient:#38BDF8:#818CF8><bold>StartyFy</bold></gradient> &7» "
+command:
+  usage: "&7Type it like this: &f{usage}"
+  no-permission: "&cYou may not do this. &7Permission: &f{permission}"
+  players-only: "&cThis command is for players only."
+  module-off: "&cThis part of the plugin is off. &7Switch it on: &f/starty on {module}"
+  error: "&cSomething broke. See the server console."
+  no-player: "&cPlayer &f{player} &cis not online."
+  number: "&cA number is needed, not &f{text}&c."
+prompt:
+  hint: "&7Type the answer into the chat. Nobody else sees it. Changed your mind: &fcancel"
+time:
+  day: " d"
+  hour: " h"
+  minute: " min"
+  second: " s"
+usage:
+  starty: "{label} <menu|help|status|on|off|reload|export> [part]"
+starty:
+  reloaded: "&aSettings are read again."
+  reloaded-problems: "&eSettings are read, but there are mistakes: &f{count}"
+  console-only: "&cThe login is switched off from the server console only: &f/starty off {module}"
+  exported: "&aThe menu is written: &f{file}&a. &7Copy it into the folder of that plugin."
+  status: "&7Version &f{version}&7. Parts of the plugin:"
+  module-line: "&7- &f{name} &7({module}): {state}"
+  left: "&7Used by other plugins: &f{list}&7. To take them over: file commands.yml"
+  help: "&7Commands by part of the plugin:"
+  help-module: "&f/starty help {module} &7- {about}"
+  help-line: "&f/{usage} &7- {about}"
+  state:
+    "on": "&aworks"
+    "off": "&cswitched off"
+    aside: "&esteps aside for &f{why}"
+    unable: "&ecannot work: &f{why}"
+    failed: "&cerror, see the console"
+module:
+  auth: {name: "Password login", about: "registration and login"}
+  premium: {name: "Licence login", about: "links a name to a licence"}
+  base: {name: "Basics", about: "spawn, warps, homes, teleports, game modes"}
+  skins: {name: "Skins", about: "skins by licence name"}
+  chat: {name: "Chat", about: "chat format, mute, join messages"}
+  claims: {name: "Claims", about: "protects buildings"}
+  axe: {name: "Axe", about: "changes big pieces of the world"}
+  holo: {name: "Holograms", about: "text floating in the air"}
+  npc: {name: "Characters", about: "NPCs with commands"}
+  tab: {name: "Tab", about: "player list and names above heads"}
+log:
+  aside: "Part {module} is off: {plugin} does this job. To run it anyway: force: true in modules/{module}.yml"
+  unable: "Part {module} is off: {why}"
+  left: "Other plugins have these commands, StartyFy left them alone: {list} (to take them: commands.yml)"
+select: # shared by the axe and the claims
+  one: "&aFirst corner: &f{x} {y} {z}{size}"
+  two: "&bSecond corner: &f{x} {y} {z}{size}"
+  size: " &7({width}x{height}x{length}, blocks: {count})"
+gui:
+  select:
+    wand: {name: "&bAxe for corners", lore: ["&7Left click a block: first corner", "&7Right click: second corner"]}
+  common:
+    previous: {name: "&ePrevious page", lore: []}
+    next: {name: "&eNext page", lore: []}
+    back: {name: "&eBack", lore: []}
+  starty:
+    title: "StartyFy: parts"
+    module:
+      name: "<#38BDF8>{name}"
+      lore: ["&7{about}", "", "&7Now: {state}", "", "&eLeft click &7- switch on or off", "&eRight click &7- commands"]
+    reload: {name: "&aRead the settings again", lore: ["&7The same as &f/starty reload"]}
+gate:
+  closed: "&cThe server is closed for now.\n&7The login check did not start, the admin sees the error in the console."
+export: # main menu for DeluxeMenus and ChestCommands
+  title: "&#0369A1Server menu"
+  spawn: {name: "&aSpawn", lore: ["&7Back to the spawn"]}
+  warps: {name: "&bWarps", lore: ["&7Places to see"]}
+  homes: {name: "&6Homes", lore: ["&7Your own places"]}
+  kits: {name: "&eKits", lore: ["&7Things every now and then"]}
+  skins: {name: "&dSkin", lore: ["&7Change your look"]}
+  claims: {name: "&2Claims", lore: ["&7Protect what you built"]}
+  premium: {name: "&6Licence login", lore: ["&7Keep your name for good"]}

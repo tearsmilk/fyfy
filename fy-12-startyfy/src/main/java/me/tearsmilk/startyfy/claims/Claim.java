@@ -1,0 +1,124 @@
+package me.tearsmilk.startyfy.claims;
+
+import me.tearsmilk.startyfy.axe.Box;
+
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * A protected box, or the settings of a whole world (box = null). Place and name never change: a claim that is made
+ * bigger is replaced. People and flags are read by any thread, changes make new collections.
+ */
+public final class Claim {
+
+    public final String name;
+    public final String world;
+    public final Box box;
+    public final long made;
+    /** The block that made it: x, y, z; null for claims of the axe. */
+    public final int[] block;
+    /** Which of the private blocks it was, or null. */
+    volatile String kind;
+    /** A claim with a higher number decides where claims overlap; with equal numbers the smaller claim. */
+    public volatile int priority;
+    /** x, y, z, yaw, pitch or null. */
+    public volatile double[] home;
+    private volatile Set<UUID> owners = Collections.emptySet();
+    private volatile Set<UUID> members = Collections.emptySet();
+    private volatile Map<Flag, String> flags = Collections.emptyMap();
+
+    public Claim(String name, String world, Box box, long made, int[] block) {
+        this.name = name;
+        this.world = world;
+        this.box = box;
+        this.made = made;
+        this.block = block;
+    }
+
+    /** The same claim with another place or name. */
+    Claim moved(String newName, Box newBox) {
+        Claim c = new Claim(newName, world, newBox, made, block);
+        c.priority = priority;
+        c.kind = kind;
+        c.home = home != null && newBox.contains((int) Math.floor(home[0]), (int) Math.floor(home[1]), (int) Math.floor(home[2])) ? home : null;
+        c.owners = owners;
+        c.members = members;
+        c.flags = flags;
+        return c;
+    }
+
+    public Set<UUID> owners() {
+        return owners;
+    }
+
+    public Set<UUID> members() {
+        return members;
+    }
+
+    public boolean owns(UUID id) {
+        return owners.contains(id);
+    }
+
+    /** Owner or member. */
+    public boolean has(UUID id) {
+        return owners.contains(id) || members.contains(id);
+    }
+
+    synchronized boolean owner(UUID id, boolean in) {
+        Set<UUID> next = new LinkedHashSet<>(owners);
+        boolean changed = in ? next.add(id) : next.remove(id);
+        owners = Collections.unmodifiableSet(next);
+        if (in) {
+            member(id, false);
+        }
+        return changed;
+    }
+
+    synchronized boolean member(UUID id, boolean in) {
+        if (in && owners.contains(id)) {
+            return false;
+        }
+        Set<UUID> next = new LinkedHashSet<>(members);
+        boolean changed = in ? next.add(id) : next.remove(id);
+        members = Collections.unmodifiableSet(next);
+        return changed;
+    }
+
+    /** What was set here, or null. */
+    public String flag(Flag f) {
+        return flags.get(f);
+    }
+
+    public Map<Flag, String> flags() {
+        return flags;
+    }
+
+    /** @param value "allow", "deny", a text, or null to forget it */
+    synchronized void flag(Flag f, String value) {
+        Map<Flag, String> next = new EnumMap<>(Flag.class);
+        next.putAll(flags);
+        if (value == null) {
+            next.remove(f);
+        } else {
+            next.put(f, value);
+        }
+        flags = Collections.unmodifiableMap(next);
+    }
+
+    /** Whether both belong to one owner, so that water, pistons and hoppers may work across the border. */
+    boolean sameOwner(Claim other) {
+        if (other == this) {
+            return true;
+        }
+        for (UUID id : owners) {
+            if (other.owners.contains(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

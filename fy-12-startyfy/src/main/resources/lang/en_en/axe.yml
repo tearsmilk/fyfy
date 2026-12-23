@@ -1,0 +1,197 @@
+# Texts of the axe
+axe:
+  wand: "&aThe axe is yours. &7Left click a block &f- first corner&7, right click &f- second&7. Then, for example: &f//set stone"
+  cleared: "&7Selection removed."
+  selected: "&7Selected: &f{width}x{height}x{length}&7, blocks: &f{count}"
+  size: "&7Selected: &f{width}x{height}x{length}&7, blocks: &f{count}"
+  no-selection: "&cMark two corners with the axe first &f(//wand)&c."
+  no-target: "&cYou look into the void: the block is too far."
+  nothing-left: "&cNothing would be left of the selection."
+  out-of-world: "&cThat would be above or below the world."
+  too-big: "&cToo many blocks: &f{count}&c. You may use up to &f{limit}&c."
+  number: "&cA number from &f{min} &cto &f{max} &cis needed, not &f{text}&c."
+  way: "&cNo such direction: &f{text}&c. &7Try: north, south, east, west, up, down, left, right, back"
+  busy: "&cWait, your earlier actions are still running. &7Stop them: &f//cancel"
+  done: "&aDone: &f{count} &ablocks in &f{time} &as. &7Take back: &f//undo"
+  undone: "&aTaken back &f{name}&a: blocks restored &f{count}"
+  redone: "&aDone again &f{name}&a: blocks &f{count}"
+  no-undo: "&7Nothing more to take back."
+  no-redo: "&7Nothing to do again."
+  no-world: "&cThe world &f{world} &cis not loaded."
+  other-busy: "&cThe axe of this player is still working."
+  refused: "&eBlocks left alone: &f{count}&e. A claim of somebody else or special blocks."
+  over-limit: "&eStopped: you may change up to &f{limit} &eblocks at once."
+  stopped: "&eStopped half way. &7Bring everything back: &f//undo"
+  failed: "&cNot everything worked, see the console. &7Bring everything back: &f//undo"
+  cancelled: "&7Stopping."
+  nothing-runs: "&7Nothing is running."
+  progress: "&f{name}&7: &b{percent}% &7({count} blocks)"
+  count: "&7Blocks found: &f{count}"
+  count-line: "&7- &f{name}&7: {count} ({percent}%)"
+  copied: "&aBlocks copied: &f{count}&a. &7Paste: &f//paste &7(counted from the place where you stand)"
+  empty-clip: "&cCopy something first: &f//copy"
+  turned: "&aThe copy is turned. &7Paste: &f//paste"
+  only-90: "&cYou can turn by 90, 180 or 270."
+  mask: "&7Only these blocks change now: &f{text}&7. Remove: &f//gmask"
+  no-mask: "&7No mask: all blocks change."
+  maybe: " &7Maybe &f{name}&7?"
+  menu-none: "none"
+  wrong:
+    block: "&cNo such block: &f{text}&c.{maybe}"
+    tag: "&cNo such group of blocks: &f{text}&c. &7Example: &f##wool"
+    percent: "&cPercents look like this: &f70%stone,30%dirt"
+    copy: "&cCopy something first: &f//copy"
+    hand: "&cTake a block into your hand."
+    properties: "&cProperties look like this: &f^[half=top]"
+    empty: "&cA block is missing here. &7Example: &fstone,dirt"
+  brush:
+    hand: "&cTake the item that shall become a brush (not the axe)."
+    set: "&aThe brush is ready: &f{kind}&a, size &f{size}&a. &7Right click with &f{item} &7in your hand draws where you look."
+    size: "&7Brush size: &f{size}"
+    mask: "&7The brush changes only these blocks."
+    no-mask: "&7The brush changes all blocks."
+    "off": "&7This item is no brush any more."
+    "none": "&cThis item is no brush."
+    kind: {sphere: "ball", cylinder: "disc", smooth: "smoothing", paste: "pasting the copy"}
+  schem:
+    none: "&7The folder schematics is empty. Save the copy: &f//schem save name"
+    list: "&7Buildings (&f{count}&7): &f{names}"
+    name: "&cThe name may have letters, digits, - and _"
+    exists: "&cBuilding &f{name} &cexists. &7Write over it: &f//schem save {name} -f"
+    missing: "&cNo building &f{name}&c. &7List: &f//schem list"
+    deleted: "&7Building &f{name} &7is deleted."
+    loaded: "&aBuilding &f{name} &ais copied: {width}x{height}x{length}. &7Paste: &f//paste"
+    saved: "&aSaved: &fschematics/{name}.schem"
+    unknown: "&eThis server does not know: &f{names} &e({count} in all). Nothing changes at their places."
+    big: "&cBuilding &f{name} &cis bigger than you may use."
+    format: "&cFile &f{name} &ccannot be read: a .schem is needed"
+help:
+  axe: "menu of the axe"
+  "/wand": "take the axe that marks corners"
+  "/pos1": "first corner where you stand"
+  "/pos2": "second corner where you stand"
+  "/hpos1": "first corner where you look"
+  "/hpos2": "second corner where you look"
+  "/desel": "remove the selection"
+  "/chunk": "select the whole chunk"
+  "/expand": "grow the selection, vert = full height"
+  "/contract": "shrink the selection"
+  "/shift": "move the selection"
+  "/size": "size of the selection"
+  "/count": "count blocks"
+  "/distr": "what the selection is made of"
+  "/set": "fill: stone or 70%stone,30%dirt"
+  "/replace": "replace blocks by others"
+  "/walls": "walls along the edges"
+  "/faces": "walls, floor and ceiling"
+  "/hollow": "make it hollow"
+  "/overlay": "put on top"
+  "/smooth": "smooth the ground"
+  "/naturalize": "layers of grass, dirt, stone"
+  "/copy": "copy"
+  "/cut": "cut out"
+  "/paste": "paste: -a without air, -o at the old place"
+  "/rotate": "turn the copy"
+  "/flip": "mirror the copy"
+  "/stack": "repeat the selection several times"
+  "/move": "move the selection"
+  "/sphere": "ball"
+  "/hsphere": "hollow ball"
+  "/cyl": "disc or column"
+  "/hcyl": "ring or tube"
+  "/pyramid": "pyramid"
+  "/hpyramid": "hollow pyramid"
+  "/drain": "remove water and lava around"
+  "/fixwater": "make water around level"
+  "/fixlava": "make lava around level"
+  "/green": "dirt around becomes grass"
+  "/snow": "snow around"
+  "/thaw": "melt snow and ice around"
+  "/ex": "put out fire around"
+  "/undo": "take back"
+  "/redo": "do again"
+  "/cancel": "stop the work"
+  "/gmask": "change only these blocks"
+  "/schem": "buildings in files"
+  "/brush": "make the item in your hand a brush"
+usage:
+  axe: "{label}"
+  "/wand": "{label}"
+  "/pos1": "{label} [x y z]"
+  "/pos2": "{label} [x y z]"
+  "/hpos1": "{label}"
+  "/hpos2": "{label}"
+  "/desel": "{label}"
+  "/chunk": "{label}"
+  "/expand": "{label} <number|vert> [direction]"
+  "/contract": "{label} <number> [direction]"
+  "/shift": "{label} <number> [direction]"
+  "/size": "{label}"
+  "/count": "{label} <blocks>"
+  "/distr": "{label}"
+  "/set": "{label} <blocks>"
+  "/replace": "{label} [what] <by what>"
+  "/walls": "{label} <blocks>"
+  "/faces": "{label} <blocks>"
+  "/hollow": "{label} [thickness] [filling]"
+  "/overlay": "{label} <blocks>"
+  "/smooth": "{label} [times]"
+  "/naturalize": "{label}"
+  "/copy": "{label}"
+  "/cut": "{label} [what to leave]"
+  "/paste": "{label} [-a] [-o]"
+  "/rotate": "{label} <90|180|270>"
+  "/flip": "{label} [direction]"
+  "/stack": "{label} [times] [direction] [-a]"
+  "/move": "{label} [number] [direction] [what to leave]"
+  "/sphere": "{label} <blocks> <radius or x,y,z>"
+  "/hsphere": "{label} <blocks> <radius or x,y,z>"
+  "/cyl": "{label} <blocks> <radius or x,z> [height]"
+  "/hcyl": "{label} <blocks> <radius or x,z> [height]"
+  "/pyramid": "{label} <blocks> <height>"
+  "/hpyramid": "{label} <blocks> <height>"
+  "/drain": "{label} <radius>"
+  "/fixwater": "{label} <radius>"
+  "/fixlava": "{label} <radius>"
+  "/green": "{label} [radius]"
+  "/snow": "{label} [radius]"
+  "/thaw": "{label} [radius]"
+  "/ex": "{label} [radius]"
+  "/undo": "{label} [times] [player]"
+  "/redo": "{label} [times] [player]"
+  "/cancel": "{label}"
+  "/gmask": "{label} [blocks]"
+  "/schem": "{label} <list|load|save|delete> [name]"
+  "/brush": "{label} <sphere|cyl|smooth|paste|size|mask|off> [blocks] [size]"
+gui:
+  axe:
+    title: "Axe"
+    selection: {name: "&bNow", lore: ["&7Selected: &f{text}", "&7Copied: &f{copy}", "&7One action: up to &f{limit} &7blocks"]}
+    wand: {name: "&aTake the axe", lore: ["&7Left click a block: first corner", "&7Right click: second corner"]}
+    pos1: {name: "&aFirst corner here", lore: ["&7Where you stand", "&f//pos1"]}
+    pos2: {name: "&cSecond corner here", lore: ["&7Where you stand", "&f//pos2"]}
+    vert: {name: "&eFull height", lore: ["&7From the bottom of the world to the sky", "&f//expand vert"]}
+    size: {name: "&eWhat is inside", lore: ["&7Count the blocks of the selection", "&f//distr"]}
+    undo: {name: "&6Take back", lore: ["&7Works after a restart too", "&f//undo"]}
+    redo: {name: "&6Do again", lore: ["&f//redo"]}
+    set: {name: "&bFill", lore: ["&7With the block in your hand", "&f//set hand"]}
+    clear: {name: "&cEmpty", lore: ["&7The selection becomes air", "&f//set air"]}
+    walls: {name: "&bWalls", lore: ["&7Of the block in your hand", "&f//walls hand"]}
+    hollow: {name: "&bMake it hollow", lore: ["&f//hollow"]}
+    smooth: {name: "&bSmooth the ground", lore: ["&f//smooth 2"]}
+    naturalize: {name: "&bLike in nature", lore: ["&7Grass, dirt below, then stone", "&f//naturalize"]}
+    drain: {name: "&bDrain", lore: ["&7Water and lava next to you", "&f//drain 10"]}
+    copy: {name: "&aCopy", lore: ["&7The place of a paste is counted", "&7from you: stand where it suits", "&f//copy"]}
+    cut: {name: "&aCut out", lore: ["&f//cut"]}
+    paste: {name: "&aPaste", lore: ["&7Where you stand", "&f//paste"]}
+    rotate: {name: "&eTurn the copy", lore: ["&790 degrees clockwise", "&f//rotate 90"]}
+    flip: {name: "&eMirror the copy", lore: ["&7In the direction you look", "&f//flip"]}
+    stack: {name: "&eRepeat beside", lore: ["&7Once more in the direction you look", "&f//stack 1"]}
+    cancel: {name: "&cStop", lore: ["&7End what is running now", "&f//cancel"]}
+    brush: {name: "&dBrush: ball", lore: ["&7The item in your hand becomes a brush", "&f//brush sphere stone 3"]}
+    brush-smooth: {name: "&dBrush: smoothing", lore: ["&7The item in your hand becomes a brush", "&f//brush smooth 4"]}
+    schem: {name: "&6Buildings from files", lore: ["&7Folder plugins/StartyFy/schematics", "&f//schem list"]}
+    help: {name: "&fAll commands", lore: ["&f/starty help axe"]}
+  axe-schem:
+    title: "Buildings"
+    file: {name: "&f{name}", lore: ["&eClick &7- load it"]}

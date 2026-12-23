@@ -1,0 +1,24 @@
+# Texts of the skins. An empty line switches a message off.
+skins:
+  "on": "&aYou wear the skin of &f{name}"
+  on-other: "&f{player} &awears the skin of &f{name}"
+  cleared: "&7The chosen skin is off."
+  updated: "&aThe skin is fresh again."
+  none: "&cMojang has no skin for &f{name}"
+  busy: "&cThe skin service does not answer. &7Try again in a minute."
+  bad-name: "&cA name: latin letters, digits and _, up to 16."
+  forbidden: "&cThis skin is not for you."
+  pause: "&cNot so often. &7Wait &f{time}"
+  type: "&eWhose skin? &7Type the name of a licence"
+gui:
+  skins:
+    title: "Skins"
+    skin: {name: "&b{name}", lore: ["&eClick &7- wear it", "&eShift + left &7- keep it", "&eShift + right &7- remove from the list"]}
+    saved: {name: "&6{name}", lore: ["&7Kept", "", "&eClick &7- wear it", "&eShift + left &7- do not keep it", "&eShift + right &7- remove from the list"]}
+    type: {name: "&aAnother skin", lore: ["&7Type the name into the chat"]}
+    now: {name: "&fNow: {name}", lore: []}
+    clear: {name: "&eTake it off", lore: ["&7Your usual one comes back"]}
+usage:
+  skin: "{label} [name | clear | update | menu], admins: {label} set <player> <name>"
+help:
+  skin: "change the skin"

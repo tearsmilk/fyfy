@@ -1,0 +1,38 @@
+name: VolcanoFy
+version: '${project.version}'
+main: me.tearsmilk.volcanofy.VolcanoFyPlugin
+api-version: '1.16'
+folia-supported: true
+author: tearsmilk
+description: PvP event - a volcano grows out of the ground, erupts and throws out loot, then the land comes back.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, WorldGuard, GriefPrevention, Towny, Lands, Residence, PlotSquared, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, Multiverse-Core]
+
+commands:
+  volcano:
+    description: VolcanoFy main command.
+    aliases: [volcanofy]
+    usage: /volcano help
+
+permissions:
+  volcanofy.*:
+    description: Everything.
+    default: op
+    children:
+      volcanofy.admin: true
+  volcanofy.admin:
+    description: start, stop, point, item, seed, loot, eco, export, reload.
+    default: op
+    children:
+      volcanofy.use: true
+      volcanofy.tp: true
+      volcanofy.buy: true
+  volcanofy.use:
+    description: Menu, info, list, top.
+    default: true
+  volcanofy.tp:
+    description: Teleport to the volcano.
+    default: true
+  volcanofy.buy:
+    description: Buy volcano seeds.
+    default: true
