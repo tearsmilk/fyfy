@@ -135,6 +135,7 @@ public final class MeteorFyPlugin extends JavaPlugin {
                 dropsGui.closeIfOpen(p);
             });
         }
+        economy.builtIn().reload();
         loadFiles();
         meteors.schedule();
     }

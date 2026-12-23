@@ -165,6 +165,7 @@ eco:
   balance: "&7Balance of {player}: &#FFD447{balance}"
   usage: "&cUsage: /meteor eco <give|take|set|balance> <player> [amount] (built-in economy)"
   refused: "&cRefused: wrong amount or not enough money. Balance of &f{player}&c: &f{balance}"
+  closed: "&cThe balance of &f{player}&c is closed: balances.yml has an error. See the console."
 
 export:
   done: "&aMenu written: &f{file}"

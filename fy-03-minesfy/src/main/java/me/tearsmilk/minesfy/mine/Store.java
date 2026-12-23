@@ -1,6 +1,7 @@
 package me.tearsmilk.minesfy.mine;
 
 import me.tearsmilk.minesfy.MinesFyPlugin;
+import me.tearsmilk.minesfy.util.YamlFiles;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
@@ -238,7 +239,7 @@ public final class Store {
         // On a reload the objects are kept: a reset that is running still belongs to them.
         Map<String, Mine> before = mines;
         Map<String, Mine> loaded = new ConcurrentHashMap<>();
-        YamlConfiguration state = YamlConfiguration.loadConfiguration(folder("state.yml"));
+        YamlConfiguration state = YamlFiles.load(folder("state.yml"), plugin.getLogger());
         for (File f : list(folder("mines"))) {
             String id = f.getName().substring(0, f.getName().length() - 4).toLowerCase(Locale.ROOT);
             YamlConfiguration y = plugin.readFile(f);

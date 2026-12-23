@@ -76,6 +76,7 @@ queue:
   line: " &7{place}. {rain} &8- &7зона: &f{zone}&7, заказал: &f{buyer}"
   stuck: " &7{place}. {rain} &8- &7заказал: &f{buyer}&7. &cЖдёт: нет такого дождя или зоны"
   empty: "&7Очередь пуста."
+  usage: "&cИспользование: /rain queue add <id> [зона]. Айди дождей: /rain list"
   added: "&aВ очереди: {rain}&a, место {place}."
   full: "&cОчередь заполнена."
   removed: "&aУбрано из очереди: {place}"
@@ -154,6 +155,7 @@ shop:
 eco:
   balance: "&7Баланс &f{player}&7: &#FFD447{balance}"
   refused: "&cНе получилось: неверная сумма или не хватает денег. Баланс &f{player}&c: &f{balance}"
+  closed: "&cБаланс &f{player}&c закрыт: ошибка в balances.yml. Подробности в консоли."
   not-used: "&eЭто своя экономика плагина, а дожди сейчас продаются через: &f{economy}"
   usage: "&cИспользование: /rain eco <give|take|set|balance> <игрок> [сумма]"
 

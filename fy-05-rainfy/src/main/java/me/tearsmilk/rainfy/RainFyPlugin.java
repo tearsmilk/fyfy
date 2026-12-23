@@ -126,6 +126,7 @@ public final class RainFyPlugin extends JavaPlugin {
     public void reloadAll() {
         service.stopAll(EndReason.RELOAD);
         reloadConfig();
+        economy.builtIn().reload();
         loadFiles();
         validate();
     }

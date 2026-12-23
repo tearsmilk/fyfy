@@ -151,6 +151,10 @@ public final class TotemsCommand implements TabExecutor {
             plugin.messages().send(sender, args.length > 2 ? "general.no-player" : "eco.usage");
             return;
         }
+        if (Arrays.asList("give", "take", "set", "balance").contains(action) && eco.closed(target) && !(action.equals("set") && eco.available())) {
+            plugin.messages().send(sender, "eco.closed", "player", target.getName());
+            return;
+        }
         double amount = -1;
         try {
             amount = args.length > 3 ? Double.parseDouble(args[3]) : -1;
@@ -172,9 +176,10 @@ public final class TotemsCommand implements TabExecutor {
                 ok = true;
                 break;
             default:
-                ok = false;
+                plugin.messages().send(sender, "eco.usage");
+                return;
         }
-        plugin.messages().send(sender, ok ? "eco.balance" : "eco.usage", "player", target.getName(),
+        plugin.messages().send(sender, ok ? "eco.balance" : args.length > 3 ? "eco.refused" : "eco.usage", "player", target.getName(),
                 "balance", plugin.purchases().money(eco, eco.balance(target)));
     }
 

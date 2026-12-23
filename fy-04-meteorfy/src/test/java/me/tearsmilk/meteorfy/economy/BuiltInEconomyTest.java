@@ -79,4 +79,45 @@ public class BuiltInEconomyTest {
         e.save();
         assertEquals(12.34, new BuiltInEconomy(dir.getRoot(), Logger.getAnonymousLogger()).balance(player(id)), 1e-9);
     }
+
+    @Test
+    public void aRepairedFileIsTakenByReload() throws Exception {
+        UUID id = UUID.randomUUID();
+        File file = new File(dir.getRoot(), "balances.yml");
+        Files.write(file.toPath(), ("balances:\n  " + id + ": 500.0\n  : : bad [\n").getBytes(StandardCharsets.UTF_8));
+        BuiltInEconomy e = new BuiltInEconomy(dir.getRoot(), Logger.getAnonymousLogger());
+        assertFalse(e.available());
+        assertFalse(e.set(player(id), 5));
+        e.reload();
+        assertFalse(e.available());
+        Files.write(file.toPath(), ("balances:\n  " + id + ": 500.0\n").getBytes(StandardCharsets.UTF_8));
+        e.reload();
+        assertTrue(e.available());
+        assertTrue(e.deposit(player(id), 5));
+        e.save();
+        assertEquals(505, new BuiltInEconomy(dir.getRoot(), Logger.getAnonymousLogger()).balance(player(id)), 1e-9);
+    }
+
+    @Test
+    public void aCorrectedEntryIsTakenAndNotOverwritten() throws Exception {
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        UUID good = UUID.randomUUID();
+        File file = new File(dir.getRoot(), "balances.yml");
+        String text = "balances:\n  " + first + ": 5O0.0\n  " + second + ": abc\n  " + good + ": 10.0\n";
+        Files.write(file.toPath(), text.getBytes(StandardCharsets.UTF_8));
+        BuiltInEconomy e = new BuiltInEconomy(dir.getRoot(), Logger.getAnonymousLogger());
+        assertTrue(e.deposit(player(good), 1));
+        Files.write(file.toPath(), text.replace("5O0", "500").getBytes(StandardCharsets.UTF_8));
+        e.save(); // the minute timer, before the admin gets to the reload
+        assertEquals(500, e.balance(player(first)), 1e-9);
+        assertEquals(11, e.balance(player(good)), 1e-9);
+        String now = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+        assertTrue(now, now.contains(first + ": 500.0") && now.contains(second + ": abc") && now.contains(good + ": 11.0"));
+        Files.write(file.toPath(), now.replace("abc", "7").getBytes(StandardCharsets.UTF_8));
+        e.reload();
+        assertTrue(e.deposit(player(second), 1));
+        assertEquals(8, e.balance(player(second)), 1e-9);
+        assertEquals("the file is older than the memory", 11, e.balance(player(good)), 1e-9);
+    }
 }

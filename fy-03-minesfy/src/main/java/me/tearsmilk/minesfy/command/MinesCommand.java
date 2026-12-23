@@ -414,9 +414,14 @@ public final class MinesCommand implements TabExecutor {
             // reported below
         }
         String action = arg(args, 1);
+        if (Arrays.asList("give", "take", "set", "balance").contains(action) && eco.closed(target) && !(action.equals("set") && eco.available())) {
+            say(sender, "eco.closed", "player", target.getName());
+            return;
+        }
         boolean ok = action.equals("give") ? eco.deposit(target, amount) : action.equals("take") ? eco.withdraw(target, amount)
                 : action.equals("set") ? eco.set(target, amount) : action.equals("balance");
-        say(sender, ok ? "eco.balance" : "eco.usage", "player", target.getName(), "balance", plugin.shop().money(eco, eco.balance(target)));
+        boolean refused = args.length > 3 && (action.equals("give") || action.equals("take") || action.equals("set"));
+        say(sender, ok ? "eco.balance" : refused ? "eco.refused" : "eco.usage", "player", target.getName(), "balance", plugin.shop().money(eco, eco.balance(target)));
     }
 
     private void export(CommandSender sender, String[] args) {

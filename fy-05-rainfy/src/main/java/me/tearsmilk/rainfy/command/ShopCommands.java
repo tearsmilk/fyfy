@@ -105,6 +105,10 @@ public final class ShopCommands {
             plugin.messages().send(s, "general.no-player");
             return;
         }
+        if (eco.closed(target) && !(action.equals("set") && eco.available())) {
+            plugin.messages().send(s, "eco.closed", "player", target.getName());
+            return;
+        }
         double amount = -1;
         try {
             amount = a.length > 3 ? Double.parseDouble(a[3]) : -1;

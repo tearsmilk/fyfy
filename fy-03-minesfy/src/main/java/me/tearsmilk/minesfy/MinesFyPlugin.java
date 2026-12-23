@@ -140,6 +140,7 @@ public final class MinesFyPlugin extends JavaPlugin {
         reloadConfig();
         menuListener.closeAll(false);
         store.saveState();
+        economy.builtIn().reload();
         loadFiles();
         store.loadMines();
         shopGui.load();

@@ -101,6 +101,7 @@ public final class TotemsFyPlugin extends JavaPlugin {
         for (org.bukkit.entity.Player p : getServer().getOnlinePlayers()) {
             sched.entity(p, () -> shop.closeIfOpen(p));
         }
+        economy.builtIn().reload();
         loadFiles();
     }
 

@@ -123,8 +123,10 @@ public final class CoreCommands {
             case "add": {
                 Rain rain = a.length > 2 ? plugin.rains().get(a[2]) : null;
                 String zone = a.length > 3 && !a[3].equals("-") ? a[3] : null;
-                if (rain == null) {
-                    plugin.messages().send(s, "start.unknown-rain", "rain", a.length > 2 ? a[2] : "");
+                if (a.length < 3) {
+                    plugin.messages().send(s, "queue.usage");
+                } else if (rain == null) {
+                    plugin.messages().send(s, "start.unknown-rain", "rain", a[2]);
                 } else if (zone != null && plugin.zones().resolve(zone) == null) {
                     plugin.messages().send(s, "start.unknown-zone", "zone", zone);
                 } else {

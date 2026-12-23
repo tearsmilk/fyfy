@@ -76,6 +76,7 @@ queue:
   line: " &7{place}. {rain} &8- &7zone: &f{zone}&7, ordered by: &f{buyer}"
   stuck: " &7{place}. {rain} &8- &7ordered by: &f{buyer}&7. &cWaits: there is no such rain or zone"
   empty: "&7The queue is empty."
+  usage: "&cUsage: /rain queue add <id> [zone]. Ids of the rains: /rain list"
   added: "&a{rain}&a is in the queue, place {place}."
   full: "&cThe queue is full."
   removed: "&aRemoved from the queue: {place}"
@@ -154,6 +155,7 @@ shop:
 eco:
   balance: "&7Balance of &f{player}&7: &#FFD447{balance}"
   refused: "&cRefused: wrong amount or not enough money. Balance of &f{player}&c: &f{balance}"
+  closed: "&cThe balance of &f{player}&c is closed: balances.yml has an error. See the console."
   not-used: "&eThis is the plugin's own economy, but rains are sold through: &f{economy}"
   usage: "&cUsage: /rain eco <give|take|set|balance> <player> [amount]"
 

@@ -47,6 +47,8 @@ give:
 eco:
   balance: "&7Balance of {player}: &#FFD447{balance}"
   usage: "&cUsage: /totems eco <give|take|set|balance> <player> [amount] (built-in economy)"
+  refused: "&cRefused: wrong amount or not enough money. Balance of &f{player}&c: &f{balance}"
+  closed: "&cThe balance of &f{player}&c is closed: balances.yml has an error. See the console."
 
 pack:
   zip: "&aResource pack ready: &f{file}"
