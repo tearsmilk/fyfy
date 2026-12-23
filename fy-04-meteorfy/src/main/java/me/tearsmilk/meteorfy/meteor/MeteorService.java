@@ -15,6 +15,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
@@ -144,11 +145,10 @@ public final class MeteorService {
             return;
         }
         m.site = site;
-        m.plan = Shape.cells(m.type, site.x, site.y, site.z, new Random());
         m.secondsLeft = Math.max(1, config().getInt("countdown.seconds", 120));
         m.move(Meteor.State.SEARCHING, Meteor.State.COUNTDOWN);
         plugin.getLogger().info("Meteorite " + m.type.id + " is coming to " + site.world.getName() + " " + site.x + " " + site.y + " " + site.z
-                + " (places checked: " + site.attempts + ")");
+                + " (" + site.form.shape + ", size " + site.form.size + ", places checked: " + site.attempts + ")");
         if (m.order != null && !m.order.name.isEmpty()) {
             broadcast(m, "announce.summoned");
         }
@@ -187,12 +187,17 @@ public final class MeteorService {
             return;
         }
         // The place was checked minutes ago; other plugins may have changed it since.
-        String bad = plugin.terrain().check(s, m.type);
+        String bad = plugin.terrain().check(s);
         if (bad != null) {
             abort(m, "the landing place has changed: " + bad);
             return;
         }
-        Journal j = plugin.craters().capture(m.id, s, m.plan);
+        Random random = new Random();
+        List<Cell> plan = s.form.cells(m.type, s.x, s.y, s.z, random);
+        List<Pieces.Piece> pieces = config().getBoolean("impact.break", true) ? Pieces.plan(s, m.type, plugin.terrain(),
+                at -> s.world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4) && plugin.sched().owns(at), random) : new ArrayList<>();
+        pieces.forEach(p -> plan.addAll(p.cells));
+        Journal j = plugin.craters().capture(m.id, s, plan);
         m.journal = j;
         try {
             plugin.craters().place(j, s.world);
@@ -206,12 +211,16 @@ public final class MeteorService {
             abort(m, "internal error");
             return;
         }
-        for (Cell c : m.plan) {
+        int total = 0;
+        for (Cell c : plan) {
             if (c.kind == Cell.Kind.SHELL || c.kind == Cell.Kind.CORE) {
-                m.blocks.put(c.key(), c.kind);
+                total++;
+                if (!c.late) {
+                    m.blocks.put(c.key(), c.kind);
+                }
             }
         }
-        m.total = m.blocks.size();
+        m.total = total;
         m.secondsLeft = m.type.duration;
         m.hotUntil = System.currentTimeMillis() + (long) (config().getDouble("core.hot-seconds", 10) * 1000);
         if (!m.move(Meteor.State.FALLING, Meteor.State.LANDED)) { // stopped by an admin at this very moment
@@ -222,9 +231,27 @@ public final class MeteorService {
             plugin.queue().done(m.order);
         }
         plugin.effects().impact(m);
+        for (Pieces.Piece p : pieces) {
+            int ticks = plugin.effects().fly(m, p);
+            plugin.sched().regionLater(s.at(0), () -> land(m, p), ticks);
+        }
         broadcast(m, "announce.landed");
         title(m, "title.landed");
         plugin.hologram().update(m);
+    }
+
+    /** A piece comes down. On the thread that owns the crater, like the clean-up, so the two never mix. */
+    private void land(Meteor m, Pieces.Piece p) {
+        if (m.state() != Meteor.State.LANDED) {
+            return; // its places were never changed
+        }
+        plugin.craters().placeLate(m.site.world, p.cells);
+        for (Cell c : p.cells) {
+            if (c.kind == Cell.Kind.SHELL || c.kind == Cell.Kind.CORE) {
+                m.blocks.put(c.key(), c.kind);
+            }
+        }
+        plugin.effects().land(m, p);
     }
 
     /** Global thread. An order that cannot land is tried a few times and then paid back, so that it never blocks the queue. */
@@ -277,10 +304,10 @@ public final class MeteorService {
     }
 
     private void burn(Meteor m) {
-        double radius = m.type.size + config().getDouble("core.burn-distance", 3);
+        double radius = m.site.form.radius + config().getDouble("core.burn-distance", 3);
         double damage = config().getDouble("core.damage", 2);
         int fire = config().getInt("core.fire-ticks", 40);
-        Location core = m.site.at(Shape.center(m.type));
+        Location core = m.site.at(m.site.form.center);
         for (Player p : Bukkit.getOnlinePlayers()) {
             plugin.sched().entity(p, () -> {
                 if (p.isDead() || p.getGameMode() != GameMode.SURVIVAL && p.getGameMode() != GameMode.ADVENTURE
@@ -328,22 +355,40 @@ public final class MeteorService {
         block.setType(Material.AIR, false); // never through the vanilla break: no drops, no neighbour updates
         m.mined(player.getUniqueId(), player.getName());
         Random random = ThreadLocalRandom.current();
-        for (Loot.Entry e : (kind == Cell.Kind.CORE ? m.type.coreLoot : m.type.shellLoot).roll(random)) {
-            reward(m, e, player, block.getLocation().add(0.5, 0.5, 0.5), random);
+        Location at = block.getLocation().add(0.5, 0.5, 0.5);
+        if (!plugin.drops().replaces(m.type.id)) {
+            for (Loot.Entry e : (kind == Cell.Kind.CORE ? m.type.coreLoot : m.type.shellLoot).roll(random)) {
+                reward(m, e, player, at, random);
+            }
+        }
+        for (Drops.Drop d : plugin.drops().roll(m.type.id, kind == Cell.Kind.CORE, random)) {
+            ItemStack item = d.item();
+            String name = Drops.name(item);
+            int amount = item.getAmount();
+            give(player, item, at);
+            if (d.announce) {
+                for (Player p : Bukkit.getOnlinePlayers()) {
+                    plugin.messages().send(p, "drops.found", "player", player.getName(), "item", name, "amount", String.valueOf(amount), "type", m.type.name);
+                }
+            }
         }
         return true;
+    }
+
+    private void give(Player player, ItemStack item, Location at) {
+        if (!config().getBoolean("loot.to-inventory", true)) {
+            at.getWorld().dropItemNaturally(at, item);
+            return;
+        }
+        for (ItemStack rest : player.getInventory().addItem(item).values()) {
+            at.getWorld().dropItem(player.getLocation(), rest);
+        }
     }
 
     private void reward(Meteor m, Loot.Entry e, Player player, Location at, Random random) {
         ItemStack item = e.create(random);
         if (item != null) {
-            if (config().getBoolean("loot.to-inventory", true)) {
-                for (ItemStack rest : player.getInventory().addItem(item).values()) {
-                    at.getWorld().dropItem(player.getLocation(), rest);
-                }
-            } else {
-                at.getWorld().dropItemNaturally(at, item);
-            }
+            give(player, item, at);
         } else if (!e.item.isEmpty()) {
             plugin.getLogger().warning("Loot of " + m.type.id + ": the item " + e.item + " does not exist");
         }
@@ -410,7 +455,7 @@ public final class MeteorService {
 
     private void release(Site s) {
         if (s != null) {
-            for (int[] c : s.chunks()) {
+            for (int[] c : s.held) {
                 plugin.chunks().release(s.world, c[0], c[1]);
             }
         }
@@ -449,7 +494,7 @@ public final class MeteorService {
             return;
         }
         Meteor.State was = m.end();
-        if (was == Meteor.State.LANDED && m.order != null && m.blocks.size() == m.total) {
+        if (was == Meteor.State.LANDED && m.order != null && m.best() == null) {
             plugin.queue().giveBack(m.order); // nobody had time to touch it
         }
         plugin.guide().end();

@@ -3,6 +3,7 @@ package me.tearsmilk.meteorfy.command;
 import me.tearsmilk.meteorfy.MeteorFyPlugin;
 import me.tearsmilk.meteorfy.economy.BuiltInEconomy;
 import me.tearsmilk.meteorfy.economy.Economy;
+import me.tearsmilk.meteorfy.meteor.Drops;
 import me.tearsmilk.meteorfy.meteor.Meteor;
 import me.tearsmilk.meteorfy.meteor.MeteorType;
 import me.tearsmilk.meteorfy.meteor.Order;
@@ -27,7 +28,7 @@ import java.util.logging.Level;
 
 public final class MeteorCommand implements TabExecutor {
 
-    private static final List<String> ADMIN = Arrays.asList("start", "stop", "point", "eco", "export", "reload");
+    private static final List<String> ADMIN = Arrays.asList("start", "stop", "drops", "point", "eco", "export", "reload");
     private static final List<String> QUEUE_ADMIN = Arrays.asList("add", "remove", "clear");
 
     private final MeteorFyPlugin plugin;
@@ -86,6 +87,9 @@ public final class MeteorCommand implements TabExecutor {
             case "stop":
                 plugin.sched().global(() -> plugin.messages().send(sender, plugin.meteors().stop() ? "admin.stopped" : "admin.nothing"));
                 break;
+            case "drops":
+                drops(sender, args);
+                break;
             case "point":
                 point(sender, args);
                 break;
@@ -101,12 +105,30 @@ public final class MeteorCommand implements TabExecutor {
                 break;
             default:
                 plugin.messages().sendList(sender, admin(sender) ? "help.admin" : "help.player");
+                if (admin(sender) && plugin.messages().rawList("help.admin").stream().noneMatch(l -> l.contains("/meteor drops"))) {
+                    sender.sendMessage(plugin.messages().line(sender, "drops.help")); // a texts file from an older version
+                }
         }
         return true;
     }
 
     private static boolean admin(CommandSender sender) {
         return sender.hasPermission("meteorfy.admin");
+    }
+
+    /** /meteor drops [type|all] */
+    private void drops(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player)) {
+            plugin.messages().send(sender, "general.player-only");
+            return;
+        }
+        String type = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : null;
+        if (type != null && !type.equals(Drops.ALL) && plugin.types().get(type) == null) {
+            plugin.messages().send(sender, "general.no-type");
+            return;
+        }
+        Player p = (Player) sender;
+        plugin.sched().entity(p, () -> plugin.dropsGui().open(p, type, 0));
     }
 
     private void shop(CommandSender sender, String[] args) {
@@ -362,6 +384,12 @@ public final class MeteorCommand implements TabExecutor {
                     break;
                 case "start":
                     types(options, admin);
+                    break;
+                case "drops":
+                    if (admin) {
+                        options.add(Drops.ALL);
+                        plugin.types().all().forEach(t -> options.add(t.id));
+                    }
                     break;
                 case "queue":
                     options.addAll(admin ? QUEUE_ADMIN : Collections.emptyList());

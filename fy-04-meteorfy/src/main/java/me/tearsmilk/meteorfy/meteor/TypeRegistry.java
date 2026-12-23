@@ -87,7 +87,14 @@ public final class TypeRegistry {
             warn(id, "unknown rarity '" + s.getString("rarity") + "', common is used");
         }
         t.weight = s.getDouble("weight", 1);
-        t.size = Math.max(1, Math.min(5, s.getInt("size", 3)));
+        t.size = Math.max(1, Math.min(Form.MAX_SIZE, s.getInt("size", 3)));
+        for (String shape : s.isString("shapes") ? Collections.singletonList(s.getString("shapes")) : s.getStringList("shapes")) {
+            if (Form.SHAPES.contains(shape.toLowerCase(Locale.ROOT))) {
+                t.shapes.add(shape.toLowerCase(Locale.ROOT));
+            } else if (!shape.equalsIgnoreCase("any")) {
+                warn(id, "unknown shape '" + shape + "', there are " + Form.SHAPES);
+            }
+        }
         t.duration = Math.max(10, s.getInt("duration", 300));
         t.icon = s.getString("icon", "MAGMA_BLOCK");
         t.customModelData = s.getInt("custom-model-data", 0);
@@ -107,7 +114,7 @@ public final class TypeRegistry {
         t.sold = s.getBoolean("shop.enabled", s.isSet("shop.price"));
         t.price = Math.max(0, s.getDouble("shop.price", 0));
         t.currency = s.getString("shop.currency", "default");
-        double back = Shape.expectedMoney(t, t.currency);
+        double back = Form.expectedMoney(t, t.currency);
         if (t.sold && back >= t.price && back > 0) {
             warn(id, "costs " + t.price + " but gives back about " + Math.round(back) + " in money: buying it again and again prints money");
         }
@@ -139,6 +146,7 @@ public final class TypeRegistry {
         double[] rolls = range(s.getString("rolls", "1"), 1);
         loot.rollsMin = (int) rolls[0];
         loot.rollsMax = (int) rolls[1];
+        loot.chance = Math.max(0, Math.min(100, s.getDouble("chance", 100)));
         for (Map<?, ?> raw : s.getMapList("items")) {
             ConfigurationSection e = new MemoryConfiguration().createSection("entry", raw);
             Loot.Entry entry = new Loot.Entry();

@@ -102,15 +102,20 @@ public final class Loot {
                 sum += entries.share(e) * Math.min(100, e.chance) / 100 * (e.moneyMin + e.moneyMax) / 2;
             }
         }
-        return sum * (rollsMin + rollsMax) / 2;
+        return sum * (rollsMin + rollsMax) / 2 * chance / 100;
     }
 
+    /** Percent of blocks that give anything. */
+    public double chance = 100;
     public int rollsMin = 1;
     public int rollsMax = 1;
     public final Weighted<Entry> entries = new Weighted<>();
 
     public List<Entry> roll(Random random) {
         List<Entry> out = new ArrayList<>();
+        if (random.nextDouble() * 100 >= chance) {
+            return out;
+        }
         int rolls = rollsMin + random.nextInt(rollsMax - rollsMin + 1);
         for (int i = 0; i < rolls && !entries.isEmpty(); i++) {
             Entry e = entries.pick(random);

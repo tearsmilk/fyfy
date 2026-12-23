@@ -81,19 +81,21 @@ public final class SiteFinder {
         final Map<String, Integer> reasons = new TreeMap<>();
         final int attempts;
         int attempt;
+        Form form;
 
         Search(MeteorType type, Location forced, BooleanSupplier wanted, Consumer<Site> done) {
             this.type = type;
             this.forced = forced;
             this.wanted = wanted;
             this.done = done;
-            this.attempts = forced != null ? 1 : Math.max(1, plugin.getConfig().getInt("landing.attempts", 100));
+            this.attempts = forced != null ? 3 : Math.max(1, plugin.getConfig().getInt("landing.attempts", 100));
         }
 
         void next() {
             if (!wanted.getAsBoolean()) {
                 return;
             }
+            resize();
             Candidate c = null;
             // Places that are refused without loading anything cost nothing, so try several.
             for (int i = 0; i < 20 && c == null && attempt < attempts; i++) {
@@ -137,6 +139,15 @@ public final class SiteFinder {
             });
         }
 
+        /** Big ones do not fit everywhere: after a third of the attempts a smaller one is tried, then a small one. */
+        private void resize() {
+            int step = Math.min(2, attempt * 3 / attempts);
+            int size = Math.max(Math.min(2, type.size), (int) Math.round(type.size * (1 - step * 0.25)));
+            if (form == null || form.size > size) {
+                form = Form.of(type, size, plugin.getConfig().getBoolean("impact.break", true), new Random());
+            }
+        }
+
         private boolean generate() {
             String mode = plugin.getConfig().getString("landing.generate-chunks", "auto");
             return mode.equalsIgnoreCase("auto") ? plugin.chunks().background() : Boolean.parseBoolean(mode);
@@ -147,7 +158,7 @@ public final class SiteFinder {
             Random random = ThreadLocalRandom.current();
             int baseX = c.x >> 4 << 4;
             int baseZ = c.z >> 4 << 4;
-            int bowl = Shape.bowlRadius(type);
+            int bowl = form.bowl;
             for (int i = 0; i < 12; i++) {
                 int x = i == 0 ? c.x : baseX + random.nextInt(16);
                 int z = i == 0 ? c.z : baseZ + random.nextInt(16);
@@ -174,7 +185,7 @@ public final class SiteFinder {
 
         /** Load the chunks of the zone one by one, then check the whole zone. */
         private void load(Candidate c, int i, List<int[]> held) {
-            int[][] chunks = Site.chunks(c.x, c.z, Shape.bowlRadius(type) + Shape.MARGIN);
+            int[][] chunks = Site.chunks(c.x, c.z, form.bowl + Form.MARGIN);
             if (i < chunks.length) {
                 plugin.chunks().load(c.world, chunks[i][0], chunks[i][1], c.fixed || generate(), ok -> {
                     if (ok) {
@@ -189,15 +200,35 @@ public final class SiteFinder {
             // Folia: the last chunk may have come on the thread of another region
             plugin.sched().regionLater(new Location(c.world, c.x, 64, c.z), () -> {
                 Integer y = c.y != null ? c.y : terrain.ground(c.world, c.x, c.z);
-                Site site = y == null ? null : new Site(c.world, c.x, y, c.z, c.fixed, type);
+                Site site = y == null ? null : new Site(c.world, c.x, y, c.z, c.fixed, form);
                 String bad = site == null ? "no ground" : verify(site);
                 if (bad == null) {
                     site.attempts = attempt + 1;
-                    done.accept(site);
+                    site.held.addAll(held);
+                    around(site, 0);
                 } else {
                     giveUp(c, held, bad);
                 }
             }, 1L);
+        }
+
+        /** The place is good; now the chunks where only pieces may land. One that does not load just gets none. */
+        private void around(Site site, int i) {
+            int[][] chunks = Site.chunks(site.x, site.z, site.reach());
+            for (; i < chunks.length; i++) {
+                int[] c = chunks[i];
+                if (site.held.stream().noneMatch(h -> h[0] == c[0] && h[1] == c[1])) {
+                    int next = i + 1;
+                    plugin.chunks().load(site.world, c[0], c[1], generate(), ok -> {
+                        if (ok) {
+                            site.held.add(c);
+                        }
+                        around(site, next);
+                    });
+                    return;
+                }
+            }
+            done.accept(site);
         }
 
         private void giveUp(Candidate c, List<int[]> held, String reason) {
@@ -212,7 +243,7 @@ public final class SiteFinder {
             if (s.minY() < minHeight(s.world) + 1 || s.maxY() >= s.world.getMaxHeight()) {
                 return "height";
             }
-            return terrain.check(s, type);
+            return terrain.check(s);
         }
 
         private Candidate candidate() {
@@ -260,12 +291,12 @@ public final class SiteFinder {
         /** What can be told without loading a chunk. */
         private String refused(Candidate c) {
             WorldBorder border = c.world.getWorldBorder();
-            double half = border.getSize() / 2 - Shape.bowlRadius(type) - Shape.MARGIN - 2;
+            double half = border.getSize() / 2 - form.bowl - Form.MARGIN - 2;
             Location center = border.getCenter();
             if (Math.abs(c.x - center.getX()) > half || Math.abs(c.z - center.getZ()) > half) {
                 return "world border";
             }
-            int r = Shape.bowlRadius(type) + Shape.MARGIN;
+            int r = form.bowl + Form.MARGIN + Pieces.reach(form.size);
             return !c.fixed && plugin.getConfig().getBoolean("landing.avoid-worldguard-regions", true)
                     && plugin.worldGuard().touchesRegion(c.world, c.x - r, minHeight(c.world), c.z - r, c.x + r, c.world.getMaxHeight() - 1, c.z + r)
                     ? "region" : null;

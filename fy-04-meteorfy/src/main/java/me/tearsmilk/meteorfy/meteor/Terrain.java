@@ -7,6 +7,7 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
+import org.bukkit.block.TileState;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Waterlogged;
 import org.bukkit.configuration.ConfigurationSection;
@@ -98,14 +99,39 @@ public final class Terrain {
         return isSurface(m) ? null : m == Material.WATER || m == Material.LAVA ? "liquid" : "surface";
     }
 
+    /** Thin snow counts as solid in some versions, here it lies on the ground like a plant. */
+    static boolean solid(Material m) {
+        return m.isSolid() && m != Material.SNOW;
+    }
+
+    /**
+     * Whether a flying piece may lie on or next to this block.
+     *
+     * @param above the block is over the ground: only air and plants
+     */
+    boolean free(Block b, boolean above) {
+        Material m = b.getType();
+        if (m.isAir()) {
+            return true;
+        }
+        if (isForbidden(m) || b.isLiquid()) {
+            return false;
+        }
+        if (solid(m)) {
+            return !above && !(b.getState() instanceof TileState) && (!m.hasGravity() || b.getRelative(BlockFace.DOWN).getType().isSolid());
+        }
+        BlockData data = b.getBlockData();
+        return !(data instanceof Waterlogged && ((Waterlogged) data).isWaterlogged());
+    }
+
     public boolean level(Integer a, Integer b) {
         return a != null && b != null && Math.abs(a - b) <= slope;
     }
 
     /** Full check of everything the meteorite would touch. @return the reason of a refusal, or null */
-    public String check(Site s, MeteorType type) {
+    public String check(Site s) {
         World w = s.world;
-        int bowl = Shape.bowlRadius(type);
+        int bowl = s.form.bowl;
         if (!s.fixed) {
             for (int x = s.x - bowl; x <= s.x + bowl; x++) {
                 for (int z = s.z - bowl; z <= s.z + bowl; z++) {

@@ -17,33 +17,47 @@ public final class Site {
     public final boolean fixed;
     /** How many places were looked at, for the log. */
     public int attempts;
+    public final Form form;
+    /** Chunks that have our ticket because of this place. */
+    public final java.util.List<int[]> held = new java.util.ArrayList<>();
+    /** Blocks outside the box that are protected too: the pieces that flew away. */
+    private volatile java.util.Set<Long> guarded = java.util.Collections.emptySet();
     private final int radius;
     private final int minY;
     private final int maxY;
 
-    public Site(World world, int x, int y, int z, boolean fixed, MeteorType type) {
+    public Site(World world, int x, int y, int z, boolean fixed, Form form) {
         this.world = world;
         this.x = x;
         this.y = y;
         this.z = z;
         this.fixed = fixed;
-        this.radius = Shape.bowlRadius(type) + Shape.MARGIN;
-        this.minY = y + Shape.bottom(type) - Shape.MARGIN;
-        this.maxY = y + Shape.top(type) + Shape.MARGIN;
+        this.form = form;
+        this.radius = form.bowl + Form.MARGIN;
+        this.minY = y + form.bottom - Form.MARGIN;
+        this.maxY = y + form.top + Form.MARGIN;
+    }
+
+    public void guard(java.util.Set<Long> blocks) {
+        guarded = blocks;
     }
 
     public boolean contains(Block b) {
+        return inBox(b) || guarded.contains(Cell.key(b.getX(), b.getY(), b.getZ())) && b.getWorld().equals(world);
+    }
+
+    private boolean inBox(Block b) {
         return Math.abs(b.getX() - x) <= radius && Math.abs(b.getZ() - z) <= radius
                 && b.getY() >= minY && b.getY() <= maxY && b.getWorld().equals(world);
     }
 
-    public boolean contains(Location l) {
-        return Math.abs(l.getBlockX() - x) <= radius && Math.abs(l.getBlockZ() - z) <= radius
-                && l.getBlockY() >= minY && l.getBlockY() <= maxY && world.equals(l.getWorld());
-    }
-
     public BoundingBox box() {
         return new BoundingBox(x - radius, minY, z - radius, x + radius + 1, maxY + 1, z + radius + 1);
+    }
+
+    /** The farthest block that may change, pieces included. */
+    public int reach() {
+        return radius + Pieces.reach(form.size);
     }
 
     public int radius() {

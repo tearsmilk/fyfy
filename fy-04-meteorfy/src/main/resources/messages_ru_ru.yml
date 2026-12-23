@@ -73,6 +73,43 @@ shop:
   not-sold: "&cЭтот метеорит не продаётся."
   disabled: "&cМагазин выключен."
 
+drops:
+  title: "<gradient:#C2410C:#7C2D12>&lСвой дроп</gradient>"
+  title-type: "&0Дроп: {type}"
+  all: {name: "<gradient:#FFE680:#FF8A00>Все метеориты</gradient>"}
+  type-lore:
+    - "&#FFB347▪ &7Своих предметов: &f{count}"
+    - "&#FFB347▪ &7Обычный дроп: {default}"
+    - ""
+    - "&a▶ Открыть"
+  default-on: "&aвключён"
+  default-off: "&cвыключен"
+  item-lore:
+    - ""
+    - "&#FFB347▪ &7Шанс с блока: &f{chance}%"
+    - "&#FFB347▪ &7Откуда: &f{from}"
+    - "&#FFB347▪ &7Писать всем: {announce}"
+    - ""
+    - "&eЛКМ &7шанс больше, &eПКМ &7меньше"
+    - "&eShift+ЛКМ &7откуда падает"
+    - "&eShift+ПКМ &7писать всем"
+    - "&eQ &7убрать"
+  from: {any: "любой блок", core: "только ядро", shell: "только оболочка"}
+  announce-on: "&aда"
+  announce-off: "&cнет"
+  unreadable: "&cПредмет из другой версии сервера"
+  buttons:
+    back: {name: "&eК списку метеоритов", lore: []}
+    previous: {name: "&eНазад", lore: []}
+    next: {name: "&eВперёд", lore: []}
+    close: {name: "&cЗакрыть", lore: []}
+    default: {name: "&eОбычный дроп: {default}", lore: ["&7Выключи, чтобы падали только твои предметы", "", "&a▶ Переключить"]}
+    help:
+      name: "&eКак добавить предмет"
+      lore: ["&7Нажми на него в своём инвентаре.", "&7Сохранится копия со всеми данными", "&7и в том же количестве."]
+  found: "&f{player} &7выкопал &f{item} &7x{amount} из метеорита {type}"
+  help: "&e/meteor drops [тип|all] &8- &7свои предметы в добычу"
+
 queue:
   empty: "&7Очередь пуста."
   line: " &8{n}. {type} &8- &7{player}"
@@ -157,6 +194,7 @@ help:
     - "&e/meteor stop &8- &7убрать метеорит и вернуть местность"
     - "&e/meteor queue add <тип|random> [имя] &8- &7бесплатно в очередь"
     - "&e/meteor queue remove <номер>, clear &8- &7убрать с возвратом денег"
+    - "&e/meteor drops [тип|all] &8- &7свои предметы в добычу"
     - "&e/meteor point add, remove <номер>, list &8- &7свои точки падения"
     - "&e/meteor eco <give|take|set|balance> <игрок> [сумма] &8- &7встроенная экономика"
     - "&e/meteor export <deluxemenus|chestcommands> &8- &7готовое меню"

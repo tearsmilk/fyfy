@@ -73,6 +73,43 @@ shop:
   not-sold: "&cThis meteorite is not for sale."
   disabled: "&cThe shop is switched off."
 
+drops:
+  title: "<gradient:#C2410C:#7C2D12>&lOwn drops</gradient>"
+  title-type: "&0Drops: {type}"
+  all: {name: "<gradient:#FFE680:#FF8A00>All meteorites</gradient>"}
+  type-lore:
+    - "&#FFB347▪ &7Own items: &f{count}"
+    - "&#FFB347▪ &7Default loot: {default}"
+    - ""
+    - "&a▶ Open"
+  default-on: "&aon"
+  default-off: "&coff"
+  item-lore:
+    - ""
+    - "&#FFB347▪ &7Chance per block: &f{chance}%"
+    - "&#FFB347▪ &7From: &f{from}"
+    - "&#FFB347▪ &7Tell everybody: {announce}"
+    - ""
+    - "&eLMB &7higher chance, &eRMB &7lower"
+    - "&eShift+LMB &7which blocks"
+    - "&eShift+RMB &7tell everybody"
+    - "&eQ &7remove"
+  from: {any: "any block", core: "core only", shell: "shell only"}
+  announce-on: "&ayes"
+  announce-off: "&cno"
+  unreadable: "&cItem of another server version"
+  buttons:
+    back: {name: "&eBack to the meteorites", lore: []}
+    previous: {name: "&ePrevious", lore: []}
+    next: {name: "&eNext", lore: []}
+    close: {name: "&cClose", lore: []}
+    default: {name: "&eDefault loot: {default}", lore: ["&7Switch it off to drop only your items", "", "&a▶ Switch"]}
+    help:
+      name: "&eHow to add an item"
+      lore: ["&7Click it in your own inventory.", "&7A copy with all its data", "&7and amount is stored."]
+  found: "&f{player} &7dug up &f{item} &7x{amount} from the meteorite {type}"
+  help: "&e/meteor drops [type|all] &8- &7your own items in the loot"
+
 queue:
   empty: "&7The queue is empty."
   line: " &8{n}. {type} &8- &7{player}"
@@ -157,6 +194,7 @@ help:
     - "&e/meteor stop &8- &7remove the meteorite and restore the terrain"
     - "&e/meteor queue add <type|random> [name] &8- &7free order"
     - "&e/meteor queue remove <number>, clear &8- &7remove with a refund"
+    - "&e/meteor drops [type|all] &8- &7your own items in the loot"
     - "&e/meteor point add, remove <number>, list &8- &7landing points"
     - "&e/meteor eco <give|take|set|balance> <player> [amount] &8- &7built-in economy"
     - "&e/meteor export <deluxemenus|chestcommands> &8- &7ready menu"

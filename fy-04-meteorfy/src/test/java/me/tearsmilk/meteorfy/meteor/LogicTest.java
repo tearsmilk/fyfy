@@ -124,6 +124,7 @@ public class LogicTest {
         double[] rolls = TypeRegistry.range(s.getString("rolls"), 1);
         loot.rollsMin = (int) rolls[0];
         loot.rollsMax = (int) rolls[1];
+        loot.chance = s.getDouble("chance", 100);
         for (Map<?, ?> m : s.getMapList("items")) {
             Loot.Entry e = new Loot.Entry();
             double[] range = TypeRegistry.range(m.containsKey("money") ? m.get("money").toString() : "0", 0);
@@ -144,12 +145,14 @@ public class LogicTest {
             MeteorType t = new MeteorType(id);
             t.size = s.getInt("size");
             t.veins = s.getDouble("veins");
+            t.shapes = s.getStringList("shapes");
+            assertTrue(id, Form.SHAPES.containsAll(t.shapes) && !t.shapes.isEmpty());
             t.shellLoot = money(s.getConfigurationSection("loot.shell"));
             t.coreLoot = money(s.getConfigurationSection("loot.core"));
-            double back = Shape.expectedMoney(t, "default");
+            double back = Form.expectedMoney(t, "default");
             double price = s.getDouble("shop.price");
             assertTrue(id + " returns " + back + " of " + price, back > 0 && back < price * 0.4);
-            assertEquals(0, Shape.expectedMoney(t, "playerpoints"), 0);
+            assertEquals(0, Form.expectedMoney(t, "playerpoints"), 0);
         }
     }
 }

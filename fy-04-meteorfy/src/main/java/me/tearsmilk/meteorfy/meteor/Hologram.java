@@ -37,7 +37,7 @@ public final class Hologram implements Listener {
     /** Safe from any thread. */
     public void update(Meteor m) {
         if (plugin.getConfig().getBoolean("hologram.enabled", true)) {
-            Location at = m.site.at(Shape.center(m.type) + m.type.size + 1
+            Location at = m.site.at(m.site.form.top
                     + plugin.getConfig().getDouble("hologram.height", 1));
             plugin.sched().regionLater(at, () -> show(m, at), 1L);
         }

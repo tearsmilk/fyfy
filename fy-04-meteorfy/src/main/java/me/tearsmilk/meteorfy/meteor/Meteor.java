@@ -20,7 +20,6 @@ public final class Meteor {
     public final Order order;
     private volatile State state = State.SEARCHING;
     public volatile Site site;
-    public List<Cell> plan;
     public volatile Journal journal;
     public volatile int secondsLeft;
     public volatile long hotUntil;

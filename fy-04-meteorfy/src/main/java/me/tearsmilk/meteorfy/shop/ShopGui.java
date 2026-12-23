@@ -168,7 +168,7 @@ public final class ShopGui implements Listener {
     }
 
     /** Icons in the middle: the last row is not left half empty. Slots must be equal rows, otherwise they stay as they are. */
-    static List<Integer> centered(List<Integer> slots, int count) {
+    public static List<Integer> centered(List<Integer> slots, int count) {
         TreeMap<Integer, List<Integer>> rows = new TreeMap<>();
         for (int slot : slots) {
             rows.computeIfAbsent(slot / 9, r -> new ArrayList<>()).add(slot);
@@ -205,7 +205,7 @@ public final class ShopGui implements Listener {
                 "time", plugin.meteors().time(type.duration)};
     }
 
-    private static ItemStack icon(Player player, ConfigurationSection s, String name, List<String> lore, String... values) {
+    public static ItemStack icon(Player player, ConfigurationSection s, String name, List<String> lore, String... values) {
         String ref = s.getString("item", "STONE");
         ItemStack item = Hooks.isCustomRef(ref) ? Hooks.item(ref) : null;
         if (item == null) {

@@ -7,6 +7,7 @@ import me.tearsmilk.meteorfy.hook.WorldGuardHook;
 import me.tearsmilk.meteorfy.listener.ProtectionListener;
 import me.tearsmilk.meteorfy.meteor.ChunkLoader;
 import me.tearsmilk.meteorfy.meteor.CraterStore;
+import me.tearsmilk.meteorfy.meteor.Drops;
 import me.tearsmilk.meteorfy.meteor.Effects;
 import me.tearsmilk.meteorfy.meteor.Guide;
 import me.tearsmilk.meteorfy.meteor.Hologram;
@@ -16,10 +17,13 @@ import me.tearsmilk.meteorfy.meteor.Queue;
 import me.tearsmilk.meteorfy.meteor.SiteFinder;
 import me.tearsmilk.meteorfy.meteor.Terrain;
 import me.tearsmilk.meteorfy.meteor.TypeRegistry;
+import me.tearsmilk.meteorfy.meteor.TypesUpgrade;
+import me.tearsmilk.meteorfy.shop.DropsGui;
 import me.tearsmilk.meteorfy.shop.MenuExporter;
 import me.tearsmilk.meteorfy.shop.Purchases;
 import me.tearsmilk.meteorfy.shop.ShopGui;
 import me.tearsmilk.meteorfy.util.Messages;
+import me.tearsmilk.meteorfy.util.SafeFile;
 import me.tearsmilk.meteorfy.util.Sched;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
@@ -34,6 +38,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.Locale;
 
 /** MeteorFy (fy-04) by tearsmilk. */
@@ -57,6 +63,8 @@ public final class MeteorFyPlugin extends JavaPlugin {
     private MeteorService meteors;
     private ShopGui shop;
     private MenuExporter exporter;
+    private Drops drops;
+    private DropsGui dropsGui;
     private boolean placeholders;
 
     @Override
@@ -78,10 +86,12 @@ public final class MeteorFyPlugin extends JavaPlugin {
         meteors = new MeteorService(this);
         shop = new ShopGui(this);
         exporter = new MenuExporter(this);
+        drops = new Drops(getDataFolder(), getLogger());
+        dropsGui = new DropsGui(this);
         loadFiles();
         meteors.schedule();
 
-        for (Listener l : new Listener[] {craters, effects, hologram, guide, shop, new ProtectionListener(this)}) {
+        for (Listener l : new Listener[] {craters, effects, hologram, guide, shop, dropsGui, new ProtectionListener(this)}) {
             getServer().getPluginManager().registerEvents(l, this);
         }
         PluginCommand command = getCommand("meteor");
@@ -103,6 +113,7 @@ public final class MeteorFyPlugin extends JavaPlugin {
     public void onDisable() {
         if (shop != null) {
             shop.closeAll();
+            dropsGui.closeAll();
         }
         if (meteors != null) {
             meteors.disable();
@@ -116,7 +127,10 @@ public final class MeteorFyPlugin extends JavaPlugin {
     public void reloadAll() {
         reloadConfig();
         for (Player p : getServer().getOnlinePlayers()) {
-            sched.entity(p, () -> shop.closeIfOpen(p));
+            sched.entity(p, () -> {
+                shop.closeIfOpen(p);
+                dropsGui.closeIfOpen(p);
+            });
         }
         loadFiles();
         meteors.schedule();
@@ -141,7 +155,9 @@ public final class MeteorFyPlugin extends JavaPlugin {
         messages = new Messages(texts);
         economy.configure(getConfig().getString("economy.provider", "auto"), getConfig().getDouble("economy.builtin.start-balance", 0D));
         saveMissing("types.yml");
+        upgradeTypes();
         types.load(read("types.yml"), language);
+        drops.load();
         terrain = new Terrain(getConfig().getConfigurationSection("landing"));
         points.load();
         saveMissing("shop.yml");
@@ -151,6 +167,30 @@ public final class MeteorFyPlugin extends JavaPlugin {
             if (Bukkit.getWorld(world) == null) {
                 getLogger().warning("config.yml, landing.worlds: the world '" + world + "' is not loaded");
             }
+        }
+    }
+
+    /** The first release had smaller meteorites and no shapes. The old file is kept next to the new one. */
+    private void upgradeTypes() {
+        File file = new File(getDataFolder(), "types.yml");
+        try (InputStream in = getResource("types.yml")) {
+            String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+            YamlConfiguration old = new YamlConfiguration();
+            old.loadFromString(text);
+            if (old.getInt("version", 1) >= 2 || old.getConfigurationSection("types") == null) {
+                return;
+            }
+            String now = TypesUpgrade.upgrade(text, YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8)).getConfigurationSection("types"));
+            YamlConfiguration check = new YamlConfiguration();
+            check.loadFromString(now);
+            if (check.getInt("version") != 2) {
+                return;
+            }
+            Files.copy(file.toPath(), new File(getDataFolder(), "types-old.yml").toPath(), StandardCopyOption.REPLACE_EXISTING);
+            SafeFile.write(file, now);
+            getLogger().info("types.yml now has the new shapes and sizes, your own changes are kept. The old file is types-old.yml");
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().warning("types.yml was not brought up to date: " + e.getMessage());
         }
     }
 
@@ -193,6 +233,14 @@ public final class MeteorFyPlugin extends JavaPlugin {
 
     public TypeRegistry types() {
         return types;
+    }
+
+    public Drops drops() {
+        return drops;
+    }
+
+    public DropsGui dropsGui() {
+        return dropsGui;
     }
 
     public Terrain terrain() {

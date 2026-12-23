@@ -14,8 +14,10 @@ public final class MeteorType {
     public List<String> description = new ArrayList<>();
     public Rarity rarity = Rarity.COMMON;
     public double weight = 1;
-    /** Radius of the boulder in blocks. */
+    /** Half of the size in blocks, before the shape changes it. */
     public int size = 3;
+    /** Shapes to choose from, see {@link Form#SHAPES}. Empty: any. */
+    public List<String> shapes = new ArrayList<>();
     public int duration = 300;
     public String icon = "MAGMA_BLOCK";
     public int customModelData;

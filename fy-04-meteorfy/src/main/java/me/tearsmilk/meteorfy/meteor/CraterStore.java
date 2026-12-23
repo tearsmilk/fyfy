@@ -22,6 +22,7 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -190,10 +191,21 @@ public final class CraterStore implements Listener {
         for (Map.Entry<Long, List<Cell>> e : j.chunks.entrySet()) {
             world.getChunkAt(Journal.chunkX(e.getKey()), Journal.chunkZ(e.getKey())).getPersistentDataContainer()
                     .set(mark, PersistentDataType.STRING, j.id);
-            List<Cell> cells = e.getValue();
-            for (int i = cells.size() - 1; i >= 0; i--) { // plants before the ground under them
-                Cell c = cells.get(i);
-                world.getBlockAt(c.x, c.y, c.z).setBlockData(Bukkit.createBlockData(c.placed), false);
+            put(world, e.getValue(), false);
+        }
+    }
+
+    /** Blocks of a piece that has just landed. Their originals are in the journal since {@link #place}. */
+    public void placeLate(World world, List<Cell> cells) {
+        put(world, cells, true);
+    }
+
+    private static void put(World world, List<Cell> cells, boolean late) {
+        Map<String, BlockData> cache = new HashMap<>();
+        for (int i = cells.size() - 1; i >= 0; i--) { // plants before the ground under them
+            Cell c = cells.get(i);
+            if (c.late == late && !c.original.isEmpty()) {
+                world.getBlockAt(c.x, c.y, c.z).setBlockData(cache.computeIfAbsent(c.placed, Bukkit::createBlockData), false);
             }
         }
     }
@@ -228,8 +240,9 @@ public final class CraterStore implements Listener {
         StringBuilder unknown = new StringBuilder();
         Set<String> names = new TreeSet<>();
         boolean changed = !rest;
+        Map<String, BlockData> cache = new HashMap<>();
         for (Cell c : todo) {
-            BlockData data = BlockNames.data(c.original);
+            BlockData data = cache.computeIfAbsent(c.original, BlockNames::data);
             Block block = world.getBlockAt(c.x, c.y, c.z);
             if (data == null) {
                 unknown.append(' ').append(cells.indexOf(c));
@@ -266,7 +279,7 @@ public final class CraterStore implements Listener {
 
     /** Nobody may end up inside the ground that has just come back. */
     private void lift(Site s) {
-        for (Entity e : s.world.getNearbyEntities(s.at(0), s.radius(), s.maxY() - s.y, s.radius())) {
+        for (Entity e : s.world.getNearbyEntities(s.at(0), s.reach(), s.maxY() - s.y, s.reach())) {
             if (!(e instanceof LivingEntity) || e instanceof org.bukkit.entity.ArmorStand) {
                 continue;
             }

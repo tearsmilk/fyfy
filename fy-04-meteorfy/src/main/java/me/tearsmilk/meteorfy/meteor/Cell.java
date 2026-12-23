@@ -12,6 +12,8 @@ public final class Cell {
     public String original = "";
     public final String placed;
     public final Kind kind;
+    /** Part of a piece that is still flying: placed later than the rest. */
+    public boolean late;
 
     public Cell(int x, int y, int z, String placed, Kind kind) {
         this.x = x;

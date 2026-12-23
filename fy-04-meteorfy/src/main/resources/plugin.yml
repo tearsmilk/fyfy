@@ -21,7 +21,7 @@ permissions:
     children:
       meteorfy.admin: true
   meteorfy.admin:
-    description: start, stop, queue, points, eco, export, reload.
+    description: start, stop, drops, queue, points, eco, export, reload.
     default: op
     children:
       meteorfy.use: true
