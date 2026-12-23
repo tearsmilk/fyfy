@@ -1,0 +1,29 @@
+# Вид меню /rain. Тексты: lang/messages_<язык>.yml, раздел shop.
+# item: материал, nexo:id, oraxen:id или itemsadder:папка:id. Можно добавить custom-model-data, item-model, glint, amount.
+# Нарисованный фон: вставь глиф в shop.title ({glyph:имя}), выключи рамку и сделай кнопки невидимыми: item-model: "nexo:empty"
+#
+# auto = меню само подбирает высоту под число дождей, или от 1 до 6.
+rows: auto
+# Пусто = дожди встают ровно по центру. Или свои слоты: [10, 11, 12, ...]. Не поместились - появятся страницы.
+rain-slots: []
+# Рамка по краям и её углы.
+frame: {enabled: true, item: LIGHT_BLUE_STAINED_GLASS_PANE}
+corner: {item: BLUE_STAINED_GLASS_PANE}
+# slot: номер слота с 0 или last+3 - четвёртый слот нижнего ряда. Лишнюю кнопку можно удалить.
+buttons:
+  # Что идёт сейчас. Без item показывает значок этого дождя.
+  now: {slot: 4}
+  previous: {slot: last+0, item: ARROW}
+  # Место. Кнопка переключает его, если в config.yml shop.zones хотя бы два места.
+  zone: {slot: last+1, item: COMPASS}
+  # PLAYER_HEAD становится головой игрока.
+  balance: {slot: last+3, item: PLAYER_HEAD}
+  queue: {slot: last+5, item: CLOCK}
+  close: {slot: last+7, item: BARRIER}
+  next: {slot: last+8, item: ARROW}
+# Закрыть меню после покупки.
+close-after-buy: true
+# Ключ звука или "" - без звука.
+sounds:
+  bought: "entity.player.levelup"
+  denied: "entity.villager.no"

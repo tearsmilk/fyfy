@@ -1,0 +1,170 @@
+# Names and texts of the bundled rains. Rain files refer to them with {lang:key}.
+# In your own rains you can write the text right in the rain file.
+coins:
+  name: "<gradient:#FFE259:#FFA751>&lCoin Rain</gradient>"
+  description:
+    line1: "&7Coins fall from the sky."
+    line2: "&7Pick one up and the money is yours."
+  pickup: "&#FFD447+{money}"
+  top: "&#FFD447You caught the most coins! Bonus: {money}"
+acid:
+  name: "<gradient:#B6FF3D:#2EBD2E>&lAcid Rain</gradient>"
+  description:
+    line1: "&7Burns everybody under open sky"
+    line2: "&7and eats armour away."
+    line3: "&7A roof, a helmet or an umbrella helps."
+  burn: "&#8CFF3DThe acid burns! Find a roof"
+  safe: "&7The acid cannot reach you here"
+strength:
+  name: "<gradient:#FF7A7A:#C1121F>&lStrength Rain</gradient>"
+  description:
+    line1: "&7Gives strength under open sky."
+    line2: "&7The closer the end, the stronger."
+  grown: "&#FF7A7AThe strength rain is at full power!"
+healing:
+  name: "<gradient:#FFB3C1:#FF4D6D>&lHealing Rain</gradient>"
+  description:
+    line1: "&7Heals everybody under open sky."
+    line2: "&7Catch hearts to heal at once and get extra health."
+  heart: "&#FF8FA3❤ That feels much better"
+experience:
+  name: "<gradient:#D9FF5C:#3DDC84>&lExperience Rain</gradient>"
+  description:
+    line1: "&7Bottles of experience fall from the sky."
+    line2: "&7Pick one up and the experience is yours."
+  pickup: "&#B6FF5C+{value} experience"
+  top: "&#B6FF5CYou caught the most experience and get 300 more!"
+fish:
+  name: "<gradient:#7FE7FF:#2D8CFF>&lFish Rain</gradient>"
+  description:
+    line1: "&7Fish fall from the sky. Yes, alive."
+    line2: "&7Grab a catch and see what is inside."
+  catch: "&#7FE7FFCatch"
+  food: "&#7FE7FFFresh fish straight from the sky"
+  xp: "&#B6FF5CA fair catch, some experience"
+  slip: "&eThe fish slipped away and slapped you!"
+  fast: "&#7FE7FFYou swim and run like a fish"
+  shell: "&#FFD447There was a shell inside the fish!"
+arrows:
+  name: "<gradient:#FFFFFF:#8D99AE>&lArrow Rain</gradient>"
+  description:
+    line1: "&7Do not stand still!"
+    line2: "&7A roof, a raised shield or an umbrella helps."
+  bundle: "&fBundle of arrows"
+  hit: "&cHit! Move or raise a shield"
+  top: "&fYou caught the most bundles. Take 16 spectral arrows!"
+loot:
+  name: "<gradient:#FFE8A3:#C98B2B>&lLoot Rain</gradient>"
+  description:
+    line1: "&7Real items fall from the sky:"
+    line2: "&7from coal to diamonds."
+  top: "&#E8C07DYou caught the best loot. A diamond on top!"
+surprise:
+  name: "<gradient:#C77DFF:#5CE1FF>&lRandom Rain</gradient>"
+  description:
+    line1: "&7A new effect every 12 seconds."
+    line2: "&7Good or bad, as luck has it."
+  got: "&dYou got: &f{effect}"
+  effect:
+    speed: "speed"
+    jump: "jump boost"
+    strength: "strength"
+    haste: "haste"
+    regeneration: "regeneration"
+    resistance: "resistance"
+    fire: "fire resistance"
+    invisibility: "invisibility"
+    falling: "slow falling"
+    slowness: "slowness"
+    weakness: "weakness"
+    nausea: "nausea"
+    blindness: "blindness"
+    levitation: "levitation"
+    poison: "poison"
+moon:
+  name: "<gradient:#F8F9FF:#9FA8DA>&lMoon Rain</gradient>"
+  description:
+    line1: "&7Jump as if on the Moon"
+    line2: "&7and land softly."
+  launch: "&#C5CAE9The Moon pulls you up!"
+monsters:
+  name: "<gradient:#FF5C5C:#5C0A0A>&lMonster Rain</gradient>"
+  description:
+    line1: "&7Monsters fall from the sky, a leader halfway."
+    line2: "&7Money and experience for every kill."
+  reward: "&#FF7A7AMonster down: +{money}"
+  leader: "&#FF3B3B&lLeader"
+  leader-comes: "&7The meanest one is near"
+  top: "&#FF7A7AYou are the best hunter of this rain! Bonus: {money}"
+sparks:
+  name: "<gradient:#FFD23F:#EE4266>&lFire Rain</gradient>"
+  description:
+    line1: "&7Burning rocks explode when they land."
+    line2: "&7Shards are worth money, buildings stay whole."
+  shard: "&#FF8A3DShard: +{money}"
+storm:
+  name: "<gradient:#7FC8FF:#3A0CA3>&lThunderstorm</gradient>"
+  description:
+    line1: "&7Sparks above your head? Run!"
+    line2: "&7The air gives speed and haste."
+  hit: "&#7FC8FFStruck! Watch the sparks above"
+frost:
+  name: "<gradient:#FFFFFF:#74C0FC>&lIce Rain</gradient>"
+  description:
+    line1: "&7Snow and ice freeze you in place."
+    line2: "&7A torch in hand or leather armour keeps you warm."
+  cold: "&#A5D8FFIt is cold! Hold a torch or wear leather"
+  frozen: "&#A5D8FF❄ You are frozen"
+curse:
+  name: "<gradient:#9D4EDD:#240046>&lCursed Rain</gradient>"
+  description:
+    line1: "&7Darkness, weakness and hunger under open sky."
+    line2: "&7A roof or an umbrella helps."
+    line3: "&7Amulets lift the curse and are worth money."
+  amulet: "&#C77DFFAmulet"
+  safe: "&#C77DFFThe curse cannot reach you here"
+  blessed: "&#E0AAFFThe amulet lifted the curse: +{money}"
+gifts:
+  name: "<gradient:#FF6BD6:#FFD447>&lGift Rain</gradient>"
+  description:
+    line1: "&7Money, diamonds, potions..."
+    line2: "&7or trouble inside. Feeling lucky?"
+  gift: "&#FF6BD6&lGift"
+  money: "&#FFD447Money inside: +{money}"
+  xp: "&#B6FF5CExperience inside!"
+  gold: "&#FFD447Gold inside!"
+  diamonds: "&#5CE1FFDiamonds inside!"
+  apple: "&#FFD447A golden apple inside!"
+  potion: "&dA potion inside: &f{effect}"
+  jump: "&eA gift on a spring!"
+  zombies: "&cZombies were hiding inside!"
+  lightning: "&cA surprise inside: lightning!"
+  explosion: "&cThe gift blew up!"
+  teleport: "&dThe gift moved you somewhere else"
+  freeze: "&#A5D8FFThere was ice inside. You are frozen!"
+stars:
+  name: "<gradient:#FFF3B0:#7B9BFF>&lStarfall</gradient>"
+  description:
+    line1: "&7Catch stars: money, experience and luck."
+    line2: "&7A wishing star hides a rare item."
+  wish: "&#FFE985&lWishing star"
+  granted: "&7Your wish came true"
+  pickup: "&#FFE985★ +{money}"
+  top: "&#FFE985Place {place} among the star catchers! Bonus: {money}"
+chaos:
+  name: "<rainbow>&lChaos Rain</rainbow>"
+  description:
+    line1: "&7Everything falls, and every 15 seconds"
+    line2: "&7something new happens."
+  coin: "&#FFD447+{money}"
+  jump: "&eEverybody jump!"
+  speed: "&bFaster than the wind!"
+  fly: "&dThe ground let you go"
+  chickens: "&fChickens!"
+  coins: "&#FFD447Catch the coins!"
+  rocks: "&cMind the rocks!"
+  teleport: "&dWhere am I?"
+  heal: "&aEverybody is healthy and fed"
+  dark: "&8Who turned off the lights?"
+  potion: "&dA mysterious effect"
+  top: "&dYou got through the chaos best! Bonus: {money}"

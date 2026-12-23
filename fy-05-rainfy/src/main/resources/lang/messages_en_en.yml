@@ -1,0 +1,194 @@
+# RainFy texts. Colours: &a, &#RRGGBB, <gradient:#a:#b>text</gradient>, <rainbow>.
+# Glyphs: {glyph:name}. PlaceholderAPI works. An empty string "" switches a message off.
+prefix: "<gradient:#6FD6FF:#2F7BFF>&lRainFy</gradient> &8» &r"
+
+rarity:
+  common: "&#B8C4CECommon"
+  rare: "&#4DA3FFRare"
+  epic: "&#B45CFFEpic"
+  mythic: "&#FF4D6DMythic"
+  legendary: "<gradient:#FFD447:#FF7A3D>Legendary</gradient>"
+
+zone:
+  # Names of places in messages
+  global: "the whole server"
+  world: "world {world}"
+  region: "{region}"
+  line: " &8• &f{id} &8- &7{zone}"
+  none: "&7No zones of your own yet."
+  corner: "&aCorner {number}: &f{x}, {z}"
+  no-corners: "&cMark two corners first: /rain zone pos1 and /rain zone pos2"
+  saved: "&aZone &f{zone}&a saved."
+  deleted: "&aZone &f{zone}&a deleted."
+  unknown: "&cThere is no zone {zone}."
+  bad-id: "&cZone name: latin letters, digits, - and _"
+  no-region: "&cThere is no region {region}."
+  no-worldguard: "&cWorldGuard is not installed."
+  usage: "&cUsage: /rain zone <pos1|pos2|cuboid <id>|radius <id> <blocks>|region <id> <regions>|delete <id>|list>"
+
+bossbar:
+  running: "{rain} &8| &f{time}"
+  countdown: "&7Coming: {rain} &8| &f{time}"
+
+# {rain}, {zone}, {rarity}, {seconds}, {time}, {duration}, {buyer}
+# A rain can replace these lines in its own "texts" section.
+event:
+  announce: "{rain} &7starts in &f{seconds} s&7. Where: &f{zone}&7. Rarity: {rarity}"
+  announce-bought: "&f{buyer}&7 ordered {rain}&7! It starts in &f{seconds} s&7. Where: &f{zone}"
+  countdown: "{rain} &7in &f{seconds}"
+  start: "{rain} &7has begun! It lasts &f{duration}"
+  end: "{rain} &7is over."
+  cancelled: "{rain} &7is cancelled."
+  enter: "&7It is raining here: {rain}"
+  leave: "&7You left the rain."
+  top-title: "&7Best of {rain}&7:"
+  top-line: " &7{place}. &f{player} &8- &a{score}"
+
+umbrella:
+  name: "<gradient:#6FD6FF:#2F7BFF>Umbrella</gradient>"
+  lore:
+    - "&7Hold it, and dangerous"
+    - "&7rain will not touch you."
+  given: "&aUmbrella given: &f{player}"
+
+list:
+  line: " &8• &7{id} &8- {rain} &8- {rarity}&7, up to {duration}"
+
+info:
+  nothing: "&7No rain right now."
+  running: "{rain} &7- &f{zone}&7, &f{time}&7 left, players: &f{players}"
+  announced: "{rain} &7- &f{zone}&7, starts in &f{time}"
+  next: "&7Next scheduled rain in &f{time}"
+
+start:
+  ok: "&aStarted: {rain}"
+  unknown-rain: "&cThere is no rain {rain}. List: /rain list"
+  unknown-zone: "&cThere is no such zone: {zone}"
+  already: "&cIt already rains in this zone."
+  too-many: "&cToo many rains at once (limits.max-active)."
+  cancelled: "&cAnother plugin cancelled the rain."
+  usage: "&cUsage: /rain start <id|random> [zone|-] [time] [now]"
+
+stop:
+  done: "&aRains stopped: {count}"
+
+queue:
+  line: " &7{place}. {rain} &8- &7zone: &f{zone}&7, ordered by: &f{buyer}"
+  stuck: " &7{place}. {rain} &8- &7ordered by: &f{buyer}&7. &cWaits: there is no such rain or zone"
+  empty: "&7The queue is empty."
+  added: "&a{rain}&a is in the queue, place {place}."
+  full: "&cThe queue is full."
+  removed: "&aRemoved from the queue: {place}"
+  no-such: "&cThere is no such place in the queue."
+  cleared: "&aQueue cleared, removed: {count}"
+
+shop:
+  title: "<gradient:#3B82F6:#1E40AF>&lRains to order</gradient>"
+  # Added to the title when there are several pages.
+  title-page: " &8{page}/{pages}"
+  nothing: "&7Nothing is for sale now"
+  free: "free"
+  # Lines under the description: {rarity}, {duration}, {zone}, {price}, {state}, {action}
+  offer-lore:
+    - ""
+    - "&#7CC7FF▪ &7Rarity: {rarity}"
+    - "&#7CC7FF▪ &7Lasts: &f{duration}"
+    - "&#7CC7FF▪ &7Where: &f{zone}"
+    - "&#7CC7FF▪ &7Price: &#FFD447{price}"
+    - "&#7CC7FF▪ &7State: {state}"
+    - ""
+    - "{action}"
+  state:
+    free: "&fcan be ordered"
+    falling: "&#7CFFB2falling now"
+    queued: "&#FFD447already in the queue"
+  action:
+    buy: "&a▶ Click to order"
+    missing: "&c✘ You need {missing} more"
+    own-limit: "&c✘ You already have {limit} in the queue"
+    queue-full: "&c✘ The queue is full"
+    no-economy: "&c✘ Buying is not possible now"
+    no-permission: "&c✘ You have no permission to buy"
+  # Lines that make up {now}, {orders} and {balances}. Empty ones are not shown.
+  now-line: "&#7CC7FF▪ {rain}&7, &f{zone}&7, &e{time}&7 left"
+  soon-line: "&#7CC7FF▪ {rain}&7, &f{zone}&7, starts in &e{time}"
+  nothing-now: "&7No rain right now"
+  order-line: "&#7CC7FF{place}. {rain} &7by &f{buyer}"
+  more-orders: "&7and more: &f{count}"
+  balance-line: "&#7CC7FF▪ &7You also have: &#FFD447{balance}"
+  buttons:
+    # In every button: {balance}, {balances}, {now}, {queue}, {orders}, {place}, {zone}, {auto}
+    now:
+      name: "&#8AD8FF&lRight now"
+      lore: ["", "{now}", "", "&#7CC7FF▪ &7Next by schedule: &e{auto}"]
+    zone:
+      name: "&#7CFFB2Where: &f{zone}"
+      lore: ["", "&7A bought rain falls here", "", "&a▶ Click to choose another place"]
+    # When there is nothing to choose from
+    one-zone:
+      name: "&#7CFFB2Where: &f{zone}"
+      lore: ["", "&7A bought rain falls here"]
+    balance:
+      name: "&#FFD447Balance: &f{balance}"
+      lore: ["{balances}", "", "&7Money is taken only when", "&7the rain is in the queue"]
+    queue:
+      name: "&#8AD8FF&lQueue: &f{queue}"
+      lore: ["", "{orders}", "&#7CC7FF▪ &7Your place: &f{place}", "", "&7Rains fall in this order"]
+    previous: {name: "&e← Back"}
+    next: {name: "&eNext →"}
+    close: {name: "&cClose"}
+  bought: "&aOrdered: {rain}&a for &f{price}&a. Where: &f{zone}&a. Place in the queue: &f{place}"
+  refunded: "&aOrder removed: {rain}&a. Money back: &f{price}"
+  closed: "&cThe shop is closed."
+  not-sold: "&cThis rain is not for sale."
+  no-money: "&cNot enough money. Price: &f{price}&c, you have: &f{balance}"
+  no-economy: "&cNo economy found, buying is not possible. Tell the staff."
+  no-place: "&cThere is no place for this rain now. Tell the staff."
+  bad-zone: "&cThis rain cannot be ordered there."
+  queue-full: "&cThe queue is full, try later. No money was taken."
+  own-limit: "&cYou already have {limit} in the queue. Wait for your rains."
+  too-fast: "&cWait {seconds} s before the next purchase."
+  failed: "&cThe payment failed, nothing was ordered."
+  usage: "&cUsage: /rain buy <id> [zone]"
+
+eco:
+  balance: "&7Balance of &f{player}&7: &#FFD447{balance}"
+  refused: "&cRefused: wrong amount or not enough money. Balance of &f{player}&c: &f{balance}"
+  not-used: "&eThis is the plugin's own economy, but rains are sold through: &f{economy}"
+  usage: "&cUsage: /rain eco <give|take|set|balance> <player> [amount]"
+
+export:
+  done: "&aDone: &f{file}"
+  deluxemenus: "&7Copy the file to plugins/DeluxeMenus/gui_menus, add it to the config.yml of DeluxeMenus and run /dm reload."
+  chestcommands: "&7Copy the file to plugins/ChestCommands/menu and reload ChestCommands."
+  economyshopgui: "&7Copy the folders sections and shops from export/EconomyShopGUI to plugins/EconomyShopGUI and run /sreload."
+  usage: "&cUsage: /rain export <deluxemenus|chestcommands|economyshopgui>"
+
+general:
+  no-permission: "&cNo permission."
+  player-only: "&cThis command is for players."
+  no-player: "&cPlayer not found."
+  reloaded: "&aReloaded, rains: {count}"
+  error: "&cCould not write the file, see the console."
+
+help:
+  player:
+    - "&e/rain &8- &7order a rain"
+    - "&e/rain buy <id> [zone] &8- &7order without the menu"
+    - "&e/rain balance &8- &7balance"
+    - "&e/rain info &8- &7what falls now"
+    - "&e/rain list &8- &7all rains"
+  admin:
+    - "&e/rain start <id|random> [zone|-] [time] [now] &8- &7start (now: no countdown)"
+    - "&e/rain stop [zone|all] &8- &7stop"
+    - "&e/rain info &8- &7what falls now"
+    - "&e/rain list &8- &7all rains"
+    - "&e/rain queue [list|add <id> [zone]|remove <place>|clear] &8- &7queue"
+    - "&e/rain zone <pos1|pos2|cuboid|radius|region|delete|list> &8- &7your own zones"
+    - "&e/rain balance &8- &7balance"
+    - "&e/rain umbrella [player] &8- &7give an umbrella"
+    - "&e/rain shop [player] &8- &7shop"
+    - "&e/rain buy <id> [zone|-] [player] &8- &7order for money"
+    - "&e/rain eco <give|take|set|balance> <player> [amount] &8- &7own economy"
+    - "&e/rain export <deluxemenus|chestcommands|economyshopgui> &8- &7ready menu"
+    - "&e/rain reload &8- &7read the configs again"

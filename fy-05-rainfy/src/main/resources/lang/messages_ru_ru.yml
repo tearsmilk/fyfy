@@ -1,0 +1,194 @@
+# Тексты RainFy. Цвета: &a, &#RRGGBB, <gradient:#a:#b>текст</gradient>, <rainbow>.
+# Глифы: {glyph:имя}. Работают плейсхолдеры PlaceholderAPI. Пустая строка "" отключает сообщение.
+prefix: "<gradient:#6FD6FF:#2F7BFF>&lRainFy</gradient> &8» &r"
+
+rarity:
+  common: "&#B8C4CEОбычная"
+  rare: "&#4DA3FFРедкая"
+  epic: "&#B45CFFЭпическая"
+  mythic: "&#FF4D6DМифическая"
+  legendary: "<gradient:#FFD447:#FF7A3D>Легендарная</gradient>"
+
+zone:
+  # Как называются места в сообщениях
+  global: "весь сервер"
+  world: "мир {world}"
+  region: "{region}"
+  line: " &8• &f{id} &8- &7{zone}"
+  none: "&7Своих зон пока нет."
+  corner: "&aУгол {number}: &f{x}, {z}"
+  no-corners: "&cСначала отметь два угла: /rain zone pos1 и /rain zone pos2"
+  saved: "&aЗона &f{zone}&a сохранена."
+  deleted: "&aЗона &f{zone}&a удалена."
+  unknown: "&cЗоны {zone} нет."
+  bad-id: "&cИмя зоны: латинские буквы, цифры, - и _"
+  no-region: "&cРегиона {region} нет."
+  no-worldguard: "&cWorldGuard не установлен."
+  usage: "&cИспользование: /rain zone <pos1|pos2|cuboid <id>|radius <id> <блоков>|region <id> <регионы>|delete <id>|list>"
+
+bossbar:
+  running: "{rain} &8| &f{time}"
+  countdown: "&7Приближается {rain} &8| &f{time}"
+
+# {rain}, {zone}, {rarity}, {seconds}, {time}, {duration}, {buyer}
+# Любой дождь может заменить эти строки у себя в разделе texts.
+event:
+  announce: "&7Через &f{seconds} с.&7 начнётся {rain}&7. Где: &f{zone}&7. Редкость: {rarity}"
+  announce-bought: "&f{buyer}&7 заказывает {rain}&7! Начало через &f{seconds} с.&7 Где: &f{zone}"
+  countdown: "{rain} &7через &f{seconds}"
+  start: "{rain}&7: началось! Продлится &f{duration}"
+  end: "{rain}&7: всё закончилось."
+  cancelled: "{rain}&7: отмена."
+  enter: "&7Здесь идёт {rain}"
+  leave: "&7Ты вышел из-под дождя."
+  top-title: "&7Лучшие, {rain}&7:"
+  top-line: " &7{place}. &f{player} &8- &a{score}"
+
+umbrella:
+  name: "<gradient:#6FD6FF:#2F7BFF>Зонт</gradient>"
+  lore:
+    - "&7Держи в руке, и опасный"
+    - "&7дождь тебя не тронет."
+  given: "&aЗонт выдан: &f{player}"
+
+list:
+  line: " &8• &7{id} &8- {rain} &8- {rarity}&7, до {duration}"
+
+info:
+  nothing: "&7Сейчас дождя нет."
+  running: "{rain} &7- &f{zone}&7, осталось &f{time}&7, игроков: &f{players}"
+  announced: "{rain} &7- &f{zone}&7, начнётся через &f{time}"
+  next: "&7До следующего дождя по расписанию: &f{time}"
+
+start:
+  ok: "&aЗапущено: {rain}"
+  unknown-rain: "&cДождя {rain} нет. Список: /rain list"
+  unknown-zone: "&cТакой зоны нет: {zone}"
+  already: "&cВ этой зоне уже идёт дождь."
+  too-many: "&cСлишком много дождей одновременно (limits.max-active)."
+  cancelled: "&cДругой плагин отменил дождь."
+  usage: "&cИспользование: /rain start <id|random> [зона|-] [время] [now]"
+
+stop:
+  done: "&aОстановлено дождей: {count}"
+
+queue:
+  line: " &7{place}. {rain} &8- &7зона: &f{zone}&7, заказал: &f{buyer}"
+  stuck: " &7{place}. {rain} &8- &7заказал: &f{buyer}&7. &cЖдёт: нет такого дождя или зоны"
+  empty: "&7Очередь пуста."
+  added: "&aВ очереди: {rain}&a, место {place}."
+  full: "&cОчередь заполнена."
+  removed: "&aУбрано из очереди: {place}"
+  no-such: "&cТакого места в очереди нет."
+  cleared: "&aОчередь очищена, убрано: {count}"
+
+shop:
+  title: "<gradient:#3B82F6:#1E40AF>&lДожди на заказ</gradient>"
+  # Добавляется к заголовку, когда страниц несколько.
+  title-page: " &8{page}/{pages}"
+  nothing: "&7Сейчас ничего не продаётся"
+  free: "бесплатно"
+  # Строки под описанием дождя: {rarity}, {duration}, {zone}, {price}, {state}, {action}
+  offer-lore:
+    - ""
+    - "&#7CC7FF▪ &7Редкость: {rarity}"
+    - "&#7CC7FF▪ &7Длится: &f{duration}"
+    - "&#7CC7FF▪ &7Где: &f{zone}"
+    - "&#7CC7FF▪ &7Цена: &#FFD447{price}"
+    - "&#7CC7FF▪ &7Статус: {state}"
+    - ""
+    - "{action}"
+  state:
+    free: "&fможно заказать"
+    falling: "&#7CFFB2идёт сейчас"
+    queued: "&#FFD447уже в очереди"
+  action:
+    buy: "&a▶ Нажми, чтобы заказать"
+    missing: "&c✘ Не хватает {missing}"
+    own-limit: "&c✘ Твоих заказов в очереди уже {limit}"
+    queue-full: "&c✘ Очередь заполнена"
+    no-economy: "&c✘ Сейчас купить нельзя"
+    no-permission: "&c✘ У тебя нет права на покупку"
+  # Строки, из которых собраны {now}, {orders} и {balances}. Пустых в меню не будет.
+  now-line: "&#7CC7FF▪ {rain}&7, &f{zone}&7, осталось &e{time}"
+  soon-line: "&#7CC7FF▪ {rain}&7, &f{zone}&7, начало через &e{time}"
+  nothing-now: "&7Дождя сейчас нет"
+  order-line: "&#7CC7FF{place}. {rain} &7от &f{buyer}"
+  more-orders: "&7и ещё: &f{count}"
+  balance-line: "&#7CC7FF▪ &7Ещё у тебя: &#FFD447{balance}"
+  buttons:
+    # Во всех кнопках: {balance}, {balances}, {now}, {queue}, {orders}, {place}, {zone}, {auto}
+    now:
+      name: "&#8AD8FF&lЧто сейчас"
+      lore: ["", "{now}", "", "&#7CC7FF▪ &7Следующий по расписанию: &e{auto}"]
+    zone:
+      name: "&#7CFFB2Где: &f{zone}"
+      lore: ["", "&7Сюда упадёт купленный дождь", "", "&a▶ Нажми, чтобы выбрать другое место"]
+    # Когда выбирать не из чего
+    one-zone:
+      name: "&#7CFFB2Где: &f{zone}"
+      lore: ["", "&7Сюда упадёт купленный дождь"]
+    balance:
+      name: "&#FFD447Баланс: &f{balance}"
+      lore: ["{balances}", "", "&7Деньги снимаются, только когда", "&7дождь встал в очередь"]
+    queue:
+      name: "&#8AD8FF&lОчередь: &f{queue}"
+      lore: ["", "{orders}", "&#7CC7FF▪ &7Твоё место: &f{place}", "", "&7Дожди идут по порядку"]
+    previous: {name: "&e← Назад"}
+    next: {name: "&eДальше →"}
+    close: {name: "&cЗакрыть"}
+  bought: "&aЗаказано: {rain}&a за &f{price}&a. Где: &f{zone}&a. Место в очереди: &f{place}"
+  refunded: "&aЗаказ снят: {rain}&a. Возвращено: &f{price}"
+  closed: "&cМагазин закрыт."
+  not-sold: "&cЭтот дождь не продаётся."
+  no-money: "&cНе хватает денег. Цена: &f{price}&c, у тебя: &f{balance}"
+  no-economy: "&cЭкономика не найдена, купить нельзя. Сообщи администрации."
+  no-place: "&cМеста для этого дождя сейчас нет. Сообщи администрации."
+  bad-zone: "&cСюда этот дождь заказать нельзя."
+  queue-full: "&cОчередь заполнена, попробуй позже. Деньги не списаны."
+  own-limit: "&cУ тебя уже {limit} в очереди. Дождись своих дождей."
+  too-fast: "&cПодожди {seconds} с. перед следующей покупкой."
+  failed: "&cОплата не прошла, дождь не заказан."
+  usage: "&cИспользование: /rain buy <id> [зона]"
+
+eco:
+  balance: "&7Баланс &f{player}&7: &#FFD447{balance}"
+  refused: "&cНе получилось: неверная сумма или не хватает денег. Баланс &f{player}&c: &f{balance}"
+  not-used: "&eЭто своя экономика плагина, а дожди сейчас продаются через: &f{economy}"
+  usage: "&cИспользование: /rain eco <give|take|set|balance> <игрок> [сумма]"
+
+export:
+  done: "&aГотово: &f{file}"
+  deluxemenus: "&7Скопируй файл в plugins/DeluxeMenus/gui_menus, добавь его в config.yml DeluxeMenus и сделай /dm reload."
+  chestcommands: "&7Скопируй файл в plugins/ChestCommands/menu и перезагрузи ChestCommands."
+  economyshopgui: "&7Скопируй папки sections и shops из export/EconomyShopGUI в plugins/EconomyShopGUI и сделай /sreload."
+  usage: "&cИспользование: /rain export <deluxemenus|chestcommands|economyshopgui>"
+
+general:
+  no-permission: "&cНедостаточно прав."
+  player-only: "&cКоманда для игроков."
+  no-player: "&cИгрок не найден."
+  reloaded: "&aПерезагружено, дождей: {count}"
+  error: "&cНе удалось записать файл, подробности в консоли."
+
+help:
+  player:
+    - "&e/rain &8- &7заказать дождь"
+    - "&e/rain buy <id> [зона] &8- &7заказать без меню"
+    - "&e/rain balance &8- &7баланс"
+    - "&e/rain info &8- &7что идёт сейчас"
+    - "&e/rain list &8- &7все дожди"
+  admin:
+    - "&e/rain start <id|random> [зона|-] [время] [now] &8- &7начать (now: без отсчёта)"
+    - "&e/rain stop [зона|all] &8- &7остановить"
+    - "&e/rain info &8- &7что идёт сейчас"
+    - "&e/rain list &8- &7все дожди"
+    - "&e/rain queue [list|add <id> [зона]|remove <место>|clear] &8- &7очередь"
+    - "&e/rain zone <pos1|pos2|cuboid|radius|region|delete|list> &8- &7свои зоны"
+    - "&e/rain balance &8- &7баланс"
+    - "&e/rain umbrella [игрок] &8- &7выдать зонт"
+    - "&e/rain shop [игрок] &8- &7магазин"
+    - "&e/rain buy <id> [зона|-] [игрок] &8- &7заказать за деньги"
+    - "&e/rain eco <give|take|set|balance> <игрок> [сумма] &8- &7своя экономика"
+    - "&e/rain export <deluxemenus|chestcommands|economyshopgui> &8- &7готовое меню"
+    - "&e/rain reload &8- &7перечитать настройки"
