@@ -1,0 +1,520 @@
+# Тексты BossFy. Цвета: &a, &#RRGGBB, <gradient:#a:#b>текст</gradient>, <rainbow>.
+# Глифы: {glyph:имя}. Пустая строка "" отключает сообщение. Работают плейсхолдеры PlaceholderAPI.
+# Про бой можно вставить: {boss} {arena} {phase} {phase-number} {phases} {health} {max} {percent} {time} {players} {summoner}
+prefix: "<gradient:#FF6A3D:#B0245A>&lBossFy</gradient> &7» &r"
+
+time:
+  day: " д"
+  hour: " ч"
+  minute: " мин"
+  second: " с"
+
+announce:
+  coming: "{boss} &7появится через &f{time}&7, арена &e{arena}&7."
+  summoned: "&f{summoner} &7призывает: {boss}&7. Бой через &f{time}&7, арена &e{arena}&7."
+  countdown: "{boss} &7через &f{time}&7, арена &e{arena}"
+  appeared: "{boss} &7вышел на арену &e{arena}&7!"
+  killed: "{boss} &7повержен!"
+  left: "{boss} &7ушёл непобеждённым."
+  stopped: "&7Бой с {boss} &7остановлен."
+  cancelled: "{boss} &7не придёт."
+  click: "&a[На арену]"
+  hover: "&7Нажми, чтобы перенестись на арену &e{arena}"
+
+boss:
+  nameplate: "{boss} &f{percent}%"
+  bar: "{boss} &7| &f{health}&7/{max}"
+  bar-phase: "{boss} &7| {phase} &7| &f{health}&7/{max}"
+
+fight:
+  share: "&7Твоя доля: &a{percent}% &7| место &e{place} &7| урон &f{damage}"
+  share-none: "&7Ударь босса, чтобы получить долю награды"
+  outside: "&cС краю не считается: зайди на арену."
+  no-damage-from-there: "&cОтсюда урон не считается: босс до тебя не достаёт."
+  unreachable: "&cБосс до тебя не достаёт. Вернись, или через {time} тебя перенесёт к нему."
+  pulled: "&cБосс притянул тебя к себе."
+  collect: "&7Арена закроется через &f{time}&7."
+
+join:
+  disabled: "&cТелепорт на арену выключен."
+  nothing: "&cСейчас нет боя."
+  already: "&cТы уже на арене."
+  combat: "&cНельзя: ты недавно дрался с игроком."
+  wait: "&7Не двигайся &f{time}&7..."
+  moved: "&cТы сдвинулся, телепорт отменён."
+  done: "&aТы на арене. &7Против тебя {boss}&7."
+
+leave:
+  not-there: "&cТы не на арене."
+  done: "&7Ты ушёл с арены."
+
+info:
+  countdown: "{boss} &7появится через &f{time}&7, арена &e{arena}"
+  spawning: "{boss} &7выходит на арену &e{arena}"
+  active: "{boss} &7на арене &e{arena}&7: &f{health}&7/{max}, фаза {phase-number}/{phases}, игроков {players}, осталось {time}"
+  collecting: "&7Бой с {boss} &7окончен, арена &e{arena}"
+  share: "&7Твоя доля: &a{percent}%&7, место &e{place}&7, урон &f{damage}"
+  next: "&7Следующий босс через &f{time}"
+  waiting: "&7Босс готов и ждёт игроков (нужно {count}) или свободную арену."
+  none: "&7Сейчас нет боя, расписание выключено."
+  queue: "&7В очереди: &f{count}"
+
+list:
+  title: "&7Боссов: &f{count}"
+  theme: "{theme}&7: {bosses}"
+
+command:
+  unknown: "&cНет такой команды. &7Список: &e/{label} help"
+  no-permission: "&cНет прав."
+  players-only: "&cЭто команда для игрока."
+  no-boss: "&cНет босса &f{id}&c. Список: &e/boss list"
+  no-player: "&cНет игрока &f{player}&c в сети и среди тех, кто здесь сражался."
+  no-arena: "&cНет арены &f{id}&c. Список: &e/boss arena list"
+
+start:
+  started: "&aОтсчёт начался."
+  queued: "&eАрена занята, босс поставлен в очередь."
+  refused: "&cНе вышло: нет подходящей арены, боссов или очередь полна."
+stop:
+  done: "&aОстановлено боёв: {count}"
+  none: "&cНет боя."
+
+reload:
+  done: "&aПерезагружено, боссов: &f{bosses}"
+  problems: "&eПерезагружено, боссов: &f{bosses}&e, ошибок в файлах: &f{count}"
+
+# Почему босс не появился.
+fail:
+  no-arena: "Нет подходящей арены."
+  no-boss: "Нет подходящего босса."
+  chunks: "Чанки арены не загрузились."
+  spawn: "Сервер не дал появиться мобу: проверь регион и другие плагины."
+  peaceful: "В мире арены мирная сложность, монстры в нём исчезают."
+  stopped: "Бой остановлен."
+  error: "Бой остановлен из-за ошибки, подробности в консоли."
+
+wand:
+  name: "<gradient:#FF6A3D:#B0245A>&lРазметка арены</gradient>"
+  lore: ["&7ЛКМ по блоку: первый угол", "&7ПКМ по блоку: второй угол", "&e/boss arena create <айди>"]
+  given: "&aВыдели два противоположных угла, встань в центр и напиши &e/boss arena create <айди>"
+  first: "&aПервый угол: &f{x} {y} {z} &7(блоков: {volume})"
+  second: "&aВторой угол: &f{x} {y} {z} &7(блоков: {volume})"
+
+arena:
+  help:
+    - "&eАрены BossFy"
+    - "&e/boss arena wand &7топорик, углы щелчками (или &epos1&7, &epos2&7 по ногам)"
+    - "&e/boss arena create <айди> &7создать по выделению, босс появится там, где ты стоишь"
+    - "&e/boss arena build <айди> &7построить готовую арену вокруг себя, местность сохранится"
+    - "&e/boss arena boss <айди> &7место босса"
+    - "&e/boss arena entry <айди> &7добавить точку входа &7(&eclearentries&7: убрать все)"
+    - "&e/boss arena exit <айди> &7куда переносить после боя"
+    - "&e/boss arena pvp <айди> <allow|deny|default>"
+    - "&e/boss arena bosses <айди> <боссы|all> &7кто может здесь появиться"
+    - "&e/boss arena enable|disable|info|tp|remove <айди>&7, &elist"
+  protected: "&cЭто арена, здесь нельзя ничего менять."
+  created: "&aАрена &f{id}&a создана, место босса там, где ты стоишь. Добавь входы: &e/boss arena entry {id}"
+  created-no-boss: "&eАрена &f{id}&e создана. Встань в её центр и напиши &f/boss arena boss {id}"
+  changed: "&aАрена &f{id}&a изменена."
+  entry: "&aТочка входа добавлена, всего: &f{count}"
+  removed: "&aАрена &f{id}&a удалена."
+  removing: "&7Возвращаю местность под ареной &f{id}&7..."
+  building: "&7Строю арену &f{id}&7..."
+  built: "&aАрена &f{id}&a построена. Задай выход: &e/boss arena exit {id}"
+  build-busy: "&cАрена с таким айди ещё строится или убирается."
+  build-disk: "&cНе удалось сохранить местность на диск, ничего не построено."
+  build-chunks: "&cНе загрузились чанки, ничего не построено."
+  build-container: "&cНа этом месте есть сундуки, таблички или картины. Выбери другое, чтобы ничего не пропало."
+  bad-id: "&cАйди: только a-z, 0-9, _ и -, до 32 знаков."
+  exists: "&cАрена &f{id}&c уже есть."
+  no-selection: "&cСначала выдели два угла: &e/boss arena wand"
+  bad-size: "&cСторона арены от 9 до {max} блоков, высота от 4."
+  overlaps: "&cПересекается с ареной &f{id}"
+  not-inside: "&cВстань внутри этой арены."
+  no-world: "&cМир этой арены не загружен."
+  working: "&cАрена &f{id}&c сейчас строится или убирается."
+  has-fight: "&cНа арене идёт бой, сначала &e/boss stop {id}"
+  list: "&7Арен: &f{count}"
+  line: "&e{id} &7- {world}, {size}, входов: {entries}, {state}"
+  state-free: "&aсвободна"
+  state-fight: "&cидёт бой"
+  state-disabled: "&7выключена"
+  state-working: "&eстроится"
+  state-no-world: "&cмир не загружен"
+
+help:
+  title: "<gradient:#FF6A3D:#B0245A>&lКоманды</gradient>"
+  join: "&e/boss join [арена] &7на арену"
+  leave: "&e/boss leave &7уйти с арены"
+  info: "&e/boss info &7что сейчас идёт и когда следующий"
+  list: "&e/boss list &7все боссы"
+  start: "&e/boss start [босс|random] [арена] [секунды] &7начать бой"
+  stop: "&e/boss stop [арена] &7остановить"
+  arena: "&e/boss arena &7арены"
+  menu: "&e/boss menu [shop|bosses] &7меню"
+  top: "&e/boss top [kills|wins|damage] &7лучшие игроки"
+  rewards: "&e/boss rewards [take] &7твои награды"
+  buy: "&e/boss buy <ядро> [игрок] &7купить ядро"
+  core: "&e/boss core give <игрок> <ядро> [сколько] &7выдать ядро"
+  altar: "&e/boss altar set [арена] &7сделать алтарём блок, на который смотришь &7(&eremove&7, &elist&7)"
+  npc: "&e/boss npc create <айди> [моб] [арена] &7хранитель ядер на твоём месте\n&e/boss npc move|remove <айди>&7, &ename <айди> <имя>&7, &elist\n&e/boss npc link|unlink <номер> [арена] &7NPC из Citizens"
+  item: "&e/boss item save <имя> &7сохранить предмет из руки для наград &7(&eget&7, &eremove&7, &elist&7)"
+  eco: "&e/boss eco give|take|set|balance <игрок> [сумма] &7своя экономика"
+  export: "&e/boss export deluxemenus|chestcommands &7готовые меню"
+  reload: "&e/boss reload &7перечитать файлы"
+
+# ------------------------------------------------------------------ награды
+summary:
+  killed: "{boss} &7повержен за &f{time}&7. Бойцов: &f{players}"
+  left: "{boss} &7ушёл. Больше всех старались:"
+  place-1: " <gradient:#FFD65A:#FF9A2F>&l1.</gradient> &f{player} &7- &a{percent}% &7({damage})"
+  place-2: " <gradient:#E8EEF2:#9FB2BF>&l2.</gradient> &f{player} &7- &a{percent}% &7({damage})"
+  place-3: " <gradient:#E0A070:#A8683C>&l3.</gradient> &f{player} &7- &a{percent}% &7({damage})"
+  place: " &7{place}. &f{player} &7- &a{percent}% &7({damage})"
+  last-hit: " &7Последний удар: &f{player}"
+  own: "&7Твоё место: &e{place}&7, доля &a{percent}%&7, урон &f{damage}"
+  too-little: "&7Твоя доля &c{percent}%&7, для награды нужно хотя бы &f{min}%"
+
+rewards:
+  # {what} - названия предметов на языке игрока
+  yours: "&aНаграда: {what}"
+  broadcast: "&f{player} &7получил с {boss}&7: {what}"
+  comma: "&7, "
+  money: "&e{money}"
+  special: "&dособая награда"
+  stored: "&eНе всё дошло до рук. Ждёт наград: &f{count}&e. Забрать: &a/boss rewards"
+  waiting: "&eТебя ждут награды: &f{count}&e. Забрать: &a/boss rewards"
+  full: "&cНе поместилось: {count}. Освободи место и забери ещё раз."
+  nothing: "&7Наград пока нет."
+  no-economy: "&cДеньги сейчас не начислить (экономика {currency}). Они остались в /boss rewards."
+
+# ------------------------------------------------------------------ ядра, алтари, NPC
+core:
+  name: "<gradient:#FFB347:#FF4E50>&lЯдро</gradient> &7» {target}"
+  name-theme: "<gradient:#7FD8FF:#8A6BFF>&lЯдро темы</gradient> &7» {target}"
+  name-random: "<gradient:#9BFFB0:#3FC5F0>&lСлучайное ядро</gradient>"
+  any: "Любой босс"
+  lore:
+    - "&7Призывает: {target}"
+    - ""
+    - "&7Нажми &fПКМ &7по алтарю или хранителю ядер."
+    - "&7Тратится, только когда босс появился."
+  lore-theme:
+    - "&7Призывает случайного босса темы: {target}"
+    - ""
+    - "&7Нажми &fПКМ &7по алтарю или хранителю ядер."
+    - "&7Тратится, только когда босс появился."
+  lore-random:
+    - "&7Призывает любого босса. Кто выйдет, решит случай."
+    - ""
+    - "&7Нажми &fПКМ &7по алтарю или хранителю ядер."
+    - "&7Тратится, только когда босс появился."
+  where: "&7Ядро ставят на алтарь или отдают хранителю ядер."
+  started: "&aЯдро принято! {boss} &aуже идёт."
+  queued: "&eАрена занята. {boss} &eв очереди, место: &f{place}"
+  back: "&eБосс не пришёл: {reason} &eЯдро вернулось к тебе."
+  refused: "&cСейчас нельзя: очередь полна или нет подходящей арены. Ядро осталось у тебя."
+  no-arena: "&cСейчас нет арены для этого босса."
+  limit: "&cТвоё ядро уже ждёт боя. Одновременно можно: {count}"
+  unknown: "&cЭтого босса больше нет на сервере. Покажи ядро администрации."
+  no-such: "&cНет ядра &f{id}&c. Бывает: random, theme:<тема>, <босс>"
+  gave: "&aВыдано: {core} &fx{count} &aигроку &f{player}"
+  got: "&aТы получил: {core} &fx{count}"
+
+altar:
+  hologram:
+    - "<gradient:#FF6A3D:#B0245A>&lАлтарь боссов</gradient>"
+    - "&f{state}"
+    - "&7ПКМ с ядром: призвать"
+  any-arena: "любая"
+  look: "&cПосмотри на блок, который станет алтарём."
+  set: "&aАлтарь готов. Арена: &f{arena}"
+  removed: "&aАлтарь убран, блок остался."
+  not-one: "&cЭтот блок не алтарь."
+  none: "&7Пока ничего нет."
+  line: "&7- &f{kind} &e{id} &7мир {world}, арена {arena}"
+  protected: "&cЭто алтарь, его нельзя сломать."
+  protected-admin: "&cЭто алтарь. Сначала: &e/boss altar remove"
+  broken: "&cВ places.yml ошибка, подробности в консоли. Исправь файл и перезапусти сервер."
+
+npc:
+  name: "<gradient:#FF6A3D:#B0245A>&lХранитель ядер</gradient>"
+  hologram:
+    - "&f{state}"
+    - "&7ПКМ: купить или отдать ядро"
+  created: "&aNPC &f{id}&a готов."
+  changed: "&aNPC &f{id}&a изменён."
+  removed: "&aNPC &f{id}&a убран."
+  exists: "&cNPC &f{id}&c уже есть."
+  no-such: "&cНет NPC &f{id}"
+  bad-entity: "&cТакой NPC не получится: &f{entity}"
+  no-citizens: "&cCitizens не установлен."
+  linked: "&aNPC Citizens &f{id}&a теперь принимает ядра."
+
+# Коротко о том, что происходит: голограммы, меню, %bossfy_state%
+state:
+  countdown: "{boss} &fчерез {time}"
+  spawning: "{boss} &fвыходит на арену"
+  active: "&cИдёт бой: {boss} &f{percent}%"
+  collecting: "{boss} &fповержен"
+  ended: "&fБой окончен"
+  next: "&fСледующий босс через {time}"
+  waiting: "&fБосс ждёт игроков: нужно {count}"
+  none: "&fБоссов призывают ядрами"
+
+# ------------------------------------------------------------------ магазин
+shop:
+  bought: "&aКуплено: {core} &aза &e{price}"
+  source: "&aМагазин ядер"
+  price-line: "&7Цена: &e{price}"
+  no-money: "&cНе хватает: &e{missing}"
+  no-economy: "&cЭкономика не подключена"
+  no-permission: "&cНет прав на покупку."
+  not-sold: "&cЭто ядро не продаётся."
+  not-for-sale: "&7не продаётся"
+
+top:
+  line: "&e{place}. &f{player} &7- побед {kills}, первых мест {wins}, урон {damage}"
+  nobody: "&7Пока никто не победил босса."
+
+item:
+  saved: "&aСохранено. В награде пиши: &e{item: \"saved:{name}\"}"
+  removed: "&aУбрано: &f{name}"
+  list: "&7Сохранено: &f{names}"
+  no-such: "&cНет предмета &f{name}"
+  empty-hand: "&cВозьми предмет в руку."
+
+eco:
+  balance: "&7Баланс &f{player}&7: &e{balance}"
+  not-enough: "&cНе вышло. Баланс &f{player}&c: &e{balance}"
+  bad-sum: "&cНеверная сумма."
+  not-used: "&7Своя экономика сейчас не основная: см. economy.provider в config.yml"
+
+export:
+  done: "&aГотово: &f{file}"
+  next-deluxemenus: "&7Скопируй файлы в plugins/DeluxeMenus/gui_menus, впиши их в config.yml DeluxeMenus и выполни &e/dm reload"
+  next-chestcommands: "&7Скопируй файлы в plugins/ChestCommands/menu и выполни &e/chestcommands reload"
+  shop-off: "&eМагазин выключен (cores.shop в config.yml), кнопки ничего не продадут."
+  failed: "&cНе удалось записать, подробности в консоли."
+
+# ------------------------------------------------------------------ меню. Вид предметов: menus.yml
+gui:
+  common:
+    back: {name: "&fНазад"}
+    next: {name: "&fДальше"}
+    previous: {name: "&fРаньше"}
+    me:
+      name: "&f{player}"
+      lore:
+        - "&7Баланс: &e{balance}"
+        - "&7Побед: &f{kills}&7, первых мест: &f{wins}"
+        - "&7Последних ударов: &f{last-hits}"
+        - "&7Весь урон: &f{damage}"
+  main:
+    title: "<gradient:#FF6A3D:#B0245A>&lБоссы</gradient>"
+    fight:
+      share: "&7Твоя доля: &a{percent}%"
+      name: "{boss}"
+      lore:
+        - "{state}"
+        - "&7Здоровье: &f{health}&7/{max}"
+        - "&7На арене: &f{players}"
+        - "{share}"
+        - ""
+        - "&aНажми, чтобы попасть на арену"
+    next:
+      name: "&eСейчас тихо"
+      lore:
+        - "{state}"
+        - "&7В очереди: &f{queue}"
+    catalog:
+      name: "<gradient:#C98BFF:#7A4DFF>&lБоссы</gradient>"
+      lore:
+        - "&7Всего: &f{count}"
+        - "&7Что умеют, что с них падает, рекорды."
+        - ""
+        - "&aНажми, чтобы посмотреть"
+    shop:
+      name: "<gradient:#7FD8FF:#8A6BFF>&lЯдра</gradient>"
+      lore:
+        - "&7Призови босса сам."
+        - "&7Баланс: &e{balance}"
+        - ""
+        - "&aНажми, чтобы выбрать"
+    top:
+      name: "<gradient:#FFD65A:#FF9A2F>&lЛучшие</gradient>"
+      lore:
+        - "&7Твоих побед: &f{kills}"
+        - ""
+        - "&aНажми, чтобы посмотреть"
+    rewards:
+      name: "<gradient:#9BFFB0:#2FBF71>&lТвои награды</gradient>"
+      lore:
+        - "&7Ждёт: &f{rewards}"
+        - "&7Сюда приходит всё, что не поместилось"
+        - "&7или досталось, пока тебя не было."
+        - ""
+        - "&aНажми, чтобы забрать"
+  catalog:
+    title: "<gradient:#C98BFF:#7A4DFF>&lТемы боссов</gradient>"
+    theme:
+      name: "{theme}"
+      lore:
+        - "&7• {bosses}"
+        - ""
+        - "&aНажми, чтобы открыть"
+  bosses:
+    title: "{theme}"
+    boss:
+      name: "{boss}"
+      lore:
+        - "&7{description}"
+        - ""
+        - "&7Здоровье: &f{health} &7(+{per-fighter} за бойца)"
+        - "&7Фаз: &f{phases}"
+        - "{record}"
+        - "&7Ядро: &e{price}"
+        - ""
+        - "&aНажми: умения и добыча"
+  boss:
+    title: "{boss}"
+    record: "&7Рекорд: &f{time} &7({player}, бойцов {players})"
+    no-record: "&7Ещё никем не побеждён"
+    for-place: "&7Место: &e{place}"
+    for-last-hit: "&7За последний удар"
+    for-roll: "&7Случайная добыча, попытка: &f{percent}%"
+    for-everyone: "&7Каждому участнику: &f{percent}%"
+    amount: "&7Количество: &f{amount}"
+    info:
+      name: "{boss}"
+      lore:
+        - "&7{description}"
+        - ""
+        - "&7Тема: {theme}"
+        - "&7Здоровье: &f{health} &7(+{per-fighter} за бойца)"
+        - "&7Побеждён раз: &f{kills}"
+        - "{record}"
+    phase:
+      name: "&eФаза {number} &f{phase}"
+      lore:
+        - "&7Начинается при &f{percent}% &7здоровья"
+        - ""
+        - "&7• {abilities}"
+    pool:
+      name: "&eДеньги на всех: {money}"
+      lore:
+        - "&7И ещё &e{more} &7за каждого бойца."
+        - "&7Делятся по нанесённому урону."
+    money: {name: "&e{what}"}
+    special: {name: "&f{what}"}
+  shop:
+    title: "<gradient:#7FD8FF:#8A6BFF>&lЯдра боссов</gradient>"
+    can-buy: "&aНажми, чтобы купить"
+    too-expensive: "&cНе хватает: {missing}"
+    random: {name: "{core}"}
+    any:
+      name: "{core}"
+      lore:
+        - "&7Выйдет любой босс, кому повезёт."
+        - ""
+        - "&7Цена: &e{price}"
+        - "{action}"
+    theme:
+      name: "{core}"
+      lore:
+        - "&7Выйдет случайный босс этой темы."
+        - ""
+        - "&7Цена: &e{price}"
+        - "{action}"
+        - "&bПКМ: выбрать босса самому"
+    theme-only:
+      name: "{target}"
+      lore:
+        - "&aНажми, чтобы выбрать босса"
+    boss:
+      name: "{core}"
+      lore:
+        - ""
+        - "&7Цена: &e{price}"
+        - "{action}"
+        - "&bПКМ: подробно о боссе"
+    help:
+      name: "&fКак это работает"
+      lore:
+        - "&71. Купи ядро."
+        - "&72. Нажми им на алтарь или хранителя ядер."
+        - "&73. Собери друзей и иди на арену."
+        - ""
+        - "&7Босс не пришёл: ядро вернётся."
+  top:
+    title: "<gradient:#FFD65A:#FF9A2F>&lЛучшие охотники</gradient>"
+    player:
+      name: "&e{place}. &f{player}"
+      lore:
+        - "&7Побед: &f{kills}"
+        - "&7Первых мест: &f{wins}"
+        - "&7Последних ударов: &f{last-hits}"
+        - "&7Весь урон: &f{damage}"
+    nobody: {name: "&7Пока никого"}
+    kills: {name: "&fПо победам", lore: ["&7Твоё место: &e{place}"]}
+    wins: {name: "&fПо первым местам", lore: ["&7Твоё место: &e{place}"]}
+    damage: {name: "&fПо урону", lore: ["&7Твоё место: &e{place}"]}
+  rewards:
+    title: "<gradient:#9BFFB0:#2FBF71>&lТвои награды</gradient>"
+    item:
+      lore:
+        - ""
+        - "&7От: {source}"
+        - "&7Ждёт: &f{ago}"
+        - "&aНажми, чтобы забрать"
+    money: {name: "&e{money}"}
+    special: {name: "&f{what}"}
+    all: {name: "&aЗабрать всё", lore: ["&7Наград: &f{count}"]}
+    empty: {name: "&7Здесь пусто", lore: ["&7Победи босса, и награды появятся."]}
+
+# Умения боссов в меню: как называется и что делать.
+abilities:
+  slam: "&fУдар по земле&7: уйди из отметки"
+  combo: "&fСерия ударов&7: запомни порядок"
+  rain: "&fОбстрел&7: двигайся между отметками"
+  tiles: "&fШахматный пол&7: шагни на другой цвет"
+  safe: "&fПожар&7: успей в зелёный круг"
+  burden: "&fОбщая ноша&7: встаньте в круг вместе"
+  wave: "&fВолна&7: перепрыгни или встань в разрыв"
+  curtain: "&fСтена&7: пробеги в проём"
+  charge: "&fТаран&7: уйди с полосы, о стену он оглушит себя"
+  leap: "&fПрыжок&7: уйди с места падения"
+  blink: "&fУдар из-за спины&7: обернись и шагни в сторону"
+  burrow: "&fПодкоп&7: беги от следа"
+  swap: "&fОбмен местами&7: сразу отбегай"
+  frenzy: "&fБешенство&7: бьёт чаще, но и сам уязвим"
+  trail: "&fГорящий след&7: оставь себе путь"
+  volley: "&fЗалп&7: не беги по прямой"
+  spiral: "&fСпираль&7: иди между рядами"
+  beam: "&fЛуч&7: спрячься за блок или обгони его"
+  disc: "&fДиск&7: он вернётся"
+  arc: "&fЦепная молния&7: держитесь порознь"
+  turrets: "&fТурели&7: сломай их"
+  pools: "&fЛужи&7: уводи их к краю"
+  mines: "&fМины&7: смотри под ноги"
+  saws: "&fПилы&7: следи за стенами"
+  rampart: "&fЗаслон&7: найди проход"
+  glare: "&fВзгляд&7: спрячься за столб"
+  guards: "&fСтража&7: сначала убей её"
+  bombers: "&fПодрывники&7: убей их по дороге"
+  clones: "&fДвойники&7: найди настоящего"
+  pylons: "&fОпоры&7: пока стоят, он неуязвим"
+  totem: "&fТотем&7: сломай, он лечит босса"
+  motes: "&fОгоньки&7: перехвати, они его лечат"
+  bulwark: "&fЩит&7: обойди сзади"
+  plating: "&fБроня&7: каждый удар сбивает пластину"
+  mirror: "&fЗеркало&7: не бей, вернётся тебе"
+  parry: "&fСтойка&7: подожди с ударом"
+  channel: "&fНакопление силы&7: сбейте уроном"
+  pull: "&fПритяжение&7: беги против него"
+  cage: "&fКлетка&7: сломай замок"
+  tether: "&fЦепь&7: следи за её длиной"
+  bond: "&fСвязь&7: держитесь вместе или порознь"
+  brand: "&fКлеймо&7: унеси его от других"
+  hush: "&fТишина&7: замри или двигайся"
+  gaze: "&fВзор&7: отвернись"
