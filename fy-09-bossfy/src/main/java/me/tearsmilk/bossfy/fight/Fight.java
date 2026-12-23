@@ -744,6 +744,9 @@ public final class Fight {
             return 0;
         }
         if (!canTarget(p)) {
+            if (p.getGameMode() == GameMode.CREATIVE) {
+                tell(p, "fight.creative");
+            }
             return 0;
         }
         if (unreachable.containsKey(p.getUniqueId())) {

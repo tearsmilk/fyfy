@@ -5,6 +5,7 @@ import me.tearsmilk.bossfy.arena.Spot;
 import me.tearsmilk.bossfy.command.Sub;
 import me.tearsmilk.bossfy.economy.BuiltInEconomy;
 import me.tearsmilk.bossfy.util.Compat;
+import me.tearsmilk.bossfy.util.Items;
 import me.tearsmilk.bossfy.util.Messages;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -429,7 +430,7 @@ final class ServiceCommands {
             if (i == null) {
                 say(p, "item.no-such", "name", name);
             } else {
-                p.getInventory().addItem(i);
+                Items.give(p, i);
             }
             return;
         }

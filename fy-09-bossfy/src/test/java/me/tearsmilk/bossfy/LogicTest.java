@@ -4,6 +4,7 @@ import me.tearsmilk.bossfy.ability.Ability;
 import me.tearsmilk.bossfy.ability.AbilityRegistry;
 import me.tearsmilk.bossfy.ability.Area;
 import me.tearsmilk.bossfy.ability.impl.Slam;
+import me.tearsmilk.bossfy.arena.Cuboid;
 import me.tearsmilk.bossfy.arena.Spot;
 import me.tearsmilk.bossfy.boss.BossRegistry;
 import me.tearsmilk.bossfy.boss.DamageLedger;
@@ -52,6 +53,16 @@ public class LogicTest {
                 assertEquals(1, l.ranking().stream().mapToDouble(s -> s.part).sum(), 1e-9);
             }
         }
+    }
+
+    @Test
+    public void placesBesideAnArenaAreOutsideOfIt() {
+        Cuboid box = new Cuboid(-71, 60, 5, -29, 77, 47);
+        int n = 0;
+        for (int[] at = box.beside(0); at != null; at = box.beside(++n)) {
+            assertFalse(box.contains(at[0], 65, at[1], 2));
+        }
+        assertEquals(24, n);
     }
 
     @Test

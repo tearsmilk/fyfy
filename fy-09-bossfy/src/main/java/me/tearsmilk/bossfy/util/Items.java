@@ -4,6 +4,7 @@ import me.tearsmilk.bossfy.hook.Hooks;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -18,6 +19,13 @@ import java.util.Locale;
 public final class Items {
 
     private Items() {}
+
+    /** Into the inventory, what does not fit at the feet. On the thread of the player. */
+    public static void give(Player p, ItemStack item) {
+        for (ItemStack left : p.getInventory().addItem(item).values()) {
+            p.getWorld().dropItem(p.getLocation(), left);
+        }
+    }
 
     /** A fresh item, or null when the server does not know it (a custom item may appear later, when its plugin has loaded). */
     public static ItemStack parse(String line) {

@@ -159,9 +159,12 @@ public final class BaseCommands {
             @Override
             public void failed(String reason) {
                 plugin.getLogger().warning(m.raw("fail." + reason, reason));
+                if (sender instanceof Player && !reason.equals("stopped")) { // the console has it from the line above
+                    m.send(sender, "fail." + reason);
+                }
             }
         });
-        m.send(sender, "start." + a.name().toLowerCase(Locale.ROOT));
+        m.send(sender, a == FightManager.Answer.REFUSED && plugin.arenas().all().isEmpty() ? "start.no-arenas" : "start." + a.name().toLowerCase(Locale.ROOT));
     }
 
     private void stop(CommandSender sender, String[] args) {
@@ -172,6 +175,8 @@ public final class BaseCommands {
                 n++;
             }
         }
+        // what an admin has ordered and nobody has seen yet; cores of players keep their place
+        n += plugin.fights().cancel(r -> r.source == FightRequest.Source.COMMAND && (args.length == 0 || args[0].equalsIgnoreCase(r.arena)));
         plugin.messages().send(sender, n == 0 ? "stop.none" : "stop.done", "count", String.valueOf(n));
     }
 

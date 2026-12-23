@@ -30,6 +30,7 @@ fight:
   share: "&7Your share: &a{percent}% &7| place &e{place} &7| damage &f{damage}"
   share-none: "&7Hit the boss to get a share of the reward"
   outside: "&cHits from outside do not count: enter the arena."
+  creative: "&cDamage does not count in creative mode. Use &e/gamemode survival"
   no-damage-from-there: "&cDamage from here does not count: the boss cannot reach you."
   unreachable: "&cThe boss cannot reach you. Come back, or in {time} you will be moved to it."
   pulled: "&cThe boss has pulled you closer."
@@ -74,6 +75,7 @@ command:
 start:
   started: "&aThe countdown has begun."
   queued: "&eThe arena is busy, the boss is in the queue."
+  no-arenas: "&cThere are no arenas yet. Build one around you: &e/boss arena build main"
   refused: "&cNot possible: no suitable arena, no bosses, or the queue is full."
 stop:
   done: "&aFights stopped: {count}"
@@ -120,7 +122,7 @@ arena:
   removed: "&aThe arena &f{id}&a is removed."
   removing: "&7Bringing back the terrain under &f{id}&7..."
   building: "&7Building the arena &f{id}&7..."
-  built: "&aThe arena &f{id}&a is built. Set the exit: &e/boss arena exit {id}"
+  built: "&aThe arena &f{id}&a is built. Go outside its walls and set the exit: &e/boss arena exit {id}"
   build-busy: "&cAn arena with this id is still being built or removed."
   build-disk: "&cThe terrain could not be saved to disk, nothing was built."
   build-chunks: "&cThe chunks did not load, nothing was built."
@@ -131,6 +133,7 @@ arena:
   bad-size: "&cSides from 9 to {max} blocks, height from 4."
   overlaps: "&cIt overlaps the arena &f{id}"
   not-inside: "&cStand inside this arena."
+  exit-inside: "&cYou are inside this arena. Go outside its walls and repeat: &e/boss arena exit {id}"
   no-world: "&cThe world of this arena is not loaded."
   working: "&cThe arena &f{id}&c is being built or removed."
   has-fight: "&cThere is a fight, first &e/boss stop {id}"

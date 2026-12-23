@@ -8,6 +8,7 @@ import me.tearsmilk.bossfy.arena.Cuboid;
 import me.tearsmilk.bossfy.arena.Spot;
 import me.tearsmilk.bossfy.listener.WandListener;
 import me.tearsmilk.bossfy.util.Compat;
+import me.tearsmilk.bossfy.util.Items;
 import me.tearsmilk.bossfy.util.Messages;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
@@ -68,7 +69,7 @@ final class ArenaCommand extends Sub {
         }
         switch (word) {
             case "wand":
-                p.getInventory().addItem(plugin.wand().wand());
+                Items.give(p, plugin.wand().wand());
                 say(p, "wand.given");
                 return;
             case "pos1":
@@ -179,6 +180,10 @@ final class ArenaCommand extends Sub {
                 plugin.arenas().change(a, x -> ArenaRegistry.entries(x, new ArrayList<>()));
                 break;
             case "exit":
+                if (a.contains(p)) {
+                    say(p, "arena.exit-inside", "id", a.id);
+                    return;
+                }
                 plugin.arenas().change(a, x -> ArenaRegistry.exit(x, p.getLocation()));
                 break;
             case "pvp": {

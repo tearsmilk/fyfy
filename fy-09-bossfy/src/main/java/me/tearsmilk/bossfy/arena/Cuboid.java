@@ -52,6 +52,19 @@ public final class Cuboid {
         return java.util.Arrays.hashCode(new int[] {minX, minY, minZ, maxX, maxY, maxZ});
     }
 
+    /** The n-th place {x, z} a few blocks outside the walls, or null when there are no more. */
+    public int[] beside(int n) {
+        int out = 4 + n / 4 * 6;
+        int x = (minX + maxX) / 2;
+        int z = (minZ + maxZ) / 2;
+        switch (n % 4) {
+            case 0: return n >= 24 ? null : new int[] {x, maxZ + out};
+            case 1: return new int[] {maxX + out, z};
+            case 2: return new int[] {x, minZ - out};
+            default: return new int[] {minX - out, z};
+        }
+    }
+
     /** Squared distance from a point to the box, 0 inside. */
     public double distanceSquared(Location at) {
         double dx = Math.max(0, Math.max(minX - at.getX(), at.getX() - maxX - 1));

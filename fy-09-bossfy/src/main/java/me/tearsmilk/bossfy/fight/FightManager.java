@@ -14,6 +14,7 @@ import net.md_5.bungee.api.chat.hover.content.Text;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
@@ -279,7 +280,52 @@ public final class FightManager {
             to = (w == null ? Bukkit.getWorlds().get(0) : w).getSpawnLocation().add(0.5, 0, 0.5);
         }
         p.setFallDistance(0);
-        Compat.teleport(p, to);
+        if (a.contains(to)) { // the arena stands on the spawn of the world
+            beside(p, a, to, 0);
+        } else {
+            Compat.teleport(p, to);
+        }
+    }
+
+    /** To the ground a few blocks outside the walls, trying one side after another. */
+    private void beside(Player p, Arena a, Location last, int n) {
+        World w = last.getWorld();
+        int[] at = a.box.beside(n);
+        if (at == null) {
+            Compat.teleport(p, last);
+            return;
+        }
+        plugin.chunks().load(w, at[0] >> 4, at[1] >> 4, true, ok -> {
+            Location to = ok ? ground(w, at[0], a.bossSpot() == null ? a.box.minY : a.bossSpot().getBlockY(), at[1]) : null;
+            if (ok) {
+                plugin.chunks().release(w, at[0] >> 4, at[1] >> 4);
+            }
+            if (to == null || plugin.arenas().at(to) != null) {
+                beside(p, a, last, n + 1);
+            } else {
+                Compat.teleport(p, to);
+            }
+        });
+    }
+
+    /** A dry place to stand on, the nearest to this height where the world has a roof. */
+    private static Location ground(World w, int x, int y, int z) {
+        boolean roof = w.getEnvironment() == World.Environment.NETHER;
+        int top = roof ? y : w.getHighestBlockYAt(x, z) + 1;
+        for (int i = 0; i < (roof ? 60 : 1); i++) {
+            int at = top + ((i & 1) == 0 ? i / 2 : -i / 2 - 1);
+            Block under = w.getBlockAt(x, at - 1, z);
+            Block feet = w.getBlockAt(x, at, z);
+            if (under.getType().isSolid() && !under.getType().name().matches(".*(LEAVES|MAGMA_BLOCK|CACTUS|CAMPFIRE|POWDER_SNOW)")
+                    && free(feet) && free(feet.getRelative(0, 1, 0))) {
+                return new Location(w, x + 0.5, at, z + 0.5);
+            }
+        }
+        return null;
+    }
+
+    private static boolean free(Block b) {
+        return b.isPassable() && !b.isLiquid() && !b.getType().name().endsWith("FIRE");
     }
 
     // ---------------------------------------------------------------- announcements
