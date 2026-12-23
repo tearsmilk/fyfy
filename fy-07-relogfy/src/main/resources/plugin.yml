@@ -1,0 +1,104 @@
+name: RelogFy
+version: '${project.version}'
+main: me.tearsmilk.relogfy.RelogFyPlugin
+api-version: '1.16'
+folia-supported: true
+author: tearsmilk
+description: Combat tag and anti-relog with a full set of combat rules, displays, bodies and hooks.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [Vault, PlayerPoints, CMI, Essentials, WorldGuard, PlaceholderAPI, Nexo, Oraxen, ItemsAdder, LuckPerms, PermissionsEx]
+
+commands:
+  relog:
+    description: RelogFy main command.
+    aliases: [relogfy]
+    usage: /relog help
+
+permissions:
+  relogfy.*:
+    description: Everything, bypasses included.
+    default: false
+    children:
+      relogfy.admin: true
+      relogfy.bypass: true
+  relogfy.admin:
+    description: tag, untag, eco, reload, info about others.
+    default: op
+    children:
+      relogfy.use: true
+      relogfy.info.others: true
+      relogfy.tag: true
+      relogfy.untag: true
+      relogfy.eco: true
+      relogfy.reload: true
+  relogfy.use:
+    description: The player commands (info, top, pvp).
+    default: true
+    children:
+      relogfy.info: true
+      relogfy.top: true
+      relogfy.pvp: true
+  relogfy.info:
+    description: Own combat state and statistics.
+    default: true
+  relogfy.top:
+    description: Tables of the best.
+    default: true
+  relogfy.pvp:
+    description: Give up the newbie protection.
+    default: true
+  relogfy.info.others:
+    description: Combat state of other players.
+    default: op
+  relogfy.tag:
+    description: Put a player in combat.
+    default: op
+  relogfy.untag:
+    description: Take a player out of combat.
+    default: op
+  relogfy.eco:
+    description: The plugin's own money.
+    default: op
+  relogfy.reload:
+    description: Reload the files.
+    default: op
+  relogfy.bypass:
+    description: Every bypass below.
+    default: false
+    children:
+      relogfy.bypass.tag: true
+      relogfy.bypass.leave: true
+      relogfy.bypass.commands: true
+      relogfy.bypass.teleport: true
+      relogfy.bypass.movement: true
+      relogfy.bypass.cooldowns: true
+      relogfy.bypass.containers: true
+      relogfy.bypass.regions: true
+      relogfy.bypass.build: true
+  relogfy.bypass.tag:
+    description: Never gets into combat.
+    default: false
+  relogfy.bypass.leave:
+    description: May leave in combat without a punishment.
+    default: false
+  relogfy.bypass.commands:
+    description: Any command in combat.
+    default: false
+  relogfy.bypass.teleport:
+    description: Any teleport and world change in combat.
+    default: false
+  relogfy.bypass.movement:
+    description: Keeps elytra, flight, god mode, game mode and invisibility in combat.
+    default: false
+  relogfy.bypass.cooldowns:
+    description: No item cooldowns in combat.
+    default: false
+  relogfy.bypass.containers:
+    description: Opens containers in combat.
+    default: false
+  relogfy.bypass.regions:
+    description: Enters safe regions in combat.
+    default: false
+  relogfy.bypass.build:
+    description: Places and breaks blocks in combat.
+    default: false
