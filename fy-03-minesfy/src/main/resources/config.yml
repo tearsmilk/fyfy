@@ -1,0 +1,84 @@
+# ============================================================================
+#  MinesFy (fy-03) - автор tearsmilk, лицензия MIT
+#  https://github.com/tearsmilk/fyfy
+# ============================================================================
+# Быстрый старт: /mines wand, выдели два угла, /mines create <имя> [виды шахт или all]
+#
+#   rarities.yml     редкости, их шансы и цены
+#   types/*.yml      виды шахт (из чего состоят), правятся и в меню /mines edit
+#   mines/*.yml      сами шахты на карте
+#   buyer.yml        цены скупщика
+#   menus.yml        предметы-кнопки в меню
+#   messages_*.yml   все тексты, меню и голограмма
+#
+# Цвета в текстах: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>, <rainbow>. Глифы: {glyph:имя}.
+
+language: ru_ru
+
+# Предмет для выделения.
+wand: GOLDEN_AXE
+
+# Самая большая шахта в блоках.
+max-volume: 500000
+
+# Выкопанное сразу попадает в инвентарь.
+auto-pickup: false
+
+region:
+  # Защита новых шахт: builtin (своя) | worldguard. У каждой шахты меняется в меню.
+  default: builtin
+  # Своя защита: на сколько блоков вокруг шахты нельзя строить и ломать.
+  padding: 2
+  # Своя защита разрешает копать в шахте, даже если она стоит внутри чужого региона (спавн).
+  override-protection: true
+  # Приоритет создаваемого региона WorldGuard.
+  worldguard-priority: 50
+  # Падают ли песок и гравий внутри шахты.
+  gravity: false
+
+reset:
+  # Для новых шахт: время между сбросами и остаток блоков в %, при котором шахта обновляется раньше.
+  default-seconds: 600
+  default-percent: 20
+  # Не обновлять шахты по таймеру, пока на сервере никого нет.
+  pause-when-empty: true
+  # Блоков за тик. Меньше = мягче для сервера, но дольше.
+  blocks-per-tick: 6000
+  # Сколько шахт заполнять одновременно, остальные ждут своей очереди. Блоки за тик делятся между ними.
+  parallel: 2
+  # За сколько секунд предупреждать.
+  countdown: [60, 10, 5, 3, 2, 1]
+  # Кому писать о сбросе: nearby | all | none
+  announce: nearby
+  announce-radius: 48
+
+hologram:
+  # Сколько строк с блоками показывать.
+  max-blocks: 5
+
+shop:
+  enabled: true
+  # default | vault | cmi | playerpoints | builtin
+  currency: default
+  # Продавать все виды шахт, а не только добавленные в эту шахту.
+  sell-all-types: false
+  queue-limit: 5
+  queue-limit-per-player: 2
+  # Цена мгновенного сброса (у шахты может быть своя: reset-price в её файле).
+  reset-price: 2500
+  # Пауза между купленными сбросами одной шахты, в секундах.
+  reset-cooldown: 60
+
+buyer:
+  currency: default
+
+economy:
+  # auto = vault, затем cmi, playerpoints, builtin (что найдётся первым). Или строго одна из них.
+  provider: auto
+  format:
+    vault: "{amount}$"
+    cmi: "{amount}$"
+    playerpoints: "{amount} поинтов"
+    builtin: "{amount}⛃"
+  builtin:
+    start-balance: 0

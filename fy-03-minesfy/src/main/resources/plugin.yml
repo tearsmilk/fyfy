@@ -1,0 +1,42 @@
+name: MinesFy
+version: '${project.version}'
+main: me.tearsmilk.minesfy.MinesFyPlugin
+api-version: '1.16'
+folia-supported: true
+author: tearsmilk
+description: Resetting mines with rarities, an in-game editor, a resource buyer, a shop and holograms.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [WorldGuard, WorldEdit, Vault, PlayerPoints, CMI, PlaceholderAPI, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, EconomyShopGUI, EconomyShopGUI-Premium, Multiverse-Core]
+
+commands:
+  mines:
+    description: MinesFy main command.
+    aliases: [mine, mfy]
+    usage: /mines help
+
+permissions:
+  minesfy.*:
+    description: Everything.
+    default: op
+    children:
+      minesfy.admin: true
+      minesfy.mine.*: true
+  minesfy.admin:
+    description: Create and edit mines, resets, free orders, exports.
+    default: op
+    children:
+      minesfy.tp: true
+      minesfy.shop: true
+      minesfy.sell: true
+  minesfy.mine.*:
+    description: Dig in every mine that asks for a permission (minesfy.mine.<id> opens one).
+    default: op
+  minesfy.tp:
+    description: Teleport to mines.
+    default: true
+  minesfy.shop:
+    description: Buy mine spawns and resets.
+    default: true
+  minesfy.sell:
+    description: Sell resources to the buyer.
+    default: true

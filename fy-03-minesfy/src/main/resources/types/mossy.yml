@@ -1,0 +1,9 @@
+rarity: rare
+kind: fill
+# Доли блоков в процентах. "a|b" - если блока a нет в этой версии игры, берётся b.
+blocks:
+  mossy_cobblestone: 40
+  "moss_block|green_terracotta": 18
+  iron_ore: 17
+  lapis_ore: 13
+  emerald_ore: 12

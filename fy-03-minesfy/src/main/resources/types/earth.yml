@@ -1,0 +1,8 @@
+rarity: common
+kind: fill
+# Доли блоков в процентах. "a|b" - если блока a нет в этой версии игры, берётся b.
+blocks:
+  dirt: 50
+  coarse_dirt: 25
+  clay: 15
+  "rooted_dirt|podzol": 10

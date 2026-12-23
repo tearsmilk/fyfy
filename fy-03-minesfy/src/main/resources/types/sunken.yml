@@ -1,0 +1,10 @@
+rarity: mythic
+kind: fill
+# Доли блоков в процентах. "a|b" - если блока a нет в этой версии игры, берётся b.
+blocks:
+  dark_prismarine: 30
+  prismarine_bricks: 25
+  sea_lantern: 12
+  gold_block: 13
+  diamond_ore: 14
+  emerald_block: 6

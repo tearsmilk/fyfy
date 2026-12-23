@@ -1,0 +1,9 @@
+rarity: epic
+kind: fill
+# Доли блоков в процентах. "a|b" - если блока a нет в этой версии игры, берётся b.
+blocks:
+  "amethyst_block|purple_terracotta": 42
+  "smooth_basalt|basalt": 25
+  redstone_ore: 14
+  gold_ore: 10
+  diamond_ore: 9

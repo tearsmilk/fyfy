@@ -12,7 +12,7 @@
 
 - **Автор:** tearsmilk
 - **Лицензия:** MIT (для всех плагинов)
-- **Платформа:** Paper/Spigot, Minecraft 1.16.5 - 26.4
+- **Платформа:** Spigot, Paper, Purpur, Folia, Minecraft 1.16.5 - 26.4
 
 ## Структура
 
@@ -32,3 +32,4 @@
 |--------|-----|----------|-------|
 | `fy-01` | TrophyFy | Охота за трофеями: носители трофеев получают доход, остальные их выслеживают. Vault/PlayerPoints/CMI/своя эко/опыт, Folia, глифы Nexo/Oraxen/ItemsAdder. | [`fy-01-trophyfy/`](fy-01-trophyfy/) |
 | `fy-02` | TotemsFy | 26 тотемов с зарядами и способностями, магазин, Vault/CMI/PlayerPoints/своя эко, Nexo/Oraxen/ItemsAdder, ресурспак и core-шейдеры, Folia. | [`fy-02-totemsfy/`](fy-02-totemsfy/) |
+| `fy-03` | MinesFy | Обновляемые шахты: 5 редкостей, 25 готовых видов, настройка состава в меню, скупщик, магазин спавнов и сбросов, голограммы, своя защита или WorldGuard, Folia. | [`fy-03-minesfy/`](fy-03-minesfy/) |

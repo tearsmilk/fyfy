@@ -1,0 +1,7 @@
+rarity: rare
+kind: fill
+# Доли блоков в процентах. "a|b" - если блока a нет в этой версии игры, берётся b.
+blocks:
+  stone: 48
+  redstone_ore: 42
+  redstone_block: 10

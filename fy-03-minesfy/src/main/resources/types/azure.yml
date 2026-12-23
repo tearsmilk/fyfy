@@ -1,0 +1,9 @@
+rarity: epic
+kind: fill
+# Доли блоков в процентах. "a|b" - если блока a нет в этой версии игры, берётся b.
+blocks:
+  "calcite|diorite": 35
+  lapis_ore: 24
+  lapis_block: 10
+  prismarine: 16
+  diamond_ore: 15

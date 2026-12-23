@@ -1,0 +1,83 @@
+# Скупщик: цена за штуку. Предметы с именем, зачарованием или своей моделью не покупаются.
+# Предметы из более новых версий игры просто пропускаются.
+# Множитель отдельной шахты меняется в её меню (buyer-multiplier).
+
+# Надбавки по праву minesfy.bonus.<имя>, действует самая большая.
+bonuses:
+  vip: 1.25
+  premium: 1.5
+
+prices:
+  DIRT: 0.5
+  COARSE_DIRT: 0.5
+  ROOTED_DIRT: 0.5
+  PODZOL: 0.5
+  CLAY_BALL: 0.4
+  SAND: 0.6
+  RED_SAND: 0.7
+  SANDSTONE: 1
+  CUT_SANDSTONE: 1
+  GRAVEL: 0.6
+  FLINT: 1
+  STONE: 1
+  COBBLESTONE: 0.8
+  MOSSY_COBBLESTONE: 1.5
+  MOSS_BLOCK: 1.5
+  ANDESITE: 0.8
+  POLISHED_ANDESITE: 1
+  GRANITE: 0.8
+  DIORITE: 0.8
+  CALCITE: 1
+  DEEPSLATE: 1
+  COBBLED_DEEPSLATE: 1
+  BLACKSTONE: 1
+  BASALT: 1
+  SMOOTH_BASALT: 1
+  NETHERRACK: 0.4
+  END_STONE: 2
+  PURPUR_BLOCK: 3
+  MAGMA_BLOCK: 2
+  PRISMARINE: 3
+  PRISMARINE_SHARD: 2
+  PRISMARINE_BRICKS: 4
+  DARK_PRISMARINE: 4
+  PRISMARINE_CRYSTALS: 3
+  SEA_LANTERN: 8
+  AMETHYST_BLOCK: 5
+  AMETHYST_SHARD: 1.5
+  QUARTZ: 2
+  COAL: 2
+  COAL_BLOCK: 18
+  RAW_COPPER: 1
+  COPPER_INGOT: 1.5
+  COPPER_BLOCK: 13
+  RAW_IRON: 4
+  IRON_INGOT: 5
+  IRON_BLOCK: 45
+  RAW_GOLD: 7
+  GOLD_NUGGET: 1
+  GOLD_INGOT: 9
+  RAW_GOLD_BLOCK: 63
+  GOLD_BLOCK: 81
+  GILDED_BLACKSTONE: 12
+  REDSTONE: 1
+  REDSTONE_BLOCK: 9
+  LAPIS_LAZULI: 1.2
+  LAPIS_BLOCK: 10.8
+  EMERALD: 20
+  EMERALD_BLOCK: 180
+  DIAMOND: 25
+  DIAMOND_BLOCK: 225
+  ANCIENT_DEBRIS: 150
+  NETHERITE_SCRAP: 160
+  NETHERITE_BLOCK: 6000
+  IRON_ORE: 4
+  GOLD_ORE: 7
+  OAK_LOG: 2
+  BIRCH_LOG: 2
+  SPRUCE_LOG: 2
+  DARK_OAK_LOG: 2.5
+  STRIPPED_DARK_OAK_LOG: 2.5
+  CRIMSON_STEM: 3
+  WARPED_STEM: 3
+  SHROOMLIGHT: 6
