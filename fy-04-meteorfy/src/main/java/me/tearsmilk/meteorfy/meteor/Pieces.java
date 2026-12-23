@@ -35,46 +35,45 @@ public final class Pieces {
 
     /** Average blocks of one piece, for the money estimate. */
     static double average(int size) {
-        double big = 1.1 + Math.min(1.3, size * 0.18) / 2;
+        double big = 1.1 + spread(size) / 2;
         return 6 * big * big * big;
     }
 
     public static int count(int size) {
-        return size <= 1 ? 0 : 2 + size;
+        return size <= 1 ? 0 : Math.min(12, 2 + size);
+    }
+
+    /** By how much the radius of a piece varies. */
+    private static double spread(int size) {
+        return Math.min(1.3, size * 0.18) + Math.max(0, size - 7) * 0.07;
     }
 
     /** How far from the protected zone a piece can fly. */
     public static int reach(int size) {
-        return size <= 1 ? 0 : Math.min(12, 4 + size);
+        return size <= 1 ? 0 : Math.min(14, 4 + size);
     }
 
     /**
-     * Find places on natural ground around the crater; a piece without one is left out. Runs on
-     * the thread that owns the crater.
+     * Find a place on natural ground around the crater for one of the pieces; a piece without one is
+     * left out. Runs on the thread that owns the crater.
      *
-     * @param usable whether a column may be touched now: loaded, and on Folia owned by this thread
+     * @param usable  whether a column may be touched now: loaded, and on Folia owned by this thread
+     * @param guarded the places of the pieces before, this one is added
      */
-    public static List<Piece> plan(Site s, MeteorType t, Terrain terrain, Predicate<Location> usable, Random r) {
-        List<Piece> out = new ArrayList<>();
-        Set<Long> guarded = new HashSet<>();
+    static void plan(Site s, MeteorType t, Terrain terrain, Predicate<Location> usable, int i, double turn, List<Piece> out, Set<Long> guarded, Random r) {
         int count = count(s.form.size);
-        double turn = r.nextDouble() * Math.PI * 2;
-        for (int i = 0; i < count; i++) {
-            for (int attempt = 0; attempt < 24; attempt++) {
-                double angle = turn + Math.PI * 2 * (i + (r.nextDouble() - 0.5) * 0.8) / count;
-                double away = s.radius() + 2 + r.nextDouble() * Math.max(0, reach(s.form.size) - 4);
-                int x = s.x + (int) Math.round(Math.cos(angle) * away);
-                int z = s.z + (int) Math.round(Math.sin(angle) * away);
-                double big = 1.1 + r.nextDouble() * Math.min(1.3, s.form.size * 0.18);
-                Piece p = piece(s, t, terrain, usable, x, z, big, guarded, r);
-                if (p != null) {
-                    out.add(p);
-                    break;
-                }
+        for (int attempt = 0; attempt < 24; attempt++) {
+            double angle = turn + Math.PI * 2 * (i + (r.nextDouble() - 0.5) * 0.8) / count;
+            double away = s.radius() + 2 + r.nextDouble() * Math.max(0, reach(s.form.size) - 4);
+            int x = s.x + (int) Math.round(Math.cos(angle) * away);
+            int z = s.z + (int) Math.round(Math.sin(angle) * away);
+            double big = 1.1 + r.nextDouble() * spread(s.form.size);
+            Piece p = piece(s, t, terrain, usable, x, z, big, guarded, r);
+            if (p != null) {
+                out.add(p);
+                break;
             }
         }
-        s.guard(guarded);
-        return out;
     }
 
     private static Piece piece(Site s, MeteorType t, Terrain terrain, Predicate<Location> usable, int x, int z, double big, Set<Long> guarded, Random r) {

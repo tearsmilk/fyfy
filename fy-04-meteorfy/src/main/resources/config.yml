@@ -51,7 +51,7 @@ landing:
   generate-chunks: auto
   # Не падать на регионы WorldGuard (по всей высоте мира).
   avoid-worldguard-regions: true
-  # Наибольший перепад высоты под метеоритом (0-5).
+  # Наибольший перепад высоты под метеоритом (0-5). У крупных кратер глубже, им можно больше.
   max-slope: 3
   # Земля, на которую можно падать. Крыши и дороги сюда не входят. "*" заменяет часть имени.
   surfaces: [GRASS_BLOCK, DIRT, COARSE_DIRT, ROOTED_DIRT, PODZOL, MYCELIUM, MUD, MOSS_BLOCK, SAND, RED_SAND, GRAVEL,

@@ -3,7 +3,9 @@
 #   name         - имя; строка или по языкам {ru_ru: ..., en_en: ...}
 #   rarity       - common | rare | epic | mythic | legendary (Обычная, Редкая, Эпическая, Мифическая, Легендарная)
 #   weight       - шанс внутри своей редкости; 0 = сам не падает, только покупка и команда
-#   size         - половина размера в блоках, 1-10. Не нашлось места: берётся поменьше
+#   size         - половина размера в блоках, 1-16. Не нашлось места: берётся поменьше
+#   crumble      - сколько соседних блоков откалывается вместе с выкопанным, 0-8 (не указано = 0).
+#                  Добыча идёт только за сам выкопанный блок, поэтому большая глыба не заваливает вещами
 #   shapes       - форма, при каждом падении выбирается одна из списка (нет списка = любая):
 #                  boulder (рваная глыба), shard (осколок-шип), split (расколотый пополам), crystal (друза кристаллов),
 #                  comet (комета с хвостом), geode (полая жеода), cluster (груда глыб), sphere (шар)
@@ -15,8 +17,8 @@
 #   crater       - чем выстлан кратер (эти блоки не добываются), можно не указывать
 #   trail, color - частица следа и цвет #RRGGBB
 #   shop         - {price: 500, currency: default | vault | cmi | playerpoints | builtin}; нет shop = не продаётся
-#   loot.shell / loot.core - что даёт один блок: rolls (сколько раз выбирать, "1-2"),
-#     chance (сколько процентов блоков вообще что-то дают, 100) и items:
+#   loot.shell / loot.core - что даёт один выкопанный блок: rolls (сколько раз выбирать, "1-2"),
+#     chance (сколько процентов выкопанных блоков вообще что-то дают, 100) и items:
 #     item: МАТЕРИАЛ или nexo:id, oraxen:id, itemsadder:namespace:id
 #     weight - шанс быть выбранным, amount: "1-3", chance: процент, что выбранное выпадет (100)
 #     name, lore, enchants: {efficiency: 5} (на ENCHANTED_BOOK ложатся как на книгу для наковальни),
@@ -25,14 +27,15 @@
 #     money: "50-100" и currency; command: "..." или commands: [...] ({player} {world} {x} {y} {z})
 #     message: "..." и broadcast: true - написать игроку или всем ({player} {money} {type})
 # Свои предметы с любыми данными (NBT) удобнее добавлять в игре: /meteor drops
-version: 2
+version: 3
 types:
   stone:
     name: {ru_ru: "<gradient:#B0B0B0:#7A7A7A>Каменный метеорит</gradient>", en_en: "<gradient:#B0B0B0:#7A7A7A>Stone meteorite</gradient>"}
     description: {ru_ru: ["Простая глыба с углём и железом"], en_en: ["A plain rock with coal and iron"]}
     rarity: common
     weight: 10
-    size: 4
+    size: 7
+    crumble: 4
     shapes: [boulder, cluster]
     duration: 360
     icon: "COBBLESTONE"
@@ -46,14 +49,14 @@ types:
     loot:
       shell:
         rolls: 1
-        chance: 35
+        chance: 39
         items:
           - {item: "COBBLESTONE", weight: 6, amount: "2-4"}
           - {item: "COAL", weight: 3, amount: "1-2"}
           - {item: "FLINT", weight: 1, amount: "1-2"}
       core:
         rolls: "1-2"
-        chance: 15
+        chance: 12
         items:
           - {item: "COAL", weight: 5, amount: "3-6"}
           - {item: "IRON_INGOT", weight: 4, amount: "1-3"}
@@ -64,7 +67,8 @@ types:
     description: {ru_ru: ["Почти чистое железо внутри"], en_en: ["Almost pure iron inside"]}
     rarity: common
     weight: 8
-    size: 5
+    size: 8
+    crumble: 3
     shapes: [boulder, split, comet]
     duration: 450
     icon: "IRON_BLOCK"
@@ -78,13 +82,13 @@ types:
     loot:
       shell:
         rolls: 1
-        chance: 45
+        chance: 47
         items:
           - {item: "COBBLESTONE", weight: 6, amount: "1-3"}
           - {item: "IRON_NUGGET", weight: 4, amount: "2-6"}
       core:
         rolls: "1"
-        chance: 32
+        chance: 26
         items:
           - {item: "IRON_INGOT", weight: 8, amount: "2-4"}
           - {item: "IRON_BLOCK", weight: 1}
@@ -95,7 +99,8 @@ types:
     description: {ru_ru: ["Медь, а на старых версиях железо"], en_en: ["Copper, or iron on older versions"]}
     rarity: common
     weight: 8
-    size: 5
+    size: 8
+    crumble: 3
     shapes: [boulder, geode]
     duration: 450
     icon: "COPPER_BLOCK|ORANGE_TERRACOTTA"
@@ -109,13 +114,13 @@ types:
     loot:
       shell:
         rolls: 1
-        chance: 45
+        chance: 48
         items:
           - {item: "COBBLESTONE", weight: 6, amount: "1-3"}
           - {item: "RAW_COPPER|IRON_NUGGET", weight: 4, amount: "1-3"}
       core:
         rolls: "1"
-        chance: 26
+        chance: 22
         items:
           - {item: "COPPER_INGOT|IRON_INGOT", weight: 8, amount: "3-7"}
           - {item: "LIGHTNING_ROD|BRICKS", weight: 1}
@@ -126,7 +131,8 @@ types:
     description: {ru_ru: ["Золотые жилы в чёрном камне"], en_en: ["Golden veins in black stone"]}
     rarity: rare
     weight: 10
-    size: 5
+    size: 8
+    crumble: 3
     shapes: [split, geode, boulder]
     duration: 450
     icon: "GOLD_BLOCK"
@@ -140,13 +146,13 @@ types:
     loot:
       shell:
         rolls: 1
-        chance: 40
+        chance: 43
         items:
           - {item: "GOLD_NUGGET", weight: 6, amount: "3-8"}
           - {item: "BLACKSTONE", weight: 4, amount: "1-3"}
       core:
         rolls: "1"
-        chance: 27
+        chance: 23
         items:
           - {item: "GOLD_INGOT", weight: 8, amount: "2-5"}
           - {item: "GOLDEN_APPLE", weight: 1}
@@ -157,7 +163,8 @@ types:
     description: {ru_ru: ["Холодная гостья. Ядро всё равно горячее"], en_en: ["A cold guest. The core is still hot"]}
     rarity: rare
     weight: 9
-    size: 5
+    size: 8
+    crumble: 3
     shapes: [comet, shard, crystal]
     duration: 450
     icon: "BLUE_ICE"
@@ -171,14 +178,14 @@ types:
     loot:
       shell:
         rolls: 1
-        chance: 95
+        chance: 97
         items:
           - {item: "SNOWBALL", weight: 4, amount: "3-8"}
           - {item: "ICE", weight: 4, amount: "1-3"}
           - {item: "PACKED_ICE", weight: 2}
       core:
         rolls: "1"
-        chance: 53
+        chance: 43
         items:
           - {item: "BLUE_ICE", weight: 5, amount: "1-3"}
           - {item: "DIAMOND", weight: 2}
@@ -190,7 +197,8 @@ types:
     description: {ru_ru: ["Заряжен редстоуном"], en_en: ["Charged with redstone"]}
     rarity: rare
     weight: 9
-    size: 5
+    size: 8
+    crumble: 3
     shapes: [crystal, boulder, split]
     duration: 450
     icon: "REDSTONE_BLOCK"
@@ -204,13 +212,13 @@ types:
     loot:
       shell:
         rolls: 1
-        chance: 45
+        chance: 48
         items:
           - {item: "REDSTONE", weight: 7, amount: "2-5"}
           - {item: "COBBLESTONE", weight: 3, amount: "1-3"}
       core:
         rolls: "1"
-        chance: 34
+        chance: 29
         items:
           - {item: "REDSTONE", weight: 7, amount: "6-14"}
           - {item: "REDSTONE_BLOCK", weight: 2, amount: "1-2"}
@@ -222,7 +230,8 @@ types:
     description: {ru_ru: ["Раскалённый осколок преисподней"], en_en: ["A glowing shard of the underworld"]}
     rarity: epic
     weight: 10
-    size: 6
+    size: 10
+    crumble: 3
     shapes: [split, boulder, geode, comet]
     duration: 540
     icon: "MAGMA_BLOCK"
@@ -236,14 +245,14 @@ types:
     loot:
       shell:
         rolls: 1
-        chance: 65
+        chance: 62
         items:
           - {item: "MAGMA_CREAM", weight: 2, amount: "1-2"}
           - {item: "QUARTZ", weight: 5, amount: "2-5"}
           - {item: "BASALT", weight: 3, amount: "1-3"}
       core:
         rolls: "1"
-        chance: 45
+        chance: 33
         items:
           - {item: "BLAZE_ROD", weight: 4, amount: "1-3"}
           - {item: "GLOWSTONE_DUST", weight: 4, amount: "4-8"}
@@ -256,7 +265,8 @@ types:
     description: {ru_ru: ["Лазурит, опыт и книги с чарами"], en_en: ["Lapis, experience and enchanted books"]}
     rarity: epic
     weight: 10
-    size: 6
+    size: 10
+    crumble: 3
     shapes: [crystal, shard, geode]
     duration: 540
     icon: "LAPIS_BLOCK"
@@ -276,7 +286,7 @@ types:
           - {item: "AMETHYST_SHARD|QUARTZ", weight: 4, amount: "1-3"}
       core:
         rolls: "1"
-        chance: 60
+        chance: 48
         items:
           - {item: "LAPIS_LAZULI", weight: 6, amount: "6-12"}
           - {item: "EXPERIENCE_BOTTLE", weight: 5, amount: "2-5"}
@@ -292,7 +302,8 @@ types:
     description: {ru_ru: ["Мечта любого жителя"], en_en: ["The dream of every villager"]}
     rarity: epic
     weight: 7
-    size: 5
+    size: 8
+    crumble: 3
     shapes: [geode, crystal, split]
     duration: 540
     icon: "EMERALD_BLOCK"
@@ -306,13 +317,13 @@ types:
     loot:
       shell:
         rolls: 1
-        chance: 45
+        chance: 50
         items:
           - {item: "EMERALD", weight: 3}
           - {item: "MOSSY_COBBLESTONE", weight: 7, amount: "1-2"}
       core:
         rolls: "1"
-        chance: 35
+        chance: 30
         items:
           - {item: "EMERALD", weight: 8, amount: "2-5"}
           - {item: "EMERALD_BLOCK", weight: 1}
@@ -323,7 +334,8 @@ types:
     description: {ru_ru: ["Алмазы в глубинном камне"], en_en: ["Diamonds in deep stone"]}
     rarity: mythic
     weight: 10
-    size: 6
+    size: 10
+    crumble: 3
     shapes: [geode, split, shard]
     duration: 630
     icon: "DIAMOND_BLOCK"
@@ -337,14 +349,14 @@ types:
     loot:
       shell:
         rolls: 1
-        chance: 70
+        chance: 68
         items:
           - {item: "COAL", weight: 5, amount: "2-4"}
           - {item: "DIAMOND", weight: 1, chance: 60}
           - {item: "IRON_INGOT", weight: 4, amount: "1-2"}
       core:
         rolls: "1"
-        chance: 47
+        chance: 35
         items:
           - {item: "DIAMOND", weight: 8, amount: "1-3"}
           - {money: "150-250", weight: 2}
@@ -355,7 +367,8 @@ types:
     description: {ru_ru: ["Пахнет пустотой и жемчугом"], en_en: ["Smells of void and pearls"]}
     rarity: mythic
     weight: 9
-    size: 7
+    size: 11
+    crumble: 3
     shapes: [shard, crystal, cluster]
     duration: 630
     icon: "END_STONE"
@@ -369,14 +382,14 @@ types:
     loot:
       shell:
         rolls: 1
-        chance: 65
+        chance: 77
         items:
           - {item: "ENDER_PEARL", weight: 3}
           - {item: "CHORUS_FRUIT", weight: 4, amount: "1-3"}
           - {item: "END_STONE", weight: 4, amount: "1-3"}
       core:
         rolls: "1"
-        chance: 45
+        chance: 42
         items:
           - {item: "ENDER_PEARL", weight: 6, amount: "2-5"}
           - {item: "ENDER_EYE", weight: 3, amount: "1-2"}
@@ -390,7 +403,8 @@ types:
     description: {ru_ru: ["Тяжёлый, древний и очень дорогой"], en_en: ["Heavy, ancient and very expensive"]}
     rarity: legendary
     weight: 10
-    size: 7
+    size: 11
+    crumble: 3
     shapes: [boulder, split, comet]
     duration: 720
     icon: "NETHERITE_BLOCK"
@@ -404,14 +418,14 @@ types:
     loot:
       shell:
         rolls: 1
-        chance: 40
+        chance: 45
         items:
           - {item: "GOLD_INGOT", weight: 5, amount: "1-3"}
           - {item: "OBSIDIAN", weight: 3}
           - {item: "NETHERITE_SCRAP", weight: 1, chance: 40}
       core:
         rolls: "1"
-        chance: 25
+        chance: 22
         items:
           - {item: "NETHERITE_SCRAP", weight: 8, amount: "1-2"}
           - {item: "NETHERITE_INGOT", weight: 1, message: {ru_ru: "&f{player} &7достал &6незеритовый слиток&7 из метеорита!", en_en: "&f{player} &7took a &6netherite ingot&7 out of the meteorite!"}, broadcast: true}
@@ -422,7 +436,8 @@ types:
     description: {ru_ru: ["Говорят, исполняет желания"], en_en: ["They say it grants wishes"]}
     rarity: legendary
     weight: 8
-    size: 8
+    size: 13
+    crumble: 3
     shapes: [crystal, geode, comet, sphere]
     duration: 720
     icon: "NETHER_STAR"
@@ -436,14 +451,14 @@ types:
     loot:
       shell:
         rolls: 1
-        chance: 70
+        chance: 76
         items:
           - {item: "GLOWSTONE_DUST", weight: 5, amount: "2-5"}
           - {item: "EXPERIENCE_BOTTLE", weight: 4, amount: "1-3"}
           - {item: "GOLD_INGOT", weight: 2, amount: "1-2"}
       core:
         rolls: "1"
-        chance: 28
+        chance: 25
         items:
           - {item: "DIAMOND", weight: 5, amount: "2-4"}
           - {item: "ENCHANTED_GOLDEN_APPLE", weight: 1, chance: 50}

@@ -48,10 +48,11 @@ public final class Journal {
 
     public String write() {
         Map<String, Integer> palette = new LinkedHashMap<>();
-        List<String> cells = new ArrayList<>();
+        StringBuilder cells = new StringBuilder("cells:\n");
         for (List<Cell> list : chunks.values()) {
             for (Cell c : list) {
-                cells.add(c.x + " " + c.y + " " + c.z + " " + index(palette, c.original) + " " + index(palette, c.placed));
+                cells.append("- ").append(c.x).append(' ').append(c.y).append(' ').append(c.z).append(' ')
+                        .append(index(palette, c.original)).append(' ').append(index(palette, c.placed)).append('\n');
             }
         }
         YamlConfiguration yaml = new YamlConfiguration();
@@ -60,8 +61,7 @@ public final class Journal {
         yaml.set("world-id", worldId.toString());
         yaml.set("restored-at", restoredAt);
         yaml.set("palette", new ArrayList<>(palette.keySet()));
-        yaml.set("cells", cells);
-        return yaml.saveToString();
+        return yaml.saveToString() + (palette.isEmpty() ? "cells: []\n" : cells); // by hand: the library is slow with thousands of lines
     }
 
     private static int index(Map<String, Integer> palette, String data) {

@@ -164,6 +164,7 @@ admin:
 eco:
   balance: "&7Баланс {player}: &#FFD447{balance}"
   usage: "&cИспользование: /meteor eco <give|take|set|balance> <игрок> [сумма] (встроенная экономика)"
+  refused: "&cНе получилось: неверная сумма или не хватает денег. Баланс &f{player}&c: &f{balance}"
 
 export:
   done: "&aМеню записано: &f{file}"

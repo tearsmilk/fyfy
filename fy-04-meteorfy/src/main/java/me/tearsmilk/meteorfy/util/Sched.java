@@ -7,6 +7,10 @@ import org.bukkit.plugin.Plugin;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 
@@ -18,6 +22,12 @@ public final class Sched {
 
     private final Plugin plugin;
     private final boolean folia;
+    /** Files and long calculations, one after another. */
+    private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "MeteorFy worker");
+        t.setDaemon(true);
+        return t;
+    });
 
     private Object global;
     private Method globalRun;
@@ -127,6 +137,38 @@ public final class Sched {
             call(entityDelayed, call(entityScheduler, entity), plugin, wrap(task), null, delay);
         } else {
             Bukkit.getScheduler().runTaskLater(plugin, task, delay);
+        }
+    }
+
+    /** Run a step every tick on the thread that owns this location, until it returns false. */
+    public void steps(Location at, BooleanSupplier step) {
+        regionLater(at, () -> {
+            if (step.getAsBoolean()) {
+                steps(at, step);
+            }
+        }, 1L);
+    }
+
+    /** Not on a server thread: nothing of the world may be touched there. The order is kept. */
+    public void async(Runnable task) {
+        worker.execute(() -> {
+            try {
+                task.run();
+            } catch (RuntimeException | LinkageError e) {
+                plugin.getLogger().log(Level.SEVERE, "A background task failed", e);
+            }
+        });
+    }
+
+    /** On disable: files that still wait are written first. */
+    public void close() {
+        worker.shutdown();
+        try {
+            if (!worker.awaitTermination(10, TimeUnit.SECONDS)) {
+                plugin.getLogger().warning("Files were not written in time");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 

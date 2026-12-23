@@ -21,6 +21,7 @@ public final class Meteor {
     private volatile State state = State.SEARCHING;
     public volatile Site site;
     public volatile Journal journal;
+    volatile Landing landing;
     public volatile int secondsLeft;
     public volatile long hotUntil;
     public volatile long fallDeadline;

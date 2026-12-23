@@ -5,20 +5,27 @@ import me.tearsmilk.meteorfy.economy.Economy;
 import me.tearsmilk.meteorfy.util.Compat;
 import me.tearsmilk.meteorfy.util.Messages;
 import org.bukkit.Bukkit;
+import org.bukkit.Effect;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.IOException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Level;
 
@@ -160,6 +167,10 @@ public final class MeteorService {
 
     private void countdown(Meteor m) {
         int left = --m.secondsLeft;
+        if (left <= 2 && m.landing == null) {
+            m.landing = new Landing(plugin, m);
+            m.landing.start();
+        }
         if (left <= 0) {
             fall(m);
         } else if (config().getIntegerList("countdown.announce-at").contains(left)) {
@@ -186,31 +197,55 @@ public final class MeteorService {
         if (current != m || m.state() != Meteor.State.FALLING) {
             return;
         }
-        // The place was checked minutes ago; other plugins may have changed it since.
-        String bad = plugin.terrain().check(s);
-        if (bad != null) {
-            abort(m, "the landing place has changed: " + bad);
+        Landing l = m.landing;
+        if (!l.ready) { // a slow disk or a very short fall: it hangs over the crater until all is ready
+            plugin.sched().regionLater(s.at(0), () -> impact(m), 1L);
             return;
         }
-        Random random = new Random();
-        List<Cell> plan = s.form.cells(m.type, s.x, s.y, s.z, random);
-        List<Pieces.Piece> pieces = config().getBoolean("impact.break", true) ? Pieces.plan(s, m.type, plugin.terrain(),
-                at -> s.world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4) && plugin.sched().owns(at), random) : new ArrayList<>();
-        pieces.forEach(p -> plan.addAll(p.cells));
-        Journal j = plugin.craters().capture(m.id, s, plan);
-        m.journal = j;
+        String bad = l.bad != null ? l.bad : plugin.terrain().things(s);
+        if (bad != null) {
+            abort(m, l.bad != null ? bad : "the landing place has changed: " + bad);
+            return;
+        }
+        m.journal = l.journal;
+        plugin.effects().impact(m);
+        ArrayDeque<Long> left = new ArrayDeque<>();
+        int cx = s.x >> 4;
+        int cz = s.z >> 4;
+        m.journal.chunks.keySet().stream().sorted(Comparator.comparingInt((Long k) ->
+                Math.max(Math.abs(Journal.chunkX(k) - cx), Math.abs(Journal.chunkZ(k) - cz)))).forEach(left::add);
+        if (place(m, left)) {
+            plugin.sched().steps(s.at(0), () -> place(m, left));
+        }
+    }
+
+    /** The blocks of the crater, the middle first, over a few ticks behind the smoke. @return whether there are more */
+    private boolean place(Meteor m, ArrayDeque<Long> left) {
+        if (m.state() != Meteor.State.FALLING) {
+            return false; // stopped; what stands is put back by the one who stopped it
+        }
         try {
-            plugin.craters().place(j, s.world);
+            plugin.craters().place(m.journal, m.site.world, left);
         } catch (IOException e) {
             plugin.getLogger().log(Level.SEVERE, "Could not write the crater file, the meteorite is cancelled", e);
             abort(m, "disk error");
-            return;
+            return false;
         } catch (RuntimeException e) {
             plugin.getLogger().log(Level.SEVERE, "Could not place the meteorite, the terrain is put back", e);
-            plugin.craters().restoreAll(j, s);
             abort(m, "internal error");
-            return;
+            return false;
         }
+        if (left.isEmpty()) {
+            stands(m);
+        }
+        return !left.isEmpty();
+    }
+
+    private void stands(Meteor m) {
+        Site s = m.site;
+        Landing l = m.landing;
+        List<Cell> plan = l.plan;
+        Journal j = m.journal;
         int total = 0;
         for (Cell c : plan) {
             if (c.kind == Cell.Kind.SHELL || c.kind == Cell.Kind.CORE) {
@@ -224,20 +259,58 @@ public final class MeteorService {
         m.secondsLeft = m.type.duration;
         m.hotUntil = System.currentTimeMillis() + (long) (config().getDouble("core.hot-seconds", 10) * 1000);
         if (!m.move(Meteor.State.FALLING, Meteor.State.LANDED)) { // stopped by an admin at this very moment
-            plugin.craters().restoreAll(j, s);
             return;
         }
         if (m.order != null) {
             plugin.queue().done(m.order);
         }
-        plugin.effects().impact(m);
-        for (Pieces.Piece p : pieces) {
+        plugin.effects().hit(m, eject(m));
+        for (Pieces.Piece p : l.pieces) {
             int ticks = plugin.effects().fly(m, p);
             plugin.sched().regionLater(s.at(0), () -> land(m, p), ticks);
         }
         broadcast(m, "announce.landed");
         title(m, "title.landed");
         plugin.hologram().update(m);
+    }
+
+    /** Whoever stood where the body is now comes out at the rim of the crater. @return them */
+    private Set<UUID> eject(Meteor m) {
+        Site s = m.site;
+        Set<UUID> out = new HashSet<>();
+        for (Entity e : s.world.getNearbyEntities(s.box())) {
+            Location at = e.getLocation();
+            if (!CraterStore.living(e) || !CraterStore.stuck(e) && !covered(m, at)) {
+                continue;
+            }
+            double dx = at.getX() - s.x - 0.5;
+            double dz = at.getZ() - s.z - 0.5;
+            double far = Math.hypot(dx, dz);
+            for (int i = 0; i < 16; i++) { // the way it was already going, else to the sides
+                double angle = Math.atan2(far < 0.01 ? 1 : dz, dx) + (i + 1) / 2 * (i % 2 == 0 ? 1 : -1) * Math.PI / 8;
+                int x = (int) Math.floor(s.x + 0.5 + Math.cos(angle) * (s.form.bowl + 1.5));
+                int z = (int) Math.floor(s.z + 0.5 + Math.sin(angle) * (s.form.bowl + 1.5));
+                Integer y = plugin.terrain().ground(s.world, x, z);
+                if (y != null && s.world.getBlockAt(x, y + 1, z).isPassable() && s.world.getBlockAt(x, y + 2, z).isPassable()
+                        && !s.world.getBlockAt(x, y + 1, z).isLiquid()) {
+                    Compat.teleport(e, new Location(s.world, x + 0.5, y + 1, z + 0.5, at.getYaw(), at.getPitch()));
+                    out.add(e.getUniqueId());
+                    break;
+                }
+            }
+        }
+        plugin.craters().lift(s, s.at(0), s.radius(), s.maxY() - s.y); // no free place at the rim: on top
+        return out;
+    }
+
+    /** In a crack or a hollow with the body over the head. */
+    private static boolean covered(Meteor m, Location at) {
+        for (int y = at.getBlockY(); y <= m.site.maxY(); y++) {
+            if (m.blocks.containsKey(Cell.key(at.getBlockX(), y, at.getBlockZ()))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** A piece comes down. On the thread that owns the crater, like the clean-up, so the two never mix. */
@@ -251,6 +324,7 @@ public final class MeteorService {
                 m.blocks.put(c.key(), c.kind);
             }
         }
+        plugin.craters().lift(m.site, p.at, 4, 4);
         plugin.effects().land(m, p);
     }
 
@@ -280,8 +354,29 @@ public final class MeteorService {
         if (m.site != null) {
             broadcast(m, "announce.burned");
         }
+        discard(m);
+        putBack(m);
         plugin.sched().global(() -> failed(m.order));
         over(m);
+    }
+
+    /** Stopped while the blocks were being placed. */
+    private void putBack(Meteor m) {
+        if (m.journal != null) {
+            plugin.sched().regionLater(m.site.at(0), () -> plugin.craters().restoreAll(m.journal, m.site), 1L);
+        }
+    }
+
+    /** The crater file was written before the impact that did not happen. */
+    private void discard(Meteor m) {
+        Landing l = m.landing;
+        if (l != null) {
+            plugin.sched().async(() -> { // after the file, which is written by the same thread
+                if (l.journal != null && m.journal == null) {
+                    plugin.craters().discard(l.journal);
+                }
+            });
+        }
     }
 
     // ---- on the ground -----------------------------------------------------
@@ -354,6 +449,14 @@ public final class MeteorService {
         }
         block.setType(Material.AIR, false); // never through the vanilla break: no drops, no neighbour updates
         m.mined(player.getUniqueId(), player.getName());
+        for (int[] c : Crumble.around(m.blocks, block.getX(), block.getY(), block.getZ(), kind, m.type.crumble)) {
+            Block next = block.getWorld().getBlockAt(c[0], c[1], c[2]);
+            if (plugin.sched().owns(next.getLocation()) && m.blocks.remove(Cell.key(c[0], c[1], c[2])) != null) {
+                next.getWorld().playEffect(next.getLocation(), Effect.STEP_SOUND, next.getType());
+                next.setType(Material.AIR, false);
+                m.mined(player.getUniqueId(), player.getName());
+            }
+        }
         Random random = ThreadLocalRandom.current();
         Location at = block.getLocation().add(0.5, 0.5, 0.5);
         if (!plugin.drops().replaces(m.type.id)) {
@@ -429,8 +532,7 @@ public final class MeteorService {
             return;
         }
         plugin.hologram().clear();
-        plugin.sched().regionLater(m.site.at(0), () -> {
-            plugin.craters().restoreAll(m.journal, m.site);
+        plugin.craters().restoreSlowly(m.journal, m.site, () -> {
             m.end();
             plugin.sched().global(() -> {
                 String[] best = m.best();
@@ -438,7 +540,7 @@ public final class MeteorService {
                         "player", best == null ? "" : best[0], "count", best == null ? "" : best[1]);
                 over(m);
             });
-        }, 1L);
+        });
     }
 
     private void over(Meteor m) {
@@ -480,8 +582,12 @@ public final class MeteorService {
         Meteor.State was = m.end();
         if (was == Meteor.State.LANDED) { // it landed between the two lines
             plugin.sched().regionLater(m.site.at(0), () -> plugin.craters().restoreAll(m.journal, m.site), 1L);
-        } else if (m.order != null) {
-            plugin.queue().cancel(m.order);
+        } else {
+            discard(m);
+            putBack(m);
+            if (m.order != null) {
+                plugin.queue().cancel(m.order);
+            }
         }
         over(m);
         return true;
@@ -498,7 +604,7 @@ public final class MeteorService {
             plugin.queue().giveBack(m.order); // nobody had time to touch it
         }
         plugin.guide().end();
-        if (plugin.sched().isFolia() || was != Meteor.State.LANDED && was != Meteor.State.RESTORING) {
+        if (plugin.sched().isFolia() || m.journal == null) {
             current = null;
             return;
         }

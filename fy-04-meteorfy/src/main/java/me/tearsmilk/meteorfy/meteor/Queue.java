@@ -3,6 +3,7 @@ package me.tearsmilk.meteorfy.meteor;
 import me.tearsmilk.meteorfy.MeteorFyPlugin;
 import me.tearsmilk.meteorfy.economy.Economy;
 import me.tearsmilk.meteorfy.util.SafeFile;
+import me.tearsmilk.meteorfy.util.YamlFiles;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -28,7 +29,7 @@ public final class Queue {
     public Queue(MeteorFyPlugin plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "queue.yml");
-        for (Map<?, ?> m : YamlConfiguration.loadConfiguration(file).getMapList("orders")) {
+        for (Map<?, ?> m : YamlFiles.load(file, plugin.getLogger()).getMapList("orders")) {
             try {
                 Object player = m.get("player");
                 orders.add(new Order(String.valueOf(m.get("id")), String.valueOf(m.get("type")),

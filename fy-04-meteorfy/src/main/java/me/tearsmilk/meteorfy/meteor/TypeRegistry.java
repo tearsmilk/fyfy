@@ -95,6 +95,7 @@ public final class TypeRegistry {
                 warn(id, "unknown shape '" + shape + "', there are " + Form.SHAPES);
             }
         }
+        t.crumble = Math.max(0, Math.min(8, s.getInt("crumble", 0)));
         t.duration = Math.max(10, s.getInt("duration", 300));
         t.icon = s.getString("icon", "MAGMA_BLOCK");
         t.customModelData = s.getInt("custom-model-data", 0);

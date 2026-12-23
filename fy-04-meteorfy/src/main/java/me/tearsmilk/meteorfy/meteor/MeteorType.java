@@ -18,6 +18,8 @@ public final class MeteorType {
     public int size = 3;
     /** Shapes to choose from, see {@link Form#SHAPES}. Empty: any. */
     public List<String> shapes = new ArrayList<>();
+    /** How many blocks next to a mined one fall off with it, without loot of their own. */
+    public int crumble;
     public int duration = 300;
     public String icon = "MAGMA_BLOCK";
     public int customModelData;

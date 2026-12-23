@@ -335,9 +335,10 @@ public final class MeteorCommand implements TabExecutor {
                 ok = true;
                 break;
             default:
-                ok = false;
+                plugin.messages().send(sender, "eco.usage");
+                return;
         }
-        plugin.messages().send(sender, ok ? "eco.balance" : "eco.usage", "player", target.getName(),
+        plugin.messages().send(sender, ok ? "eco.balance" : args.length > 3 ? "eco.refused" : "eco.usage", "player", target.getName(),
                 "balance", plugin.purchases().money(eco, eco.balance(target)));
     }
 

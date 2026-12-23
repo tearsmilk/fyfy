@@ -15,7 +15,6 @@ import java.util.TreeMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import java.util.logging.Level;
 
 /**
  * Looks for a landing place: one random candidate at a time, its chunks one after
@@ -96,7 +95,17 @@ public final class SiteFinder {
             if (!wanted.getAsBoolean()) {
                 return;
             }
-            resize();
+            int size = wantedSize();
+            if (form == null || form.size > size) {
+                plugin.sched().async(() -> { // a big one takes some time to calculate
+                    Form made = Form.of(type, size, plugin.getConfig().getBoolean("impact.break", true), new Random());
+                    plugin.sched().global(() -> {
+                        form = made;
+                        next();
+                    });
+                });
+                return;
+            }
             Candidate c = null;
             // Places that are refused without loading anything cost nothing, so try several.
             for (int i = 0; i < 20 && c == null && attempt < attempts; i++) {
@@ -140,13 +149,10 @@ public final class SiteFinder {
             });
         }
 
-        /** Big ones do not fit everywhere: after a third of the attempts a smaller one is tried, then a small one. */
-        private void resize() {
-            int step = Math.min(2, attempt * 3 / attempts);
-            int size = Math.max(Math.min(2, type.size), (int) Math.round(type.size * (1 - step * 0.25)));
-            if (form == null || form.size > size) {
-                form = Form.of(type, size, plugin.getConfig().getBoolean("impact.break", true), new Random());
-            }
+        /** Big ones do not fit everywhere: after a quarter of the attempts a smaller one is tried, then a small one. */
+        private int wantedSize() {
+            int step = Math.min(2, attempt * 4 / attempts);
+            return Math.max(Math.min(2, type.size), (int) Math.round(type.size * (1 - step * 0.25)));
         }
 
         private boolean generate() {
@@ -169,7 +175,7 @@ public final class SiteFinder {
                     int ex = Math.max(baseX, Math.min(baseX + 15, x + (k == 0 ? bowl : k == 1 ? -bowl : 0)));
                     int ez = Math.max(baseZ, Math.min(baseZ + 15, z + (k == 2 ? bowl : k == 3 ? -bowl : 0)));
                     Integer ey = terrain.ground(c.world, ex, ez);
-                    good = terrain.surface(c.world, ex, ey, ez) == null && terrain.level(y, ey);
+                    good = terrain.surface(c.world, ex, ey, ez) == null && terrain.level(y, ey, form);
                 }
                 Candidate found = new Candidate(c.world, x, y, z, false);
                 if (good && inside(found) && refused(found) == null) {
@@ -189,11 +195,16 @@ public final class SiteFinder {
             int[][] chunks = Site.chunks(c.x, c.z, form.bowl + Form.MARGIN);
             if (i < chunks.length) {
                 plugin.chunks().load(c.world, chunks[i][0], chunks[i][1], c.fixed || generate(), ok -> {
-                    if (ok) {
-                        held.add(chunks[i]);
+                    if (!ok) {
+                        giveUp(c, held, "chunk is not generated");
+                        return;
+                    }
+                    held.add(chunks[i]);
+                    String bad = c.fixed ? null : terrain.quick(c.world, c.x, c.y, c.z, form, chunks[i][0], chunks[i][1]);
+                    if (bad == null) {
                         load(c, i + 1, held);
                     } else {
-                        giveUp(c, held, "chunk is not generated");
+                        giveUp(c, held, bad); // the other chunks need not be loaded
                     }
                 });
                 return;
@@ -202,14 +213,19 @@ public final class SiteFinder {
             plugin.sched().regionLater(new Location(c.world, c.x, 64, c.z), () -> {
                 Integer y = c.y != null ? c.y : terrain.ground(c.world, c.x, c.z);
                 Site site = y == null ? null : new Site(c.world, c.x, y, c.z, c.fixed, form);
-                String bad = site == null ? "no ground" : verify(site);
-                if (bad == null) {
-                    site.attempts = attempt + 1;
-                    site.held.addAll(held);
-                    around(site, 0);
-                } else {
-                    giveUp(c, held, bad);
+                if (site == null || site.minY() < minHeight(site.world) + 1 || site.maxY() >= site.world.getMaxHeight()) {
+                    giveUp(c, held, site == null ? "no ground" : "height");
+                    return;
                 }
+                terrain.check(site, plugin.sched(), bad -> {
+                    if (bad == null) {
+                        site.attempts = attempt + 1;
+                        site.held.addAll(held);
+                        around(site, 0);
+                    } else {
+                        giveUp(c, held, bad);
+                    }
+                });
             }, 1L);
         }
 
@@ -238,18 +254,6 @@ public final class SiteFinder {
             }
             refuse(reason);
             plugin.sched().globalLater(this::next, 3L);
-        }
-
-        private String verify(Site s) {
-            if (s.minY() < minHeight(s.world) + 1 || s.maxY() >= s.world.getMaxHeight()) {
-                return "height";
-            }
-            try {
-                return terrain.check(s);
-            } catch (RuntimeException | LinkageError e) {
-                plugin.getLogger().log(Level.WARNING, "Could not check a place", e);
-                return "error";
-            }
         }
 
         private Candidate candidate() {

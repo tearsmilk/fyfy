@@ -18,10 +18,15 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
 
 import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** The visible flight and the impact. Nothing here changes a block. */
 public final class Effects implements Listener {
+
+    /** Moving blocks of a big body: enough for its whole outside. */
+    private static final int BODY = 220;
 
     private final MeteorFyPlugin plugin;
     private final NamespacedKey key;
@@ -60,7 +65,7 @@ public final class Effects implements Listener {
             return;
         }
         Random random = ThreadLocalRandom.current();
-        for (int[] c : m.site.form.small(70, random)) {
+        for (int[] c : m.site.form.small(m.site.form.size >= 7 ? BODY : 70, random)) {
             Location at = from.clone().add(c[0], c[1], c[2]);
             if (!loaded(at) || !plugin.sched().owns(at)) {
                 continue;
@@ -157,11 +162,11 @@ public final class Effects implements Listener {
             if (!b.isValid()) {
                 return;
             }
-            if (left <= 0 || m.state() != Meteor.State.FALLING) {
+            if (left <= -200 || m.state() != Meteor.State.FALLING) {
                 b.remove();
                 return;
             }
-            b.setVelocity(step);
+            b.setVelocity(left > 0 ? step : new Vector()); // it waits over the crater until the real body is there
             push(m, b, step, left - 1);
         }, 1L);
     }
@@ -170,10 +175,11 @@ public final class Effects implements Listener {
         if (m.state() != Meteor.State.FALLING || !loaded(at)) {
             return;
         }
-        Compat.spawn(at.getWorld(), Compat.particle("flame"), at, 25, 0.7, 0.03, m.type.color);
-        Compat.spawn(at.getWorld(), Compat.particle("large_smoke"), at, 10, 0.6, 0.02, m.type.color);
-        Compat.spawn(at.getWorld(), Compat.particle(m.type.trail), at, 10, 0.8, 0.02, m.type.color);
-        Compat.spawn(at.getWorld(), Compat.particle("dust"), at, 10, 0.8, 0, m.type.color);
+        double wide = Math.max(1, m.site.form.radius / 10D);
+        Compat.spawn(at.getWorld(), Compat.particle("flame"), at, (int) (25 * wide), 0.7 * wide, 0.03, m.type.color);
+        Compat.spawn(at.getWorld(), Compat.particle("large_smoke"), at, (int) (10 * wide), 0.6 * wide, 0.02, m.type.color);
+        Compat.spawn(at.getWorld(), Compat.particle(m.type.trail), at, (int) (10 * wide), 0.8 * wide, 0.02, m.type.color);
+        Compat.spawn(at.getWorld(), Compat.particle("dust"), at, (int) (10 * wide), 0.8 * wide, 0, m.type.color);
         if (loud) {
             Compat.sound(at, plugin.getConfig().getString("sounds.fall", ""), 6f, 0.6f);
         }
@@ -189,6 +195,11 @@ public final class Effects implements Listener {
         double size = Math.max(1, m.site.form.radius / 3.5);
         Compat.spawn(at.getWorld(), Compat.particle("explosion_emitter"), at.clone().add(0, m.site.form.center, 0), (int) (3 * size), 1.5 * size, 0, m.type.color);
         Compat.spawn(at.getWorld(), Compat.particle("large_smoke"), at, (int) (80 * size), 2.5 * size, 0.06, m.type.color);
+    }
+
+    /** @param hit players who stood where the body is now */
+    public void hit(Meteor m, Set<UUID> hit) {
+        Location at = m.site.at(1.5);
         double radius = plugin.getConfig().getDouble("impact.radius", 8) + Math.max(0, m.site.form.radius - 3);
         double damage = plugin.getConfig().getDouble("impact.damage", 6);
         double push = plugin.getConfig().getDouble("impact.knockback", 1.2);
@@ -201,7 +212,7 @@ public final class Effects implements Listener {
                 if (distance > radius) {
                     return;
                 }
-                double force = 1 - distance / (radius + 1);
+                double force = hit.contains(p.getUniqueId()) ? 1 : 1 - distance / (radius + 1);
                 if (damage > 0 && p.getGameMode() != GameMode.CREATIVE) {
                     p.damage(damage * force);
                 }

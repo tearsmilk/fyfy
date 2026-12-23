@@ -59,18 +59,63 @@ public class FormTest {
         String old = new String(Files.readAllBytes(new File("src/test/resources/types-v1.yml").toPath()), StandardCharsets.UTF_8);
         YamlConfiguration bundled = YamlConfiguration.loadConfiguration(new File("src/main/resources/types.yml"));
         YamlConfiguration now = new YamlConfiguration();
-        now.loadFromString(TypesUpgrade.upgrade(old, bundled.getConfigurationSection("types")));
+        now.loadFromString(TypesUpgrade.upgrade(old, 1, bundled.getConfigurationSection("types")));
         assertEquals(bundled.getConfigurationSection("types").getValues(true).toString(), now.getConfigurationSection("types").getValues(true).toString());
-        assertEquals(2, now.getInt("version"));
+        assertEquals(TypesUpgrade.VERSION, now.getInt("version"));
 
         String mine = old.replace("    size: 2\n", "    size: 1\n").replace("price: 500", "price: 777") + "\n  own:\n    size: 3\n    shell: {STONE: 1}\n    core: {STONE: 1}\n";
-        now.loadFromString(TypesUpgrade.upgrade(mine, bundled.getConfigurationSection("types")));
+        now.loadFromString(TypesUpgrade.upgrade(mine, 1, bundled.getConfigurationSection("types")));
         assertEquals(1, now.getInt("types.stone.size"));
         assertEquals(100, now.getInt("types.stone.loot.core.chance", 100));
         assertEquals(777, now.getInt("types.stone.shop.price"));
         assertEquals(3, now.getInt("types.own.size"));
         assertTrue(!now.isSet("types.own.shapes"));
         assertEquals(bundled.getInt("types.iron.size"), now.getInt("types.iron.size"));
+    }
+
+    @Test
+    public void secondTypesFileGetsBiggerSizesAndKeepsTheOwnersChanges() throws Exception {
+        String old = new String(Files.readAllBytes(new File("src/test/resources/types-v2.yml").toPath()), StandardCharsets.UTF_8);
+        YamlConfiguration bundled = YamlConfiguration.loadConfiguration(new File("src/main/resources/types.yml"));
+        YamlConfiguration now = new YamlConfiguration();
+        now.loadFromString(TypesUpgrade.upgrade(old, 2, bundled.getConfigurationSection("types")));
+        assertEquals(bundled.getConfigurationSection("types").getValues(true).toString(), now.getConfigurationSection("types").getValues(true).toString());
+        assertEquals(TypesUpgrade.VERSION, now.getInt("version"));
+
+        String mine = old.replace("    size: 4\n", "    size: 6\n").replace("chance: 27\n", "chance: 33 # mine\n") + "\n  own:\n    size: 5\n    shell: {STONE: 1}\n    core: {STONE: 1}\n";
+        now.loadFromString(TypesUpgrade.upgrade(mine.replace("\n", "\r\n"), 2, bundled.getConfigurationSection("types")));
+        assertEquals(6, now.getInt("types.stone.size"));
+        assertTrue(!now.isSet("types.stone.crumble"));
+        assertEquals(35, now.getInt("types.stone.loot.shell.chance"));
+        assertEquals(33, now.getInt("types.gold.loot.core.chance"));
+        assertEquals(bundled.getInt("types.gold.size"), now.getInt("types.gold.size"));
+        assertEquals(5, now.getInt("types.own.size"));
+        assertTrue(!now.isSet("types.own.crumble"));
+    }
+
+    @Test
+    public void flyingBodyHasNoHolesAndFewBlocks() {
+        for (String shape : Form.SHAPES) {
+            for (int size = 7; size <= Form.MAX_SIZE; size += 3) {
+                Form f = Form.of(shape, size, 10, true, new Random(size));
+                int n = f.small(220, new Random(1)).size();
+                assertTrue(shape + " " + size + ": " + n, n >= 30 && n <= 220);
+            }
+        }
+    }
+
+    @Test
+    public void neighboursOfTheSameKindFallOff() {
+        java.util.Map<Long, Cell.Kind> blocks = new java.util.HashMap<>();
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                blocks.put(Cell.key(x, 70, z), x == 1 ? Cell.Kind.CORE : Cell.Kind.SHELL);
+            }
+        }
+        assertEquals(3, Crumble.around(blocks, 0, 70, 0, Cell.Kind.SHELL, 3).size());
+        assertEquals(5, Crumble.around(blocks, 0, 70, 0, Cell.Kind.SHELL, 8).size());
+        assertEquals(3, Crumble.around(blocks, 0, 70, 0, Cell.Kind.CORE, 8).size());
+        assertEquals(0, Crumble.around(blocks, 0, 70, 0, Cell.Kind.SHELL, 0).size());
     }
 
     /** Side views for a look at the shapes: run with -Dshow=true */

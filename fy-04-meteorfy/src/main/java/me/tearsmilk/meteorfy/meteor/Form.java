@@ -6,8 +6,10 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -25,7 +27,7 @@ public final class Form {
     public static final int MARGIN = 2;
     /** Everything this far above the ground is cleared from the bowl. */
     public static final int CLEAR = 6;
-    public static final int MAX_SIZE = 10;
+    public static final int MAX_SIZE = 16;
 
     private static final byte SHELL = 1;
     private static final byte CORE = 2;
@@ -68,8 +70,8 @@ public final class Form {
             }
         }
         radius = (int) Math.ceil(far);
-        bowl = radius + RIM;
-        depth = size >= 7 ? 4 : size >= 4 ? 3 : size == 1 ? 1 : 2;
+        bowl = radius + (size >= 7 ? RIM + 1 : RIM);
+        depth = size == 1 ? 1 : size < 4 ? 2 : (int) Math.round(1 + size * 0.45);
         low = -depth;
         body = new byte[radius * 2 + 1][maxY - minY + 1][radius * 2 + 1];
         for (int x = -radius; x <= radius; x++) {
@@ -111,44 +113,81 @@ public final class Form {
         return (int) -Math.round(depth * (1 - flat / (double) (bowl * bowl)));
     }
 
-    /** Cracks may leave blocks in the air: only what stands on the ground stays. */
+    /** Cracks may leave parts in the air: a large part sinks until it stands on something, crumbs are taken away. */
     private void dropFloating() {
         int side = radius * 2 + 1;
         int height = body[0].length;
-        boolean[][][] held = new boolean[side][height][side];
-        ArrayDeque<int[]> next = new ArrayDeque<>();
+        boolean[][][] seen = new boolean[side][height][side];
+        List<int[]> standing = new ArrayList<>();
+        int all = 0;
         for (int x = 0; x < side; x++) {
             for (int z = 0; z < side; z++) {
-                int floor = floor((x - radius) * (x - radius) + (z - radius) * (z - radius));
-                for (int y = 0; y < height && y + low <= floor + 1; y++) {
-                    if (body[x][y][z] != 0) {
-                        held[x][y][z] = true;
-                        next.add(new int[] {x, y, z});
+                for (int y = 0; y < height; y++) {
+                    all += body[x][y][z] != 0 ? 1 : 0;
+                    if (body[x][y][z] != 0 && !seen[x][y][z] && y <= ground(x, z)) {
+                        standing.addAll(part(x, y, z, seen));
                     }
                 }
             }
         }
+        byte[][][] out = new byte[side][height][side];
+        for (int[] c : standing) {
+            out[c[0]][c[1]][c[2]] = body[c[0]][c[1]][c[2]];
+        }
+        for (int y = 0; y < height; y++) { // the lowest part first
+            for (int x = 0; x < side; x++) {
+                for (int z = 0; z < side; z++) {
+                    if (body[x][y][z] == 0 || seen[x][y][z]) {
+                        continue;
+                    }
+                    List<int[]> part = part(x, y, z, seen);
+                    if (part.size() < Math.max(6, all / 40)) {
+                        continue;
+                    }
+                    int down = height;
+                    for (int[] c : part) {
+                        int under = c[1] - 1;
+                        while (under >= ground(c[0], c[2]) && out[c[0]][under][c[2]] == 0) {
+                            under--;
+                        }
+                        down = Math.min(down, c[1] - 1 - under);
+                    }
+                    for (int[] c : part) {
+                        out[c[0]][c[1] - down][c[2]] = body[c[0]][c[1]][c[2]];
+                    }
+                }
+            }
+        }
+        for (int x = 0; x < side; x++) {
+            body[x] = out[x];
+        }
+    }
+
+    /** The highest place in this column, as an index of the grid, where a block still touches the floor of the crater. */
+    private int ground(int x, int z) {
+        return Math.max(0, floor((x - radius) * (x - radius) + (z - radius) * (z - radius)) + 1 - low);
+    }
+
+    /** All blocks that hang together with this one. */
+    private List<int[]> part(int startX, int startY, int startZ, boolean[][][] seen) {
+        List<int[]> out = new ArrayList<>();
+        ArrayDeque<int[]> next = new ArrayDeque<>();
+        seen[startX][startY][startZ] = true;
+        next.add(new int[] {startX, startY, startZ});
         while (!next.isEmpty()) {
             int[] c = next.poll();
+            out.add(c);
             for (int i = 0; i < 6; i++) {
                 int x = c[0] + (i == 0 ? 1 : i == 1 ? -1 : 0);
                 int y = c[1] + (i == 2 ? 1 : i == 3 ? -1 : 0);
                 int z = c[2] + (i == 4 ? 1 : i == 5 ? -1 : 0);
-                if (x >= 0 && y >= 0 && z >= 0 && x < side && y < height && z < side && body[x][y][z] != 0 && !held[x][y][z]) {
-                    held[x][y][z] = true;
+                if (x >= 0 && y >= 0 && z >= 0 && x < body.length && y < body[0].length && z < body.length && body[x][y][z] != 0 && !seen[x][y][z]) {
+                    seen[x][y][z] = true;
                     next.add(new int[] {x, y, z});
                 }
             }
         }
-        for (int x = 0; x < side; x++) {
-            for (int y = 0; y < height; y++) {
-                for (int z = 0; z < side; z++) {
-                    if (!held[x][y][z]) {
-                        body[x][y][z] = 0;
-                    }
-                }
-            }
-        }
+        return out;
     }
 
     /** @param broken whether the impact cracks the body and knocks pieces off it */
@@ -161,6 +200,7 @@ public final class Form {
         String shape = name.toLowerCase(Locale.ROOT);
         double s = Math.max(1, Math.min(MAX_SIZE, size));
         int half = (int) Math.ceil(s * 2.1) + 2;
+        double grain = Math.max(1, s / 6); // cracks and dents grow with the body
         long seed = r.nextLong();
         Field f;
         double coreAt = 0.5;
@@ -223,7 +263,7 @@ public final class Form {
                         double foot = y + s * 0.9;
                         double a = across * Math.cos(lean) - foot * Math.sin(lean);
                         double up = across * Math.sin(lean) + foot * Math.cos(lean) - s * 0.9;
-                        if (a > 0.4 * noise(seed + side, beside / 2, up / 2, 0)) {
+                        if (a > 0.4 * grain * noise(seed + side, beside / 2 / grain, up / 2 / grain, 0)) {
                             best = Math.min(best, stone.at((a * nx) * side - beside * nz, up, (a * nz) * side + beside * nx));
                         }
                     }
@@ -236,7 +276,7 @@ public final class Form {
                 double[] open = tilt(r, 25, 60);
                 f = (x, y, z) -> {
                     double d = stone.at(x, y, z);
-                    double cut = x * open[0] + y * open[1] + z * open[2] + noise(seed, x / 2, y / 2, z / 2) * s * 0.25;
+                    double cut = x * open[0] + y * open[1] + z * open[2] + noise(seed, x / 2 / grain, y / 2 / grain, z / 2 / grain) * s * 0.25;
                     return d < 0.52 || cut > s * 0.5 ? 9 : d;
                 };
                 coreAt = 0.7;
@@ -270,7 +310,7 @@ public final class Form {
             double angle = crackAngle + i * (Math.PI / 2 + (r.nextDouble() - 0.5) * 0.7);
             cracks[i] = new double[] {Math.cos(angle), (r.nextDouble() - 0.5) * 0.4, Math.sin(angle), (r.nextDouble() - 0.5) * s * 0.3};
         }
-        double[][] chips = new double[breaks ? 1 + size / 3 : 0][]; // where the flying pieces came from
+        double[][] chips = new double[breaks ? Math.min(5, 1 + size / 3) : 0][]; // where the flying pieces came from
         for (int i = 0; i < chips.length; i++) {
             double[] d = tilt(r, 35, 95);
             chips[i] = new double[] {d[0] * s, d[1] * s, d[2] * s, s * (0.28 + r.nextDouble() * 0.17)};
@@ -285,8 +325,8 @@ public final class Form {
                     }
                     double crack = 9;
                     for (double[] c : cracks) {
-                        double wave = (noise(seed + 77, x / 2.5, y / 2.5, z / 2.5) - 0.5) * 2.4;
-                        crack = Math.min(crack, Math.abs(x * c[0] + y * c[1] + z * c[2] + c[3] + wave) - 0.35 - 0.45 * (y + s) / (2 * s));
+                        double wave = (noise(seed + 77, x / 2.5 / grain, y / 2.5 / grain, z / 2.5 / grain) - 0.5) * 2.4 * grain;
+                        crack = Math.min(crack, Math.abs(x * c[0] + y * c[1] + z * c[2] + c[3] + wave) - (0.35 + 0.45 * (y + s) / (2 * s)) * grain);
                     }
                     boolean gone = crack < 0;
                     for (double[] c : chips) {
@@ -340,6 +380,12 @@ public final class Form {
         double[] u = Math.abs(a[1]) < 0.9 ? new double[] {-a[2], 0, a[0]} : new double[] {0, a[2], -a[1]};
         double n = length(u[0], u[1], u[2]);
         double turn = r.nextDouble() * Math.PI / 3;
+        double[] cos = new double[6];
+        double[] sin = new double[6];
+        for (int i = 0; i < 6; i++) {
+            cos[i] = Math.cos(turn + Math.PI / 3 * i);
+            sin[i] = Math.sin(turn + Math.PI / 3 * i);
+        }
         double[] v = {(a[1] * u[2] - a[2] * u[1]) / n, (a[2] * u[0] - a[0] * u[2]) / n, (a[0] * u[1] - a[1] * u[0]) / n};
         return (x, y, z) -> {
             double px = x - from[0];
@@ -354,8 +400,7 @@ public final class Form {
             double q = px * v[0] + py * v[1] + pz * v[2];
             double side = 0;
             for (int i = 0; i < 6; i++) {
-                double angle = turn + Math.PI / 3 * i;
-                side = Math.max(side, p * Math.cos(angle) + q * Math.sin(angle));
+                side = Math.max(side, p * cos[i] + q * sin[i]);
             }
             double limit = along < 0 ? wide * (1 + along / back * 0.6) : wide * Math.pow(1 - along / length, 0.8);
             return side / Math.max(0.55, limit);
@@ -391,6 +436,11 @@ public final class Form {
         return ((h ^ h >>> 31) >>> 11) / (double) (1L << 53);
     }
 
+    /** How many blocks one blow takes on average: near the end there are fewer neighbours left to fall off. */
+    static double blocksPerBlow(int crumble) {
+        return 1 + crumble * 0.85;
+    }
+
     /** What one whole meteorite with its pieces pays on average, in the given currency. */
     public static double expectedMoney(MeteorType t, String currency) {
         double core = t.coreLoot.expectedMoney(currency);
@@ -403,7 +453,7 @@ public final class Form {
         for (String name : shapes) {
             Form f = of(name, t.size, t.veins, true, new Random(name.hashCode()));
             double pieces = Pieces.count(t.size) * Pieces.average(t.size);
-            sum += (f.core + pieces * Pieces.CORE) * core + (f.shell + pieces * (1 - Pieces.CORE)) * shell;
+            sum += ((f.core + pieces * Pieces.CORE) * core + (f.shell + pieces * (1 - Pieces.CORE)) * shell) / blocksPerBlow(t.crumble);
         }
         return sum / shapes.size();
     }
@@ -431,8 +481,19 @@ public final class Form {
         return out.toString();
     }
 
-    /** Small copy of the body for the flight: {dx, dy, dz, 1 for the core} from its middle. */
+    /**
+     * Small copy of the body for the flight: {dx, dy, dz, 1 for the core} from its middle. Of a big one
+     * only the outside, as large as the limit allows, so that it has no holes.
+     */
     public List<int[]> small(int limit, Random random) {
+        if (size >= 7) {
+            for (double step = 2; ; step += 0.1) {
+                List<int[]> out = outside(step);
+                if (out.size() <= limit) {
+                    return out;
+                }
+            }
+        }
         List<int[]> out = new ArrayList<>();
         int step = size <= 2 ? 1 : 2;
         for (int x = -radius / step; x <= radius / step; x++) {
@@ -449,9 +510,35 @@ public final class Form {
         return out.size() > limit ? new ArrayList<>(out.subList(0, limit)) : out;
     }
 
+    private List<int[]> outside(double step) {
+        int side = (int) (radius / step);
+        int half = (int) (Math.max(top - center, center - low) / step) + 1;
+        byte[][][] copy = new byte[side * 2 + 3][half * 2 + 3][side * 2 + 3];
+        for (int x = -side; x <= side; x++) {
+            for (int y = -half; y <= half; y++) {
+                for (int z = -side; z <= side; z++) {
+                    copy[x + side + 1][y + half + 1][z + side + 1] = at((int) Math.round(x * step), (int) Math.round(y * step) + center, (int) Math.round(z * step));
+                }
+            }
+        }
+        List<int[]> out = new ArrayList<>();
+        for (int x = 1; x <= side * 2 + 1; x++) {
+            for (int y = 1; y <= half * 2 + 1; y++) {
+                for (int z = 1; z <= side * 2 + 1; z++) {
+                    if (copy[x][y][z] != 0 && (copy[x - 1][y][z] == 0 || copy[x + 1][y][z] == 0 || copy[x][y - 1][z] == 0
+                            || copy[x][y + 1][z] == 0 || copy[x][y][z - 1] == 0 || copy[x][y][z + 1] == 0)) {
+                        out.add(new int[] {x - side - 1, y - half - 1, z - side - 1, copy[x][y][z] == CORE ? 1 : 0});
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
     /** @param x,y,z the ground block in the middle */
     public List<Cell> cells(MeteorType t, int x, int y, int z, Random random) {
-        String air = Material.AIR.createBlockData().getAsString();
+        Map<Material, String> names = new HashMap<>();
+        String air = name(names, Material.AIR);
         List<Cell> out = new ArrayList<>();
         for (int dx = -bowl; dx <= bowl; dx++) {
             for (int dz = -bowl; dz <= bowl; dz++) {
@@ -462,15 +549,19 @@ public final class Form {
                     byte b = at(dx, dy, dz);
                     if (b != 0) {
                         Material m = (b == CORE ? t.core : t.shell).pick(random);
-                        out.add(new Cell(x + dx, y + dy, z + dz, m.createBlockData().getAsString(), b == CORE ? Cell.Kind.CORE : Cell.Kind.SHELL));
+                        out.add(new Cell(x + dx, y + dy, z + dz, name(names, m), b == CORE ? Cell.Kind.CORE : Cell.Kind.SHELL));
                     } else if (inBowl && dy > floor) {
                         out.add(new Cell(x + dx, y + dy, z + dz, air, Cell.Kind.AIR));
                     } else if (inBowl && dy == floor && !t.crater.isEmpty() && random.nextInt(100) < 75) {
-                        out.add(new Cell(x + dx, y + dy, z + dz, t.crater.pick(random).createBlockData().getAsString(), Cell.Kind.CRATER));
+                        out.add(new Cell(x + dx, y + dy, z + dz, name(names, t.crater.pick(random)), Cell.Kind.CRATER));
                     }
                 }
             }
         }
         return out;
+    }
+
+    private static String name(Map<Material, String> names, Material m) {
+        return names.computeIfAbsent(m, k -> k.createBlockData().getAsString());
     }
 }

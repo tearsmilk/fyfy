@@ -145,6 +145,7 @@ public class LogicTest {
             MeteorType t = new MeteorType(id);
             t.size = s.getInt("size");
             t.veins = s.getDouble("veins");
+            t.crumble = s.getInt("crumble");
             t.shapes = s.getStringList("shapes");
             assertTrue(id, Form.SHAPES.containsAll(t.shapes) && !t.shapes.isEmpty());
             t.shellLoot = money(s.getConfigurationSection("loot.shell"));

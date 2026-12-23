@@ -1,6 +1,7 @@
 package me.tearsmilk.meteorfy.meteor;
 
 import me.tearsmilk.meteorfy.util.SafeFile;
+import me.tearsmilk.meteorfy.util.YamlFiles;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -26,7 +27,7 @@ public final class Points {
 
     public synchronized void load() {
         lines.clear();
-        for (String line : YamlConfiguration.loadConfiguration(file).getStringList("points")) {
+        for (String line : YamlFiles.load(file, logger).getStringList("points")) {
             if (line.trim().split("\\s+").length == 4) {
                 lines.add(line.trim());
             } else {

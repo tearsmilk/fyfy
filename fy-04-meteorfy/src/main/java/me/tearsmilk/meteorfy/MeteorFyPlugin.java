@@ -121,6 +121,9 @@ public final class MeteorFyPlugin extends JavaPlugin {
         if (economy != null) {
             economy.builtIn().save();
         }
+        if (sched != null) {
+            sched.close();
+        }
     }
 
     /** The current meteorite keeps the settings of its type; everything else changes at once. */
@@ -170,25 +173,26 @@ public final class MeteorFyPlugin extends JavaPlugin {
         }
     }
 
-    /** The first release had smaller meteorites and no shapes. The old file is kept next to the new one. */
+    /** Earlier releases had smaller meteorites, the first one also no shapes. The old file is kept next to the new one. */
     private void upgradeTypes() {
         File file = new File(getDataFolder(), "types.yml");
         try (InputStream in = getResource("types.yml")) {
             String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
             YamlConfiguration old = new YamlConfiguration();
             old.loadFromString(text);
-            if (old.getInt("version", 1) >= 2 || old.getConfigurationSection("types") == null) {
+            if (old.getInt("version", 1) >= TypesUpgrade.VERSION || old.getConfigurationSection("types") == null) {
                 return;
             }
-            String now = TypesUpgrade.upgrade(text, YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8)).getConfigurationSection("types"));
+            String now = TypesUpgrade.upgrade(text, old.getInt("version", 1), YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8)).getConfigurationSection("types"));
             YamlConfiguration check = new YamlConfiguration();
             check.loadFromString(now);
-            if (check.getInt("version") != 2) {
+            if (check.getInt("version") != TypesUpgrade.VERSION) {
                 return;
             }
-            Files.copy(file.toPath(), new File(getDataFolder(), "types-old.yml").toPath(), StandardCopyOption.REPLACE_EXISTING);
+            String kept = old.getInt("version", 1) < 2 ? "types-old.yml" : "types-old-" + old.getInt("version") + ".yml";
+            Files.copy(file.toPath(), new File(getDataFolder(), kept).toPath(), StandardCopyOption.REPLACE_EXISTING);
             SafeFile.write(file, now);
-            getLogger().info("types.yml now has the new shapes and sizes, your own changes are kept. The old file is types-old.yml");
+            getLogger().info("types.yml now has the new shapes and sizes, your own changes are kept. The old file is " + kept);
         } catch (IOException | InvalidConfigurationException e) {
             getLogger().warning("types.yml was not brought up to date: " + e.getMessage());
         }

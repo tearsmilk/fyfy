@@ -5,6 +5,7 @@ import me.tearsmilk.meteorfy.util.Compat;
 import me.tearsmilk.meteorfy.util.SafeFile;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
@@ -12,6 +13,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.ChunkLoadEvent;
@@ -21,6 +23,7 @@ import org.bukkit.persistence.PersistentDataType;
 import java.io.File;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -41,6 +44,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * come clean from the disk.
  */
 public final class CraterStore implements Listener {
+
+    /** Blocks that one tick reads or puts back. */
+    static final int PER_TICK = 3000;
 
     private final MeteorFyPlugin plugin;
     private final File folder;
@@ -150,48 +156,78 @@ public final class CraterStore implements Listener {
     private void forget(Journal j) {
         journals.remove(j.id);
         verified.remove(j.id);
-        File file = new File(folder, j.id + ".yml");
-        if (file.exists() && !file.delete()) {
-            plugin.getLogger().warning("Could not delete " + file);
-        }
+        discard(j);
+    }
+
+    /** Delete the file of a crater that is not in the world. */
+    public void discard(Journal j) {
+        plugin.sched().async(() -> {
+            File file = new File(folder, j.id + ".yml");
+            if (file.exists() && !file.delete()) {
+                plugin.getLogger().warning("Could not delete " + file);
+            }
+        });
     }
 
     private void touched(Journal j) {
         j.restoredAt = System.currentTimeMillis();
-        try {
-            save(j);
-        } catch (IOException e) {
-            // The old file stays; at worst the marks are checked once more after a restart.
-            plugin.getLogger().warning("Could not update crater " + j.id + ": " + e.getMessage());
-        }
+        plugin.sched().async(() -> {
+            if (!journals.containsKey(j.id)) {
+                return; // forgotten since
+            }
+            try {
+                save(j);
+            } catch (IOException e) {
+                // The old file stays; at worst the marks are checked once more after a restart.
+                plugin.getLogger().warning("Could not update crater " + j.id + ": " + e.getMessage());
+            }
+        });
     }
 
-    private void save(Journal j) throws IOException {
+    /** Any thread. */
+    public void save(Journal j) throws IOException {
         SafeFile.write(new File(folder, j.id + ".yml"), j.write());
     }
 
-    /** Read the originals of the planned cells; cells that would change nothing are dropped. */
-    public Journal capture(String id, Site s, List<Cell> plan) {
-        List<Cell> cells = new ArrayList<>();
+    /** Read the originals of some planned cells; cells that would change nothing are not added. */
+    public void capture(World world, List<Cell> plan, List<Cell> cells) {
         for (Cell c : plan) {
-            Block b = s.world.getBlockAt(c.x, c.y, c.z);
+            Block b = world.getBlockAt(c.x, c.y, c.z);
             if (c.kind == Cell.Kind.AIR && b.getType().isAir() || c.kind == Cell.Kind.CRATER && !b.getType().isSolid()) {
                 continue;
             }
             c.original = b.getBlockData().getAsString();
             cells.add(c);
         }
-        return new Journal(id, s.world.getName(), s.world.getUID(), cells);
     }
 
-    /** Journal first, then blocks. On an exception the world is unchanged. */
-    public void place(Journal j, World world) throws IOException {
-        save(j);
+    /** The journal has been saved while the meteorite was falling: write it again if somebody changed a block since. */
+    private void refresh(Journal j, World world, List<Cell> cells) throws IOException {
+        Map<String, BlockData> cache = new HashMap<>();
+        boolean changed = false;
+        for (Cell c : cells) {
+            BlockData now = world.getBlockAt(c.x, c.y, c.z).getBlockData();
+            if (!now.equals(cache.computeIfAbsent(c.original, Bukkit::createBlockData))) {
+                c.original = now.getAsString();
+                changed = true;
+            }
+        }
+        if (changed) {
+            save(j);
+        }
+    }
+
+    /** Place as many chunks as one tick can take; what is placed is taken off the list. The journal is on the disk. */
+    public void place(Journal j, World world, ArrayDeque<Long> left) throws IOException {
         journals.put(j.id, j);
-        for (Map.Entry<Long, List<Cell>> e : j.chunks.entrySet()) {
-            world.getChunkAt(Journal.chunkX(e.getKey()), Journal.chunkZ(e.getKey())).getPersistentDataContainer()
-                    .set(mark, PersistentDataType.STRING, j.id);
-            put(world, e.getValue(), false);
+        int blocks = 0;
+        while (!left.isEmpty() && blocks < PER_TICK) {
+            long key = left.poll();
+            List<Cell> cells = j.chunks.get(key);
+            refresh(j, world, cells);
+            world.getChunkAt(Journal.chunkX(key), Journal.chunkZ(key)).getPersistentDataContainer().set(mark, PersistentDataType.STRING, j.id);
+            put(world, cells, false);
+            blocks += cells.size();
         }
     }
 
@@ -264,29 +300,58 @@ public final class CraterStore implements Listener {
         return changed;
     }
 
-    /** End of an event. Chunks that are not loaded are repaired as soon as they load. */
+    /** End of an event, at once. Chunks that are not loaded are repaired as soon as they load. */
     public void restoreAll(Journal j, Site s) {
-        for (long key : j.chunks.keySet()) {
+        restore(j, s, new ArrayDeque<>(j.chunks.keySet()), Integer.MAX_VALUE);
+    }
+
+    /** The same over several ticks: a big crater has thousands of blocks. The last step runs the task. */
+    public void restoreSlowly(Journal j, Site s, Runnable done) {
+        ArrayDeque<Long> left = new ArrayDeque<>(j.chunks.keySet());
+        plugin.sched().steps(s.at(0), () -> {
+            restore(j, s, left, PER_TICK);
+            if (left.isEmpty()) {
+                done.run();
+            }
+            return !left.isEmpty();
+        });
+    }
+
+    private void restore(Journal j, Site s, ArrayDeque<Long> left, int limit) {
+        int blocks = 0;
+        while (!left.isEmpty() && blocks < limit) {
+            long key = left.poll();
             int cx = Journal.chunkX(key);
             int cz = Journal.chunkZ(key);
             if (s.world.isChunkLoaded(cx, cz)) {
                 restore(j, s.world.getChunkAt(cx, cz));
+                blocks += j.chunks.get(key).size();
             }
         }
-        touched(j);
-        lift(s);
+        if (left.isEmpty()) {
+            touched(j);
+            lift(s, s.at(0), s.reach(), s.maxY() - s.y);
+        }
     }
 
-    /** Nobody may end up inside the ground that has just come back. */
-    private void lift(Site s) {
-        for (Entity e : s.world.getNearbyEntities(s.at(0), s.reach(), s.maxY() - s.y, s.reach())) {
-            if (!(e instanceof LivingEntity) || e instanceof org.bukkit.entity.ArmorStand) {
+    static boolean living(Entity e) {
+        return e instanceof LivingEntity && !(e instanceof org.bukkit.entity.ArmorStand)
+                && !(e instanceof Player && ((Player) e).getGameMode() == GameMode.SPECTATOR);
+    }
+
+    /** Whether somebody stands inside of blocks. */
+    static boolean stuck(Entity e) {
+        return living(e)
+                && !(e.getLocation().getBlock().isPassable() && ((LivingEntity) e).getEyeLocation().getBlock().isPassable());
+    }
+
+    /** Nobody may end up inside the blocks that have just come. */
+    void lift(Site s, Location middle, double wide, double high) {
+        for (Entity e : s.world.getNearbyEntities(middle, wide, high, wide)) {
+            if (!stuck(e)) {
                 continue;
             }
             Location at = e.getLocation();
-            if (at.getBlock().isPassable() && ((LivingEntity) e).getEyeLocation().getBlock().isPassable()) {
-                continue;
-            }
             for (int y = at.getBlockY(); y <= s.maxY() + 1; y++) {
                 Block feet = s.world.getBlockAt(at.getBlockX(), y, at.getBlockZ());
                 if (feet.isPassable() && s.world.getBlockAt(at.getBlockX(), y + 1, at.getBlockZ()).isPassable()) {

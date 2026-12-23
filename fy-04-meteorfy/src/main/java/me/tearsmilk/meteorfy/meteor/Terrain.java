@@ -1,5 +1,7 @@
 package me.tearsmilk.meteorfy.meteor;
 
+import me.tearsmilk.meteorfy.util.Sched;
+import org.bukkit.Bukkit;
 import org.bukkit.HeightMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -20,6 +22,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
+import java.util.logging.Level;
 
 /** Decides whether a meteorite may change the blocks of a place. Runs on the thread that owns them. */
 public final class Terrain {
@@ -124,28 +128,85 @@ public final class Terrain {
         return !(data instanceof Waterlogged && ((Waterlogged) data).isWaterlogged());
     }
 
-    public boolean level(Integer a, Integer b) {
-        return a != null && b != null && Math.abs(a - b) <= slope;
+    /** A deep crater hides a steeper place, so the allowed difference grows with it. */
+    public boolean level(Integer a, Integer b, Form form) {
+        return a != null && b != null && Math.abs(a - b) <= Math.max(slope, Math.round(slope * form.depth / 3f));
     }
 
-    /** Full check of everything the meteorite would touch. @return the reason of a refusal, or null */
-    public String check(Site s) {
+    /** Look at some columns of one chunk, before the others are loaded. @return the reason of a refusal, or null */
+    public String quick(World w, int x, int y, int z, Form form, int cx, int cz) {
+        for (int bx = (cx << 4) + 1; bx < (cx << 4) + 16; bx += 3) {
+            for (int bz = (cz << 4) + 1; bz < (cz << 4) + 16; bz += 3) {
+                if (within(bx - x, bz - z, form.bowl)) {
+                    Integer ground = ground(w, bx, bz);
+                    String bad = surface(w, bx, ground, bz);
+                    if (bad != null || !level(ground, y, form)) {
+                        return bad != null ? bad : "slope";
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean within(int dx, int dz, int radius) {
+        return dx * dx + dz * dz <= (radius + 0.5) * (radius + 0.5);
+    }
+
+    /** Full check of everything the meteorite would touch, over several ticks. The result is the reason of a refusal, or null. */
+    public void check(Site s, Sched sched, Consumer<String> done) {
+        int bowl = s.form.bowl + 1;
+        int[] next = {-bowl - 1};
+        sched.steps(s.at(0), () -> {
+            String bad;
+            try {
+                if (next[0] < -bowl) {
+                    bad = ground(s);
+                    next[0]++;
+                } else {
+                    bad = null;
+                    for (int i = 0; i < 8 && next[0] <= bowl && bad == null; i++) {
+                        bad = slice(s, s.x + next[0]++);
+                    }
+                }
+            } catch (RuntimeException | LinkageError e) {
+                Bukkit.getLogger().log(Level.WARNING, "[MeteorFy] Could not check a place", e);
+                bad = "error";
+            }
+            if (bad != null || next[0] > bowl) {
+                done.accept(bad);
+                return false;
+            }
+            return true;
+        });
+    }
+
+    private String ground(Site s) {
         World w = s.world;
         int bowl = s.form.bowl;
         if (!s.fixed) {
             for (int x = s.x - bowl; x <= s.x + bowl; x++) {
                 for (int z = s.z - bowl; z <= s.z + bowl; z++) {
+                    if (!within(x - s.x, z - s.z, bowl)) {
+                        continue;
+                    }
                     Integer y = ground(w, x, z);
                     String bad = surface(w, x, y, z);
                     if (bad != null) {
                         return bad;
                     }
-                    if (!level(y, s.y)) {
+                    if (!level(y, s.y, s.form)) {
                         return "slope";
                     }
                 }
             }
         }
+        return things(s);
+    }
+
+    /** What must never be buried, whatever happened since the full check. */
+    public String things(Site s) {
+        World w = s.world;
         for (int[] c : s.chunks()) {
             for (BlockState tile : w.getChunkAt(c[0], c[1]).getTileEntities()) {
                 if (s.contains(tile.getBlock())) {
@@ -158,8 +219,14 @@ public final class Terrain {
                 return "painting or frame"; // would fall off with the wall
             }
         }
-        for (int x = s.x - bowl - 1; x <= s.x + bowl + 1; x++) {
-            for (int z = s.z - bowl - 1; z <= s.z + bowl + 1; z++) {
+        return null;
+    }
+
+    private String slice(Site s, int x) {
+        World w = s.world;
+        int bowl = s.form.bowl + 1;
+        for (int z = s.z - bowl; z <= s.z + bowl; z++) {
+            if (within(x - s.x, z - s.z, bowl)) {
                 for (int y = s.minY(); y <= s.maxY(); y++) {
                     Block b = w.getBlockAt(x, y, z);
                     Material m = b.getType();
