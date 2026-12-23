@@ -182,6 +182,7 @@ public final class RelogFyPlugin extends JavaPlugin {
     public void reloadAll() {
         upgradeConfig();
         reloadConfig();
+        economy.builtIn().reload();
         loadFiles();
         zones.connect();
         combat.forgetTimes();

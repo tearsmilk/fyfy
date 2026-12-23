@@ -112,6 +112,7 @@ public final class BowFyPlugin extends JavaPlugin {
 
     public void reloadAll() {
         reloadConfig();
+        economy.builtIn().reload();
         menuListener.closeAll(false);
         shots.stopAll(); // projectiles of the old settings end on their next tick
         loadFiles();

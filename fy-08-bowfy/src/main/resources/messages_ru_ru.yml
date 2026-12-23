@@ -135,6 +135,7 @@ give:
 
 eco:
   balance: "&7Баланс {player}: &#FFD447{balance}"
+  closed: "&cБаланс &f{player}&c закрыт: ошибка в balances.yml. Подробности в консоли."
   usage: "&cИспользование: /bow eco <give|take|set|balance> <игрок> [сумма] (встроенная экономика)"
 
 export:

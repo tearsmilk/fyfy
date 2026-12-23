@@ -106,6 +106,7 @@ command:
   pvp-none: "&eУ тебя нет защиты новичка."
   eco-done: "&aБаланс &f{player}&a: &f{money}"
   eco-failed: "&cНе получилось: проверь сумму."
+  eco-closed: "&cБаланс &f{player}&c закрыт: ошибка в balances.yml. Подробности в консоли."
   info:
     header: "&8&m        &r &f{player} &8&m        "
     in-combat: "&7В бою: &cда&7, ещё &f{time} с&7, соперник &f{opponent}&7, причина: &f{cause}"

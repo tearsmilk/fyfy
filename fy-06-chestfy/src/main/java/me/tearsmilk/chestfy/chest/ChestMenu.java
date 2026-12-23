@@ -105,7 +105,9 @@ public final class ChestMenu {
     boolean show(Session session) {
         Player player = session.viewer;
         session.page = Math.max(0, Math.min(pages(session) - 1, session.page));
-        Inventory inventory = Bukkit.createInventory(null, session.pageSize() + 9, looks.title(session, pages(session)));
+        StorageHolder holder = new StorageHolder();
+        Inventory inventory = Bukkit.createInventory(holder, session.pageSize() + 9, looks.title(session, pages(session)));
+        holder.inventory = inventory;
         session.inventory = inventory;
         draw(session);
         ItemStack cursor = player.getItemOnCursor();

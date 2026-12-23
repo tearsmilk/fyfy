@@ -290,6 +290,10 @@ public final class BowCommand implements TabExecutor {
             plugin.messages().send(sender, args.length > 2 ? "general.no-player" : "eco.usage");
             return;
         }
+        if (eco.closed(target) && !(args[1].equalsIgnoreCase("set") && eco.available())) {
+            plugin.messages().send(sender, "eco.closed", "player", target.getName());
+            return;
+        }
         double amount = -1;
         try {
             amount = args.length > 3 ? Double.parseDouble(args[3]) : -1;

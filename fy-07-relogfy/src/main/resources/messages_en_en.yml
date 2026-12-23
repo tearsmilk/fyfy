@@ -106,6 +106,7 @@ command:
   pvp-none: "&eYou have no newbie protection."
   eco-done: "&aBalance of &f{player}&a: &f{money}"
   eco-failed: "&cThat did not work: check the amount."
+  eco-closed: "&cThe balance of &f{player}&c is closed: balances.yml has an error. See the console."
   info:
     header: "&8&m        &r &f{player} &8&m        "
     in-combat: "&7In combat: &cyes&7, &f{time}s &7left, opponent &f{opponent}&7, cause: &f{cause}"

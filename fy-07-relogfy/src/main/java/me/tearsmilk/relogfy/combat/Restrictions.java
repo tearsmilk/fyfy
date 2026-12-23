@@ -63,6 +63,8 @@ public final class Restrictions implements Listener {
     /** The exit portal of the End is always around 0, 0. */
     private static final double END_PORTAL_AREA = 12D;
     private static final long OWN_JUMP_MILLIS = 2_000L;
+    /** ChestFy puts its storage in place of the ender chest, so the rule for ender chests is meant for it too. */
+    private static final String CHESTFY_STORAGE = "me.tearsmilk.chestfy.chest.StorageHolder";
 
     private final RelogFyPlugin plugin;
     /** Players whose permission to fly was taken away for the fight. */
@@ -597,6 +599,9 @@ public final class Restrictions implements Listener {
     private static boolean forbidden(Settings s, InventoryOpenEvent event) {
         InventoryType type = event.getInventory().getType();
         InventoryHolder holder = event.getInventory().getHolder();
+        if (holder != null && holder.getClass().getName().equals(CHESTFY_STORAGE)) {
+            return s.containerTypes.contains(InventoryType.ENDER_CHEST.name());
+        }
         boolean real = type == InventoryType.ENDER_CHEST || holder instanceof BlockState || holder instanceof DoubleChest
                 || holder instanceof Entity;
         return real ? s.containerTypes.contains(type.name()) : s.pluginMenus && type == InventoryType.CHEST;

@@ -253,6 +253,10 @@ public final class RelogCommand implements TabExecutor {
             }
         }
         BuiltInEconomy money = plugin.economy().builtIn();
+        if (money.closed(target) && !(action.equals("set") && money.available())) {
+            plugin.messages().send(sender, "command.eco-closed", "player", a[2]);
+            return;
+        }
         if (!show) {
             double amount;
             try {
