@@ -15,6 +15,7 @@ import java.util.TreeMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.logging.Level;
 
 /**
  * Looks for a landing place: one random candidate at a time, its chunks one after
@@ -243,7 +244,12 @@ public final class SiteFinder {
             if (s.minY() < minHeight(s.world) + 1 || s.maxY() >= s.world.getMaxHeight()) {
                 return "height";
             }
-            return terrain.check(s);
+            try {
+                return terrain.check(s);
+            } catch (RuntimeException | LinkageError e) {
+                plugin.getLogger().log(Level.WARNING, "Could not check a place", e);
+                return "error";
+            }
         }
 
         private Candidate candidate() {
