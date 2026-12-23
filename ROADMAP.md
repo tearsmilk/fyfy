@@ -16,6 +16,7 @@
 | `fy-07` | RelogFy | [`fy-07-relogfy/`](fy-07-relogfy/) |
 | `fy-08` | BowFy | [`fy-08-bowfy/`](fy-08-bowfy/) |
 | `fy-09` | BossFy | [`fy-09-bossfy/`](fy-09-bossfy/) |
+| `fy-10` | VolcanoFy | [`fy-10-volcanofy/`](fy-10-volcanofy/) |
 
 ## В работе
 
@@ -23,7 +24,6 @@
 
 | Версия | Плагин | Папка |
 |--------|--------|-------|
-| `fy-10` | VolcanoFy | [`fy-10-volcanofy/`](fy-10-volcanofy/) |
 | `fy-11` | SkillsFy | [`fy-11-skillsfy/`](fy-11-skillsfy/) |
 | `fy-12` | StartyFy | [`fy-12-startyfy/`](fy-12-startyfy/) |
 

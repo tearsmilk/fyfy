@@ -71,11 +71,11 @@
 
 [SIZE=5][B]Проверено[/B][/SIZE]
 [LIST]
-[*]Весь ивент, меню и магазин: Paper 1.16.5, 1.20.4, 1.21.11, 26.4.1, Folia 1.20.4 и 26.3, с игроками-ботами
+[*]Весь ивент, все десять видов вулканов, добыча, семена, меню и магазин: Paper 1.16.5, 1.20.4, 1.21.11, 26.4.1, Folia 1.20.4 и 26.3, с игроками-ботами
 [*]Падение сервера посреди ивента: на тех же шести серверах, по 10 падений, земля вернулась блок в блок
 [*]Рядом с DeluxeMenus, PlaceholderAPI, LuckPerms, PlayerPoints, WorldGuard, GriefPrevention и Towny: Paper 1.21.11
 [/LIST]
-Spigot, Purpur и покупки через Vault вживую не проверены.
+Вживую не проверены: Spigot, Purpur, настоящие игроки, Lands, Residence, PlotSquared, CMI, покупки через Vault, меню в ChestCommands, предметы Nexo, Oraxen и ItemsAdder.
 
 [SIZE=5][B]Установка[/B][/SIZE]
 Положи [B]VolcanoFy.jar[/B] в папку plugins и перезапусти сервер. Обязательных зависимостей нет. Первый вулкан придёт сам, а если не терпится: [ICODE]/volcano start random here[/ICODE].
