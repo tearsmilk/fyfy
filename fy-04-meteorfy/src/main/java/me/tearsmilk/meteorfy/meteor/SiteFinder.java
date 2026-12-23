@@ -39,6 +39,8 @@ public final class SiteFinder {
     }
 
     private final MeteorFyPlugin plugin;
+    /** Every place of the last search was refused because of a volcano. */
+    private volatile boolean mountain;
 
     public SiteFinder(MeteorFyPlugin plugin) {
         this.plugin = plugin;
@@ -51,6 +53,11 @@ public final class SiteFinder {
      */
     public void find(MeteorType type, Location forced, BooleanSupplier wanted, Consumer<Site> done) {
         new Search(type, forced, wanted, done).next();
+    }
+
+    /** After a search without a place: whether a volcano is the only reason. */
+    public boolean mountain() {
+        return mountain;
     }
 
     /** Whether there is any place to look at: false when the worlds are not loaded or the points are missing. */
@@ -119,6 +126,7 @@ public final class SiteFinder {
             if (c == null) {
                 if (attempt >= attempts) {
                     plugin.getLogger().info("No landing place for " + type.id + " after " + attempt + " attempts, refused: " + reasons);
+                    mountain = reasons.size() == 1 && reasons.containsKey(Terrain.MOUNTAIN);
                     done.accept(null);
                 } else {
                     plugin.sched().globalLater(this::next, 2L);
@@ -200,7 +208,8 @@ public final class SiteFinder {
                         return;
                     }
                     held.add(chunks[i]);
-                    String bad = c.fixed ? null : terrain.quick(c.world, c.x, c.y, c.z, form, chunks[i][0], chunks[i][1]);
+                    String bad = terrain.mountain(c.world, chunks[i][0], chunks[i][1]) ? Terrain.MOUNTAIN
+                            : c.fixed ? null : terrain.quick(c.world, c.x, c.y, c.z, form, chunks[i][0], chunks[i][1]);
                     if (bad == null) {
                         load(c, i + 1, held);
                     } else {

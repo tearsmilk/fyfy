@@ -61,7 +61,7 @@ public final class LootModule implements Module {
         plugin.kinds().all().forEach(k -> {
             for (String t : k.tables()) {
                 if (tables.get(t) == null) {
-                    problems.add("volcanoes.yml, " + k.id + ", eruption", "loot.yml has no list '" + t + "'");
+                    problems.add(k.event.file + ", " + k.id + (k.presents != null ? ", presents" : ", eruption"), "loot.yml has no list '" + t + "'");
                 }
             }
         });

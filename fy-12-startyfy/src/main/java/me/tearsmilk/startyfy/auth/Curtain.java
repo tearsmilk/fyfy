@@ -45,6 +45,13 @@ final class Curtain extends ChannelDuplexHandler {
             "ServerboundPlayerLoadedPacket", "ServerboundClientTickEndPacket", "ServerboundChunkBatchReceivedPacket", "ServerboundCookieResponsePacket");
     private static final Set<String> CHUNKS = set("ClientboundLevelChunkWithLightPacket", "ClientboundSetChunkCacheCenterPacket", "ClientboundForgetLevelChunkPacket",
             "PacketPlayOutViewCentre", "PacketPlayOutUnloadChunk", "PacketPlayOutMapChunk");
+    private static final Set<String> ENTITIES = set("ClientboundAddEntityPacket", "PacketPlayOutSpawnEntity");
+    /** While he is brought from the real place to the waiting place only what cannot tell a place goes to him. */
+    private static final java.util.regex.Pattern PLACELESS = java.util.regex.Pattern.compile("(Clientbound|PacketPlayOut)(\\w*(Login|Respawn|Chat|Title|Text|ActionBar"
+            + "|KeepAlive|Ping|Pong|Transaction|Abilities|HeldItem|HeldSlot|SetCarried|Health|Experience|Time|Tags|Commands|PlayerInfo|Recipe|Advancements|AwardStats|Statistic"
+            + "|Scoreboard|Objective|Score|PlayerTeam|Boss|ChangeDifficulty|ServerDifficulty|Border|ServerData|CustomPayload|TabList|PlayerListHeader|GameEvent|GameStateChange"
+            + "|Attributes|ResourcePack|Cookie|ChunkBatch|CacheRadius|ViewDistance|SimulationDistance|Ticking|Cooldown|DefaultSpawnPosition"
+            + "|RemoveEntities|EntityDestroy|StartConfiguration)\\w*|SpawnPosition|WindowItems|SetSlot|ContainerSet\\w+|SetPlayerInventoryPacket|EntityStatus|EntityEventPacket)");
     private static final Set<String> WORLD = set("ClientboundLoginPacket", "ClientboundRespawnPacket", "PacketPlayOutLogin", "PacketPlayOutRespawn");
     private static final int MAX_HELD = 32;
     private static final int MAX_HELD_BYTES = 64 * 1024;
@@ -57,11 +64,23 @@ final class Curtain extends ChannelDuplexHandler {
     private boolean seatHidden;
     /** The game has begun, before that the client and the server only agree on settings. */
     private boolean playing;
+    private boolean settingsAsked;
+    /** The server tells at the join whether this name is an operator. A guest learns it after the login. */
+    private Object level;
     /** What client mods have said meanwhile. They say it once, so it is handed on after the login. */
     private final List<Object> held = new ArrayList<>();
     private int heldBytes;
     /** Folia, the owner left dead: the chunk of the waiting place, only what is around it may be told after the respawn. */
     private int[] respawnTo;
+    /** the number of the player himself in the game */
+    private int self = -2;
+
+    /**
+     * Old Folia asks nobody before it sends the place of the player. From the login packet until the join event has
+     * decided who he is nothing is sent: pairs of packet and promise, null = nothing is kept back.
+     */
+    private List<Object[]> waiting;
+    private boolean decided;
 
     Curtain(AuthModule auth) {
         this.auth = auth;
@@ -82,10 +101,15 @@ final class Curtain extends ChannelDuplexHandler {
     public void channelRead(ChannelHandlerContext ctx, Object message) {
         if (!kept && !auth.on() || passes(message, playing)) {
             String name = name(message.getClass());
+            if (name.equals("ServerboundConfigurationAcknowledgedPacket") && !settingsAsked) {
+                release(message, 0); // nobody has asked for it
+                return;
+            }
             if (name.equals("ServerboundFinishConfigurationPacket")) {
                 playing = true;
             } else if (name.equals("ServerboundConfigurationAcknowledgedPacket")) {
                 playing = false;
+                settingsAsked = false;
             } else if (respawnTo != null && (name.equals("ServerboundClientCommandPacket") || name.equals("PacketPlayInClientCommand"))) {
                 seatHidden = true;
             }
@@ -102,7 +126,34 @@ final class Curtain extends ChannelDuplexHandler {
     public void channelInactive(ChannelHandlerContext ctx) {
         held.forEach(m -> release(m, 0));
         held.clear();
+        forgetWaiting();
         ctx.fireChannelInactive();
+    }
+
+    private void forgetWaiting() {
+        if (waiting != null) {
+            waiting.forEach(w -> {
+                ReferenceCountUtil.release(w[0]);
+                ((ChannelPromise) w[1]).tryFailure(new java.nio.channels.ClosedChannelException());
+            });
+            waiting = null;
+        }
+    }
+
+    @Override
+    public void handlerRemoved(ChannelHandlerContext ctx) {
+        send(ctx);
+    }
+
+    /** Now it is known what he may see. */
+    private void send(ChannelHandlerContext ctx) {
+        if (waiting != null) {
+            List<Object[]> all = waiting;
+            waiting = null;
+            decided = true;
+            all.forEach(w -> write(ctx, w[0], (ChannelPromise) w[1]));
+            ctx.flush();
+        }
     }
 
     private static boolean isPayload(Object message) {
@@ -218,6 +269,26 @@ final class Curtain extends ChannelDuplexHandler {
     public void write(ChannelHandlerContext ctx, Object message, ChannelPromise promise) {
         String name = name(message.getClass());
         boolean shut = kept || auth.on();
+        if (waiting != null && name.contains("Disconnect")) {
+            forgetWaiting(); // thrown out before anything was decided
+        } else if (waiting != null && shut) {
+            waiting.add(new Object[] {message, promise});
+            return;
+        } else if (waiting != null) {
+            send(ctx); // switched off meanwhile
+        } else if (shut && !kept && !decided && auth.limbo().late() && (name.equals("PacketPlayOutLogin") || name.equals("ClientboundLoginPacket"))) {
+            waiting = new ArrayList<>();
+            waiting.add(new Object[] {message, promise});
+            return;
+        }
+        if (name.equals("ClientboundStartConfigurationPacket")) {
+            settingsAsked = true;
+        }
+        if (shut && (name.equals("ClientboundEntityEventPacket") || name.equals("PacketPlayOutEntityStatus")) && isLevel(message)) {
+            level = message;
+            promise.trySuccess();
+            return;
+        }
         if (shut && (kept || !Limbo.askedBefore) && WORLD.contains(name)) {
             try {
                 ctx.write(Trim.death(message), promise);
@@ -226,7 +297,7 @@ final class Curtain extends ChannelDuplexHandler {
                 ctx.write(message, promise);
             }
         } else if (HIDDEN.contains(name) && auth.hideInventory && shut || seatHidden && SEAT.contains(name)
-                || seatHidden && respawnTo != null && CHUNKS.contains(name) && far(message)) {
+                || seatHidden && respawnTo != null && tells(message, name)) {
             ReferenceCountUtil.release(message);
             promise.trySuccess();
         } else {
@@ -234,10 +305,106 @@ final class Curtain extends ChannelDuplexHandler {
         }
     }
 
+    /** 24 to 28: the level of an operator, 0 to 4. */
+    private static boolean isLevel(Object message) {
+        for (Field f : message.getClass().getDeclaredFields()) {
+            if (f.getType() == byte.class && !Modifier.isStatic(f.getModifiers())) {
+                try {
+                    f.setAccessible(true);
+                    byte event = f.getByte(message);
+                    return event >= 24 && event <= 28;
+                } catch (ReflectiveOperationException | RuntimeException e) {
+                    return false;
+                }
+            }
+        }
+        return false;
+    }
+
     /** Whether a packet about a chunk is not about the surroundings of the waiting place. */
     private boolean far(Object message) {
         int[] at = chunk(message, 0);
         return at == null || Math.abs(at[0] - respawnTo[0]) > 34 || Math.abs(at[1] - respawnTo[1]) > 34;
+    }
+
+    /** Whether this packet could tell him where the real place is. */
+    private boolean tells(Object message, String name) {
+        if (name.equals("ClientboundBundlePacket")) { // an animal with all that belongs to it
+            Iterable<?> parts = parts(message);
+            if (parts != null) {
+                for (Object part : parts) {
+                    if (ENTITIES.contains(name(part.getClass()))) {
+                        return farEntity(part);
+                    }
+                }
+            }
+            return true;
+        }
+        if (ENTITIES.contains(name)) {
+            return farEntity(message);
+        }
+        if (name.equals("ClientboundSetChunkCacheCenterPacket") || name.equals("PacketPlayOutViewCentre")) {
+            int[] at = chunk(message, 0);
+            return at == null || at[0] != respawnTo[0] || at[1] != respawnTo[1];
+        }
+        if (CHUNKS.contains(name)) {
+            return far(message);
+        }
+        if (name.equals("ClientboundSetEntityDataPacket") || name.equals("PacketPlayOutEntityMetadata")) { // of a sleeper it names the bed
+            return self != firstInt(message);
+        }
+        return !placeless(name);
+    }
+
+    static boolean placeless(String name) {
+        return PLACELESS.matcher(name).matches();
+    }
+
+    private static Iterable<?> parts(Object bundle) {
+        for (Class<?> type = bundle.getClass(); type != Object.class; type = type.getSuperclass()) {
+            for (Field f : type.getDeclaredFields()) {
+                if (Iterable.class.isAssignableFrom(f.getType()) && !Modifier.isStatic(f.getModifiers())) {
+                    try {
+                        f.setAccessible(true);
+                        return (Iterable<?>) f.get(bundle);
+                    } catch (ReflectiveOperationException | RuntimeException e) {
+                        return null;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static int firstInt(Object message) {
+        for (Field f : message.getClass().getDeclaredFields()) {
+            if (f.getType() == int.class && !Modifier.isStatic(f.getModifiers())) {
+                try {
+                    f.setAccessible(true);
+                    return f.getInt(message);
+                } catch (ReflectiveOperationException | RuntimeException e) {
+                    return -1;
+                }
+            }
+        }
+        return -1;
+    }
+
+    /** An animal beside the owner would tell where he is as well. */
+    private boolean farEntity(Object message) {
+        double[] at = new double[3];
+        int n = 0;
+        for (Field f : message.getClass().getDeclaredFields()) {
+            if (f.getType() == double.class && !Modifier.isStatic(f.getModifiers()) && n < 3) {
+                try {
+                    f.setAccessible(true);
+                    at[n++] = f.getDouble(message);
+                } catch (ReflectiveOperationException | RuntimeException e) {
+                    return true;
+                }
+            }
+        }
+        return n < 3 || Math.abs(at[0] / 16 - respawnTo[0]) > 11 || Math.abs(at[2] / 16 - respawnTo[1]) > 11;
     }
 
     private static int[] chunk(Object o, int depth) {
@@ -278,7 +445,23 @@ final class Curtain extends ChannelDuplexHandler {
     }
 
     static void close(AuthModule auth, Player player) {
-        close(auth, Channels.of(player), true);
+        Channel c = Channels.of(player);
+        close(auth, c, true);
+        if (c != null) {
+            int id = player.getEntityId();
+            int[] only = player.isDead() ? null : auth.limbo().chunk(); // a dead one is brought away after his respawn
+            c.eventLoop().execute(() -> {
+                if (c.pipeline().get(NAME) instanceof Curtain) {
+                    Curtain curtain = (Curtain) c.pipeline().get(NAME);
+                    curtain.self = id;
+                    if (curtain.waiting != null && only != null) {
+                        curtain.seatHidden = true;
+                        curtain.respawnTo = only;
+                    }
+                    curtain.send(c.pipeline().context(NAME));
+                }
+            });
+        }
     }
 
     /** @param joined he is in the game, else the settings are still being agreed on */
@@ -326,8 +509,12 @@ final class Curtain extends ChannelDuplexHandler {
             if (ctx != null) {
                 List<Object> late = new ArrayList<>();
                 if (ctx.handler() instanceof Curtain) {
+                    ((Curtain) ctx.handler()).send(ctx);
                     late.addAll(((Curtain) ctx.handler()).held);
                     ((Curtain) ctx.handler()).held.clear();
+                    if (((Curtain) ctx.handler()).level != null) {
+                        ctx.write(((Curtain) ctx.handler()).level);
+                    }
                 }
                 late.forEach(ctx::fireChannelRead);
                 c.pipeline().remove(NAME);

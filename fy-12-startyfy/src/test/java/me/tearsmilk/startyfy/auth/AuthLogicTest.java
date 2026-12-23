@@ -294,4 +294,22 @@ public class AuthLogicTest {
         assertFalse(a.changed("n", "5.5.5.5").knows("6.6.6.6"));
         assertFalse(Account.of(a.changed("reset:any", null).fields()).knows("5.5.5.5"));
     }
+
+    @Test
+    public void onTheWayNothingWithAPlace() {
+        for (String s : new String[] {"PacketPlayOutNamedSoundEffect", "PacketPlayOutEntitySound", "ClientboundSoundPacket", "PacketPlayOutWorldEvent", "ClientboundLevelEventPacket",
+                "PacketPlayOutBlockChange", "PacketPlayOutMultiBlockChange", "ClientboundBlockUpdatePacket", "ClientboundSectionBlocksUpdatePacket", "PacketPlayOutTileEntityData",
+                "ClientboundBlockEntityDataPacket", "PacketPlayOutLightUpdate", "ClientboundLightUpdatePacket", "PacketPlayOutWorldParticles", "ClientboundLevelParticlesPacket",
+                "PacketPlayOutExplosion", "ClientboundExplodePacket", "PacketPlayOutEntityTeleport", "ClientboundTeleportEntityPacket", "ClientboundEntityPositionSyncPacket",
+                "ClientboundMoveEntityPacket", "PacketPlayOutBlockAction", "ClientboundBlockEventPacket", "PacketPlayOutBlockBreakAnimation", "PacketPlayOutOpenSignEditor",
+                "ClientboundTrackedWaypointPacket", "ClientboundPlayerLookAtPacket", "ClientboundDamageEventPacket", "PacketPlayOutNewNever"}) {
+            assertFalse(s, Curtain.placeless(s));
+        }
+        for (String s : new String[] {"PacketPlayOutLogin", "ClientboundLoginPacket", "PacketPlayOutRespawn", "ClientboundSystemChatPacket", "PacketPlayOutKeepAlive", "ClientboundKeepAlivePacket",
+                "PacketPlayOutAbilities", "PacketPlayOutHeldItemSlot", "PacketPlayOutUpdateHealth", "PacketPlayOutUpdateTime", "PacketPlayOutCommands", "PacketPlayOutTags",
+                "ClientboundUpdateTagsPacket", "ClientboundPlayerInfoUpdatePacket", "PacketPlayOutSpawnPosition", "PacketPlayOutGameStateChange", "ClientboundSetTitleTextPacket",
+                "PacketPlayOutServerDifficulty", "ClientboundInitializeBorderPacket", "PacketPlayOutRecipeUpdate", "ClientboundChunkBatchStartPacket"}) {
+            assertTrue(s, Curtain.placeless(s));
+        }
+    }
 }

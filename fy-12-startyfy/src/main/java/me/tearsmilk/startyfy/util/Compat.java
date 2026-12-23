@@ -119,6 +119,9 @@ public final class Compat {
         if (teleportAsync != null) {
             try {
                 return (CompletableFuture<Boolean>) teleportAsync.invoke(entity, to);
+            } catch (java.lang.reflect.InvocationTargetException e) { // Folia has no plain teleport to fall back to
+                org.bukkit.Bukkit.getLogger().log(java.util.logging.Level.WARNING, "[StartyFy] The teleport of " + entity.getName() + " to " + to + " failed", e.getCause());
+                return CompletableFuture.completedFuture(false);
             } catch (ReflectiveOperationException ignored) {
                 // fall through to the plain teleport
             }

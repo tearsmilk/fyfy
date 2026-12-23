@@ -181,6 +181,6 @@ public final class OwnedYaml {
     }
 
     private void later(String what, IOException e) {
-        logger.severe("Could not " + what + " " + file.getName() + ". The changes work but are not saved yet, they are written with the next change or /volcano reload: " + e);
+        logger.severe("Could not " + what + " " + file.getName() + ". The changes work but are not saved yet, they are written with the next change or /event reload: " + e);
     }
 }

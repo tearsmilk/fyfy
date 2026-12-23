@@ -2,6 +2,7 @@ package me.tearsmilk.eventyfy.gui;
 
 import me.tearsmilk.eventyfy.EventyFyPlugin;
 import me.tearsmilk.eventyfy.kind.VolcanoKind;
+import me.tearsmilk.eventyfy.tree.PresentSpec;
 import me.tearsmilk.eventyfy.util.Messages;
 
 import java.util.ArrayList;
@@ -32,9 +33,19 @@ final class Source {
             }
             return out;
         }
-        for (String table : k.tables()) {
-            out.add(new Source(table, m.plain("gui.kind.from-any"), ""));
+        for (PresentSpec.Tier tier : k.presents.tiers) {
+            if (tier.weight > 0) {
+                out.add(present(m, "gui.kind.from-present", "gui.tables.present", tier));
+            }
+        }
+        if (k.presents.bigChance > 0) {
+            out.add(present(m, "gui.kind.from-big", "gui.tables.big", k.presents.big));
         }
         return out;
+    }
+
+    private static Source present(Messages m, String line, String mark, PresentSpec.Tier tier) {
+        String name = m.raw("present.tier." + tier.id, tier.id); // a tier of the owner may have no name in the texts
+        return new Source(tier.loot, m.plain(line).replace("{tier}", name), m.plain(mark).replace("{tier}", name));
     }
 }

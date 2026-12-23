@@ -5,6 +5,9 @@ import me.tearsmilk.startyfy.api.ClaimEnterEvent;
 import me.tearsmilk.startyfy.api.PlayerReadyEvent;
 import me.tearsmilk.startyfy.util.Compat;
 import me.tearsmilk.startyfy.util.Messages;
+import org.bukkit.event.Cancellable;
+import org.bukkit.entity.EnderPearl;
+import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -44,6 +47,7 @@ final class Visits implements Listener {
     private final StartyFyPlugin plugin;
     /** Name of the claim a player is in; no entry = free land. */
     private final Map<UUID, Claim> in = new ConcurrentHashMap<>();
+    private final Map<UUID, Location> last = new ConcurrentHashMap<>();
     private final Map<UUID, Border> borders = new ConcurrentHashMap<>();
 
     Visits(ClaimsModule claims, StartyFyPlugin plugin) {
@@ -100,6 +104,49 @@ final class Visits implements Listener {
         }
     }
 
+    /** Folia tells nobody about teleports, so there the places of the players are compared twice a second. */
+    void watch() {
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            plugin.sched().entity(p, () -> {
+                if (p.isDead()) {
+                    last.remove(p.getUniqueId()); // he comes back wherever his bed is
+                    return;
+                }
+                Location now = p.getLocation();
+                Location before = last.get(p.getUniqueId());
+                Claim c = claims.at(now);
+                if (before != null && c != in.get(p.getUniqueId())) {
+                    if (!mayGo(p, before, now)) {
+                        claims.refuse(p, c);
+                        p.leaveVehicle();
+                        Compat.teleport(p, before);
+                        return;
+                    }
+                    changed(p, c);
+                }
+                last.put(p.getUniqueId(), now);
+            });
+        }
+    }
+
+    /** The same for pearls: they are stopped where they land. */
+    @EventHandler(priority = EventPriority.LOW)
+    public void onPearl(ProjectileHitEvent event) {
+        if (!(event.getEntity() instanceof EnderPearl) || !(event.getEntity().getShooter() instanceof Player) || !plugin.sched().isFolia()) {
+            return;
+        }
+        Player p = (Player) event.getEntity().getShooter();
+        Location to = event.getEntity().getLocation();
+        if (claims.may(p, Flag.PEARLS, to) && claims.may(p, Flag.ENTRY, to)) {
+            return;
+        }
+        plugin.sched().entity(p, () -> claims.refuse(p, claims.at(to)));
+        if (event instanceof Cancellable) {
+            ((Cancellable) event).setCancelled(true);
+        }
+        event.getEntity().remove();
+    }
+
     @EventHandler
     public void onVehicle(VehicleMoveEvent event) {
         Location a = event.getFrom();
@@ -134,6 +181,7 @@ final class Visits implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         in.remove(event.getPlayer().getUniqueId());
+        last.remove(event.getPlayer().getUniqueId());
         borders.remove(event.getPlayer().getUniqueId());
         claims.forget(event.getPlayer());
     }

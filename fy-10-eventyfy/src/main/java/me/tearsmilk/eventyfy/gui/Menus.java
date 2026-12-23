@@ -252,9 +252,8 @@ public final class Menus {
                 "price", seed == null || !seed.sold || !shop.open() ? text("shop.not-for-sale") : shop.price(seed)};
     }
 
-    /** Empty = the line is left out. */
     private static String waves(VolcanoKind k) {
-        return k.eruption != null ? String.valueOf(k.eruption.waves) : "";
+        return String.valueOf(k.eruption != null ? k.eruption.waves : k.presents.waves);
     }
 
     public void catalog(Player player, EventType event, int page) {

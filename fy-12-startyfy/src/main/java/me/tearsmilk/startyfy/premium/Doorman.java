@@ -42,6 +42,12 @@ final class Doorman {
         }
     }
 
+    private static final class TooMany extends IOException {
+        TooMany() {
+            super("too many names at once");
+        }
+    }
+
     private static final class Lookup {
         final Profiles.Profile profile;
         final long until;
@@ -124,6 +130,10 @@ final class Doorman {
     /** @param check gets null when the connection has nothing to prove */
     void ask(String name, String ip, Consumer<Check> check, Consumer<String> kick) {
         Bond bond = bonds.of(name);
+        if (!name.matches("[A-Za-z0-9_]{1,16}") && (bond != null || pending.containsKey(key(name)))) {
+            kick.accept(text("premium.not-licence", "name", name)); // a look-alike letter whose small form is an ordinary one
+            return;
+        }
         if (bond != null) {
             check.accept(new Check(Check.Kind.BOUND, name, bond, null));
             return;
@@ -147,11 +157,8 @@ final class Doorman {
             try {
                 licence = lookup(name, ip);
             } catch (IOException e) {
-                if (protectFresh) {
-                    kick.accept(text("premium.down"));
-                } else {
-                    check.accept(null);
-                }
+                // it may be the new name of a bound licence: a stranger who registers it now would lock the owner out
+                kick.accept(text(e instanceof TooMany ? "premium.too-often" : "premium.down"));
                 return;
             }
             Bond old = licence == null || !renames ? null : bonds.of(licence.id);
@@ -170,11 +177,11 @@ final class Doorman {
         }
         // one address, one network, all together: a single renter cannot use up the questions of everybody
         if (!lookups.allow(Channels.net(ip), 6) || !lookups.allow("wide " + Channels.wide(ip), 12) || !lookups.allow("", 240)) {
-            throw new IOException("too many names at once");
+            throw new TooMany();
         }
         Profiles.Profile p = Profiles.byName(name);
         if (found.size() < 20_000) {
-            found.put(key(name), new Lookup(p, now() + 10 * 60_000));
+            found.put(key(name), new Lookup(p, now() + (p == null ? 60_000 : 10 * 60_000)));
         }
         return p;
     }
@@ -303,7 +310,7 @@ final class Doorman {
                 return Verdict.out(text("premium.link-down"));
             }
             Account a = c.kind == Check.Kind.BOUND ? accounts.get(c.bond.name) : null;
-            return passwordWhenDown && a != null && a.hasPassword() ? Verdict.password(c.bond.name) : Verdict.out(text("premium.down"));
+            return passwordWhenDown && !(e instanceof Profiles.Refused) && a != null && a.hasPassword() ? Verdict.password(c.bond.name) : Verdict.out(text("premium.down"));
         }
         if (p == null || !p.name.equalsIgnoreCase(c.name)) {
             if (c.kind == Check.Kind.LINK) {

@@ -110,9 +110,12 @@ final class AuthListener implements Listener {
         } else {
             long locked = a == null ? 0 : auth.tries().locked(name.toLowerCase(Locale.ROOT), ip, owners(a, ip));
             if (a != null && !owners(a, ip)) {
-                locked = Math.max(locked, auth.tries().idle(name.toLowerCase(Locale.ROOT), ip));
+                long idle = auth.tries().idle(name.toLowerCase(Locale.ROOT), ip);
+                if (idle > locked) {
+                    no = text("auth.sat", "time", plugin.messages().time(idle / 1000 + 1));
+                }
             }
-            if (locked > 0) {
+            if (no == null && locked > 0) {
                 no = text("auth.locked", "time", plugin.messages().time(locked / 1000 + 1));
             }
             for (Visitor v : auth.visitors()) {
@@ -191,7 +194,7 @@ final class AuthListener implements Listener {
             auth.join(event.getPlayer(), false);
         } catch (RuntimeException | LinkageError e) {
             plugin.trouble("The arrival of " + event.getPlayer().getName(), e);
-            event.getPlayer().kickPlayer(text("gate.closed"));
+            plugin.sched().entityLater(event.getPlayer(), () -> event.getPlayer().kickPlayer(text("gate.closed")), 1L); // not inside the join on Folia
         }
         if (!auth.passed(event.getPlayer())) {
             event.setJoinMessage(null);

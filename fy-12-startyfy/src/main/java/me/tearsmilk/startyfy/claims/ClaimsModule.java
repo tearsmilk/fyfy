@@ -125,6 +125,9 @@ public final class ClaimsModule extends Module implements Lands {
         LateEvents.register(this::listenLate, this, plugin);
         new ClaimCommands(this, plugin, menus).register();
         every(20L, visits::showBorders);
+        if (plugin.sched().isFolia()) {
+            every(10L, visits::watch);
+        }
         plugin.lands(this);
         ClaimsApi.source(new ClaimsApi.Source() {
             @Override

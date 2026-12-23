@@ -102,6 +102,40 @@ final class Limbo {
         }
     }
 
+    /** Folia before 1.21 has the old event but never calls it: the server has sent the real place before the join. */
+    boolean late() {
+        return on && !askedBefore && plugin.sched().isFolia();
+    }
+
+    /** The chunk of the waiting place. */
+    int[] chunk() {
+        Location to = place();
+        return new int[] {to.getBlockX() >> 4, to.getBlockZ() >> 4};
+    }
+
+    /** Brings him to the waiting place while the way is not told; the end of it is told once more. */
+    private void bringHidden(Visitor v, Location to, int tries) {
+        Player p = v.player;
+        if (v.leaving || v.passed) {
+            return;
+        }
+        Compat.teleport(p, to).whenComplete((ok, error) -> plugin.sched().with(p, () -> {
+            if (v.leaving || v.passed) { // his mod typed the password at once
+                return;
+            }
+            if (!Boolean.TRUE.equals(ok)) {
+                if (tries > 1) {
+                    plugin.sched().entityLater(p, () -> bringHidden(v, to, tries - 1), 5L);
+                } else { // he would stand at the real place
+                    p.kickPlayer(plugin.messages().get("gate.closed"));
+                }
+                return;
+            }
+            Curtain.hideSeat(p, false);
+            Compat.teleport(p, to);
+        }));
+    }
+
     /** Where he shall appear instead, null = where the server says. */
     private Location place(UUID id, boolean atOnce, Location now) {
         if (atOnce) {
@@ -130,7 +164,11 @@ final class Limbo {
             keep(v.player.getUniqueId(), now);
         }
         v.moved = true;
-        if (now.getWorld() != to.getWorld() || now.distanceSquared(to) > 4) {
+        if (late()) {
+            if (!v.player.isDead()) { // inside the join event this server cannot move him yet
+                plugin.sched().entityLater(v.player, () -> bringHidden(v, to, 5), 1L);
+            }
+        } else if (now.getWorld() != to.getWorld() || now.distanceSquared(to) > 4) {
             Compat.teleport(v.player, to);
         }
     }
@@ -179,8 +217,7 @@ final class Limbo {
     /** Folia has no event for a respawn. */
     void watchRespawn(Visitor v) {
         if (on) {
-            Location to = place();
-            Curtain.expectRespawn(v.player, to.getBlockX() >> 4, to.getBlockZ() >> 4);
+            Curtain.expectRespawn(v.player, chunk()[0], chunk()[1]);
         }
         Runnable[] timer = {() -> { }};
         timer[0] = plugin.sched().entityTimer(v.player, () -> {
@@ -190,10 +227,7 @@ final class Limbo {
                 timer[0].run();
                 Location to = respawns(v.player, v.player.getLocation());
                 if (to != null) { // what the server tells about the way is held back, so the end of it is told once more
-                    Compat.teleport(v.player, to).whenComplete((ok, error) -> plugin.sched().with(v.player, () -> {
-                        Curtain.hideSeat(v.player, false);
-                        Compat.teleport(v.player, to);
-                    }));
+                    bringHidden(v, to, 5);
                 }
             }
         }, 1L);
@@ -201,6 +235,7 @@ final class Limbo {
 
     /** Back to where he was. The rest of his arrival goes on when he is there. */
     void leave(Visitor v, Runnable then) {
+        Curtain.hideSeat(v.player, false); // his mod may have typed the password while he was still brought here
         UUID id = v.player.getUniqueId();
         Location back = v.moved ? saved(id) : null;
         if (back == null && v.moved && real.containsKey(id)) { // kept for the day the world is there again

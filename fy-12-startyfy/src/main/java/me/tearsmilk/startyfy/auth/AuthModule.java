@@ -354,7 +354,7 @@ public final class AuthModule extends Module implements Logins {
         }
         remind(v);
         v.timer = plugin.sched().entityTimer(p, () -> {
-            if (v.passed || visitors.get(p.getUniqueId()) != v) {
+            if (v.passed || v.leaving || visitors.get(p.getUniqueId()) != v) {
                 v.timer.run();
             } else if (System.currentTimeMillis() - v.since > seconds * 1000L) {
                 v.timer.run();
@@ -390,9 +390,10 @@ public final class AuthModule extends Module implements Logins {
 
     /** The password was right. On the thread of the player. */
     void pass(Visitor v, String text) {
-        if (v.passed || visitors.get(v.player.getUniqueId()) != v || !v.player.isOnline()) {
+        if (v.leaving || v.passed || visitors.get(v.player.getUniqueId()) != v || !v.player.isOnline()) {
             return;
         }
+        v.leaving = true;
         v.timer.run();
         plugin.messages().send(v.player, text, "name", v.name);
         if (sessionMinutes > 0) {

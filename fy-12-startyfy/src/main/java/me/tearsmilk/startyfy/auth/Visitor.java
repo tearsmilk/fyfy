@@ -12,6 +12,8 @@ final class Visitor {
     final String ip;
     final long since = System.currentTimeMillis();
     volatile boolean passed;
+    /** The password was right, he is on his way back. */
+    volatile boolean leaving;
     /** A password of his is being checked right now: one at a time. */
     final AtomicBoolean busy = new AtomicBoolean();
     /** Wrong passwords in this visit. Only while busy. */

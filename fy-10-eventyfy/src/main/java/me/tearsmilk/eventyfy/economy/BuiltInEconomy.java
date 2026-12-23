@@ -46,7 +46,7 @@ public final class BuiltInEconomy implements Economy {
             take(saved);
         } catch (IOException | InvalidConfigurationException e) {
             broken = true;
-            logger.severe("balances.yml has an error, the built-in economy is off until you correct the file and use /volcano reload: " + e.getMessage());
+            logger.severe("balances.yml has an error, the built-in economy is off until you correct the file and use /event reload: " + e.getMessage());
             return;
         }
         if (!unread.isEmpty()) {
@@ -57,7 +57,7 @@ public final class BuiltInEconomy implements Economy {
                 logger.warning("Could not copy balances.yml: " + e.getMessage());
             }
             unread.forEach((id, value) -> logger.severe("balances.yml: cannot read \"" + id + ": " + value + "\". The entry is left as it is and this account"
-                    + " is closed until you correct it and use /volcano reload, or use /volcano eco set. A copy of the file: " + copy.getName()));
+                    + " is closed until you correct it and use /event reload, or use /event eco set. A copy of the file: " + copy.getName()));
         }
     }
 
@@ -108,7 +108,7 @@ public final class BuiltInEconomy implements Economy {
         known = now;
         dirty = true;
         logger.warning("balances.yml " + what + ". The balances of the running server are newer and replace the edit, a copy of it is " + copy.getName()
-                + ". To change a balance use /volcano eco set.");
+                + ". To change a balance use /event eco set.");
     }
 
     private static Map<String, Object> values(byte[] content) throws InvalidConfigurationException {

@@ -146,7 +146,7 @@ public final class MeteorService {
             current = null;
             quietUntil = System.currentTimeMillis() + 60_000;
             if (from != null) {
-                plugin.messages().send(from, "admin.no-place");
+                plugin.messages().send(from, plugin.finder().mountain() ? "admin.mountain" : "admin.no-place");
             }
             failed(m.order);
             return;

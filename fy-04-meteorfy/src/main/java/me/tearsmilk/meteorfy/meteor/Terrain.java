@@ -5,6 +5,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.HeightMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -16,6 +17,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Hanging;
 import org.bukkit.entity.LeashHitch;
+import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +30,10 @@ import java.util.logging.Level;
 /** Decides whether a meteorite may change the blocks of a place. Runs on the thread that owns them. */
 public final class Terrain {
 
+    /** The reason of a refusal that the command explains. */
+    static final String MOUNTAIN = "volcano mountain";
+
+    private final NamespacedKey[] mountains = {foreign("eventyfy"), foreign("volcanofy")};
     private final List<String> surfaces = new ArrayList<>();
     private final List<String> forbidden = new ArrayList<>();
     private final int slope;
@@ -38,6 +44,24 @@ public final class Terrain {
         landing.getStringList("surfaces").forEach(s -> surfaces.add(s.toUpperCase(Locale.ROOT)));
         landing.getStringList("never-touch").forEach(s -> forbidden.add(s.toUpperCase(Locale.ROOT)));
         slope = Math.max(0, Math.min(5, landing.getInt("max-slope", 3)));
+    }
+
+    @SuppressWarnings("deprecation") // the other plugin need not be there
+    private static NamespacedKey foreign(String plugin) {
+        return new NamespacedKey(plugin, "mountain");
+    }
+
+    /**
+     * Whether a volcano of our event plugin stands in this chunk. It puts back the land it found, as we do,
+     * so of two events in one place blocks of the first would stay for ever.
+     */
+    boolean mountain(World world, int cx, int cz) {
+        for (NamespacedKey key : mountains) {
+            if (world.getChunkAt(cx, cz).getPersistentDataContainer().has(key, PersistentDataType.STRING)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** "*TERRACOTTA" and "PETRIFIED*" match by a part, a plain name matches exactly. */
@@ -208,6 +232,9 @@ public final class Terrain {
     public String things(Site s) {
         World w = s.world;
         for (int[] c : s.chunks()) {
+            if (mountain(w, c[0], c[1])) {
+                return MOUNTAIN;
+            }
             for (BlockState tile : w.getChunkAt(c[0], c[1]).getTileEntities()) {
                 if (s.contains(tile.getBlock())) {
                     return "container"; // chests, signs, spawners, beds...: never touched

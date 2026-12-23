@@ -55,6 +55,11 @@ public final class StartyFyPlugin extends JavaPlugin {
         t.setDaemon(true);
         return t;
     });
+    private final ExecutorService askers = new java.util.concurrent.ThreadPoolExecutor(2, 2, 30, TimeUnit.SECONDS, new java.util.concurrent.LinkedBlockingQueue<>(200), r -> {
+        Thread t = new Thread(r, "StartyFy asker");
+        t.setDaemon(true);
+        return t;
+    });
     private final Placeholders placeholders = new Placeholders();
     private volatile Messages messages;
     private Sched sched;
@@ -174,6 +179,7 @@ public final class StartyFyPlugin extends JavaPlugin {
             menus.closeAll(true);
         }
         workers.shutdownNow();
+        askers.shutdownNow();
         if (economy != null) {
             io(economy.builtIn()::save);
         }
@@ -290,6 +296,11 @@ public final class StartyFyPlugin extends JavaPlugin {
         } catch (RejectedExecutionException e) {
             getLogger().fine("Stopping, background work dropped");
         }
+    }
+
+    /** Questions to other servers. They may take seconds, a password must not wait for them. @throws RejectedExecutionException when too many wait */
+    public void net(Runnable task) {
+        askers.execute(guarded("A question to another server", task));
     }
 
     private Runnable guarded(String what, Runnable task) {

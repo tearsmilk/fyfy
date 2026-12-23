@@ -27,7 +27,7 @@ public final class Shop {
 
     /** Which event it calls; null: any. */
     EventType event(Seeds.Seed s) {
-        return s.kind != null ? s.kind.event : s.id.startsWith("random_") ? EventType.of(s.id.substring(7)) : null;
+        return s.kind != null ? s.kind.event : s.event;
     }
 
     /** Seeds of the kinds of an event that are on sale, cheap ones first. */

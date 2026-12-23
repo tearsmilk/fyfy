@@ -97,7 +97,8 @@ final class Landing {
     }
 
     private boolean usable(Location at) {
-        return site.world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4) && plugin.sched().owns(at);
+        return site.world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4) && plugin.sched().owns(at)
+                && !plugin.terrain().mountain(site.world, at.getBlockX() >> 4, at.getBlockZ() >> 4);
     }
 
     private void save() {

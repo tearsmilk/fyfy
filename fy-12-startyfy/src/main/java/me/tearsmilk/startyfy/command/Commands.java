@@ -38,6 +38,7 @@ public final class Commands {
     private CommandMap map;
     private Map<String, Command> known;
     private boolean started;
+    private volatile boolean syncing;
 
     public Commands(StartyFyPlugin plugin) {
         this.plugin = plugin;
@@ -100,8 +101,12 @@ public final class Commands {
             }
             shell.register(map);
         }
-        if (started) {
-            sync();
+        if (started && !syncing) { // a module brings dozens of commands: tell the clients once
+            syncing = true;
+            plugin.sched().global(() -> {
+                syncing = false;
+                sync();
+            });
         }
     }
 

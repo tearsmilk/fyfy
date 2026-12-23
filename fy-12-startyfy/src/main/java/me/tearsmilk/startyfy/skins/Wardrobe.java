@@ -89,7 +89,7 @@ final class Wardrobe {
         if (other != null) {
             return other;
         }
-        plugin.work(() -> {
+        Runnable question = () -> {
             try {
                 Skin skin = ask(k, id);
                 long time = System.currentTimeMillis();
@@ -104,8 +104,8 @@ final class Wardrobe {
                 asked.remove(k, mine);
                 mine.complete(skin);
             } catch (IOException | Busy x) {
-                if (x instanceof Profiles.Down && ((Profiles.Down) x).busy) {
-                    pause = System.currentTimeMillis() + 60_000;
+                if (x instanceof Profiles.Down) { // full, or it does not answer: everybody would wait for it
+                    pause = System.currentTimeMillis() + (((Profiles.Down) x).busy ? 60_000 : 20_000);
                 }
                 asked.remove(k, mine);
                 if (e != null && e.skin != null) {
@@ -118,7 +118,13 @@ final class Wardrobe {
                 mine.completeExceptionally(new Busy());
                 plugin.trouble("Skin of " + k, x);
             }
-        });
+        };
+        try {
+            plugin.net(question);
+        } catch (java.util.concurrent.RejectedExecutionException x) {
+            asked.remove(k, mine);
+            mine.completeExceptionally(new Busy());
+        }
         return mine;
     }
 

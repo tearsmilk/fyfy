@@ -155,6 +155,7 @@ admin:
   stopped: "&aThe meteorite is removed."
   nothing: "&7No meteorite now."
   no-place: "&cNo suitable place was found, the reasons are in the console."
+  mountain: "&cA volcano stands here. Wait until it is gone or choose another place."
   start-usage: "&cUsage: /meteor start [type|random] [here | x z [world]]"
   point-added: "&aPoint added. To make meteorites use points: landing.mode in config.yml"
   point-removed: "&aPoint removed."

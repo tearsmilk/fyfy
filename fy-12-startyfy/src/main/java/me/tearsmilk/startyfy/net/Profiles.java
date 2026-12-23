@@ -38,7 +38,7 @@ public final class Profiles {
     }
 
     /** The service did not answer, or not with yes or no. */
-    public static final class Down extends IOException {
+    public static class Down extends IOException {
         /** 429: too many questions */
         public final boolean busy;
 
@@ -49,6 +49,13 @@ public final class Profiles {
     }
 
     private Profiles() {}
+
+    /** It works, but does not want this question: that is no reason to do without the check. */
+    public static final class Refused extends Down {
+        Refused(String text, boolean busy) {
+            super(text, busy);
+        }
+    }
 
     public static boolean official() {
         return SESSION.equals("https://sessionserver.mojang.com");
@@ -122,7 +129,7 @@ public final class Profiles {
                 return null;
             }
             if (code != 200) {
-                throw new Down("answer " + code, code == 429);
+                throw code >= 500 ? new Down("answer " + code, false) : new Refused("answer " + code, code == 429);
             }
             try (InputStream in = c.getInputStream()) {
                 ByteArrayOutputStream out = new ByteArrayOutputStream();

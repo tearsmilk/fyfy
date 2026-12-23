@@ -39,7 +39,7 @@ final class AuthCommands {
 
     /** One at a time for each player, so that nobody can try a thousand passwords in one tick. */
     private void slow(Visitor v, Slow code) {
-        if (!v.busy.compareAndSet(false, true)) {
+        if (v.leaving && !v.passed || !v.busy.compareAndSet(false, true)) {
             say(v.player, "auth.wait");
             return;
         }
