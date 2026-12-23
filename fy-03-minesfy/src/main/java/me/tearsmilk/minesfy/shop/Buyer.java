@@ -25,12 +25,14 @@ public final class Buyer {
         public final String id;
         public final String name;
         public final String icon;
+        public final String frame;
         public final Set<Material> items;
 
-        Category(String id, String name, String icon, Set<Material> items) {
+        Category(String id, String name, String icon, String frame, Set<Material> items) {
             this.id = id;
             this.name = name;
             this.icon = icon;
+            this.frame = frame;
             this.items = Collections.unmodifiableSet(items);
         }
     }
@@ -44,7 +46,8 @@ public final class Buyer {
         this.plugin = plugin;
     }
 
-    public void load(YamlConfiguration yaml) {
+    /** @param bundled the file from the jar, for looks an older file does not have */
+    public void load(YamlConfiguration yaml, YamlConfiguration bundled) {
         Map<Material, Double> out = new LinkedHashMap<>();
         ConfigurationSection s = yaml.getConfigurationSection("prices");
         if (s != null) {
@@ -56,7 +59,7 @@ public final class Buyer {
             }
         }
         prices = Collections.unmodifiableMap(out);
-        categories = categories(yaml.getConfigurationSection("categories"), out.keySet());
+        categories = categories(yaml.getConfigurationSection("categories"), out.keySet(), bundled);
         Map<String, Double> extra = new LinkedHashMap<>();
         ConfigurationSection b = yaml.getConfigurationSection("bonuses");
         if (b != null) {
@@ -67,7 +70,7 @@ public final class Buyer {
         bonuses = extra;
     }
 
-    private List<Category> categories(ConfigurationSection s, Set<Material> sold) {
+    private List<Category> categories(ConfigurationSection s, Set<Material> sold, YamlConfiguration bundled) {
         List<Category> out = new ArrayList<>();
         Set<Material> rest = new LinkedHashSet<>(sold);
         if (s != null) {
@@ -81,12 +84,13 @@ public final class Buyer {
                 }
                 if (!items.isEmpty()) {
                     out.add(new Category(id, s.getString(id + ".name", plugin.messages().raw("buyer.categories." + id, id)),
-                            s.getString(id + ".icon", ""), items));
+                            s.getString(id + ".icon", ""),
+                            s.getString(id + ".frame", bundled.getString("categories." + id + ".frame", "")), items));
                 }
             }
         }
         if (!rest.isEmpty()) {
-            out.add(new Category("other", plugin.messages().raw("buyer.categories.other", "other"), "CHEST_MINECART", rest));
+            out.add(new Category("other", plugin.messages().raw("buyer.categories.other", "other"), "CHEST_MINECART", "", rest));
         }
         return Collections.unmodifiableList(out);
     }

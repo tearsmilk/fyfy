@@ -1,4 +1,5 @@
-# Lines of version 1 and what replaces them; an untouched line only.
+# Lines of older versions and what replaces them; untouched lines only.
+@2
 -- "&#8AD8FF&l{mine}"
 +
 -- "&7Blocks left: &f{left}&8/{total}"
@@ -41,3 +42,12 @@
 +lumber_taiga: "<gradient:#A9C48A:#758F6C>Dark Thicket</gradient>"
 -lumber_nether: "<gradient:#FF9FB2:#B3203F>Crimson Forest</gradient>"
 +lumber_nether: "<gradient:#FF9FB2:#CE7084>Crimson Forest</gradient>"
+@3
+-title: "<gradient:#15803D:#14532D>&lResource buyer</gradient>"
++title: "<gradient:#1FA855:#0E7A3B>&lResource buyer</gradient>"
+-lore: ["&7Price each: &#FFD447{price}", "&7You have: &f{count}", "", "&aClick: sell all for &#FFD447{sum}"]
++lore: ["", "&#7CFFB2▪ &7Price each: &#FFD447{price}", "&#7CFFB2▪ &7You have: &f{count} pcs.", "&#7CFFB2▪ &7You get: &#FFD447{sum}", "", "&a▶ Click to sell"]
+-lore: ["&7Balance: &#FFD447{balance}", "&7Multiplier: &fx{multiplier}"]
++lore: ["", "&7All resources you carry", "&#7CFFB2▪ &7You have: &f{count} pcs.", "&#7CFFB2▪ &7You get: &#FFD447{sum}", "", "&a▶ Click to sell"]
+-name: "&aSell everything"
++name: "&#FFD447&lSell everything"

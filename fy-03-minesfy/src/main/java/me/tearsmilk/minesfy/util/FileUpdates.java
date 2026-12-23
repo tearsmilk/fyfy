@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * Brings files of an older plugin version up to date. Works on the text, so comments
@@ -21,31 +22,47 @@ import java.util.Map;
  */
 public final class FileUpdates {
 
-    private static final String VERSION = "texts-version: 2";
+    private static final String VERSION = "texts-version: ";
 
     private FileUpdates() {
     }
 
-    /** @param changes pairs of lines: "-old" and "+new" (an empty new line removes the old one) */
+    /**
+     * @param changes blocks that start with "@version" and hold pairs of lines: "-old" and "+new"
+     *                (an empty new line removes the old one). Only blocks newer than the file are used.
+     */
     public static boolean texts(File file, InputStream changes) throws IOException {
-        if (changes == null || YamlConfiguration.loadConfiguration(file).getInt("texts-version", 1) >= 2) {
+        if (changes == null) {
             return false;
         }
-        Map<String, String> replace = new HashMap<>();
+        int have = YamlConfiguration.loadConfiguration(file).getInt("texts-version", 1);
+        TreeMap<Integer, Map<String, String>> steps = new TreeMap<>();
+        Map<String, String> step = new HashMap<>();
         String old = null;
         for (String line : read(changes)) {
-            if (line.startsWith("-")) {
+            if (line.startsWith("@")) {
+                step = steps.computeIfAbsent(Integer.parseInt(line.substring(1).trim()), k -> new HashMap<>());
+            } else if (line.startsWith("-")) {
                 old = line.substring(1);
             } else if (line.startsWith("+") && old != null) {
-                replace.put(old, line.substring(1));
+                step.put(old, line.substring(1));
             }
         }
+        if (steps.isEmpty() || steps.lastKey() <= have) {
+            return false;
+        }
         List<String> out = new ArrayList<>();
-        out.add(VERSION);
+        out.add(VERSION + steps.lastKey());
         for (String line : Files.readAllLines(file.toPath(), StandardCharsets.UTF_8)) {
             String text = line.trim();
-            String now = replace.get(text);
-            if (now == null) {
+            if (line.startsWith(VERSION)) {
+                continue;
+            }
+            String now = text;
+            for (Map<String, String> next : steps.tailMap(have, false).values()) {
+                now = next.getOrDefault(now, now);
+            }
+            if (now.equals(text)) {
                 out.add(line);
             } else if (!now.isEmpty()) {
                 out.add(line.substring(0, line.indexOf(text)) + now);

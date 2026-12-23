@@ -274,6 +274,8 @@ public final class Store {
             m.buyerMultiplier = Math.max(0D, y.getDouble("buyer-multiplier", 1));
             m.spawn = location(m, y.getString("spawn"));
             m.hologram = location(m, y.getString("hologram"));
+            m.look = constant(Mine.Look.class, y.getString("hologram-type"), Mine.Look.LINES);
+            m.turn = constant(Mine.Turn.class, y.getString("hologram-turn"), Mine.Turn.FOLLOW);
             m.buyer = location(m, y.getString("buyer"));
             Map<String, Double> t = new LinkedHashMap<>();
             ConfigurationSection s = y.getConfigurationSection("types");
@@ -313,7 +315,7 @@ public final class Store {
         return Double.isNaN(value) ? 20 : Math.max(0D, Math.min(99D, value));
     }
 
-    private static <E extends Enum<E>> E constant(Class<E> type, String text, E def) {
+    public static <E extends Enum<E>> E constant(Class<E> type, String text, E def) {
         try {
             return text == null ? def : Enum.valueOf(type, text.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
@@ -370,6 +372,8 @@ public final class Store {
         y.set("worldguard-created", m.ownsRegion ? true : null);
         y.set("spawn", text(m.spawn));
         y.set("hologram", text(m.hologram));
+        y.set("hologram-type", m.look.name().toLowerCase(Locale.ROOT));
+        y.set("hologram-turn", m.turn.name().toLowerCase(Locale.ROOT));
         y.set("buyer", text(m.buyer));
         y.createSection("types", m.types);
         write(y, new File(folder("mines"), m.id + ".yml"));

@@ -11,6 +11,11 @@ shop:
   reset: {item: TNT}
   buyer: {item: EMERALD}
   info: {item: PAPER}
+# Рамка раздела у скупщика берётся из buyer.yml (frame).
 buyer:
+  frame: {item: LIME_STAINED_GLASS_PANE}
+  corner: {item: GREEN_STAINED_GLASS_PANE}
+  balance: {item: PLAYER_HEAD}
+  info: {item: BOOK}
   all: {item: CHEST}
   sell-category: {item: HOPPER}

@@ -3,7 +3,7 @@
 prefix: "<gradient:#8AD8FF:#4F7BFF>&lMinesFy</gradient> &8» &r"
 
 # Version of the texts, used when the plugin is updated. Leave it.
-texts-version: 2
+texts-version: 3
 
 hologram:
   # {mine} {id} {type} {rarity} {percent} {bar} {left} {total} {mined} {time} {next} {queue} {threshold}
@@ -30,6 +30,12 @@ info:
   kind-lumber: "lumber"
   mode-random: "random, by chance"
   mode-sequence: "one after another"
+  look-lines: "lines"
+  look-panel: "panel"
+  look-cube: "panel and cube"
+  turn-follow: "faces the player"
+  turn-static: "stands still"
+  turn-spin: "spins"
   region-builtin: "built-in"
   region-worldguard: "WorldGuard"
   region-none: "off"
@@ -67,7 +73,7 @@ shop:
   reset-busy: "&cThe mine cannot be reset right now."
 
 buyer:
-  category-title: "<gradient:#15803D:#14532D>&lResource buyer</gradient> &8» {category}"
+  category-title: "<gradient:#1FA855:#0E7A3B>&l{category}</gradient>"
   categories:
     earth: "&#E0B07AEarth and sand"
     stone: "&#D6DADFStone"
@@ -113,6 +119,7 @@ edit:
   ask-name: "&eType the mine's name in chat (colours allowed)."
   ask-cancel: "&8Type &7cancel&8 to stop"
   cancelled: "&7Cancelled."
+  no-displays: "&cPanels and cubes need 1.19.4, this server only has lines."
   other-world: "&cStand in the world of this mine."
   ask-type: "&eType the id of the new type in chat, for example &fcrystal"
   ask-percent: "&eType the share in percent in chat, for example &f12.5"
@@ -163,19 +170,27 @@ gui:
       name: "&#8AD8FF{mine}"
       lore: ["&7Now: {type}", "&7Next: {next}", "&7In the queue: &f{queue}", "&7Balance: &#FFD447{balance}"]
   buyer:
-    title: "<gradient:#15803D:#14532D>&lResource buyer</gradient>"
+    title: "<gradient:#1FA855:#0E7A3B>&lResource buyer</gradient>"
     item:
-      name: "&f{item}"
-      lore: ["&7Price each: &#FFD447{price}", "&7You have: &f{count}", "", "&aClick: sell all for &#FFD447{sum}"]
+      name: "&f&l{item}"
+      lore: ["", "&#7CFFB2▪ &7Price each: &#FFD447{price}", "&#7CFFB2▪ &7You have: &f{count} pcs.", "&#7CFFB2▪ &7You get: &#FFD447{sum}", "", "&a▶ Click to sell"]
     category:
       name: "{category}"
-      lore: ["&7Kinds: &f{kinds}", "&7You have: &f{count} pcs. &7for &#FFD447{sum}", "", "&aLeft click: open", "&eShift + left click: sell the whole category"]
+      lore: ["", "&#7CFFB2▪ &7Resources: &f{kinds}", "&#7CFFB2▪ &7You have: &f{count} pcs.", "&#7CFFB2▪ &7You get: &#FFD447{sum}", "{blocks}", "", "&a▶ Left click &7open", "&e▶ Shift + left click &7sell the whole section"]
+      have: "   &7{item} &fx{count}"
+      more: "   &7and more kinds: &f{count}"
     sell-category:
-      name: "&aSell category: {category}"
-      lore: ["&7You have: &f{count} pcs. &7for &#FFD447{sum}"]
+      name: "&a&lSell this section"
+      lore: ["", "&7Section: {category}", "&#7CFFB2▪ &7You have: &f{count} pcs.", "&#7CFFB2▪ &7You get: &#FFD447{sum}", "", "&a▶ Click to sell"]
     all:
-      name: "&aSell everything"
-      lore: ["&7Balance: &#FFD447{balance}", "&7Multiplier: &fx{multiplier}"]
+      name: "&#FFD447&lSell everything"
+      lore: ["", "&7All resources you carry", "&#7CFFB2▪ &7You have: &f{count} pcs.", "&#7CFFB2▪ &7You get: &#FFD447{sum}", "", "&a▶ Click to sell"]
+    balance:
+      name: "&#FFD447Balance: &f{balance}"
+      lore: ["", "&#7CFFB2▪ &7Price multiplier: &fx{multiplier}"]
+    info:
+      name: "&#8AD8FFHow it works"
+      lore: ["", "&7Dig in the mine and sell resources here.", "&7Renamed and enchanted items are never", "&7bought, you keep them."]
   edit:
     title: "&8Settings: {mine}"
     types: {name: "&#8AD8FFTypes and blocks", lore: ["&7{chances}", "", "&aClick to choose types and blocks"]}
@@ -186,6 +201,8 @@ gui:
     permission: {name: "&#8AD8FFNeeds permission: {permission}", lore: ["&7Permission: &fminesfy.mine.{id}", "", "&aClick to switch"]}
     shop: {name: "&#8AD8FFMine shop: {shop}", lore: ["&aClick to switch"]}
     hologram: {name: "&#8AD8FFHologram: {hologram}", lore: ["&aLeft click: place it where you stand", "&aRight click: remove"]}
+    hologram-type: {name: "&#8AD8FFHologram look: &f{hologram-type}", lore: ["&7lines, a panel with a background", "&7or a panel with a cube of the mine", "", "&aClick to switch"]}
+    hologram-turn: {name: "&#8AD8FFTurning: &f{hologram-turn}", lore: ["&7For the panel and the cube:", "&7faces the player, stands still or spins", "", "&aLeft click: switch", "&aRight click: turn by 45°", "&aShift + right click: by 15°"]}
     buyer: {name: "&#8AD8FFBuyer: {buyer}", lore: ["&aLeft click: place it where you stand", "&aRight click: remove"]}
     multiplier: {name: "&#8AD8FFBuyer multiplier: &fx{multiplier}", lore: ["&aLeft/right click: plus/minus 0.1"]}
     spawn: {name: "&#8AD8FFTeleport point", lore: ["&aLeft click: where you stand", "&aRight click: clear (beside the mine)"]}

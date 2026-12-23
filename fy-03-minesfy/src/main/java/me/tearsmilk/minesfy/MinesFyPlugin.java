@@ -23,6 +23,7 @@ import me.tearsmilk.minesfy.shop.MineShop;
 import me.tearsmilk.minesfy.util.Compat;
 import me.tearsmilk.minesfy.util.FileUpdates;
 import me.tearsmilk.minesfy.util.Messages;
+import me.tearsmilk.minesfy.util.Panels;
 import me.tearsmilk.minesfy.util.Sched;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -100,6 +101,9 @@ public final class MinesFyPlugin extends JavaPlugin {
         }
         sched.globalTimer(service::tick, 20L);
         sched.globalTimer(displays::tick, 20L);
+        if (Panels.supported()) {
+            sched.globalTimer(displays::spin, Panels.STEP);
+        }
         sched.globalTimer(() -> {
             economy.builtIn().save();
             store.saveState();
@@ -168,7 +172,7 @@ public final class MinesFyPlugin extends JavaPlugin {
         }
         store.loadRarities(read("rarities.yml"));
         store.loadTypes(getFile());
-        buyer.load(read("buyer.yml"));
+        buyer.load(read("buyer.yml"), bundled("buyer.yml"));
         icons.load(read("menus.yml"));
     }
 
@@ -199,6 +203,10 @@ public final class MinesFyPlugin extends JavaPlugin {
         if (yaml != null) {
             return yaml;
         }
+        return bundled(name);
+    }
+
+    private YamlConfiguration bundled(String name) {
         InputStream in = getResource(name);
         return in == null ? new YamlConfiguration() : YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
     }

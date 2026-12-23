@@ -55,6 +55,12 @@ public final class Mine {
         }
     }
 
+    /** Lines over armour stands, a panel, or a panel with a cube of the current type above it. */
+    public enum Look { LINES, PANEL, CUBE }
+
+    /** A panel turns to every player, stands still, or spins. */
+    public enum Turn { FOLLOW, STATIC, SPIN }
+
     public final String id;
     public volatile String name;
     public volatile String world;
@@ -72,6 +78,8 @@ public final class Mine {
     public volatile double buyerMultiplier = 1;
     public volatile Location spawn;
     public volatile Location hologram;
+    public volatile Look look = Look.LINES;
+    public volatile Turn turn = Turn.FOLLOW;
     public volatile Location buyer;
 
     // runtime

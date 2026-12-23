@@ -18,7 +18,8 @@ public final class Messages {
     }
 
     public String raw(String path, String def) {
-        return yaml.getString(path, def);
+        String text = yaml.getString(path); // with an explicit default Bukkit would skip the bundled texts
+        return text == null ? def : text;
     }
 
     public List<String> rawList(String path) {
@@ -26,12 +27,12 @@ public final class Messages {
     }
 
     public String plain(String path) {
-        return yaml.getString(path, "");
+        return raw(path, "");
     }
 
     /** Formatted text without the prefix. Placeholders are {key}, value pairs. */
     public String get(String path, String... values) {
-        return format(null, yaml.getString(path, path), values);
+        return format(null, raw(path, path), values);
     }
 
     public static String format(OfflinePlayer player, String text, String... values) {
@@ -43,10 +44,10 @@ public final class Messages {
 
     /** Send a prefixed line; an empty text in the file switches the message off. */
     public void send(CommandSender to, String path, String... values) {
-        String text = yaml.getString(path, path);
+        String text = raw(path, path);
         if (!text.isEmpty()) {
             OfflinePlayer player = to instanceof Player ? (Player) to : null;
-            to.sendMessage(format(player, yaml.getString("prefix", "")) + format(player, text, values));
+            to.sendMessage(format(player, raw("prefix", "")) + format(player, text, values));
         }
     }
 

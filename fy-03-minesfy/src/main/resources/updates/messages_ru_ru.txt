@@ -1,4 +1,5 @@
-# Lines of version 1 and what replaces them; an untouched line only.
+# Lines of older versions and what replaces them; untouched lines only.
+@2
 -- "&#8AD8FF&l{mine}"
 +
 -- "&7Осталось блоков: &f{left}&8/{total}"
@@ -41,3 +42,12 @@
 +lumber_taiga: "<gradient:#A9C48A:#758F6C>Тёмная чаща</gradient>"
 -lumber_nether: "<gradient:#FF9FB2:#B3203F>Багровый лес</gradient>"
 +lumber_nether: "<gradient:#FF9FB2:#CE7084>Багровый лес</gradient>"
+@3
+-title: "<gradient:#15803D:#14532D>&lСкупщик</gradient>"
++title: "<gradient:#1FA855:#0E7A3B>&lСкупщик ресурсов</gradient>"
+-lore: ["&7Цена за штуку: &#FFD447{price}", "&7У тебя: &f{count}", "", "&aНажми: продать всё за &#FFD447{sum}"]
++lore: ["", "&#7CFFB2▪ &7Цена за штуку: &#FFD447{price}", "&#7CFFB2▪ &7У тебя: &f{count} шт.", "&#7CFFB2▪ &7Выйдет: &#FFD447{sum}", "", "&a▶ Нажми, чтобы продать"]
+-lore: ["&7Баланс: &#FFD447{balance}", "&7Множитель: &fx{multiplier}"]
++lore: ["", "&7Все ресурсы из твоего инвентаря", "&#7CFFB2▪ &7У тебя: &f{count} шт.", "&#7CFFB2▪ &7Выйдет: &#FFD447{sum}", "", "&a▶ Нажми, чтобы продать"]
+-name: "&aПродать всё"
++name: "&#FFD447&lПродать всё"

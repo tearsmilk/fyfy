@@ -7,12 +7,16 @@ import me.tearsmilk.minesfy.mine.Mine;
 import me.tearsmilk.minesfy.mine.MineType;
 import me.tearsmilk.minesfy.mine.Rarity;
 import me.tearsmilk.minesfy.shop.Buyer;
+import me.tearsmilk.minesfy.util.Messages;
+import me.tearsmilk.minesfy.util.Panels;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -152,12 +156,15 @@ public final class Menus {
             return;
         }
         List<Buyer.Category> list = plugin.buyer().categories();
-        int[] slots = centred(list.size());
-        Menu menu = icons.menu(player, "buyer", slots.length > 14 ? 6 : 5, "mine", m == null ? "" : m.name);
+        int lines = Math.min(4, (list.size() + 6) / 7);
+        Menu menu = icons.menu(player, "buyer", lines > 3 ? 6 : 5, "mine", m == null ? "" : m.name);
+        frame(player, menu, "");
+        int[] slots = spread(Math.min(list.size(), 28), lines);
         for (int i = 0; i < slots.length; i++) {
             Buyer.Category category = list.get(i);
-            menu.put(slots[i], icons.item(icons.custom(category.icon, category.items.iterator().next()), player, "buyer", "category",
-                    stock(player, m, category.name, category.items)), (p, c) -> {
+            Stock stock = new Stock(player, m, category.items);
+            ItemStack icon = icons.item(icons.custom(category.icon, category.items.iterator().next()), player, "buyer", "category", stock.values(category.name));
+            menu.put(slots[i], stock.count > 0 ? Icons.glow(icon) : icon, (p, c) -> {
                 if (c.isShiftClick()) {
                     plugin.buyer().sell(p, m, category.items);
                     buyer(p, m);
@@ -167,10 +174,12 @@ public final class Menus {
             });
         }
         int bottom = menu.size() - 9;
+        menu.put(bottom + 2, balance(player, m), null);
         menu.put(bottom + 4, sellAll(player, m), (p, c) -> {
             plugin.buyer().sell(p, m, null);
             buyer(p, m);
         });
+        menu.put(bottom + 6, icons.button(player, "buyer", "info", Material.BOOK), null);
         show(player, menu);
     }
 
@@ -178,25 +187,37 @@ public final class Menus {
         Economy economy = plugin.buyer().economy();
         double multiplier = plugin.buyer().multiplier(player, m);
         List<Material> list = new ArrayList<>(category.items);
-        Menu menu = icons.titled(player, plugin.messages().plain("buyer.category-title"), 6, "category", category.name, "mine", m == null ? "" : m.name);
-        for (int i = 0; i < PAGE && page * PAGE + i < list.size(); i++) {
-            Material material = list.get(page * PAGE + i);
+        int rows = Math.min(4, (list.size() + 6) / 7);
+        int size = rows * 7;
+        Menu menu = icons.titled(player, plugin.messages().plain("buyer.category-title"), rows + 2,
+                "category", ChatColor.stripColor(Messages.format(null, category.name)), "mine", m == null ? "" : m.name);
+        frame(player, menu, category.frame);
+        for (int i = 0; i < size && page * size + i < list.size(); i++) {
+            Material material = list.get(page * size + i);
             double price = plugin.buyer().prices().getOrDefault(material, 0D) * multiplier;
             int have = plugin.buyer().count(player, material);
-            menu.put(i, icons.item(new ItemStack(material, Math.max(1, Math.min(material.getMaxStackSize(), have))), player, "buyer", "item",
+            ItemStack icon = icons.item(new ItemStack(material, Math.max(1, Math.min(material.getMaxStackSize(), have))), player, "buyer", "item",
                     "item", plugin.info().name(material.name()), "price", money(economy, price), "count", String.valueOf(have),
-                    "sum", money(economy, price * have)), (p, c) -> {
+                    "sum", money(economy, price * have));
+            menu.put(10 + i / 7 * 9 + i % 7, have > 0 ? Icons.glow(icon) : icon, (p, c) -> {
                 plugin.buyer().sell(p, m, Collections.singleton(material));
                 category(p, m, category, page);
             });
         }
-        pages(player, menu, page, list.size(), n -> category(player, m, category, n));
-        menu.put(47, icons.button(player, "common", "back", Material.ARROW), (p, c) -> buyer(p, m));
-        menu.put(49, icons.button(player, "buyer", "sell-category", Material.HOPPER, stock(player, m, category.name, category.items)), (p, c) -> {
+        int bottom = menu.size() - 9;
+        if (page > 0) {
+            menu.put(bottom, icons.button(player, "common", "previous", Material.ARROW), (p, c) -> category(p, m, category, page - 1));
+        }
+        if (list.size() > (page + 1) * size) {
+            menu.put(bottom + 8, icons.button(player, "common", "next", Material.ARROW), (p, c) -> category(p, m, category, page + 1));
+        }
+        menu.put(bottom + 1, icons.button(player, "common", "back", Material.ARROW), (p, c) -> buyer(p, m));
+        menu.put(bottom + 3, balance(player, m), null);
+        menu.put(bottom + 5, icons.button(player, "buyer", "sell-category", Material.HOPPER, new Stock(player, m, category.items).values(category.name)), (p, c) -> {
             plugin.buyer().sell(p, m, category.items);
             category(p, m, category, page);
         });
-        menu.put(51, sellAll(player, m), (p, c) -> {
+        menu.put(bottom + 7, sellAll(player, m), (p, c) -> {
             plugin.buyer().sell(p, m, null);
             category(p, m, category, page);
         });
@@ -204,30 +225,85 @@ public final class Menus {
     }
 
     private ItemStack sellAll(Player player, Mine m) {
+        return icons.button(player, "buyer", "all", Material.CHEST, with(new Stock(player, m, plugin.buyer().prices().keySet()).values(""), wallet(player, m)));
+    }
+
+    private ItemStack balance(Player player, Mine m) {
+        ItemStack item = icons.button(player, "buyer", "balance", Material.PLAYER_HEAD, wallet(player, m));
+        if (item.getItemMeta() instanceof SkullMeta) {
+            SkullMeta meta = (SkullMeta) item.getItemMeta();
+            meta.setOwningPlayer(player);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    private String[] wallet(Player player, Mine m) {
         Economy economy = plugin.buyer().economy();
-        return icons.button(player, "buyer", "all", Material.CHEST, "balance", economy == null ? "-" : money(economy, economy.balance(player)),
-                "multiplier", Info.number(plugin.buyer().multiplier(player, m)));
+        return new String[] {"balance", economy == null ? "-" : money(economy, economy.balance(player)),
+                "multiplier", Info.number(plugin.buyer().multiplier(player, m))};
     }
 
     /** What the player carries of these materials and what it is worth. */
-    private String[] stock(Player player, Mine m, String name, Set<Material> items) {
-        int count = 0;
-        double sum = 0;
-        for (Material material : items) {
-            int have = plugin.buyer().count(player, material);
-            count += have;
-            sum += have * plugin.buyer().prices().getOrDefault(material, 0D);
+    private final class Stock {
+        private static final int SHOWN = 4;
+
+        final int kinds;
+        int count;
+        String sum;
+        final List<String> have = new ArrayList<>();
+
+        Stock(Player player, Mine m, Set<Material> items) {
+            kinds = items.size();
+            double worth = 0;
+            int more = 0;
+            for (Material material : items) {
+                int n = plugin.buyer().count(player, material);
+                count += n;
+                worth += n * plugin.buyer().prices().getOrDefault(material, 0D);
+                if (n > 0 && have.size() < SHOWN) {
+                    have.add(plugin.messages().plain("gui.buyer.category.have").replace("{item}", plugin.info().name(material.name())).replace("{count}", String.valueOf(n)));
+                } else if (n > 0) {
+                    more++;
+                }
+            }
+            if (more > 0) {
+                have.add(plugin.messages().plain("gui.buyer.category.more").replace("{count}", String.valueOf(more)));
+            }
+            sum = money(plugin.buyer().economy(), worth * plugin.buyer().multiplier(player, m));
         }
-        return new String[] {"category", name, "kinds", String.valueOf(items.size()), "count", String.valueOf(count),
-                "sum", money(plugin.buyer().economy(), sum * plugin.buyer().multiplier(player, m))};
+
+        String[] values(String name) {
+            return new String[] {"category", name, "kinds", String.valueOf(kinds), "count", String.valueOf(count), "sum", sum,
+                    "blocks", String.join("\n", have)};
+        }
     }
 
-    /** Slots for a few icons: rows of up to seven from the second row on, each in the middle. */
-    private static int[] centred(int count) {
-        int[] out = new int[Math.min(count, 28)];
-        for (int i = 0; i < out.length; i++) {
-            int inRow = Math.min(7, out.length - i / 7 * 7);
-            out[i] = 9 + i / 7 * 9 + 1 + (7 - inRow) / 2 + i % 7;
+    /** A border of panes with darker corners. @param ref the pane of a category, or empty */
+    private void frame(Player player, Menu menu, String ref) {
+        ItemStack side = icons.pane(player, ref, "buyer.frame", Material.LIME_STAINED_GLASS_PANE);
+        ItemStack corner = icons.pane(player, "", "buyer.corner", Material.GREEN_STAINED_GLASS_PANE);
+        int last = menu.size() - 9;
+        for (int slot = 0; slot < menu.size(); slot++) {
+            int column = slot % 9;
+            if (slot < 9 || slot >= last || column == 0 || column == 8) {
+                boolean outer = (slot < 9 || slot >= last) && (column == 0 || column == 8);
+                menu.put(slot, outer && ref.isEmpty() ? corner : side, null);
+            }
+        }
+    }
+
+    /** Slots for a few icons inside the frame, split evenly over the lines and centred. */
+    private static int[] spread(int count, int lines) {
+        String[] columns = {"", "4", "35", "246", "1357", "23456", "123567", "1234567"};
+        int[] out = new int[count];
+        int n = 0;
+        for (int line = 0; line < lines; line++) {
+            int here = count / lines + (line < count % lines ? 1 : 0);
+            int row = lines == 1 ? 2 : lines == 2 ? 1 + line * 2 : 1 + line;
+            for (char column : columns[here].toCharArray()) {
+                out[n++] = row * 9 + column - '0';
+            }
         }
         return out;
     }
@@ -247,6 +323,8 @@ public final class Menus {
                 "permission", plugin.messages().plain(m.needsPermission ? "info.enabled" : "info.disabled"),
                 "shop", plugin.messages().plain(m.shop ? "info.enabled" : "info.disabled"), "multiplier", Info.number(m.buyerMultiplier),
                 "hologram", plugin.messages().plain(m.hologram != null ? "info.enabled" : "info.disabled"),
+                "hologram-type", plugin.messages().plain("info.look-" + m.look.name().toLowerCase(Locale.ROOT)),
+                "hologram-turn", plugin.messages().plain("info.turn-" + m.turn.name().toLowerCase(Locale.ROOT)),
                 "buyer", plugin.messages().plain(m.buyer != null ? "info.enabled" : "info.disabled"),
                 "size", (m.box.maxX - m.box.minX + 1) + "x" + (m.box.maxY - m.box.minY + 1) + "x" + (m.box.maxZ - m.box.minZ + 1),
                 "chances", chances(m));
@@ -284,6 +362,27 @@ public final class Menus {
         });
         menu.put(19, icons.button(player, "edit", "hologram", Material.ARMOR_STAND, info), (p, c) -> {
             m.hologram = c.isRightClick() ? null : place(p, m, m.hologram, 0.2);
+            saved(p, m);
+        });
+        menu.put(28, icons.button(player, "edit", "hologram-type", Material.PAINTING, info), (p, c) -> {
+            if (Panels.supported()) {
+                Mine.Look[] all = Mine.Look.values();
+                m.look = all[(m.look.ordinal() + 1) % all.length];
+            } else {
+                plugin.messages().send(p, "edit.no-displays");
+            }
+            saved(p, m);
+        });
+        menu.put(29, icons.button(player, "edit", "hologram-turn", Material.COMPASS, info), (p, c) -> {
+            Location at = m.hologram;
+            if (!c.isRightClick()) {
+                Mine.Turn[] all = Mine.Turn.values();
+                m.turn = all[(m.turn.ordinal() + 1) % all.length];
+            } else if (at != null) {
+                Location turned = at.clone();
+                turned.setYaw(at.getYaw() + (c.isShiftClick() ? 15 : 45));
+                m.hologram = turned;
+            }
             saved(p, m);
         });
         menu.put(20, icons.button(player, "edit", "buyer", Material.EMERALD, info), (p, c) -> {
@@ -367,13 +466,7 @@ public final class Menus {
             Double own = m.types.get(t.id);
             ItemStack icon = icons.type(t);
             if (own != null) {
-                org.bukkit.inventory.meta.ItemMeta meta = icon.getItemMeta();
-                org.bukkit.enchantments.Enchantment glow = org.bukkit.enchantments.Enchantment.getByKey(org.bukkit.NamespacedKey.minecraft("unbreaking"));
-                if (glow != null) {
-                    meta.addEnchant(glow, 1, true);
-                }
-                meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ENCHANTS);
-                icon.setItemMeta(meta);
+                Icons.glow(icon);
             }
             menu.put(i, icons.item(icon, player, "types", own == null ? "available" : "added", with(typeValues(t),
                     "chance", own == null ? "0" : Info.number(Math.round(chances.getOrDefault(t, 0D) * 100) / 100D),

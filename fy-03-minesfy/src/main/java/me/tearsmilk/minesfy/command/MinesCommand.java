@@ -303,6 +303,8 @@ public final class MinesCommand implements TabExecutor {
         Mine m = new Mine(id, s.world, s.box());
         m.intervalSeconds = Math.max(0, plugin.getConfig().getInt("reset.default-seconds", 600));
         m.threshold = me.tearsmilk.minesfy.mine.Store.threshold(plugin.getConfig().getDouble("reset.default-percent", 20));
+        m.look = me.tearsmilk.minesfy.mine.Store.constant(Mine.Look.class, plugin.getConfig().getString("hologram.type"), Mine.Look.LINES);
+        m.turn = me.tearsmilk.minesfy.mine.Store.constant(Mine.Turn.class, plugin.getConfig().getString("hologram.turn"), Mine.Turn.FOLLOW);
         if (types.isEmpty()) { // an own type, ready to be filled in the menu
             if (plugin.store().type(id) == null) {
                 Map<String, Double> stone = new LinkedHashMap<>();

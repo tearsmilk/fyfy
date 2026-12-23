@@ -2,8 +2,12 @@ package me.tearsmilk.minesfy.mine;
 
 import me.tearsmilk.minesfy.MinesFyPlugin;
 import me.tearsmilk.minesfy.util.Messages;
+import me.tearsmilk.minesfy.util.Panels;
+import org.bukkit.Color;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -22,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Hologram and buyer of every mine. The entities are never saved with the world:
@@ -30,15 +35,22 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Displays implements Listener {
 
     private static final double LINE = 0.27;
+    private static final float CUBE = 0.7f;
 
     private static final class Shown {
-        final List<ArmorStand> lines = new ArrayList<>();
+        // read by the spinning timer while a region thread fills it
+        final List<Entity> entities = new CopyOnWriteArrayList<>();
+        final List<Entity> spinning = new CopyOnWriteArrayList<>();
         final List<String> texts = new ArrayList<>();
         Location at;
+        Mine.Look look;
+        Mine.Turn turn;
+        BlockData block;
     }
 
     private final MinesFyPlugin plugin;
     private final NamespacedKey key;
+    private float angle;
     private final Map<String, Shown> holograms = new ConcurrentHashMap<>();
     private final Map<String, Entity> buyers = new ConcurrentHashMap<>();
 
@@ -79,35 +91,135 @@ public final class Displays implements Listener {
         }
         Shown shown = holograms.computeIfAbsent(m.id, k -> new Shown());
         List<String> texts = lines(m);
-        boolean valid = at.equals(shown.at) && shown.lines.size() == texts.size();
-        for (ArmorStand a : shown.lines) {
-            valid &= a.isValid();
+        Mine.Look look = Panels.supported() ? m.look : Mine.Look.LINES;
+        boolean valid = at.equals(shown.at) && shown.look == look && shown.turn == m.turn && shown.texts.size() == texts.size() && !shown.entities.isEmpty();
+        for (Entity e : shown.entities) {
+            valid &= e.isValid();
         }
         if (!valid) {
-            for (ArmorStand a : shown.lines) {
-                remove(a);
-            }
-            shown.lines.clear();
+            shown.entities.forEach(this::remove);
+            shown.entities.clear();
+            shown.spinning.clear();
             shown.texts.clear();
-            leftovers(at, m.id, ArmorStand.class);
+            leftovers(at, m.id, false);
             for (int i = 0; i < texts.size(); i++) {
-                ArmorStand a = (ArmorStand) at.getWorld().spawnEntity(at.clone().add(0, (texts.size() - 1 - i) * LINE, 0), EntityType.ARMOR_STAND);
-                a.setVisible(false);
-                a.setMarker(true);
-                a.setGravity(false);
-                a.setInvulnerable(true);
-                a.setPersistent(false);
-                a.getPersistentDataContainer().set(key, PersistentDataType.STRING, m.id);
-                shown.lines.add(a);
                 shown.texts.add("");
             }
             shown.at = at;
+            shown.look = look;
+            shown.turn = m.turn;
+            shown.block = null;
+            if (look == Mine.Look.LINES) {
+                for (int i = 0; i < texts.size(); i++) {
+                    ArmorStand a = (ArmorStand) at.getWorld().spawnEntity(at.clone().add(0, (texts.size() - 1 - i) * LINE, 0), EntityType.ARMOR_STAND);
+                    a.setVisible(false);
+                    a.setMarker(true);
+                    a.setGravity(false);
+                    mark(a, m, shown);
+                }
+            } else {
+                panel(m, shown, at, texts.size());
+            }
+        }
+        if (look != Mine.Look.LINES) {
+            if (!texts.equals(shown.texts)) {
+                for (Entity e : shown.entities) {
+                    if (e.getType() == Panels.TEXT) {
+                        Panels.text(e, String.join("\n", texts));
+                    }
+                }
+                shown.texts.clear();
+                shown.texts.addAll(texts);
+            }
+            BlockData block = look == Mine.Look.CUBE ? block(m) : null;
+            if (block != null && !block.equals(shown.block)) {
+                for (Entity e : shown.entities) {
+                    if (e.getType() == Panels.BLOCK) {
+                        Panels.block(e, block, CUBE);
+                    }
+                }
+                shown.block = block;
+            }
+            return;
         }
         for (int i = 0; i < texts.size(); i++) {
             if (!texts.get(i).equals(shown.texts.get(i))) {
-                shown.lines.get(i).setCustomName(texts.get(i));
-                shown.lines.get(i).setCustomNameVisible(!texts.get(i).isEmpty());
+                shown.entities.get(i).setCustomName(texts.get(i));
+                shown.entities.get(i).setCustomNameVisible(!texts.get(i).isEmpty());
                 shown.texts.set(i, texts.get(i));
+            }
+        }
+    }
+
+    private void mark(Entity e, Mine m, Shown shown) {
+        e.setInvulnerable(true);
+        e.setPersistent(false);
+        e.getPersistentDataContainer().set(key, PersistentDataType.STRING, m.id);
+        shown.entities.add(e);
+    }
+
+    /** The front of a display is all there is to see, so a panel that does not follow the player needs a second one behind it. */
+    private void panel(Mine m, Shown shown, Location at, int lines) {
+        boolean follow = m.turn == Mine.Turn.FOLLOW;
+        Color background = Panels.color(plugin.getConfig().getString("hologram.background", "#B0101820"));
+        Location front = at.clone();
+        front.setPitch(0);
+        front.setYaw(at.getYaw() + 180); // saved as the view of the admin, the panel looks back at them
+        for (int side = 0; side < (follow ? 1 : 2); side++) {
+            Location to = front.clone();
+            to.setYaw(front.getYaw() + side * 180);
+            Entity e = at.getWorld().spawnEntity(to, Panels.TEXT);
+            e.setRotation(to.getYaw(), 0);
+            Panels.look(e, follow, background);
+            mark(e, m, shown);
+            if (m.turn == Mine.Turn.SPIN) {
+                shown.spinning.add(e);
+            }
+        }
+        if (m.look == Mine.Look.CUBE) {
+            Entity e = at.getWorld().spawnEntity(front.clone().add(0, lines * 0.25 + 0.3, 0), Panels.BLOCK);
+            e.setRotation(front.getYaw(), 0);
+            Panels.look(e, false, background);
+            mark(e, m, shown);
+            if (m.turn != Mine.Turn.STATIC) {
+                shown.spinning.add(e);
+            }
+        }
+    }
+
+    /** The block the current type is known by. */
+    private BlockData block(Mine m) {
+        MineType t = plugin.store().type(m.current);
+        if (t != null) {
+            Material icon = plugin.icons().type(t).getType();
+            if (icon.isBlock() && icon.isSolid()) {
+                return icon.createBlockData();
+            }
+            for (String key : t.blocks.keySet()) {
+                BlockData d = MineType.parse(key);
+                if (d != null && d.getMaterial().isSolid()) {
+                    return d;
+                }
+            }
+        }
+        return Material.STONE.createBlockData();
+    }
+
+    /** Every Panels.STEP ticks. */
+    public void spin() {
+        if (plugin.getServer().getOnlinePlayers().isEmpty()) {
+            return;
+        }
+        angle = (float) ((angle + 18D * Panels.STEP / Math.max(1D, plugin.getConfig().getDouble("hologram.spin-seconds", 12))) % 360D);
+        for (Shown shown : holograms.values()) {
+            for (int i = 0; i < shown.spinning.size(); i++) {
+                Entity e = shown.spinning.get(i);
+                float yaw = angle + (e.getType() == Panels.TEXT ? i * 180 : 0);
+                plugin.sched().entity(e, () -> {
+                    if (e.isValid()) {
+                        e.setRotation(yaw, 0);
+                    }
+                });
             }
         }
     }
@@ -135,7 +247,7 @@ public final class Displays implements Listener {
         if (old != null) {
             remove(old);
         }
-        leftovers(at, m.id, Villager.class);
+        leftovers(at, m.id, true);
         Villager v = (Villager) at.getWorld().spawnEntity(at, EntityType.VILLAGER);
         v.setAdult();
         v.setAI(false);
@@ -150,9 +262,9 @@ public final class Displays implements Listener {
         buyers.put(m.id, v);
     }
 
-    private void leftovers(Location at, String id, Class<? extends Entity> type) {
+    private void leftovers(Location at, String id, boolean villager) {
         for (Entity e : at.getWorld().getNearbyEntities(at, 2, 8, 2)) {
-            if (type.isInstance(e) && id.equals(e.getPersistentDataContainer().get(key, PersistentDataType.STRING))) {
+            if (e instanceof Villager == villager && id.equals(e.getPersistentDataContainer().get(key, PersistentDataType.STRING))) {
                 e.remove();
             }
         }
@@ -173,7 +285,7 @@ public final class Displays implements Listener {
     private void clearHologram(String id) {
         Shown shown = holograms.remove(id);
         if (shown != null) {
-            shown.lines.forEach(this::remove);
+            shown.entities.forEach(this::remove);
         }
     }
 

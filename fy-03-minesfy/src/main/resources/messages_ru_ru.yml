@@ -3,7 +3,7 @@
 prefix: "<gradient:#8AD8FF:#4F7BFF>&lMinesFy</gradient> &8» &r"
 
 # Версия текстов, нужна для обновления плагина. Не меняй.
-texts-version: 2
+texts-version: 3
 
 hologram:
   # {mine} {id} {type} {rarity} {percent} {bar} {left} {total} {mined} {time} {next} {queue} {threshold}
@@ -30,6 +30,12 @@ info:
   kind-lumber: "лесоруб"
   mode-random: "случайно, по шансам"
   mode-sequence: "по очереди"
+  look-lines: "строки"
+  look-panel: "панель"
+  look-cube: "панель и кубик"
+  turn-follow: "к игроку"
+  turn-static: "на месте"
+  turn-spin: "крутится"
   region-builtin: "своя защита"
   region-worldguard: "WorldGuard"
   region-none: "выключена"
@@ -67,7 +73,7 @@ shop:
   reset-busy: "&cШахту сейчас нельзя обновить."
 
 buyer:
-  category-title: "<gradient:#15803D:#14532D>&lСкупщик</gradient> &8» {category}"
+  category-title: "<gradient:#1FA855:#0E7A3B>&l{category}</gradient>"
   categories:
     earth: "&#E0B07AЗемля и песок"
     stone: "&#D6DADFКамень"
@@ -113,6 +119,7 @@ edit:
   ask-name: "&eНапиши в чат название шахты (можно с цветами)."
   ask-cancel: "&8Отмена: напиши &7отмена"
   cancelled: "&7Отменено."
+  no-displays: "&cПанель и кубик работают с 1.19.4, на этом сервере только строки."
   other-world: "&cВстань в мире этой шахты."
   ask-type: "&eНапиши в чат имя нового вида шахты латиницей, например &fcrystal"
   ask-percent: "&eНапиши в чат долю в процентах, например &f12.5"
@@ -163,19 +170,27 @@ gui:
       name: "&#8AD8FF{mine}"
       lore: ["&7Сейчас: {type}", "&7Следующая: {next}", "&7В очереди: &f{queue}", "&7Баланс: &#FFD447{balance}"]
   buyer:
-    title: "<gradient:#15803D:#14532D>&lСкупщик</gradient>"
+    title: "<gradient:#1FA855:#0E7A3B>&lСкупщик ресурсов</gradient>"
     item:
-      name: "&f{item}"
-      lore: ["&7Цена за штуку: &#FFD447{price}", "&7У тебя: &f{count}", "", "&aНажми: продать всё за &#FFD447{sum}"]
+      name: "&f&l{item}"
+      lore: ["", "&#7CFFB2▪ &7Цена за штуку: &#FFD447{price}", "&#7CFFB2▪ &7У тебя: &f{count} шт.", "&#7CFFB2▪ &7Выйдет: &#FFD447{sum}", "", "&a▶ Нажми, чтобы продать"]
     category:
       name: "{category}"
-      lore: ["&7Видов ресурсов: &f{kinds}", "&7У тебя: &f{count} шт. &7на &#FFD447{sum}", "", "&aЛКМ: открыть", "&eShift + ЛКМ: продать всю категорию"]
+      lore: ["", "&#7CFFB2▪ &7Ресурсов в разделе: &f{kinds}", "&#7CFFB2▪ &7У тебя: &f{count} шт.", "&#7CFFB2▪ &7Выйдет: &#FFD447{sum}", "{blocks}", "", "&a▶ ЛКМ &7открыть раздел", "&e▶ Shift + ЛКМ &7продать весь раздел"]
+      have: "   &7{item} &fx{count}"
+      more: "   &7и ещё видов: &f{count}"
     sell-category:
-      name: "&aПродать категорию: {category}"
-      lore: ["&7У тебя: &f{count} шт. &7на &#FFD447{sum}"]
+      name: "&a&lПродать раздел"
+      lore: ["", "&7Раздел: {category}", "&#7CFFB2▪ &7У тебя: &f{count} шт.", "&#7CFFB2▪ &7Выйдет: &#FFD447{sum}", "", "&a▶ Нажми, чтобы продать"]
     all:
-      name: "&aПродать всё"
-      lore: ["&7Баланс: &#FFD447{balance}", "&7Множитель: &fx{multiplier}"]
+      name: "&#FFD447&lПродать всё"
+      lore: ["", "&7Все ресурсы из твоего инвентаря", "&#7CFFB2▪ &7У тебя: &f{count} шт.", "&#7CFFB2▪ &7Выйдет: &#FFD447{sum}", "", "&a▶ Нажми, чтобы продать"]
+    balance:
+      name: "&#FFD447Баланс: &f{balance}"
+      lore: ["", "&#7CFFB2▪ &7Множитель цен: &fx{multiplier}"]
+    info:
+      name: "&#8AD8FFКак это работает"
+      lore: ["", "&7Копай в шахте и продавай ресурсы здесь.", "&7Предметы с именем и зачарованием", "&7скупщик не берёт, они не пропадут."]
   edit:
     title: "&8Настройка: {mine}"
     types: {name: "&#8AD8FFВиды шахт и блоки", lore: ["&7{chances}", "", "&aНажми, чтобы выбрать виды и блоки"]}
@@ -186,6 +201,8 @@ gui:
     permission: {name: "&#8AD8FFДоступ по праву: {permission}", lore: ["&7Право: &fminesfy.mine.{id}", "", "&aНажми, чтобы переключить"]}
     shop: {name: "&#8AD8FFМагазин шахты: {shop}", lore: ["&aНажми, чтобы переключить"]}
     hologram: {name: "&#8AD8FFГолограмма: {hologram}", lore: ["&aЛКМ: поставить там, где стоишь", "&aПКМ: убрать"]}
+    hologram-type: {name: "&#8AD8FFВид голограммы: &f{hologram-type}", lore: ["&7строки, панель с фоном", "&7или панель с кубиком шахты", "", "&aНажми, чтобы переключить"]}
+    hologram-turn: {name: "&#8AD8FFПоворот: &f{hologram-turn}", lore: ["&7Для панели и кубика:", "&7к игроку, на месте или крутится", "", "&aЛКМ: переключить", "&aПКМ: повернуть на 45°", "&aShift + ПКМ: на 15°"]}
     buyer: {name: "&#8AD8FFСкупщик: {buyer}", lore: ["&aЛКМ: поставить там, где стоишь", "&aПКМ: убрать"]}
     multiplier: {name: "&#8AD8FFМножитель скупщика: &fx{multiplier}", lore: ["&aЛКМ/ПКМ: плюс/минус 0.1"]}
     spawn: {name: "&#8AD8FFТочка телепорта", lore: ["&aЛКМ: там, где стоишь", "&aПКМ: сбросить (место рядом с шахтой)"]}

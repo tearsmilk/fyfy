@@ -7,9 +7,11 @@ import me.tearsmilk.minesfy.util.Compat;
 import me.tearsmilk.minesfy.util.Messages;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -55,6 +57,25 @@ public final class Icons {
             }
         }
         return menu;
+    }
+
+    /** A pane without a name. A menu that looks like a panel is drawn with these. */
+    public ItemStack pane(Player player, String ref, String key, Material def) {
+        ItemStack pane = ref.isEmpty() ? look(key, def) : custom(ref, def);
+        text(pane, player, " ", new ArrayList<>());
+        return pane;
+    }
+
+    /** Enchantment shine without the enchantment line. */
+    public static ItemStack glow(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        Enchantment any = Enchantment.getByKey(NamespacedKey.minecraft("unbreaking"));
+        if (meta != null && any != null) {
+            meta.addEnchant(any, 1, true);
+            meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+            item.setItemMeta(meta);
+        }
+        return item;
     }
 
     private ItemStack look(String key, Material def) {
