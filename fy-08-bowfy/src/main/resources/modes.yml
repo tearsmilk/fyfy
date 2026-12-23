@@ -1,0 +1,652 @@
+# ============================================================================
+#  Режимы стрельбы BowFy. Каждый режим собран из готовых блоков.
+#  Свой режим: скопируй любой, дай ему новый id (a-z, 0-9, _, -) и сделай /bow reload.
+# ============================================================================
+#
+#  name, description, icon, color (#RRGGBB, цвет искр), rarity (из config.yml)
+#  cooldown: секунды
+#  ammo: {type: arrow | item | money | free, amount: 1, item: GUNPOWDER, currency: playerpoints}
+#  shop: {price: 500, currency: vault, sell: true}      без shop режим не продаётся
+#
+#  shot:                       КАК ВЫЛЕТАЕТ
+#    count: 1                  снарядов за раз (до 24)
+#    spread: 0                 разброс в градусах
+#    pattern: random | fan     случайно в конусе или ровным веером
+#    burst: 1                  выстрелов в очереди (до 40)
+#    burst-delay: 2            тиков между ними
+#    min-draw-damage, min-draw-speed    доля урона и скорости при слабом натяжении
+#
+#  projectile:                 КАК ЛЕТИТ
+#    look: arrow | item | block | particles     вид; для item и block: item: IRON_SWORD, scale: 1
+#    damage: 6                 прямой урон при полном натяжении
+#    speed: 3                  блоков за тик (до 6); 20 тиков = 1 секунда
+#    gravity: 0.05             падение за тик (0 = летит прямо)
+#    drag: 0.99                торможение за тик
+#    size: 0.3                 запас попадания вокруг снаряда, блоков
+#    life: 5                   секунд в воздухе, потом on-expire
+#    pierce: 0                 сквозь сколько целей проходит
+#    pass-blocks: 0            сквозь сколько блоков подряд проходит (блоки целы)
+#    bounce: 0                 отскоков от блоков; bounce-speed: 0.85
+#    homing: {radius: 16, turn: 12, delay: 0.2, after-bounce: false}    наведение, turn в градусах за тик
+#    stick: 2.5                прилипает к цели или блоку, через столько секунд on-expire
+#    return: 0.8               через столько секунд (или от стены) летит назад к стрелку
+#    hits: enemies | allies | all
+#    flight: wave | accelerate         змейка (wave-size) или разгон (acceleration)
+#    trail: {particle: flame, count: 2, spread: 0.03}
+#
+#  Списки действий:            ЧТО ПРОИСХОДИТ
+#    on-shoot, on-fly (every: 4 = раз в 4 тика), on-hit-entity, on-hit-block, on-kill, on-expire
+#
+#  Общие поля любого действия: chance: 30 (процент), delay: 0.5 (секунды).
+#  Против врагов: target: hit | around | shooter, radius: 4, damage: 0, max-targets: 30.
+#    По умолчанию hit, если снаряд попал в цель, иначе around.
+#    damage, potion {effect, seconds, level}, ignite {seconds}, lightning {damage, fire-seconds},
+#    freeze {seconds, level}, knockback {power, lift}, pull {power, to: shooter | point}, launch {power},
+#    explosion {damage, radius, power, through-walls: false, break-blocks: false},
+#    web {radius, seconds, density}: паутина видна и держит, но мир не меняется
+#  Для своих: heal {amount}, bless {effect, seconds, level}, extinguish, drain {percent} (лечит стрелка от урона)
+#  Движение: teleport (стрелок к попаданию), swap (местами с целью), grapple {power, lift} (крюк)
+#  Ещё снаряды: spawn {use: id из parts или modes, count, direction: forward | up | down | back | ring | random,
+#    spread, height, area, lift, power}
+#  Зона: zone {radius, seconds, every, pull, particle, color, actions: [...]}
+#  Группа: group {chance, delay, actions: [...]}
+#  Показать: sound {sound, volume, pitch, at: shooter}, particles {particle, count, spread, speed, color},
+#    ring {radius, particle}, message {text, to: shooter | target}, actionbar {text},
+#    command {command, as: console | player, players-only: true}
+#    В тексте и командах: {player} {target} {world} {x} {y} {z} {mode} и плейсхолдеры PlaceholderAPI.
+#
+#  break-blocks: true ломает блоки по-настоящему. Во всех готовых режимах выключено.
+# ============================================================================
+
+modes:
+
+  # ------------------------------------------------------------- Обычные
+  arrow:
+    name: "&#DDE3EAСтрела"
+    description: ["Простая и надёжная."]
+    icon: ARROW
+    color: "#DDE3EA"
+    rarity: COMMON
+    cooldown: 0
+    shop: {price: 50}
+    projectile:
+      look: arrow
+      damage: 7
+      speed: 3
+      trail: {particle: crit, count: 1}
+    on-shoot:
+      - {type: sound, sound: entity.arrow.shoot}
+    on-hit-block:
+      - {type: sound, sound: entity.arrow.hit}
+
+  triple:
+    name: "&#9BE36DТройной выстрел"
+    description: ["Три стрелы ровным веером."]
+    icon: CROSSBOW
+    color: "#9BE36D"
+    rarity: COMMON
+    cooldown: 1
+    ammo: {type: arrow, amount: 3}
+    shop: {price: 400}
+    shot: {count: 3, spread: 16, pattern: fan}
+    projectile:
+      look: arrow
+      damage: 5
+      speed: 3
+      trail: {particle: happy_villager, count: 1}
+    on-shoot:
+      - {type: sound, sound: entity.arrow.shoot, pitch: 1.3}
+
+  poison:
+    name: "&#6FBF3AЯд"
+    description: ["Отравляет на 6 секунд."]
+    icon: SPIDER_EYE
+    color: "#6FBF3A"
+    rarity: COMMON
+    cooldown: 2
+    shop: {price: 500}
+    projectile:
+      look: arrow
+      damage: 4
+      speed: 2.8
+      trail: {particle: dust, count: 2}
+    on-shoot:
+      - {type: sound, sound: entity.arrow.shoot, pitch: 0.8}
+    on-hit-entity:
+      - {type: potion, effect: poison, seconds: 6, level: 2}
+      - {type: particles, particle: dust, count: 25}
+
+  fire:
+    name: "&#FF8A1FОгонь"
+    description: ["Поджигает цель.", "На земле оставляет пекло: блоки не горят."]
+    icon: BLAZE_POWDER
+    color: "#FF8A1F"
+    rarity: COMMON
+    cooldown: 2
+    shop: {price: 600}
+    projectile:
+      look: item
+      item: FIRE_CHARGE
+      scale: 0.7
+      damage: 4
+      speed: 2.4
+      trail: {particle: flame, count: 2, spread: 0.05}
+    on-shoot:
+      - {type: sound, sound: entity.blaze.shoot, volume: 0.6}
+    on-hit-entity:
+      - {type: ignite, seconds: 6}
+    on-hit-block:
+      - type: zone
+        radius: 2.5
+        seconds: 3
+        every: 0.5
+        particle: flame
+        actions:
+          - {type: ignite, radius: 2.5, seconds: 3, damage: 1}
+
+  # ------------------------------------------------------------- Редкие
+  shotgun:
+    name: "&#FFC857Дробь"
+    description: ["Девять дробин вблизи страшны,", "вдали почти бесполезны."]
+    icon: IRON_NUGGET
+    color: "#FFC857"
+    rarity: RARE
+    cooldown: 2.5
+    ammo: {type: item, item: IRON_NUGGET, amount: 3}
+    shop: {price: 900}
+    shot: {count: 9, spread: 22}
+    projectile:
+      look: particles
+      damage: 2.5
+      speed: 3.5
+      size: 0.15
+      life: 0.5
+      trail: {particle: crit, count: 1}
+    on-shoot:
+      - {type: sound, sound: entity.firework_rocket.blast, pitch: 0.7}
+      - {type: particles, particle: smoke, count: 12, spread: 0.2}
+    on-hit-entity:
+      - {type: knockback, power: 0.7, lift: 0.2}
+
+  freeze:
+    name: "&#7FE3FFЗаморозка"
+    description: ["Сковывает цель на 3 секунды."]
+    icon: PACKED_ICE
+    color: "#7FE3FF"
+    rarity: RARE
+    cooldown: 5
+    shop: {price: 1200}
+    projectile:
+      look: block
+      item: PACKED_ICE
+      scale: 0.4
+      damage: 3
+      speed: 2.4
+      trail: {particle: snowflake, count: 2, spread: 0.08}
+    on-shoot:
+      - {type: sound, sound: block.glass.break, pitch: 1.6}
+    on-hit-entity:
+      - {type: freeze, seconds: 3, level: 7}
+      - {type: ring, radius: 1, color: "#BFF3FF"}
+      - {type: sound, sound: block.glass.break}
+    on-hit-block:
+      - {type: potion, effect: slowness, seconds: 3, level: 2, radius: 2.5}
+      - {type: particles, particle: snowflake, count: 20}
+
+  web:
+    name: "&#F2F2F2Паутина"
+    description: ["Опутывает место попадания на 4 секунды.", "Мир при этом не меняется."]
+    icon: COBWEB
+    color: "#F2F2F2"
+    rarity: RARE
+    cooldown: 8
+    ammo: {type: item, item: STRING, amount: 2}
+    shop: {price: 1200}
+    projectile:
+      look: block
+      item: COBWEB
+      scale: 0.6
+      damage: 1
+      speed: 2.2
+      trail: {particle: cloud, count: 1}
+    on-shoot:
+      - {type: sound, sound: entity.spider.ambient, pitch: 1.5}
+    on-hit-entity:
+      - {type: web, radius: 1.8, seconds: 4, level: 4}
+    on-hit-block:
+      - {type: web, radius: 1.8, seconds: 4, level: 4}
+
+  ricochet:
+    name: "&#5CE0A0Рикошет"
+    description: ["Отскакивает от стен до 5 раз", "и после отскока сам ищет цель."]
+    icon: SLIME_BALL
+    color: "#5CE0A0"
+    rarity: RARE
+    cooldown: 2
+    shop: {price: 1500}
+    projectile:
+      look: item
+      item: SLIME_BALL
+      scale: 0.6
+      damage: 7
+      speed: 2.2
+      gravity: 0.02
+      bounce: 5
+      bounce-speed: 0.95
+      life: 6
+      homing: {radius: 10, turn: 25, after-bounce: true}
+      trail: {particle: dust, count: 1}
+    on-shoot:
+      - {type: sound, sound: entity.slime.jump}
+    on-hit-block:
+      - {type: sound, sound: block.slime_block.hit, pitch: 1.4}
+      - {type: particles, particle: item_slime, count: 8, spread: 0.2}
+
+  heal:
+    name: "&#FF7FB0Лечащая стрела"
+    description: ["Лечит союзника на 6 здоровья.", "Сквозь врагов пролетает."]
+    icon: GLISTERING_MELON_SLICE
+    color: "#FF7FB0"
+    rarity: RARE
+    cooldown: 4
+    ammo: {type: free}
+    shop: {price: 1000}
+    projectile:
+      look: particles
+      speed: 2.5
+      gravity: 0.01
+      size: 0.6
+      hits: allies
+      trail: {particle: heart, count: 1}
+    on-shoot:
+      - {type: sound, sound: entity.experience_orb.pickup, pitch: 1.6}
+    on-hit-entity:
+      - {type: heal, amount: 6}
+      - {type: bless, effect: regeneration, seconds: 4, level: 1}
+      - {type: extinguish}
+      - {type: particles, particle: heart, count: 10, spread: 0.5}
+      - {type: sound, sound: entity.player.levelup, pitch: 1.8, volume: 0.5}
+
+  # ------------------------------------------------------------- Эпические
+  rocket:
+    name: "&#FF5A3CРакета"
+    description: ["Взрыв в радиусе 4 блоков.", "Блоки остаются целы."]
+    icon: FIREWORK_ROCKET
+    color: "#FF5A3C"
+    rarity: EPIC
+    cooldown: 6
+    ammo: {type: item, item: GUNPOWDER, amount: 2}
+    shop: {price: 3000}
+    projectile:
+      look: item
+      item: FIREWORK_ROCKET
+      damage: 3
+      speed: 1.6
+      gravity: 0
+      drag: 1
+      flight: accelerate
+      acceleration: 1.05
+      trail: {particle: large_smoke, count: 1}
+    on-shoot:
+      - {type: sound, sound: entity.firework_rocket.launch}
+    on-hit-entity:
+      - {type: explosion, damage: 10, radius: 4}
+    on-hit-block:
+      - {type: explosion, damage: 10, radius: 4}
+    on-expire:
+      - {type: explosion, damage: 10, radius: 4}
+
+  machinegun:
+    name: "&#C7CED6Пулемёт"
+    description: ["Очередь из 12 пуль.", "Веди прицел за целью."]
+    icon: IRON_INGOT
+    color: "#C7CED6"
+    rarity: EPIC
+    cooldown: 5
+    ammo: {type: arrow, amount: 4}
+    shop: {price: 3500}
+    shot: {burst: 12, burst-delay: 2, spread: 5}
+    projectile:
+      look: arrow
+      damage: 2
+      speed: 3.6
+      trail: {particle: smoke, count: 1}
+    on-shoot:
+      - {type: sound, sound: entity.arrow.shoot, pitch: 1.8, volume: 0.6}
+
+  homing:
+    name: "&#C08BFFСамонаведение"
+    description: ["Сама поворачивает к ближайшей цели."]
+    icon: SPECTRAL_ARROW
+    color: "#C08BFF"
+    rarity: EPIC
+    cooldown: 3
+    shop: {price: 3500}
+    projectile:
+      look: arrow
+      damage: 6
+      speed: 1.5
+      gravity: 0
+      drag: 1
+      life: 5
+      homing: {radius: 18, turn: 14, delay: 0.15}
+      trail: {particle: witch, count: 1}
+    on-shoot:
+      - {type: sound, sound: entity.evoker.cast_spell, volume: 0.6}
+
+  grapple:
+    name: "&#C9A26BКрюк-кошка"
+    description: ["Притягивает тебя к стене,", "а врага притягивает к тебе."]
+    icon: TRIPWIRE_HOOK
+    color: "#C9A26B"
+    rarity: EPIC
+    cooldown: 4
+    ammo: {type: free}
+    shop: {price: 2500}
+    projectile:
+      look: item
+      item: TRIPWIRE_HOOK
+      damage: 1
+      speed: 3.2
+      gravity: 0.02
+      life: 1.2
+      trail: {particle: crit, count: 1}
+    on-shoot:
+      - {type: sound, sound: entity.fishing_bobber.throw}
+    on-hit-entity:
+      - {type: pull, power: 2}
+      - {type: sound, sound: entity.fishing_bobber.retrieve}
+    on-hit-block:
+      - {type: grapple, power: 2.4, lift: 0.4}
+      - {type: sound, sound: entity.fishing_bobber.retrieve, at: shooter}
+
+  drill:
+    name: "&#D9A441Бур"
+    description: ["Проходит сквозь 3 блока и 3 цели.", "Блоки не ломает."]
+    icon: IRON_PICKAXE
+    color: "#D9A441"
+    rarity: EPIC
+    cooldown: 5
+    shop: {price: 4000}
+    projectile:
+      look: item
+      item: IRON_PICKAXE
+      damage: 7
+      speed: 2.6
+      gravity: 0.01
+      pierce: 3
+      pass-blocks: 3
+      trail: {particle: crit, count: 2}
+    on-shoot:
+      - {type: sound, sound: block.grindstone.use, pitch: 1.6}
+
+  sticky:
+    name: "&#E0483EЛипкая бомба"
+    description: ["Прилипает к цели или стене", "и взрывается через 2.5 секунды."]
+    icon: TNT
+    color: "#E0483E"
+    rarity: EPIC
+    cooldown: 7
+    ammo: {type: item, item: GUNPOWDER, amount: 3}
+    shop: {price: 4000}
+    projectile:
+      look: block
+      item: TNT
+      scale: 0.4
+      damage: 1
+      speed: 1.8
+      stick: 2.5
+      trail: {particle: smoke, count: 1}
+    on-shoot:
+      - {type: sound, sound: entity.tnt.primed}
+    on-fly:
+      - {type: sound, sound: block.note_block.hat, every: 8, pitch: 1.8}
+    on-expire:
+      - {type: explosion, damage: 13, radius: 4.5, power: 1.2}
+
+  boomerang:
+    name: "&#E8C27AБумеранг"
+    description: ["Режет всех по пути туда", "и ещё раз по пути назад."]
+    icon: BONE
+    color: "#E8C27A"
+    rarity: EPIC
+    cooldown: 3
+    ammo: {type: free}
+    shop: {price: 3000}
+    projectile:
+      look: item
+      item: BONE
+      damage: 5
+      speed: 1.6
+      gravity: 0
+      drag: 0.98
+      pierce: 20
+      size: 0.6
+      return: 0.7
+      life: 5
+      trail: {particle: crit, count: 1}
+    on-shoot:
+      - {type: sound, sound: entity.player.attack.sweep}
+
+  # ------------------------------------------------------------- Мифические
+  blade:
+    name: "<gradient:#8AF3FF:#B08CFF>Призрачный клинок</gradient>"
+    description: ["Летящий меч пронзает всех на пути."]
+    icon: DIAMOND_SWORD
+    color: "#8AF3FF"
+    rarity: MYTHIC
+    cooldown: 5
+    ammo: {type: free}
+    shop: {price: 9000}
+    projectile:
+      look: item
+      item: DIAMOND_SWORD
+      scale: 1.6
+      damage: 9
+      speed: 1.8
+      gravity: 0
+      drag: 1
+      size: 0.8
+      pierce: 100
+      life: 1.6
+      trail: {particle: enchanted_hit, count: 3, spread: 0.2}
+    on-shoot:
+      - {type: sound, sound: item.trident.throw, pitch: 1.4}
+    on-hit-entity:
+      - {type: sound, sound: entity.player.attack.crit}
+      - {type: particles, particle: sweep_attack, count: 1, spread: 0}
+
+  lightning:
+    name: "<gradient:#FFF36B:#6BC7FF>Молния</gradient>"
+    description: ["Молния бьёт в точку попадания", "и перескакивает на трёх соседей."]
+    icon: TRIDENT
+    color: "#FFF36B"
+    rarity: MYTHIC
+    cooldown: 8
+    shop: {price: 10000}
+    projectile:
+      look: particles
+      damage: 4
+      speed: 4
+      gravity: 0
+      drag: 1
+      life: 2
+      trail: {particle: electric_spark, count: 2, spread: 0.05}
+    on-shoot:
+      - {type: sound, sound: item.trident.thunder, volume: 0.4, pitch: 1.6}
+    on-hit-entity:
+      - {type: lightning, damage: 7, fire-seconds: 2}
+      - {type: lightning, damage: 4, target: around, radius: 6, max-targets: 4, delay: 0.3}
+    on-hit-block:
+      - {type: lightning, damage: 7, radius: 2.5, max-targets: 4}
+
+  teleport:
+    name: "<gradient:#3BE0B5:#7A5CFF>Телепорт</gradient>"
+    description: ["Переносит тебя туда, куда попал."]
+    icon: ENDER_PEARL
+    color: "#3BE0B5"
+    rarity: MYTHIC
+    cooldown: 12
+    ammo: {type: item, item: ENDER_PEARL, amount: 1}
+    shop: {price: 12000}
+    projectile:
+      look: item
+      item: ENDER_PEARL
+      damage: 2
+      speed: 2.6
+      gravity: 0.04
+      trail: {particle: portal, count: 3, spread: 0.1}
+    on-shoot:
+      - {type: sound, sound: entity.ender_pearl.throw}
+    on-hit-entity:
+      - {type: teleport}
+    on-hit-block:
+      - {type: teleport}
+
+  vampire:
+    name: "<gradient:#FF3B5C:#8A0F2A>Вампир</gradient>"
+    description: ["Половина нанесённого урона", "возвращается тебе здоровьем."]
+    icon: REDSTONE
+    color: "#D11F3F"
+    rarity: MYTHIC
+    cooldown: 4
+    shop: {price: 9000}
+    projectile:
+      look: particles
+      damage: 8
+      speed: 2.4
+      flight: wave
+      wave-size: 0.3
+      gravity: 0
+      trail: {particle: dust, count: 3, spread: 0.06}
+    on-shoot:
+      - {type: sound, sound: entity.bat.takeoff, volume: 0.5}
+    on-hit-entity:
+      - {type: drain, percent: 50}
+      - {type: particles, particle: dust, count: 30}
+    on-kill:
+      - {type: bless, target: shooter, effect: strength, seconds: 5, level: 1}
+
+  swap:
+    name: "<gradient:#FF9EDB:#8C7BFF>Подмена</gradient>"
+    description: ["Меняет тебя местами с целью."]
+    icon: CHORUS_FRUIT
+    color: "#FF9EDB"
+    rarity: MYTHIC
+    cooldown: 12
+    ammo: {type: free}
+    shop: {price: 9000}
+    projectile:
+      look: item
+      item: CHORUS_FRUIT
+      damage: 1
+      speed: 2.8
+      gravity: 0.02
+      trail: {particle: portal, count: 2}
+    on-shoot:
+      - {type: sound, sound: entity.shulker.shoot}
+    on-hit-entity:
+      - {type: swap}
+
+  # ------------------------------------------------------------- Легендарные
+  blackhole:
+    name: "<gradient:#6A3BFF:#1B0B3A:#6A3BFF>Чёрная дыра</gradient>"
+    description: ["4 секунды стягивает врагов в точку", "и раздавливает в конце."]
+    icon: OBSIDIAN
+    color: "#6A3BFF"
+    rarity: LEGENDARY
+    cooldown: 20
+    ammo: {type: item, item: ENDER_EYE, amount: 1}
+    shop: {price: 30000}
+    projectile:
+      look: block
+      item: OBSIDIAN
+      scale: 0.6
+      speed: 1.6
+      gravity: 0.02
+      damage: 2
+      trail: {particle: portal, count: 4, spread: 0.2}
+    on-shoot:
+      - {type: sound, sound: entity.wither.shoot, volume: 0.5, pitch: 0.6}
+    on-hit-entity:
+      - {type: zone, radius: 7, seconds: 4, every: 1, pull: 0.45, particle: portal, actions: [{type: damage, damage: 2, radius: 2.5}]}
+      - {type: explosion, delay: 4, damage: 10, radius: 4, target: around}
+    on-hit-block:
+      - {type: zone, radius: 7, seconds: 4, every: 1, pull: 0.45, particle: portal, actions: [{type: damage, damage: 2, radius: 2.5}]}
+      - {type: explosion, delay: 4, damage: 10, radius: 4}
+
+  cluster:
+    name: "<gradient:#FFD23F:#FF3F3F>Кассетная бомба</gradient>"
+    description: ["Взрывается и разбрасывает", "восемь малых бомб."]
+    icon: FIRE_CHARGE
+    color: "#FFB03F"
+    rarity: LEGENDARY
+    cooldown: 15
+    ammo: {type: item, item: GUNPOWDER, amount: 6}
+    shop: {price: 28000}
+    projectile:
+      look: block
+      item: REDSTONE_BLOCK
+      scale: 0.5
+      damage: 3
+      speed: 1.9
+      trail: {particle: flame, count: 1}
+    on-shoot:
+      - {type: sound, sound: entity.firework_rocket.launch, pitch: 0.6}
+    on-hit-entity:
+      - {type: explosion, damage: 7, radius: 3}
+      - {type: spawn, use: bomblet, count: 8, direction: ring, lift: 0.9}
+    on-hit-block:
+      - {type: explosion, damage: 7, radius: 3}
+      - {type: spawn, use: bomblet, count: 8, direction: ring, lift: 0.9}
+
+  rain:
+    name: "<gradient:#FFE29A:#FFFFFF>Ливень стрел</gradient>"
+    description: ["Помечает место, и туда", "3 секунды сыплются стрелы."]
+    icon: TIPPED_ARROW
+    color: "#FFE29A"
+    rarity: LEGENDARY
+    cooldown: 16
+    ammo: {type: arrow, amount: 16}
+    shop: {price: 25000}
+    projectile:
+      look: arrow
+      damage: 4
+      speed: 3
+      trail: {particle: end_rod, count: 1}
+    on-shoot:
+      - {type: sound, sound: entity.arrow.shoot, pitch: 0.6}
+    on-hit-entity:
+      - {type: zone, radius: 4, seconds: 3, every: 0.3, particle: end_rod, actions: [{type: spawn, use: raindrop, count: 8, direction: down, height: 12, area: 2.5}]}
+    on-hit-block:
+      - {type: zone, radius: 4, seconds: 3, every: 0.3, particle: end_rod, actions: [{type: spawn, use: raindrop, count: 8, direction: down, height: 12, area: 2.5}]}
+
+# ============================================================================
+#  Части: снаряды, которые выпускают только другие снаряды (действие spawn).
+# ============================================================================
+parts:
+
+  bomblet:
+    color: "#FFB03F"
+    projectile:
+      look: item
+      item: FIRE_CHARGE
+      scale: 0.5
+      damage: 1
+      speed: 0.45
+      gravity: 0.06
+      life: 3
+      trail: {particle: smoke, count: 1}
+    on-hit-entity:
+      - {type: explosion, damage: 5, radius: 2.5}
+    on-hit-block:
+      - {type: explosion, damage: 5, radius: 2.5}
+
+  raindrop:
+    color: "#FFE29A"
+    projectile:
+      look: arrow
+      damage: 5
+      speed: 1.8
+      life: 2
+      trail: {particle: crit, count: 1}

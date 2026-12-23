@@ -1,0 +1,78 @@
+# ============================================================================
+#  Луки BowFy. Свой лук: новый id и /bow reload.
+# ============================================================================
+#  item: BOW, CROSSBOW, любой другой материал (стреляет правым кликом),
+#        nexo:id, oraxen:id или itemsadder:namespace:id
+#  custom-model-data: 1, item-model: namespace:id (1.21.4+), glint: true
+#  enchants: {power: 1, infinity: 1}
+#  damage-multiplier, speed-multiplier, cooldown-multiplier: множители к режимам
+#  modes: режимы, которые есть сразу
+#  allowed-modes: какие ещё режимы вообще можно открыть; [] = любые
+#  wear: {type: none | durability | charges, amount: 300, refill-price: 500, currency: vault}
+#    none: неразрушим. durability: шкала прочности, чары Прочность помогают.
+#    charges: выстрелы по счёту. Без refill-price пополнить нельзя.
+#    На нуле лук не пропадает, а перестаёт стрелять до пополнения.
+#  upgrades: max уровней, per-level процентов за уровень, price первого, price-growth множитель следующего
+#  shop: {price: 1000, currency: playerpoints}     без shop не продаётся
+
+bows:
+
+  hunter:
+    name: "&#B98B5EОхотничий лук"
+    description: ["Первый лук с переключением стрел."]
+    item: BOW
+    rarity: COMMON
+    modes: [arrow, triple]
+    allowed-modes: [arrow, triple, poison, fire, shotgun, freeze, web, ricochet, heal]
+    wear: {type: durability, amount: 400, refill-price: 200}
+    upgrades:
+      damage: {max: 3, per-level: 8, price: 300, price-growth: 1.8}
+      speed: {max: 3, per-level: 6, price: 200, price-growth: 1.6}
+      cooldown: {max: 3, per-level: 8, price: 300, price-growth: 1.8}
+    shop: {price: 500}
+
+  universal:
+    name: "<gradient:#4DE1FF:#B45CFF>Универсальный лук</gradient>"
+    description: ["Принимает любой режим."]
+    item: BOW
+    rarity: EPIC
+    glint: true
+    modes: [arrow, triple, fire, freeze]
+    allowed-modes: []
+    wear: {type: none}
+    upgrades:
+      damage: {max: 5, per-level: 10, price: 1000, price-growth: 1.7}
+      speed: {max: 5, per-level: 8, price: 800, price-growth: 1.6}
+      cooldown: {max: 5, per-level: 10, price: 1000, price-growth: 1.7}
+    shop: {price: 5000}
+
+  repeater:
+    name: "&#9AA7B5Арбалет-скорострел"
+    description: ["Перезаряжается быстрее на четверть.", "Стреляет всегда в полную силу."]
+    item: CROSSBOW
+    rarity: RARE
+    cooldown-multiplier: 0.75
+    modes: [arrow, shotgun, machinegun]
+    allowed-modes: []
+    wear: {type: charges, amount: 250, refill-price: 1500}
+    upgrades:
+      damage: {max: 4, per-level: 10, price: 900, price-growth: 1.7}
+      speed: {max: 4, per-level: 8, price: 700, price-growth: 1.6}
+      cooldown: {max: 6, per-level: 8, price: 900, price-growth: 1.6}
+    shop: {price: 4000}
+
+  staff:
+    name: "<gradient:#FFB300:#FF4D7D>Посох бури</gradient>"
+    description: ["Не лук, а жезл: стреляет по клику.", "Стрелы ему не нужны."]
+    item: BLAZE_ROD
+    rarity: LEGENDARY
+    glint: true
+    damage-multiplier: 1.15
+    modes: [lightning, blade, blackhole]
+    allowed-modes: []
+    wear: {type: charges, amount: 120, refill-price: 6000}
+    upgrades:
+      damage: {max: 5, per-level: 10, price: 5000, price-growth: 1.6}
+      speed: {max: 3, per-level: 10, price: 3000, price-growth: 1.6}
+      cooldown: {max: 5, per-level: 8, price: 5000, price-growth: 1.6}
+    shop: {price: 45000}

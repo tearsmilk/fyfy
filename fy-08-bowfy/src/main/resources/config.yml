@@ -1,0 +1,93 @@
+# ============================================================================
+#  BowFy (fy-08) - автор tearsmilk, лицензия MIT
+#  https://github.com/tearsmilk/fyfy
+# ============================================================================
+# Цвета во всех текстах: &a, &#RRGGBB, <#RRGGBB>, <red>, <bold>,
+#   <gradient:#FF0000:#00FF00>текст</gradient> (цветов может быть больше двух),
+#   <rainbow>текст</rainbow>. Глифы: {glyph:имя} (Nexo / Oraxen / ItemsAdder).
+#
+# Режимы стрельбы: modes.yml. Луки: bows.yml. Меню: menus.yml.
+
+# Файл messages_<язык>.yml. В комплекте ru_ru и en_en, можно добавить свой.
+language: ru_ru
+
+# Миры, где луки плагина не стреляют.
+disabled-worlds: []
+
+# true: каждый режим требует право bowfy.mode.<id>.
+# false: режимы доступны всем, у кого они открыты на луке (право можно отобрать).
+modes-need-permission: false
+
+switch:
+  # Shift + правый клик: следующий режим.
+  sneak-right-click: true
+  # Shift + левый клик: колесо режимов.
+  sneak-left-click-menu: true
+  # Shift + колесо мыши: режимы по кругу в обе стороны.
+  sneak-scroll: true
+
+# Урон и скорость растут с натяжением: от этой доли (чуть натянул) до 1 (полностью).
+# Для одного режима: shot.min-draw-damage и shot.min-draw-speed в modes.yml.
+draw:
+  min-damage: 0.25
+  min-speed: 0.35
+  # Натяжение для предмета, который нельзя натянуть (выстрел кликом).
+  click: 1.0
+  # Секунд между выстрелами кликом, даже если у режима перезарядки нет: столько же
+  # заняло бы полное натяжение. Улучшение перезарядки сокращает и это время.
+  click-pause: 1.0
+  # Игра не даёт натянуть лук без стрел в инвентаре. Если режиму стрелы не нужны,
+  # а у игрока их нет, правый клик стреляет сразу с таким натяжением.
+  without-arrows: 0.6
+
+combat:
+  # Можно ли попадать по игрокам. PvP-флаги регионов и команды учитываются всегда.
+  hit-players: true
+  # Мобы: ALL | MONSTERS (враждебные и те, кто напал) | NONE
+  hit-mobs: ALL
+  # Чужие приручённые животные. Свои никогда не страдают.
+  hit-pets: false
+  # Кого лечат лечащие режимы: EVERYONE (все игроки) | TEAM (команда scoreboard)
+  allies: EVERYONE
+  # Учитывать чары лука: Сила, Откидывание, Горящая стрела, Бесконечность.
+  bow-enchants: true
+
+effects:
+  # Режим, перезарядка и заряды над панелью предметов.
+  actionbar: true
+  # Искры цвета режима у руки.
+  hand-particles: true
+  switch-sound: ui.button.click
+  hit-sound: entity.arrow.hit_player
+
+limits:
+  # Снарядов, зон и паутин одновременно: у одного игрока и на всём сервере.
+  active-per-player: 80
+  active-total: 600
+
+rarities:
+  COMMON: "&#B8C0CCОбычная"
+  RARE: "&#4DA3FFРедкая"
+  EPIC: "&#B45CFFЭпическая"
+  MYTHIC: "&#FF4D7DМифическая"
+  LEGENDARY: "<gradient:#FFB300:#FF6A00>Легендарная</gradient>"
+
+economy:
+  # auto = vault, затем cmi, playerpoints, builtin (что найдётся первым).
+  # Или строго одна: vault | cmi | playerpoints | builtin
+  provider: auto
+  format:
+    vault: "{amount}$"
+    cmi: "{amount}$"
+    playerpoints: "{amount} поинтов"
+    builtin: "{amount}⛃"
+  # Своя экономика плагина (работает, когда выбрана она).
+  builtin:
+    start-balance: 0
+    monster-kill: 5
+    player-kill: 0
+
+shop:
+  # Встроенный магазин /bow. Если магазин сделан в DeluxeMenus/ChestCommands, его можно
+  # выключить: команда /bow buy продолжит работать.
+  enabled: true

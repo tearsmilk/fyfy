@@ -11,7 +11,10 @@
 | `fy-02` | TotemsFy | [`fy-02-totemsfy/`](fy-02-totemsfy/) |
 | `fy-03` | MinesFy | [`fy-03-minesfy/`](fy-03-minesfy/) |
 | `fy-04` | MeteorFy | [`fy-04-meteorfy/`](fy-04-meteorfy/) |
+| `fy-08` | BowFy | [`fy-08-bowfy/`](fy-08-bowfy/) |
 
 ## В планах
 
-Новые плагины добавляются по мере готовности (`fy-04`, `fy-05`, …).
+Новые плагины добавляются по мере готовности.
+
+- BowFy: отдельные режимы для арбалета и трезубца
