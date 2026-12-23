@@ -75,8 +75,8 @@ public final class Restrictions implements Listener {
     private final Set<UUID> sendingBack = ConcurrentHashMap.newKeySet();
     /** Where the player was a moment ago: a rider, on Folia everybody. */
     private final Map<UUID, Location> lastSeen = new ConcurrentHashMap<>();
-    /** Folia only: until when a jump is his own pearl or chorus. */
-    private final Map<UUID, Long> mayJump = new ConcurrentHashMap<>();
+    /** Folia only: places a jump may lead to, his own pearls and chorus, and until when. */
+    private final Map<UUID, Map<Location, Long>> mayJump = new ConcurrentHashMap<>();
 
     public Restrictions(RelogFyPlugin plugin) {
         this.plugin = plugin;
@@ -308,14 +308,12 @@ public final class Restrictions implements Listener {
             return;
         }
         boolean sameWorld = now.getWorld().equals(last.getWorld());
-        boolean own = mayJump.getOrDefault(id, 0L) > Tag.now();
-        boolean far = !sameWorld || Math.pow(now.getX() - last.getX(), 2) + Math.pow(now.getZ() - last.getZ(), 2)
-                > Math.pow(Math.max(JUMP_BLOCKS, s.teleportShort), 2);
+        boolean far = far(s, last, now);
         String denied = null;
         if (s.teleports && far && !player.hasPermission("relogfy.bypass.teleport")) {
             if (!sameWorld && s.denyWorldChange) {
                 denied = "world";
-            } else if (s.teleportCauses.contains("PLUGIN") && !own) {
+            } else if (s.teleportCauses.contains("PLUGIN") && !ownJump(s, id, now)) {
                 denied = "teleport";
             }
         }
@@ -329,11 +327,51 @@ public final class Restrictions implements Listener {
         }
     }
 
+    private static boolean far(Settings s, Location from, Location to) {
+        return !to.getWorld().equals(from.getWorld()) || Math.pow(to.getX() - from.getX(), 2) + Math.pow(to.getZ() - from.getZ(), 2)
+                > Math.pow(Math.max(JUMP_BLOCKS, s.teleportShort), 2);
+    }
+
+    /** Near a place his pearl or chorus has just led to. */
+    private boolean ownJump(Settings s, UUID id, Location now) {
+        Map<Location, Long> places = mayJump.get(id);
+        if (places == null) {
+            return false;
+        }
+        places.values().removeIf(until -> until <= Tag.now());
+        for (Location place : places.keySet()) {
+            if (!far(s, place, now)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void mayJump(Player player, Location to) {
+        mayJump.computeIfAbsent(player.getUniqueId(), k -> new ConcurrentHashMap<>()).put(to, Tag.now() + OWN_JUMP_MILLIS);
+    }
+
+    /**
+     * Folia only. After a lag the packets of a second arrive at once, and a gliding player covers more than
+     * JUMP_BLOCKS with them. So his flight is followed step by step; a step that does not begin where the
+     * last one ended is left to watchJumps.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onGlideStep(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+        Location to = event.getTo();
+        if (!plugin.sched().isFolia() || to == null || !player.isGliding() || event instanceof PlayerTeleportEvent) {
+            return;
+        }
+        lastSeen.computeIfPresent(player.getUniqueId(), (id, last) -> last.getWorld().equals(event.getFrom().getWorld())
+                && last.distanceSquared(event.getFrom()) < 1D && !entersSafeZone(plugin.settings(), player, last, to) ? to.clone() : last);
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPearlLands(ProjectileHitEvent event) {
         if (plugin.sched().isFolia() && event.getEntity() instanceof EnderPearl && event.getEntity().getShooter() instanceof Player
                 && !plugin.settings().teleportCauses.contains("ENDER_PEARL")) {
-            mayJump.put(((Player) event.getEntity().getShooter()).getUniqueId(), Tag.now() + OWN_JUMP_MILLIS);
+            mayJump((Player) event.getEntity().getShooter(), event.getEntity().getLocation());
         }
     }
 
@@ -341,7 +379,7 @@ public final class Restrictions implements Listener {
     public void onChorus(PlayerItemConsumeEvent event) {
         if (plugin.sched().isFolia() && event.getItem().getType() == Material.CHORUS_FRUIT
                 && !plugin.settings().teleportCauses.contains("CHORUS_FRUIT")) {
-            mayJump.put(event.getPlayer().getUniqueId(), Tag.now() + OWN_JUMP_MILLIS);
+            mayJump(event.getPlayer(), event.getPlayer().getLocation());
         }
     }
 

@@ -167,7 +167,7 @@ combat:
     deny-world-change: true
 
   movement:
-    elytra: true            # true - нельзя летать на элитрах
+    elytra: false           # true - нельзя летать на элитрах
     riptide: false          # true - нельзя рывок тягуном
     flight: true            # выключить полёт, после боя вернуть
     god: true               # снять неуязвимость (ванильную и EssentialsX)
@@ -177,7 +177,8 @@ combat:
   # Перезарядка предметов в бою, в секундах. -1 - запрещён совсем, 0 - без ограничений.
   # item: материал, nexo:id, oraxen:id или itemsadder:namespace:id. Можно добавлять свои.
   cooldowns:
-    pearl: {item: ENDER_PEARL, seconds: 16}
+    # Жемчуг Края без ограничений. Нужна пауза между бросками: убери # в начале следующей строки.
+    # pearl: {item: ENDER_PEARL, seconds: 16}
     chorus: {item: CHORUS_FRUIT, seconds: 20}
     golden-apple: {item: GOLDEN_APPLE, seconds: 10}
     enchanted-apple: {item: ENCHANTED_GOLDEN_APPLE, seconds: 60}
@@ -242,3 +243,6 @@ hooks:
   leave: []
   # {player} - убитый, {opponent} - убийца.
   kill: []
+
+# Версия файла для обновлений плагина. Не менять.
+config-version: 2

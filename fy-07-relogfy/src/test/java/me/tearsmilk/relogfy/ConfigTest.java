@@ -20,6 +20,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /** The files that go out with the plugin agree with the code and with each other. */
@@ -73,14 +74,15 @@ public class ConfigTest {
         Settings s = new Settings(own, Logger.getAnonymousLogger());
         assertEquals(LeaveMode.KILL, s.leave.get(LeaveKind.QUIT).mode);
         assertEquals("10%", s.fine);
-        assertEquals(4, s.cooldowns.size()); // the totem has no limit
+        assertEquals(3, s.cooldowns.size()); // the totem has no limit, the pearl is only an example
+        assertFalse(s.elytra);
     }
 
     @Test
     public void typosAreReported() {
         String[][] typos = {{"tag.mobs", "all"}, {"tag.time-permissions", "biggest"}, {"leave.quit.mode", "kil"},
                 {"leave.npc.after", "die"}, {"combat.commands.mode", "block"}, {"display.bossbar.style", "ROUND"},
-                {"combat.regions.wall.material", "GLAS"}, {"combat.cooldowns.pearl.item", "PEARL"}};
+                {"combat.regions.wall.material", "GLAS"}, {"combat.cooldowns.chorus.item", "CHORUS"}};
         for (String[] t : typos) {
             List<String> w = warnings(t[0], t[1]);
             assertEquals(t[0], 1, w.size());

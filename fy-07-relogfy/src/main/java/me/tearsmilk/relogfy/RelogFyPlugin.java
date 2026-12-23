@@ -23,8 +23,10 @@ import me.tearsmilk.relogfy.leave.Bodies;
 import me.tearsmilk.relogfy.leave.LeaveService;
 import me.tearsmilk.relogfy.leave.Pending;
 import me.tearsmilk.relogfy.stats.Stats;
+import me.tearsmilk.relogfy.util.ConfigUpgrade;
 import me.tearsmilk.relogfy.util.Messages;
 import me.tearsmilk.relogfy.util.Sched;
+import me.tearsmilk.relogfy.util.YamlFiles;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -39,6 +41,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Map;
@@ -75,6 +79,7 @@ public final class RelogFyPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        upgradeConfig();
         sched = new Sched(this);
         economy = new EconomyService(getDataFolder(), getLogger());
         money = new Money(this);
@@ -175,6 +180,7 @@ public final class RelogFyPlugin extends JavaPlugin {
     }
 
     public void reloadAll() {
+        upgradeConfig();
         reloadConfig();
         loadFiles();
         zones.connect();
@@ -188,6 +194,23 @@ public final class RelogFyPlugin extends JavaPlugin {
                     display.start(player, tag);
                 });
             }
+        }
+    }
+
+    /** Once for a config.yml of an older version. Before the file is read. */
+    private void upgradeConfig() {
+        File file = new File(getDataFolder(), "config.yml");
+        try {
+            String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+            String next = ConfigUpgrade.upgrade(text);
+            if (next != null && YamlFiles.save(next, file, getLogger())) {
+                getLogger().info("config.yml was updated to version 2: ender pearls and elytra are free in combat,"
+                        + " unless you had set other values yourself");
+            }
+        } catch (NoSuchFileException e) {
+            // deleted by hand: the bundled values are used
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().warning("config.yml was not updated: " + e.getMessage());
         }
     }
 

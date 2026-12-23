@@ -38,11 +38,15 @@ public final class YamlFiles {
 
     /** Written to a temporary file and flushed to the disk first, so a crash leaves either the old file or the new one. */
     public static boolean save(YamlConfiguration yaml, File file, Logger log) {
+        return save(yaml.saveToString(), file, log);
+    }
+
+    public static boolean save(String text, File file, Logger log) {
         File tmp = new File(file.getParentFile(), file.getName() + ".tmp");
         try {
             Files.createDirectories(file.getParentFile().toPath());
             try (FileOutputStream out = new FileOutputStream(tmp)) {
-                out.write(yaml.saveToString().getBytes(StandardCharsets.UTF_8));
+                out.write(text.getBytes(StandardCharsets.UTF_8));
                 out.getFD().sync();
             }
             Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);

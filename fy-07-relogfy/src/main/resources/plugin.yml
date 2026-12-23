@@ -88,7 +88,7 @@ permissions:
     description: Any teleport and world change in combat.
     default: false
   relogfy.bypass.movement:
-    description: Keeps elytra, flight, god mode, game mode and invisibility in combat.
+    description: Ignores combat.movement of config.yml - keeps flight, god mode, game mode and invisibility in combat (elytra too, if they are forbidden).
     default: false
   relogfy.bypass.cooldowns:
     description: No item cooldowns in combat.
