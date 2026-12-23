@@ -5,7 +5,6 @@ import me.tearsmilk.trophyfy.economy.EconomyService;
 import me.tearsmilk.trophyfy.hunt.HuntManager;
 import me.tearsmilk.trophyfy.stats.PlayerStats;
 import me.tearsmilk.trophyfy.stats.StatsManager;
-import me.tearsmilk.trophyfy.util.Times;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -33,7 +32,7 @@ public final class TrophyCommand implements CommandExecutor {
             help(sender);
             return true;
         }
-        switch (args[0].toLowerCase()) {
+        switch (args[0].toLowerCase(java.util.Locale.ROOT)) {
             case "status":   status(sender);          break;
             case "top":      top(sender, args);        break;
             case "track":    track(sender);            break;
@@ -58,6 +57,10 @@ public final class TrophyCommand implements CommandExecutor {
     }
 
     private void status(CommandSender sender) {
+        if (!sender.hasPermission(USE)) {
+            plugin.messages().send(sender, "general.no-permission");
+            return;
+        }
         HuntManager hunt = plugin.hunt();
         EconomyService eco = plugin.economy();
         plugin.messages().send(sender, "status.header");
@@ -77,7 +80,7 @@ public final class TrophyCommand implements CommandExecutor {
             long hold = s == null ? 0L : s.longestHoldSeconds();
             plugin.messages().send(sender, "status.your-stats",
                     "earned", eco.format(earned), "currency", eco.currencyLabel(),
-                    "kills", String.valueOf(steals), "hold", Times.format(hold));
+                    "kills", String.valueOf(steals), "hold", plugin.hunt().time(hold));
         }
     }
 
@@ -86,8 +89,8 @@ public final class TrophyCommand implements CommandExecutor {
             plugin.messages().send(sender, "general.no-permission");
             return;
         }
-        String catName = args.length > 1 ? args[1].toLowerCase() : "earned";
-        StatsManager.Category category = StatsManager.Category.from(catName);
+        StatsManager.Category category = StatsManager.Category.from(args.length > 1 ? args[1] : null);
+        String catName = plugin.messages().get("top.categories." + category.name().toLowerCase(java.util.Locale.ROOT));
         List<PlayerStats> top = plugin.stats().top(category, 10);
         plugin.messages().send(sender, "top.header", "category", catName);
         if (top.isEmpty()) {
@@ -100,7 +103,7 @@ public final class TrophyCommand implements CommandExecutor {
             String value;
             switch (category) {
                 case STEALS: value = String.valueOf(s.steals()); break;
-                case HOLD:   value = Times.format(s.longestHoldSeconds()); break;
+                case HOLD:   value = plugin.hunt().time(s.longestHoldSeconds()); break;
                 default:     value = eco.format(s.totalEarned()) + eco.currencyLabel(); break;
             }
             plugin.messages().send(sender, "top.line",
@@ -131,9 +134,16 @@ public final class TrophyCommand implements CommandExecutor {
         long distance = Math.round(player.getLocation().distance(target.getLocation()));
         plugin.messages().send(sender, "track.success",
                 "player", target.getName(), "distance", String.valueOf(distance));
+        if (!player.getInventory().contains(org.bukkit.Material.COMPASS)) {
+            plugin.messages().send(sender, "track.no-compass");
+        }
     }
 
     private void balance(CommandSender sender, String[] args) {
+        if (!sender.hasPermission(USE)) {
+            plugin.messages().send(sender, "general.no-permission");
+            return;
+        }
         EconomyService eco = plugin.economy();
         if (!eco.builtInActive()) {
             plugin.messages().send(sender, "economy.builtin-only");
@@ -235,7 +245,7 @@ public final class TrophyCommand implements CommandExecutor {
             plugin.messages().send(sender, "admin.not-bearer", "player", target.getName());
             return;
         }
-        plugin.hunt().removeBearer(target.getUniqueId(), true);
+        plugin.hunt().confiscate(target);
         plugin.messages().send(sender, "admin.remove-success", "player", target.getName());
     }
 

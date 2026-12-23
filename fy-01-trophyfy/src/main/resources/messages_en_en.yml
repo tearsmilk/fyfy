@@ -13,6 +13,8 @@ general:
   reload: "&aConfiguration reloaded."
   unknown-command: "&cUnknown sub-command. Use &e/trophy help&c."
 
+units: {h: "h", m: "m", s: "s"}
+
 hunt:
   started: "&aThe trophy hunt has begun!"
   stopped: "&eThe trophy hunt has ended."
@@ -48,6 +50,7 @@ status:
   your-stats: "&7You — earned &a{earned}{currency}&7, steals &e{kills}&7, longest hold &b{hold}&7."
 
 top:
+  categories: {earned: "earned", steals: "steals", hold: "longest hold"}
   header: "&8&m      &r &#FFD447Top &7— {category} &8&m      "
   line: "&7{rank}. &f{player} &8» &e{value}"
   empty: "&7No records yet."

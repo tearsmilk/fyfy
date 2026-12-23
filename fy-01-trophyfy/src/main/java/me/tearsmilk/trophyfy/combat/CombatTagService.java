@@ -61,6 +61,6 @@ public final class CombatTagService {
     }
 
     public boolean isBlockedCommand(String rootCommand) {
-        return config.combatDenyCommands && config.combatBlockedCommands.contains(rootCommand.toLowerCase());
+        return config.combatDenyCommands && config.combatBlockedCommands.contains(rootCommand.toLowerCase(java.util.Locale.ROOT));
     }
 }

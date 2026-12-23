@@ -5,7 +5,7 @@ public final class Times {
 
     private Times() {}
 
-    public static String format(long totalSeconds) {
+    public static String format(long totalSeconds, String h, String m, String s) {
         if (totalSeconds < 0) {
             totalSeconds = 0;
         }
@@ -13,11 +13,11 @@ public final class Times {
         long minutes = (totalSeconds % 3600) / 60;
         long seconds = totalSeconds % 60;
         if (hours > 0) {
-            return String.format("%dh %02dm %02ds", hours, minutes, seconds);
+            return String.format("%d%s %02d%s %02d%s", hours, h, minutes, m, seconds, s);
         }
         if (minutes > 0) {
-            return String.format("%dm %02ds", minutes, seconds);
+            return String.format("%d%s %02d%s", minutes, m, seconds, s);
         }
-        return seconds + "s";
+        return seconds + s;
     }
 }

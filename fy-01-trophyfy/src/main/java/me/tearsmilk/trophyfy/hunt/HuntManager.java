@@ -13,6 +13,10 @@ import me.tearsmilk.trophyfy.util.Notify;
 import me.tearsmilk.trophyfy.util.Times;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.entity.Entity;
+import org.bukkit.World;
+import org.bukkit.NamespacedKey;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.boss.BossBar;
@@ -25,6 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -32,6 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class HuntManager {
 
     private final Plugin plugin;
+    private final NamespacedKey glowKey;
     private final SchedulerAdapter scheduler;
     private final Notify notify;
     private final EconomyService economy;
@@ -46,14 +52,36 @@ public final class HuntManager {
     private final Map<UUID, TrophyBearer> bearers = new ConcurrentHashMap<>();
     private volatile boolean running;
     private TrophyTask incomeTask;
+    private TrophyTask groundTask;
     private volatile long roundEndMillis;
     private volatile long nextFillAllowedMillis;
+
+    // Item mode. Only the trophies of the hunt that runs now are alive; every other one is a leftover and is removed.
+    private final Set<String> live = ConcurrentHashMap.newKeySet();
+    private final Map<UUID, Lying> ground = new ConcurrentHashMap<>();
+    private final Map<String, UUID> wonBy = new ConcurrentHashMap<>(); // trophy id -> who killed its bearer
+    private volatile boolean refill; // a trophy was lost or taken away, a new one is due
+
+    /** A trophy lying in the world. */
+    private static final class Lying {
+        final String id;
+        volatile Item item;
+        volatile Location at;
+        volatile int missing;
+
+        Lying(String id, Item item) {
+            this.id = id;
+            this.item = item;
+            this.at = item.getLocation();
+        }
+    }
 
     public HuntManager(Plugin plugin, SchedulerAdapter scheduler, Notify notify,
                        EconomyService economy, StatsManager stats, EligibilityService eligibility,
                        TrophyItemFactory trophyItems, RegionService region,
                        TrophyConfig config, Messages messages) {
         this.plugin = plugin;
+        this.glowKey = new NamespacedKey(plugin, "glow");
         this.scheduler = scheduler;
         this.notify = notify;
         this.economy = economy;
@@ -101,6 +129,7 @@ public final class HuntManager {
         }
         startIncomeTask();
         broadcast(messages.line("hunt.started"));
+        sweepAll(); // trophies kept from an earlier hunt
         return true;
     }
 
@@ -117,6 +146,8 @@ public final class HuntManager {
         for (UUID id : new ArrayList<>(bearers.keySet())) {
             removeBearer(id, false);
         }
+        eligibility.clearCooldowns(); // it only spreads trophies within one hunt; two friends must be able to start again
+        killTrophies();
         broadcast(messages.line("hunt.stopped"));
         return true;
     }
@@ -131,6 +162,9 @@ public final class HuntManager {
     private void startIncomeTask() {
         long period = config.incomeIntervalTicks();
         incomeTask = scheduler.runGlobalTimer(this::incomeTick, period, period);
+        if (groundTask == null) {
+            groundTask = scheduler.runGlobalTimer(this::watchGround, 20L, 20L);
+        }
     }
 
     private int targetCount() {
@@ -216,6 +250,39 @@ public final class HuntManager {
         }
     }
 
+    /** Item mode: the bearer was killed by a player. The reward for stealing waits until the killer takes the trophy. */
+    public void onBearerSlain(List<String> trophies, Player killer) {
+        if (trophies.isEmpty()) {
+            return;
+        }
+        if (config.killMode == TrophyConfig.KillMode.STEAL) {
+            for (String id : trophies) {
+                wonBy.put(id, killer.getUniqueId());
+            }
+            return;
+        }
+        payForKill(killer, config.bountyAmount, "kill.bounty-reward");
+    }
+
+    /** Item mode: this trophy went into the player's hands. */
+    public void onTrophyTaken(Player player, String id) {
+        UUID winner = wonBy.remove(id);
+        if (running && winner != null && winner.equals(player.getUniqueId())) {
+            payForKill(player, config.rewardOnSteal, "kill.steal-reward");
+        }
+    }
+
+    private void payForKill(Player killer, double amount, String message) {
+        economy.reward(killer, amount);
+        PlayerStats s = stats.get(killer.getUniqueId(), killer.getName());
+        s.addSteal();
+        s.addEarned(amount);
+        messages.send(killer, message, "amount", economy.format(amount), "currency", economy.currencyLabel());
+        if (config.soundEnabled) {
+            notify.sound(killer, config.soundSteal, 1f, 1f);
+        }
+    }
+
     /** Item mode: a player no longer holds a trophy (dropped / died / logged out). */
     public void onTrophyReleased(UUID uuid) {
         removeBearer(uuid, false);
@@ -241,7 +308,7 @@ public final class HuntManager {
         if (bar != null) {
             scheduler.runGlobal(bar::removeAll);
         }
-        // In item mode the trophy item itself stays in play, so never re-roll.
+        // In item mode the trophy item itself stays in play; a new one comes only for a lost one (loseTrophy).
         if (running && reroll && !itemMode()) {
             scheduleFill();
         }
@@ -258,13 +325,14 @@ public final class HuntManager {
         }
         int target = targetCount();
         int guard = 0;
-        while (bearers.size() < target && guard++ < target + 1) {
+        while ((itemMode() ? live.size() : bearers.size()) < target && guard++ < target + 1) {
             List<Player> picked = eligibility.pickRandom(1);
             if (picked.isEmpty()) {
                 break;
             }
             assignBearer(picked.get(0));
         }
+        refill = itemMode() && live.size() < target; // nobody could take it yet: try again with the next payout
     }
 
     // ---- income tick -------------------------------------------------------
@@ -277,50 +345,70 @@ public final class HuntManager {
             endRound();
             return;
         }
-        for (TrophyBearer bearer : bearers.values()) {
-            Player player = Bukkit.getPlayer(bearer.uuid());
-            if (player == null || !player.isOnline()) {
-                continue; // offline bearer (keep policy) earns nothing until back
-            }
-            if (!eligibility.isWorldAllowed(player.getWorld().getName())
-                    || !config.allowGamemodes.contains(player.getGameMode())) {
-                removeBearer(bearer.uuid(), true); // drifted into a safe/disallowed state
-                continue;
-            }
-            // Item-mode sanity: if they somehow no longer hold a trophy, release them.
-            if (itemMode() && !playerHoldsTrophy(player)) {
-                onTrophyReleased(bearer.uuid());
-                continue;
-            }
-            // Region gating: no income (and optionally drop the trophy) outside the region.
-            if (region.enabled() && !region.isInside(player.getLocation())) {
-                if (itemMode() && config.regionDropOnLeave) {
-                    dropTrophyFrom(player);
-                    messages.send(player, "region.left-dropped");
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            scheduler.runAtEntity(player, () -> {
+                if (running && player.isOnline()) {
+                    sweep(player);
+                    payIncome(player);
                 }
-                continue;
-            }
-            double multiplier = multiplier(bearer.intervalsHeld());
-            double payout = config.baseAmount * multiplier;
-            economy.reward(player, payout);
-
-            PlayerStats s = stats.get(bearer.uuid(), player.getName());
-            s.addEarned(payout);
-            s.recordHold(bearer.heldSeconds());
-            bearer.tickInterval();
-
-            updateBossBar(bearer, player, multiplier);
-            if (config.announceIncomeActionbar) {
-                notify.actionBar(player, messages.get("bearer.income-actionbar",
-                        "amount", economy.format(payout),
-                        "currency", economy.currencyLabel(),
-                        "multiplier", formatMultiplier(multiplier),
-                        "time", Times.format(bearer.heldSeconds())));
-            }
+            });
         }
-        if (!itemMode()) {
-            fillBearers(); // item mode keeps a fixed set of physical trophies
+        if (!itemMode() || refill) {
+            fillBearers(); // otherwise item mode keeps a fixed set of physical trophies
         }
+    }
+
+    /** Runs on the thread that owns the player. */
+    private void payIncome(Player player) {
+        TrophyBearer bearer = bearers.get(player.getUniqueId());
+        if (bearer == null) {
+            // Item mode: holds a trophy without being a bearer, e.g. was in creative for a while.
+            if (itemMode() && !player.isDead() && playerHoldsTrophy(player)) {
+                assignBearer(player, false);
+            }
+            return;
+        }
+        if (!eligibility.isWorldAllowed(player.getWorld().getName())
+                || !config.allowGamemodes.contains(player.getGameMode())) {
+            removeBearer(bearer.uuid(), true); // drifted into a safe/disallowed state
+            return;
+        }
+        // Item-mode sanity: if they somehow no longer hold a trophy, release them.
+        if (itemMode() && !playerHoldsTrophy(player)) {
+            if (bearer.heldSeconds() >= 2) { // a new bearer gets the item a moment after the title
+                onTrophyReleased(bearer.uuid());
+            }
+            return;
+        }
+        // Region gating: no income (and optionally drop the trophy) outside the region.
+        if (region.enabled() && !region.isInside(player.getLocation())) {
+            if (itemMode() && config.regionDropOnLeave) {
+                dropTrophyFrom(player);
+                messages.send(player, "region.left-dropped");
+            }
+            return;
+        }
+        double multiplier = multiplier(bearer.intervalsHeld());
+        double payout = config.baseAmount * multiplier;
+        economy.reward(player, payout);
+
+        PlayerStats s = stats.get(bearer.uuid(), player.getName());
+        s.addEarned(payout);
+        s.recordHold(bearer.heldSeconds());
+        bearer.tickInterval();
+
+        updateBossBar(bearer, player, multiplier);
+        if (config.announceIncomeActionbar) {
+            notify.actionBar(player, messages.get("bearer.income-actionbar",
+                    "amount", economy.format(payout),
+                    "currency", economy.currencyLabel(),
+                    "multiplier", formatMultiplier(multiplier),
+                    "time", time(bearer.heldSeconds())));
+        }
+    }
+
+    public String time(long seconds) {
+        return Times.format(seconds, messages.get("units.h"), messages.get("units.m"), messages.get("units.s"));
     }
 
     private double multiplier(int intervalsHeld) {
@@ -468,19 +556,44 @@ public final class HuntManager {
     // ---- helpers -----------------------------------------------------------
 
     private void setGlow(Player player, boolean glowing) {
-        scheduler.runAtEntity(player, () -> player.setGlowing(glowing));
+        scheduler.runAtEntity(player, () -> glow(player, glowing));
+    }
+
+    /** The mark survives a crash: the server saves the glow with the player, so on joining we know it is ours. */
+    private void glow(Player player, boolean glowing) {
+        player.setGlowing(glowing);
+        if (glowing) {
+            player.getPersistentDataContainer().set(glowKey, PersistentDataType.BYTE, (byte) 1);
+        } else {
+            player.getPersistentDataContainer().remove(glowKey);
+        }
+    }
+
+    /** Clears what a finished hunt or a crash left on the player. Runs on the player's own thread. */
+    public void cleanUp(Player player) {
+        sweep(player);
+        if (!isBearer(player.getUniqueId()) && player.getPersistentDataContainer().has(glowKey, PersistentDataType.BYTE)) {
+            glow(player, false);
+        }
     }
 
     // ---- trophy item helpers (item mode) -----------------------------------
 
     private void giveTrophyItem(Player player) {
-        ItemStack item = trophyItems.create();
+        String id = UUID.randomUUID().toString();
+        live.add(id);
+        ItemStack item = trophyItems.create(id);
         scheduler.runAtEntity(player, () -> {
-            java.util.Map<Integer, ItemStack> leftover = player.getInventory().addItem(item);
-            for (ItemStack rest : leftover.values()) {
+            for (ItemStack rest : player.getInventory().addItem(item).values()) {
                 decorateDroppedTrophy(player.getWorld().dropItem(player.getLocation(), rest));
+                onTrophyReleased(player.getUniqueId()); // no room: it lies at the feet
             }
         });
+    }
+
+    /** A trophy of the hunt that is running now. */
+    public boolean isLive(ItemStack stack) {
+        return trophyItems.isTrophy(stack) && live.contains(trophyItems.id(stack));
     }
 
     public boolean playerHoldsTrophy(Player player) {
@@ -488,63 +601,161 @@ public final class HuntManager {
             return false;
         }
         for (ItemStack it : player.getInventory().getContents()) {
-            if (trophyItems.isTrophy(it)) {
+            if (isLive(it)) {
                 return true;
             }
         }
-        return false;
+        return isLive(player.getItemOnCursor());
     }
 
-    private ItemStack removeOneTrophyFrom(Player player) {
+    /** Takes every trophy that is not part of a running hunt out of the inventory. Runs on the player's own thread. */
+    private void sweep(Player player) {
+        take(player, stack -> !isLive(stack));
+    }
+
+    /** Takes matching trophies out of the inventory and the cursor. @return what was taken */
+    private List<ItemStack> take(Player player, java.util.function.Predicate<ItemStack> which) {
+        List<ItemStack> out = new ArrayList<>();
         ItemStack[] contents = player.getInventory().getContents();
         for (int i = 0; i < contents.length; i++) {
-            ItemStack it = contents[i];
-            if (trophyItems.isTrophy(it)) {
-                ItemStack one = it.clone();
-                one.setAmount(1);
-                if (it.getAmount() > 1) {
-                    it.setAmount(it.getAmount() - 1);
-                    player.getInventory().setItem(i, it);
-                } else {
-                    player.getInventory().setItem(i, null);
+            if (trophyItems.isTrophy(contents[i]) && which.test(contents[i])) {
+                out.add(contents[i].clone());
+                player.getInventory().setItem(i, null);
+            }
+        }
+        ItemStack cursor = player.getItemOnCursor();
+        if (trophyItems.isTrophy(cursor) && which.test(cursor)) {
+            out.add(cursor.clone());
+            player.setItemOnCursor(null);
+        }
+        return out;
+    }
+
+    private void sweepAll() {
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            scheduler.runAtEntity(p, () -> sweep(p));
+        }
+    }
+
+    /** The hunt is over: trophies disappear from inventories and from the ground. */
+    private void killTrophies() {
+        live.clear();
+        wonBy.clear();
+        refill = false;
+        for (Lying l : ground.values()) {
+            Item item = l.item;
+            scheduler.runAtEntity(item, item::remove, () -> { });
+        }
+        ground.clear();
+        if (groundTask != null) {
+            groundTask.cancel();
+            groundTask = null;
+        }
+        sweepAll();
+    }
+
+    /** /trophy remove: takes the trophy away and gives it to somebody else a little later. */
+    public void confiscate(Player player) {
+        boolean items = itemMode();
+        removeBearer(player.getUniqueId(), true);
+        if (items) {
+            scheduler.runAtEntity(player, () -> {
+                for (ItemStack taken : take(player, stack -> true)) {
+                    loseTrophy(trophyItems.id(taken));
                 }
-                return one;
-            }
+            });
         }
-        return null;
     }
 
-    /** Eject the player's trophy onto the ground and release their bearer status. */
+    /** This trophy is gone for good (void, /kill, another plugin); a new one comes after the usual delay. */
+    public void loseTrophy(String id) {
+        wonBy.remove(id);
+        if (live.remove(id) && running) {
+            refill = true;
+            scheduleFill();
+        }
+    }
+
+    /** Once a second: notices lying trophies that fell into the void or were removed by something. */
+    private void watchGround() {
+        for (Map.Entry<UUID, Lying> e : ground.entrySet()) {
+            Lying l = e.getValue();
+            scheduler.runAtEntity(l.item, () -> {
+                l.at = l.item.getLocation();
+                l.missing = 0;
+                if (l.at.getY() < minHeight(l.at.getWorld()) - 2 && ground.remove(e.getKey(), l)) {
+                    l.item.remove();
+                    loseTrophy(l.id);
+                }
+            }, () -> scheduler.runAtLocation(l.at, () -> searchGround(e.getKey(), l)));
+        }
+    }
+
+    /** The entity object is dead: its chunk was unloaded (and maybe loaded again), or the item is really gone. */
+    private void searchGround(UUID entity, Lying l) {
+        if (ground.get(entity) != l || !l.at.getWorld().isChunkLoaded(l.at.getBlockX() >> 4, l.at.getBlockZ() >> 4)) {
+            return; // sleeps in an unloaded chunk
+        }
+        for (Entity near : l.at.getWorld().getNearbyEntities(l.at, 8, 8, 8)) {
+            if (near instanceof Item && near.isValid() && l.id.equals(trophyItems.id(((Item) near).getItemStack()))) {
+                l.item = (Item) near;
+                l.missing = 0;
+                return;
+            }
+        }
+        // Entities of a chunk arrive a moment after its blocks, so do not believe it at once.
+        if (++l.missing >= 5 && ground.remove(entity, l)) {
+            loseTrophy(l.id);
+        }
+    }
+
+    private static int minHeight(World world) {
+        try {
+            return (Integer) World.class.getMethod("getMinHeight").invoke(world);
+        } catch (ReflectiveOperationException e) {
+            return 0; // before 1.17
+        }
+    }
+
+    /** Eject the player's trophies onto the ground and release their bearer status. */
     public void dropTrophyFrom(Player player) {
-        if (player == null) {
-            return;
+        if (player != null) {
+            scheduler.runAtEntity(player, () -> dropTrophyNow(player));
         }
-        final Location where = player.getLocation();
-        scheduler.runAtEntity(player, () -> {
-            ItemStack one = removeOneTrophyFrom(player);
-            if (one != null) {
-                decorateDroppedTrophy(player.getWorld().dropItem(where, one));
-            }
-        });
-        onTrophyReleased(player.getUniqueId());
     }
 
-    /** Drop the player's trophy right here on the current thread (for quit events). */
+    /** Drop the player's trophies right here on the current thread (for quit events). */
     public void dropTrophyNow(Player player) {
         if (player == null) {
             return;
         }
-        ItemStack one = removeOneTrophyFrom(player);
-        if (one != null) {
-            decorateDroppedTrophy(player.getWorld().dropItem(player.getLocation(), one));
+        for (ItemStack one : take(player, this::isLive)) {
+            dropTrophy(player.getLocation(), one);
         }
         onTrophyReleased(player.getUniqueId());
+    }
+
+    /** Drops a trophy; in the void it would be lost for everybody, so there it is given to somebody else instead. */
+    public void dropTrophy(Location where, ItemStack trophy) {
+        if (where.getY() < minHeight(where.getWorld())) {
+            loseTrophy(trophyItems.id(trophy));
+        } else {
+            decorateDroppedTrophy(where.getWorld().dropItem(where, trophy));
+        }
+    }
+
+    /** The trophy is not on the ground any more. */
+    public void pickedFromGround(Item entity) {
+        ground.remove(entity.getUniqueId());
     }
 
     /** Make a dropped trophy item glow, show its name, and resist destruction. */
     public void decorateDroppedTrophy(Item entity) {
         if (entity == null) {
             return;
+        }
+        if (isLive(entity.getItemStack())) {
+            ground.put(entity.getUniqueId(), new Lying(trophyItems.id(entity.getItemStack()), entity));
         }
         try {
             if (config.dropGlow) {
@@ -569,7 +780,7 @@ public final class HuntManager {
         BarColor color = enumOr(BarColor.class, config.bossbarColor, BarColor.YELLOW);
         BarStyle style = enumOr(BarStyle.class, config.bossbarStyle, BarStyle.SOLID);
         BossBar bar = Bukkit.createBossBar(messages.get("bearer.bossbar",
-                "time", "0s", "multiplier", "1.0"), color, style);
+                "time", time(0), "multiplier", "1.0"), color, style);
         bar.setProgress(config.streakEnabled ? 0D : 1D);
         bearer.bossBar(bar);
         scheduler.runAtEntity(player, () -> {
@@ -591,7 +802,7 @@ public final class HuntManager {
         }
         final double finalProgress = progress;
         final String title = messages.get("bearer.bossbar",
-                "time", Times.format(bearer.heldSeconds()),
+                "time", time(bearer.heldSeconds()),
                 "multiplier", formatMultiplier(multiplier));
         scheduler.runAtEntity(player, () -> {
             bar.setTitle(title);
@@ -624,6 +835,10 @@ public final class HuntManager {
 
     public void applyReload(TrophyConfig newConfig, Messages newMessages) {
         boolean intervalChanged = this.config.incomeIntervalSeconds != newConfig.incomeIntervalSeconds;
+        boolean modeChanged = this.config.trophyMode != newConfig.trophyMode;
+        if (running && modeChanged) {
+            stop(); // items and virtual trophies do not mix; /trophy start or auto-start begins anew
+        }
         this.config = newConfig;
         this.messages = newMessages;
         this.eligibility.updateConfig(newConfig);
@@ -632,6 +847,9 @@ public final class HuntManager {
         if (running && intervalChanged && incomeTask != null) {
             incomeTask.cancel();
             startIncomeTask();
+        }
+        if (modeChanged) {
+            tryAutoStart();
         }
     }
 
@@ -643,9 +861,14 @@ public final class HuntManager {
             }
             Player p = Bukkit.getPlayer(id);
             if (p != null && config.glow) {
-                p.setGlowing(false);
+                try {
+                    glow(p, false);
+                } catch (RuntimeException e) {
+                    // Folia: the player belongs to another thread here; the glow is cleared when they join again
+                }
             }
         }
         bearers.clear();
+        running = false;
     }
 }

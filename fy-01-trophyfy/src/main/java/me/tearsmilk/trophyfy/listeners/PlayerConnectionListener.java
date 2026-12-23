@@ -27,13 +27,16 @@ public final class PlayerConnectionListener implements Listener {
         Player player = event.getPlayer();
         UUID id = player.getUniqueId();
         scheduler.runGlobalLater(() -> {
-            if (plugin.hunt().itemMode()) {
-                if (plugin.hunt().isRunning() && plugin.hunt().playerHoldsTrophy(player)) {
-                    plugin.hunt().assignBearer(player, false); // rejoined still holding a trophy
+            scheduler.runAtEntity(player, () -> {
+                plugin.hunt().cleanUp(player);
+                if (plugin.hunt().itemMode()) {
+                    if (plugin.hunt().isRunning() && plugin.hunt().playerHoldsTrophy(player)) {
+                        plugin.hunt().assignBearer(player, false); // rejoined still holding a trophy
+                    }
+                } else {
+                    plugin.hunt().reapplyVisualsIfBearer(player);
                 }
-            } else {
-                plugin.hunt().reapplyVisualsIfBearer(player);
-            }
+            });
             plugin.hunt().tryAutoStart();
         }, 20L);
     }

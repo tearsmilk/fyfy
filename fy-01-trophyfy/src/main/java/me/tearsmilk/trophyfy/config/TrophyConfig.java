@@ -55,6 +55,7 @@ public final class TrophyConfig {
     public final int itemCustomModelData;
     public final boolean dropGlow;
     public final boolean preventDespawn;
+    public final boolean blockHiding;
 
     // combat / anti-relog
     public final boolean combatEnabled;
@@ -135,6 +136,7 @@ public final class TrophyConfig {
         this.itemCustomModelData = Math.max(0, c.getInt("trophy.item.custom-model-data", 0));
         this.dropGlow = c.getBoolean("trophy.drop-glow", true);
         this.preventDespawn = c.getBoolean("trophy.prevent-despawn", true);
+        this.blockHiding = c.getBoolean("trophy.block-hiding", false);
 
         this.combatEnabled = c.getBoolean("combat.enabled", true);
         this.combatTagSeconds = Math.max(1, c.getInt("combat.tag-seconds", 15));

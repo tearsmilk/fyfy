@@ -87,6 +87,10 @@ public final class EligibilityService {
         reselectCooldown.put(uuid, System.currentTimeMillis() + config.reselectCooldownSeconds * 1000L);
     }
 
+    public void clearCooldowns() {
+        reselectCooldown.clear();
+    }
+
     public boolean isOnCooldown(UUID uuid) {
         Long until = reselectCooldown.get(uuid);
         if (until == null) {

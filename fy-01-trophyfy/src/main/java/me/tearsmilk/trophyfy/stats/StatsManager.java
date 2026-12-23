@@ -1,6 +1,7 @@
 package me.tearsmilk.trophyfy.stats;
 
 import org.bukkit.configuration.ConfigurationSection;
+import me.tearsmilk.trophyfy.util.SafeFile;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -22,7 +23,7 @@ public final class StatsManager {
 
         public static Category from(String s) {
             if (s == null) return EARNED;
-            switch (s.toLowerCase()) {
+            switch (s.toLowerCase(java.util.Locale.ROOT)) {
                 case "steals":
                 case "kills":
                     return STEALS;
@@ -92,7 +93,7 @@ public final class StatsManager {
         if (!file.exists()) {
             return;
         }
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration yaml = me.tearsmilk.trophyfy.util.YamlFiles.load(file, logger);
         ConfigurationSection root = yaml.getConfigurationSection("players");
         if (root == null) {
             return;
@@ -125,11 +126,7 @@ public final class StatsManager {
             yaml.set(base + "longest-hold", s.longestHoldSeconds());
         }
         try {
-            File parent = file.getParentFile();
-            if (parent != null && !parent.exists()) {
-                parent.mkdirs();
-            }
-            yaml.save(file);
+            SafeFile.write(file, yaml.saveToString());
         } catch (IOException e) {
             logger.warning("Could not save stats.yml: " + e.getMessage());
         }

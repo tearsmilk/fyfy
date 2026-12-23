@@ -70,6 +70,12 @@ public final class TrophyFyPlugin extends JavaPlugin {
         long saveTicks = config.saveIntervalSeconds * 20L;
         scheduler.runGlobalTimer(this::saveData, saveTicks, saveTicks);
 
+        scheduler.runGlobalTimer(() -> economy.builtIn().save(), 200L, 200L);
+        scheduler.runGlobalLater(economy::refresh, 1L); // an economy plugin may be enabled after this one
+        for (org.bukkit.entity.Player p : getServer().getOnlinePlayers()) { // enabled on a running server
+            scheduler.runAtEntity(p, () -> hunt.cleanUp(p));
+        }
+
         if (config.autoStart) {
             scheduler.runGlobalLater(hunt::tryAutoStart, 40L);
         }
@@ -106,6 +112,7 @@ public final class TrophyFyPlugin extends JavaPlugin {
         this.messages = loadMessages();
         this.combat.updateConfig(config);
         this.hunt.applyReload(config, messages);
+        this.economy.builtIn().reload();
     }
 
     /**
@@ -132,7 +139,9 @@ public final class TrophyFyPlugin extends JavaPlugin {
         } else {
             getLogger().info("Language: " + lang);
         }
-        Messages loaded = new Messages(file);
+        java.io.InputStream in = getResource(file.getName());
+        Messages loaded = new Messages(file, org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                new java.io.InputStreamReader(in != null ? in : getResource("messages_en_en.yml"), java.nio.charset.StandardCharsets.UTF_8)));
         loaded.setGlyphs(glyphs);
         return loaded;
     }

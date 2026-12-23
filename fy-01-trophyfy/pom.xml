@@ -33,7 +33,7 @@
 
     <dependencies>
         <!--
-            Only one external dependency: the server API, in provided scope.
+            Only the server API (provided scope) and JUnit for the tests.
             Folia and every third-party economy plugin (Vault, PlayerPoints, CMI)
             are reached at runtime by reflection + a soft-depend, so the build
             needs no extra repositories and users need none of them to compile.
@@ -43,6 +43,12 @@
             <artifactId>spigot-api</artifactId>
             <version>1.16.5-R0.1-SNAPSHOT</version>
             <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.13.2</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 

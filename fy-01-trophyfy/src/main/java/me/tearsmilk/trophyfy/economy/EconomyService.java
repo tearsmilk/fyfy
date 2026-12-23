@@ -25,17 +25,29 @@ public final class EconomyService {
     private final BuiltInProvider builtIn;
     private final ExpProvider exp;
 
-    private EconomyProvider active;
+    private final Logger logger;
+    private volatile EconomyProvider active;
     private boolean usedFallback;
 
     public EconomyService(TrophyConfig config, SchedulerAdapter scheduler, File dataFolder, Logger logger) {
         this.config = config;
+        this.logger = logger;
         this.scheduler = scheduler;
         this.builtIn = new BuiltInProvider(dataFolder, logger);
         this.exp = new ExpProvider(config.expMode);
         this.active = select();
         logger.info("Economy backend: " + active.id()
                 + (usedFallback ? " (fell back from a missing economy to experience)" : ""));
+    }
+
+    /** Looks for the economy again once all plugins are enabled. */
+    public void refresh() {
+        usedFallback = false;
+        EconomyProvider now = select();
+        if (now != active) {
+            active = now;
+            logger.info("Economy backend: " + active.id());
+        }
     }
 
     private EconomyProvider select() {

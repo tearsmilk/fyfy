@@ -1,5 +1,6 @@
 package me.tearsmilk.trophyfy.scheduler;
 
+import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 
 /**
@@ -22,6 +23,12 @@ public interface SchedulerAdapter {
      * On Bukkit this is the main thread; on Folia it is the entity's region.
      */
     void runAtEntity(Entity entity, Runnable task);
+
+    /** Like {@link #runAtEntity(Entity, Runnable)}; {@code gone} runs instead when the entity is not in the world any more. */
+    void runAtEntity(Entity entity, Runnable task, Runnable gone);
+
+    /** Run a task that touches blocks or entities around a location on the thread that owns it. */
+    void runAtLocation(Location location, Runnable task);
 
     /** @return true when running on a Folia (regionised) server. */
     boolean isFolia();

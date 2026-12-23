@@ -1,5 +1,6 @@
 package me.tearsmilk.trophyfy.scheduler;
 
+import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.plugin.Plugin;
 
@@ -29,6 +30,8 @@ public final class FoliaSchedulerAdapter implements SchedulerAdapter {
     private Method entityGetScheduler; // Entity#getScheduler()
     private Method entityRun;          // run(Plugin, Consumer, Runnable)
 
+    private Object regionScheduler;
+    private Method regionExecute;      // execute(Plugin, Location, Runnable)
     private Method taskCancel;         // ScheduledTask#cancel()
 
     private final List<Object> tracked = new CopyOnWriteArrayList<>();
@@ -53,6 +56,9 @@ public final class FoliaSchedulerAdapter implements SchedulerAdapter {
             this.globalRunAtFixedRate = globalSched.getMethod(
                     "runAtFixedRate", Plugin.class, Consumer.class, long.class, long.class);
 
+            this.regionScheduler = bukkit.getMethod("getRegionScheduler").invoke(null);
+            this.regionExecute = Class.forName("io.papermc.paper.threadedregions.scheduler.RegionScheduler")
+                    .getMethod("execute", Plugin.class, Location.class, Runnable.class);
             this.entityGetScheduler = entity.getMethod("getScheduler");
             this.entityRun = entitySched.getMethod(
                     "run", Plugin.class, Consumer.class, Runnable.class);
@@ -108,11 +114,28 @@ public final class FoliaSchedulerAdapter implements SchedulerAdapter {
 
     @Override
     public void runAtEntity(Entity entity, Runnable task) {
+        runAtEntity(entity, task, null);
+    }
+
+    @Override
+    public void runAtEntity(Entity entity, Runnable task, Runnable gone) {
         if (!ready) return;
         try {
             Object scheduler = entityGetScheduler.invoke(entity);
-            // retired-callback is null: if the entity is gone, the task is simply dropped.
-            entityRun.invoke(scheduler, plugin, wrap(task), null);
+            // With a null retired-callback the task of a removed entity is simply dropped.
+            if (entityRun.invoke(scheduler, plugin, wrap(task), gone) == null && gone != null) {
+                gone.run();
+            }
+        } catch (ReflectiveOperationException e) {
+            warn(e);
+        }
+    }
+
+    @Override
+    public void runAtLocation(Location location, Runnable task) {
+        if (!ready) return;
+        try {
+            regionExecute.invoke(regionScheduler, plugin, location, task);
         } catch (ReflectiveOperationException e) {
             warn(e);
         }

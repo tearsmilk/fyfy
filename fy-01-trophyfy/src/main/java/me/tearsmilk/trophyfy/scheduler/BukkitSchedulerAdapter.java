@@ -1,6 +1,7 @@
 package me.tearsmilk.trophyfy.scheduler;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
@@ -33,6 +34,16 @@ public final class BukkitSchedulerAdapter implements SchedulerAdapter {
 
     @Override
     public void runAtEntity(Entity entity, Runnable task) {
+        Bukkit.getScheduler().runTask(plugin, task);
+    }
+
+    @Override
+    public void runAtEntity(Entity entity, Runnable task, Runnable gone) {
+        Bukkit.getScheduler().runTask(plugin, () -> (entity.isValid() ? task : gone).run());
+    }
+
+    @Override
+    public void runAtLocation(Location location, Runnable task) {
         Bukkit.getScheduler().runTask(plugin, task);
     }
 

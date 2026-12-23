@@ -19,10 +19,12 @@ import java.util.Locale;
 public final class TrophyItemFactory {
 
     private final NamespacedKey key;
+    private final NamespacedKey idKey;
     private volatile TrophyConfig config;
 
     public TrophyItemFactory(Plugin plugin, TrophyConfig config) {
         this.key = new NamespacedKey(plugin, "trophy");
+        this.idKey = new NamespacedKey(plugin, "id");
         this.config = config;
     }
 
@@ -47,8 +49,17 @@ public final class TrophyItemFactory {
         return flag != null && flag == (byte) 1;
     }
 
-    /** Build a fresh trophy item from the current config. */
-    public ItemStack create() {
+    /** The id a trophy was created with; empty for other items and trophies of older versions. */
+    public String id(ItemStack stack) {
+        if (!isTrophy(stack)) {
+            return "";
+        }
+        String id = stack.getItemMeta().getPersistentDataContainer().get(idKey, PersistentDataType.STRING);
+        return id == null ? "" : id;
+    }
+
+    /** Build a fresh trophy item from the current config. The id also keeps two trophies from stacking. */
+    public ItemStack create(String id) {
         Material material = parseMaterial(config.itemMaterial);
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
@@ -69,6 +80,7 @@ public final class TrophyItemFactory {
                 meta.addItemFlags(ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_ATTRIBUTES);
             }
             meta.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
+            meta.getPersistentDataContainer().set(idKey, PersistentDataType.STRING, id);
             item.setItemMeta(meta);
         }
         return item;
