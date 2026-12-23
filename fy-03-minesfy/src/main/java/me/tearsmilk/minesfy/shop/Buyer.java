@@ -9,15 +9,35 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Buys resources from players. Prices are in buyer.yml, a mine can pay more or less. */
 public final class Buyer {
 
+    /** A section of the menu. The last one collects everything that has a price but no section. */
+    public static final class Category {
+        public final String id;
+        public final String name;
+        public final String icon;
+        public final Set<Material> items;
+
+        Category(String id, String name, String icon, Set<Material> items) {
+            this.id = id;
+            this.name = name;
+            this.icon = icon;
+            this.items = Collections.unmodifiableSet(items);
+        }
+    }
+
     private final MinesFyPlugin plugin;
     private volatile Map<Material, Double> prices = Collections.emptyMap();
+    private volatile List<Category> categories = Collections.emptyList();
     private volatile Map<String, Double> bonuses = Collections.emptyMap();
 
     public Buyer(MinesFyPlugin plugin) {
@@ -36,6 +56,7 @@ public final class Buyer {
             }
         }
         prices = Collections.unmodifiableMap(out);
+        categories = categories(yaml.getConfigurationSection("categories"), out.keySet());
         Map<String, Double> extra = new LinkedHashMap<>();
         ConfigurationSection b = yaml.getConfigurationSection("bonuses");
         if (b != null) {
@@ -44,6 +65,34 @@ public final class Buyer {
             }
         }
         bonuses = extra;
+    }
+
+    private List<Category> categories(ConfigurationSection s, Set<Material> sold) {
+        List<Category> out = new ArrayList<>();
+        Set<Material> rest = new LinkedHashSet<>(sold);
+        if (s != null) {
+            for (String id : s.getKeys(false)) {
+                Set<Material> items = new LinkedHashSet<>();
+                for (String key : s.getStringList(id + ".items")) {
+                    Material m = Material.matchMaterial(key);
+                    if (m != null && rest.remove(m)) {
+                        items.add(m);
+                    }
+                }
+                if (!items.isEmpty()) {
+                    out.add(new Category(id, s.getString(id + ".name", plugin.messages().raw("buyer.categories." + id, id)),
+                            s.getString(id + ".icon", ""), items));
+                }
+            }
+        }
+        if (!rest.isEmpty()) {
+            out.add(new Category("other", plugin.messages().raw("buyer.categories.other", "other"), "CHEST_MINECART", rest));
+        }
+        return Collections.unmodifiableList(out);
+    }
+
+    public List<Category> categories() {
+        return categories;
     }
 
     public Map<Material, Double> prices() {
@@ -82,13 +131,13 @@ public final class Buyer {
         return n;
     }
 
-    /** @param only one material, or null for everything that has a price. Runs on the player's thread. */
-    public boolean sell(Player player, Mine m, Material only) {
+    /** @param only these materials, or null for everything that has a price. Runs on the player's thread. */
+    public boolean sell(Player player, Mine m, Set<Material> only) {
         return sell(player, m, only, -1);
     }
 
     /** @param slot only this inventory slot, or -1 for all */
-    public boolean sell(Player player, Mine m, Material only, int slot) {
+    public boolean sell(Player player, Mine m, Set<Material> only, int slot) {
         if (!player.hasPermission("minesfy.sell")) {
             plugin.messages().send(player, "general.no-permission");
             return false;
@@ -105,7 +154,7 @@ public final class Buyer {
         int amount = 0;
         for (int i = 0; i < before.length; i++) {
             ItemStack item = before[i];
-            Double price = (slot < 0 || slot == i) && plain(item) && (only == null || item.getType() == only) ? prices.get(item.getType()) : null;
+            Double price = (slot < 0 || slot == i) && plain(item) && (only == null || only.contains(item.getType())) ? prices.get(item.getType()) : null;
             if (price != null) {
                 sum += price * item.getAmount() * multiplier;
                 amount += item.getAmount();

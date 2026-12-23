@@ -2,18 +2,20 @@
 # Работают плейсхолдеры PlaceholderAPI. Пустая строка "" отключает сообщение.
 prefix: "<gradient:#8AD8FF:#4F7BFF>&lMinesFy</gradient> &8» &r"
 
+# Версия текстов, нужна для обновления плагина. Не меняй.
+texts-version: 2
+
 hologram:
   # {mine} {id} {type} {rarity} {percent} {bar} {left} {total} {mined} {time} {next} {queue} {threshold}
   # Строка с {blocks} повторяется для каждого блока.
   lines:
-    - "&#8AD8FF&l{mine}"
-    - "{type} &8• {rarity}"
+    - "{type} &7• {rarity}"
     - "{bar} &f{percent}%"
-    - "&7Осталось блоков: &f{left}&8/{total}"
+    - "&7Осталось блоков: &f{left}&7/{total}"
     - "&7{blocks}"
     - "&7Обновление через: &e{time}"
-    - "&7Следующая: {next} &8(в очереди: {queue})"
-    - "&8Купить спавн или сброс: /mines shop"
+    - "&7Следующая: {next} &7(в очереди: &f{queue}&7)"
+    - "&eКупить спавн или сброс: &f/mines shop"
 
 info:
   none: "&7нет"
@@ -22,7 +24,7 @@ info:
   random: "&fслучайная"
   by-rarity: "по редкости"
   bar-full: "&a"
-  bar-empty: "&8"
+  bar-empty: "&7"
   block: "{block} &f{percent}%"
   kind-fill: "шахта"
   kind-lumber: "лесоруб"
@@ -65,6 +67,16 @@ shop:
   reset-busy: "&cШахту сейчас нельзя обновить."
 
 buyer:
+  category-title: "<gradient:#15803D:#14532D>&lСкупщик</gradient> &8» {category}"
+  categories:
+    earth: "&#E0B07AЗемля и песок"
+    stone: "&#D6DADFКамень"
+    ores: "&#FFD98AРуды и металлы"
+    gems: "&#A8FFF6Драгоценности"
+    nether: "&#FF9A8AАд и Край"
+    ocean: "&#8DF5E4Океан"
+    wood: "&#D9B77CДерево"
+    other: "&fОстальное"
   npc-name: "<gradient:#7CFFB2:#1FA855>&lСкупщик</gradient>"
   sold: "&aПродано: &f{amount} шт.&a за &#FFD447{price}"
   usage: "&cИспользование: /mines sell [all|hand]"
@@ -155,6 +167,12 @@ gui:
     item:
       name: "&f{item}"
       lore: ["&7Цена за штуку: &#FFD447{price}", "&7У тебя: &f{count}", "", "&aНажми: продать всё за &#FFD447{sum}"]
+    category:
+      name: "{category}"
+      lore: ["&7Видов ресурсов: &f{kinds}", "&7У тебя: &f{count} шт. &7на &#FFD447{sum}", "", "&aЛКМ: открыть", "&eShift + ЛКМ: продать всю категорию"]
+    sell-category:
+      name: "&aПродать категорию: {category}"
+      lore: ["&7У тебя: &f{count} шт. &7на &#FFD447{sum}"]
     all:
       name: "&aПродать всё"
       lore: ["&7Баланс: &#FFD447{balance}", "&7Множитель: &fx{multiplier}"]
@@ -216,30 +234,30 @@ rarities:
 # Названия видов шахт
 types:
   quarry: "<gradient:#C9CDD2:#8A9199>Старая штольня</gradient>"
-  gravel_pit: "<gradient:#B9AFA6:#84786D>Гравийный карьер</gradient>"
-  dwarven: "<gradient:#9FD8FF:#3E86C6>Рудник гномов</gradient>"
+  gravel_pit: "<gradient:#B9AFA6:#90867C>Гравийный карьер</gradient>"
+  dwarven: "<gradient:#9FD8FF:#4D90CB>Рудник гномов</gradient>"
   mossy: "<gradient:#B6E37C:#5C9A3B>Замшелая шахта</gradient>"
-  azure: "<gradient:#A7B8FF:#4A5BE0>Лазурный грот</gradient>"
-  amethyst: "<gradient:#E3B5FF:#9B4DE0>Аметистовая пещера</gradient>"
-  inferno: "<gradient:#FFB25C:#E23A1E>Адская жила</gradient>"
-  sunken: "<gradient:#8DF5E4:#189C9C>Затонувший храм</gradient>"
+  azure: "<gradient:#A7B8FF:#7582E7>Лазурный грот</gradient>"
+  amethyst: "<gradient:#E3B5FF:#AF71E6>Аметистовая пещера</gradient>"
+  inferno: "<gradient:#FFB25C:#EA6D58>Адская жила</gradient>"
+  sunken: "<gradient:#8DF5E4:#21A0A0>Затонувший храм</gradient>"
   dragon: "<gradient:#FFE36E:#FF7A1A>Сокровищница дракона</gradient>"
-  end_heart: "<gradient:#F3C6FF:#7C4DFF>Сердце Края</gradient>"
-  earth: "<gradient:#C79A6B:#8B5E3C>Земляная шахта</gradient>"
+  end_heart: "<gradient:#F3C6FF:#9974FF>Сердце Края</gradient>"
+  earth: "<gradient:#C79A6B:#A58167>Земляная шахта</gradient>"
   stone: "<gradient:#D6DADF:#9AA1A9>Каменная шахта</gradient>"
   ores: "<gradient:#FFD98A:#C98A2B>Рудная шахта</gradient>"
   sand: "<gradient:#FFF0B8:#D9B463>Песчаная шахта</gradient>"
-  coal: "<gradient:#A6A9AE:#5C6066>Угольная шахта</gradient>"
-  copper: "<gradient:#FFB68A:#C8643C>Медная шахта</gradient>"
+  coal: "<gradient:#A6A9AE:#83868B>Угольная шахта</gradient>"
+  copper: "<gradient:#FFB68A:#CF7753>Медная шахта</gradient>"
   iron: "<gradient:#F3E3D6:#C0A08A>Железная шахта</gradient>"
   gold: "<gradient:#FFF07A:#E0A81E>Золотая шахта</gradient>"
-  redstone: "<gradient:#FF9A8A:#D42A1E>Редстоуновая шахта</gradient>"
-  lapis: "<gradient:#9DB6FF:#3557D6>Лазуритовая шахта</gradient>"
+  redstone: "<gradient:#FF9A8A:#E26E66>Редстоуновая шахта</gradient>"
+  lapis: "<gradient:#9DB6FF:#6E86E1>Лазуритовая шахта</gradient>"
   emerald: "<gradient:#9CFFB8:#17B24A>Изумрудная шахта</gradient>"
   diamond: "<gradient:#A8FFF6:#27B9C9>Алмазная шахта</gradient>"
-  lumber_oak: "<gradient:#D9B77C:#8F6A35>Дубовая роща</gradient>"
-  lumber_taiga: "<gradient:#A9C48A:#4E7042>Тёмная чаща</gradient>"
-  lumber_nether: "<gradient:#FF9FB2:#B3203F>Багровый лес</gradient>"
+  lumber_oak: "<gradient:#D9B77C:#A18255>Дубовая роща</gradient>"
+  lumber_taiga: "<gradient:#A9C48A:#758F6C>Тёмная чаща</gradient>"
+  lumber_nether: "<gradient:#FF9FB2:#CE7084>Багровый лес</gradient>"
 
 # Названия блоков в голограмме и меню. Чего здесь нет, пишется по id: Diamond Ore
 materials:

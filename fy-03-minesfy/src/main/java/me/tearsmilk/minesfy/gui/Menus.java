@@ -6,6 +6,7 @@ import me.tearsmilk.minesfy.mine.Info;
 import me.tearsmilk.minesfy.mine.Mine;
 import me.tearsmilk.minesfy.mine.MineType;
 import me.tearsmilk.minesfy.mine.Rarity;
+import me.tearsmilk.minesfy.shop.Buyer;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
@@ -14,10 +15,12 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /** All menus. Each method draws one screen; a click changes something and draws it again. */
 public final class Menus {
@@ -142,38 +145,91 @@ public final class Menus {
         return true;
     }
 
-    /** The buyer. With a mine it uses the multiplier of that mine. */
+    /** The buyer: its categories. With a mine it uses the multiplier of that mine. */
     public void buyer(Player player, Mine m) {
-        buyer(player, m, 0);
-    }
-
-    private void buyer(Player player, Mine m, int page) {
         if (!player.hasPermission("minesfy.sell")) {
             plugin.messages().send(player, "general.no-permission");
             return;
         }
+        List<Buyer.Category> list = plugin.buyer().categories();
+        int[] slots = centred(list.size());
+        Menu menu = icons.menu(player, "buyer", slots.length > 14 ? 6 : 5, "mine", m == null ? "" : m.name);
+        for (int i = 0; i < slots.length; i++) {
+            Buyer.Category category = list.get(i);
+            menu.put(slots[i], icons.item(icons.custom(category.icon, category.items.iterator().next()), player, "buyer", "category",
+                    stock(player, m, category.name, category.items)), (p, c) -> {
+                if (c.isShiftClick()) {
+                    plugin.buyer().sell(p, m, category.items);
+                    buyer(p, m);
+                } else {
+                    category(p, m, category, 0);
+                }
+            });
+        }
+        int bottom = menu.size() - 9;
+        menu.put(bottom + 4, sellAll(player, m), (p, c) -> {
+            plugin.buyer().sell(p, m, null);
+            buyer(p, m);
+        });
+        show(player, menu);
+    }
+
+    private void category(Player player, Mine m, Buyer.Category category, int page) {
         Economy economy = plugin.buyer().economy();
         double multiplier = plugin.buyer().multiplier(player, m);
-        List<Map.Entry<Material, Double>> list = new ArrayList<>(plugin.buyer().prices().entrySet());
-        Menu menu = icons.menu(player, "buyer", 6, "mine", m == null ? "" : m.name);
+        List<Material> list = new ArrayList<>(category.items);
+        Menu menu = icons.titled(player, plugin.messages().plain("buyer.category-title"), 6, "category", category.name, "mine", m == null ? "" : m.name);
         for (int i = 0; i < PAGE && page * PAGE + i < list.size(); i++) {
-            Material material = list.get(page * PAGE + i).getKey();
-            double price = list.get(page * PAGE + i).getValue() * multiplier;
+            Material material = list.get(page * PAGE + i);
+            double price = plugin.buyer().prices().getOrDefault(material, 0D) * multiplier;
             int have = plugin.buyer().count(player, material);
             menu.put(i, icons.item(new ItemStack(material, Math.max(1, Math.min(material.getMaxStackSize(), have))), player, "buyer", "item",
                     "item", plugin.info().name(material.name()), "price", money(economy, price), "count", String.valueOf(have),
                     "sum", money(economy, price * have)), (p, c) -> {
-                plugin.buyer().sell(p, m, material);
-                buyer(p, m, page);
+                plugin.buyer().sell(p, m, Collections.singleton(material));
+                category(p, m, category, page);
             });
         }
-        pages(player, menu, page, list.size(), n -> buyer(player, m, n));
-        menu.put(49, icons.button(player, "buyer", "all", Material.CHEST,
-                "balance", economy == null ? "-" : money(economy, economy.balance(player)), "multiplier", Info.number(multiplier)), (p, c) -> {
+        pages(player, menu, page, list.size(), n -> category(player, m, category, n));
+        menu.put(47, icons.button(player, "common", "back", Material.ARROW), (p, c) -> buyer(p, m));
+        menu.put(49, icons.button(player, "buyer", "sell-category", Material.HOPPER, stock(player, m, category.name, category.items)), (p, c) -> {
+            plugin.buyer().sell(p, m, category.items);
+            category(p, m, category, page);
+        });
+        menu.put(51, sellAll(player, m), (p, c) -> {
             plugin.buyer().sell(p, m, null);
-            buyer(p, m, page);
+            category(p, m, category, page);
         });
         show(player, menu);
+    }
+
+    private ItemStack sellAll(Player player, Mine m) {
+        Economy economy = plugin.buyer().economy();
+        return icons.button(player, "buyer", "all", Material.CHEST, "balance", economy == null ? "-" : money(economy, economy.balance(player)),
+                "multiplier", Info.number(plugin.buyer().multiplier(player, m)));
+    }
+
+    /** What the player carries of these materials and what it is worth. */
+    private String[] stock(Player player, Mine m, String name, Set<Material> items) {
+        int count = 0;
+        double sum = 0;
+        for (Material material : items) {
+            int have = plugin.buyer().count(player, material);
+            count += have;
+            sum += have * plugin.buyer().prices().getOrDefault(material, 0D);
+        }
+        return new String[] {"category", name, "kinds", String.valueOf(items.size()), "count", String.valueOf(count),
+                "sum", money(plugin.buyer().economy(), sum * plugin.buyer().multiplier(player, m))};
+    }
+
+    /** Slots for a few icons: rows of up to seven from the second row on, each in the middle. */
+    private static int[] centred(int count) {
+        int[] out = new int[Math.min(count, 28)];
+        for (int i = 0; i < out.length; i++) {
+            int inRow = Math.min(7, out.length - i / 7 * 7);
+            out[i] = 9 + i / 7 * 9 + 1 + (7 - inRow) / 2 + i % 7;
+        }
+        return out;
     }
 
     private String money(Economy economy, double amount) {

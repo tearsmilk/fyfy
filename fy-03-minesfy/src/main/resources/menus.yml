@@ -13,3 +13,4 @@ shop:
   info: {item: PAPER}
 buyer:
   all: {item: CHEST}
+  sell-category: {item: HOPPER}

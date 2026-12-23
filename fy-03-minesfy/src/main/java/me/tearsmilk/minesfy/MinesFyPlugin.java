@@ -21,6 +21,7 @@ import me.tearsmilk.minesfy.shop.Buyer;
 import me.tearsmilk.minesfy.shop.MenuExporter;
 import me.tearsmilk.minesfy.shop.MineShop;
 import me.tearsmilk.minesfy.util.Compat;
+import me.tearsmilk.minesfy.util.FileUpdates;
 import me.tearsmilk.minesfy.util.Messages;
 import me.tearsmilk.minesfy.util.Sched;
 import org.bukkit.Location;
@@ -146,6 +147,8 @@ public final class MinesFyPlugin extends JavaPlugin {
         String language = getConfig().getString("language", "ru_ru").toLowerCase(Locale.ROOT);
         saveMissing("messages_ru_ru.yml");
         saveMissing("messages_en_en.yml");
+        saveMissing("buyer.yml");
+        updateFiles();
         String file = "messages_" + language + ".yml";
         if (!new File(getDataFolder(), file).exists()) {
             getLogger().warning(file + " not found, using messages_ru_ru.yml");
@@ -167,6 +170,21 @@ public final class MinesFyPlugin extends JavaPlugin {
         store.loadTypes(getFile());
         buyer.load(read("buyer.yml"));
         icons.load(read("menus.yml"));
+    }
+
+    private void updateFiles() {
+        try {
+            for (String name : new String[] {"messages_ru_ru", "messages_en_en"}) {
+                if (FileUpdates.texts(new File(getDataFolder(), name + ".yml"), getResource("updates/" + name + ".txt"))) {
+                    getLogger().info(name + ".yml was brought up to date; lines you have changed yourself were kept");
+                }
+            }
+            if (FileUpdates.section(new File(getDataFolder(), "buyer.yml"), "categories", getResource("buyer.yml"))) {
+                getLogger().info("buyer.yml: added the categories");
+            }
+        } catch (IOException e) {
+            getLogger().warning("Could not update the files of the previous version: " + e);
+        }
     }
 
     private void saveMissing(String name) {

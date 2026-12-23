@@ -34,7 +34,18 @@ public final class Icons {
     }
 
     public Menu menu(Player player, String key, int rows, String... values) {
-        String title = Messages.format(player, plugin.messages().raw("gui." + key + ".title", key), values);
+        return titled(player, plugin.messages().raw("gui." + key + ".title", key), rows, values);
+    }
+
+    /** The item a config asks for: material, nexo:, oraxen: or itemsadder: id. */
+    public ItemStack custom(String ref, Material def) {
+        ItemStack item = Hooks.isCustomRef(ref) ? Hooks.item(ref) : null;
+        Material m = item != null || ref.isEmpty() ? null : Material.matchMaterial(ref);
+        return item != null ? item : new ItemStack(m == null || !m.isItem() || m.isAir() ? def : m);
+    }
+
+    public Menu titled(Player player, String text, int rows, String... values) {
+        String title = Messages.format(player, text, values);
         Menu menu = new Menu(Bukkit.createInventory(null, rows * 9, title));
         if (yaml.getBoolean("filler.enabled", true)) {
             ItemStack glass = look("filler", Material.GRAY_STAINED_GLASS_PANE);
