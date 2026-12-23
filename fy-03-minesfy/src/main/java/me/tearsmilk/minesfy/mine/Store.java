@@ -264,6 +264,9 @@ public final class Store {
             m.box = box;
             m.ownsRegion = y.getBoolean("worldguard-created", false);
             m.name = y.getString("name", id);
+            if (m.name.trim().isEmpty() || m.name.equals(id)) {
+                m.name = unnamed(id);
+            }
             m.mode = constant(Mine.Mode.class, y.getString("mode"), Mine.Mode.RANDOM);
             m.region = constant(Mine.Region.class, y.getString("region"), Mine.Region.BUILTIN);
             m.intervalSeconds = Math.max(0, y.getInt("reset-seconds", 600));
@@ -340,6 +343,11 @@ public final class Store {
 
     private static String text(Location l) {
         return l == null ? null : String.format(Locale.US, "%.2f %.2f %.2f %.1f %.1f", l.getX(), l.getY(), l.getZ(), l.getYaw(), l.getPitch());
+    }
+
+    /** What players read while the mine has only an id. */
+    public String unnamed(String id) {
+        return plugin.messages().plain("mine.unnamed").replace("{id}", id);
     }
 
     public void addMine(Mine m) {

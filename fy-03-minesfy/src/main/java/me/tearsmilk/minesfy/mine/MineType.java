@@ -122,6 +122,10 @@ public final class MineType {
         return new MineType(id, name, rarity, lumber, icon, price, minHeight, maxHeight, spacing, density, next);
     }
 
+    public MineType withName(String next) {
+        return new MineType(id, next, rarity, lumber, icon, price, minHeight, maxHeight, spacing, density, blocks);
+    }
+
     public MineType withRarity(String next) {
         return new MineType(id, name, next, lumber, icon, price, minHeight, maxHeight, spacing, density, blocks);
     }

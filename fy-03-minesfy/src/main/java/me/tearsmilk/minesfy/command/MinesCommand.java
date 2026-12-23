@@ -26,7 +26,7 @@ import java.util.Map;
 public final class MinesCommand implements TabExecutor {
 
     private static final List<String> PLAYER = Arrays.asList("list", "tp", "info", "shop", "buy", "buyreset", "buyer", "sell", "balance", "help");
-    private static final List<String> ADMIN = Arrays.asList("wand", "create", "redefine", "edit", "delete", "reset", "resetall", "queue", "addtype",
+    private static final List<String> ADMIN = Arrays.asList("wand", "create", "rename", "redefine", "edit", "delete", "reset", "resetall", "queue", "addtype",
             "type", "eco", "export", "reload");
 
     private final MinesFyPlugin plugin;
@@ -157,6 +157,19 @@ public final class MinesCommand implements TabExecutor {
             case "redefine":
                 create(player, args, sub.equals("redefine"));
                 break;
+            case "rename": {
+                Mine m = mine(sender, arg(args, 1));
+                String name = String.join(" ", Arrays.copyOfRange(args, Math.min(2, args.length), args.length)).trim();
+                if (m != null && name.isEmpty()) {
+                    say(sender, "edit.rename-usage");
+                } else if (m != null) {
+                    m.name = name;
+                    plugin.store().saveMine(m);
+                    plugin.displays().update(m);
+                    say(sender, "edit.renamed", "id", m.id, "mine", m.name);
+                }
+                break;
+            }
             case "edit": {
                 Mine m = here(player, arg(args, 1));
                 if (m != null) {
@@ -285,7 +298,8 @@ public final class MinesCommand implements TabExecutor {
             return;
         }
         Map<String, Double> types = new LinkedHashMap<>();
-        for (int i = 2; i < args.length; i++) {
+        String name = plugin.store().unnamed(id);
+        for (int i = 2; i < args.length; i++) { // types first, everything after them is the name
             if (args[i].equalsIgnoreCase("all")) {
                 for (MineType t : plugin.store().types()) {
                     if (!t.lumber) {
@@ -293,14 +307,16 @@ public final class MinesCommand implements TabExecutor {
                     }
                 }
             } else {
-                MineType t = type(p, args[i]);
+                MineType t = plugin.store().type(args[i].toLowerCase(Locale.ROOT));
                 if (t == null) {
-                    return;
+                    name = String.join(" ", Arrays.copyOfRange(args, i, args.length));
+                    break;
                 }
                 types.put(t.id, 0D);
             }
         }
         Mine m = new Mine(id, s.world, s.box());
+        m.name = name;
         m.intervalSeconds = Math.max(0, plugin.getConfig().getInt("reset.default-seconds", 600));
         m.threshold = me.tearsmilk.minesfy.mine.Store.threshold(plugin.getConfig().getDouble("reset.default-percent", 20));
         m.look = me.tearsmilk.minesfy.mine.Store.constant(Mine.Look.class, plugin.getConfig().getString("hologram.type"), Mine.Look.LINES);
@@ -310,6 +326,7 @@ public final class MinesCommand implements TabExecutor {
                 Map<String, Double> stone = new LinkedHashMap<>();
                 stone.put("stone", 100D);
                 plugin.createType(p, id, stone);
+                plugin.store().saveType(plugin.store().type(id).withName(name));
             }
             types.put(id, 0D);
         }
@@ -319,7 +336,7 @@ public final class MinesCommand implements TabExecutor {
             plugin.setRegion(p, m, Mine.Region.WORLDGUARD);
             plugin.store().saveMine(m);
         }
-        say(p, "edit.created", "mine", m.name);
+        say(p, "edit.created", "id", m.id, "mine", m.name);
         plugin.service().reset(m, null);
         plugin.menus().edit(p, m);
     }
@@ -441,6 +458,7 @@ public final class MinesCommand implements TabExecutor {
                 case "buyreset":
                 case "buyer":
                 case "edit":
+                case "rename":
                 case "delete":
                 case "reset":
                 case "queue":

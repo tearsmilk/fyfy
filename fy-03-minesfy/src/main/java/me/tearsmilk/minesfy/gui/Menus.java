@@ -114,29 +114,61 @@ public final class Menus {
                 list.add(t);
             }
         }
-        String balance = economy == null ? "-" : plugin.shop().money(economy, economy.balance(player));
-        String[] info = with(plugin.info().values(m), "balance", balance, "price", plugin.shop().money(economy, plugin.shop().resetPrice(m)));
-        Menu menu = icons.menu(player, "shop", 6, info).whileTrue(() -> plugin.store().registered(m));
-        for (int i = 0; i < PAGE && page * PAGE + i < list.size(); i++) {
-            MineType t = list.get(page * PAGE + i);
-            menu.put(i, icons.item(icons.type(t), player, "shop", "type", typeValues(t)), (p, c) -> {
+        list.sort(java.util.Comparator.comparingDouble(t -> plugin.store().price(t)));
+        double money = economy == null ? 0 : economy.balance(player);
+        double resetPrice = plugin.shop().resetPrice(m);
+        String[] info = with(plugin.info().values(m), "balance", economy == null ? "-" : plugin.shop().money(economy, money),
+                "price", plugin.shop().money(economy, resetPrice), "action", action(economy, money, resetPrice));
+        Set<String> queued = new java.util.HashSet<>();
+        String current;
+        synchronized (m) {
+            current = m.current;
+            for (Mine.Order o : m.queue) {
+                queued.add(o.type);
+            }
+        }
+        int size = 28;
+        int[] slots = spread(Math.min(list.size() - page * size, size), Math.max(1, Math.min(4, (list.size() + 6) / 7)));
+        Menu menu = icons.menu(player, "shop", list.size() > 21 ? 6 : 5, info).whileTrue(() -> plugin.store().registered(m));
+        frame(player, menu, "shop", Material.LIGHT_BLUE_STAINED_GLASS_PANE, Material.BLUE_STAINED_GLASS_PANE, "");
+        for (int i = 0; i < slots.length; i++) {
+            MineType t = list.get(page * size + i);
+            String state = queued.contains(t.id) ? "queued" : t.id.equals(current) ? "now" : "free";
+            ItemStack icon = icons.item(icons.type(t), player, "shop", "type", with(typeValues(t),
+                    "state", plugin.messages().plain("gui.shop.state-" + state), "action", action(economy, money, plugin.store().price(t))));
+            menu.put(slots[i], state.equals("free") ? icon : Icons.glow(icon), (p, c) -> {
                 if (paying(p, c)) {
                     plugin.shop().buyType(p, m, t);
                 }
                 shop(p, m, page);
             });
         }
-        pages(player, menu, page, list.size(), n -> shop(player, m, n));
-        menu.put(47, icons.button(player, "shop", "buyer", Material.EMERALD, info), (p, c) -> buyer(p, m));
-        menu.put(49, icons.button(player, "shop", "reset", Material.TNT, info), (p, c) -> {
+        int bottom = menu.size() - 9;
+        if (page > 0) {
+            menu.put(bottom, icons.button(player, "common", "previous", Material.ARROW), (p, c) -> shop(p, m, page - 1));
+        }
+        if (list.size() > (page + 1) * size) {
+            menu.put(bottom + 8, icons.button(player, "common", "next", Material.ARROW), (p, c) -> shop(p, m, page + 1));
+        }
+        MineType now = plugin.store().type(current);
+        menu.put(4, icons.item(now == null ? new ItemStack(Material.STONE) : icons.type(now), player, "shop", "info", info), (p, c) -> shop(p, m, page));
+        menu.put(bottom + 1, icons.button(player, "common", "back", Material.ARROW), (p, c) -> mines(p, 0));
+        menu.put(bottom + 3, owned(icons.button(player, "shop", "balance", Material.PLAYER_HEAD, info), player), null);
+        menu.put(bottom + 5, icons.button(player, "shop", "reset", Material.TNT, info), (p, c) -> {
             if (paying(p, c) && plugin.shop().buyReset(p, m)) {
                 p.closeInventory();
             } else {
                 shop(p, m, page);
             }
         });
-        menu.put(51, icons.button(player, "shop", "info", Material.PAPER, info), (p, c) -> shop(p, m, page));
+        menu.put(bottom + 7, icons.button(player, "shop", "buyer", Material.EMERALD, info), (p, c) -> buyer(p, m));
         show(player, menu);
+    }
+
+    /** The last line of something for sale: buy it, or how much is missing. */
+    private String action(Economy economy, double balance, double price) {
+        return economy == null || balance >= price ? plugin.messages().plain("gui.shop.can-buy")
+                : plugin.messages().plain("gui.shop.too-expensive").replace("{missing}", plugin.shop().money(economy, price - balance));
     }
 
     /** Only plain clicks buy, and not faster than one purchase per second: a double click means one. */
@@ -158,7 +190,7 @@ public final class Menus {
         List<Buyer.Category> list = plugin.buyer().categories();
         int lines = Math.min(4, (list.size() + 6) / 7);
         Menu menu = icons.menu(player, "buyer", lines > 3 ? 6 : 5, "mine", m == null ? "" : m.name);
-        frame(player, menu, "");
+        frame(player, menu, "buyer", Material.LIME_STAINED_GLASS_PANE, Material.GREEN_STAINED_GLASS_PANE, "");
         int[] slots = spread(Math.min(list.size(), 28), lines);
         for (int i = 0; i < slots.length; i++) {
             Buyer.Category category = list.get(i);
@@ -191,7 +223,7 @@ public final class Menus {
         int size = rows * 7;
         Menu menu = icons.titled(player, plugin.messages().plain("buyer.category-title"), rows + 2,
                 "category", ChatColor.stripColor(Messages.format(null, category.name)), "mine", m == null ? "" : m.name);
-        frame(player, menu, category.frame);
+        frame(player, menu, "buyer", Material.LIME_STAINED_GLASS_PANE, Material.GREEN_STAINED_GLASS_PANE, category.frame);
         for (int i = 0; i < size && page * size + i < list.size(); i++) {
             Material material = list.get(page * size + i);
             double price = plugin.buyer().prices().getOrDefault(material, 0D) * multiplier;
@@ -229,7 +261,11 @@ public final class Menus {
     }
 
     private ItemStack balance(Player player, Mine m) {
-        ItemStack item = icons.button(player, "buyer", "balance", Material.PLAYER_HEAD, wallet(player, m));
+        return owned(icons.button(player, "buyer", "balance", Material.PLAYER_HEAD, wallet(player, m)), player);
+    }
+
+    /** A head gets the face of the player. */
+    private static ItemStack owned(ItemStack item, Player player) {
         if (item.getItemMeta() instanceof SkullMeta) {
             SkullMeta meta = (SkullMeta) item.getItemMeta();
             meta.setOwningPlayer(player);
@@ -280,9 +316,9 @@ public final class Menus {
     }
 
     /** A border of panes with darker corners. @param ref the pane of a category, or empty */
-    private void frame(Player player, Menu menu, String ref) {
-        ItemStack side = icons.pane(player, ref, "buyer.frame", Material.LIME_STAINED_GLASS_PANE);
-        ItemStack corner = icons.pane(player, "", "buyer.corner", Material.GREEN_STAINED_GLASS_PANE);
+    private void frame(Player player, Menu menu, String key, Material sides, Material corners, String ref) {
+        ItemStack side = icons.pane(player, ref, key + ".frame", sides);
+        ItemStack corner = icons.pane(player, "", key + ".corner", corners);
         int last = menu.size() - 9;
         for (int slot = 0; slot < menu.size(); slot++) {
             int column = slot % 9;
@@ -361,7 +397,13 @@ public final class Menus {
             saved(p, m);
         });
         menu.put(19, icons.button(player, "edit", "hologram", Material.ARMOR_STAND, info), (p, c) -> {
-            m.hologram = c.isRightClick() ? null : place(p, m, m.hologram, 0.2);
+            Location at = c.isRightClick() ? null : place(p, m, m.hologram, 0.2);
+            if (at != null && at != m.hologram) { // the middle of the block, straight or diagonal
+                at.setX(at.getBlockX() + 0.5);
+                at.setZ(at.getBlockZ() + 0.5);
+                at.setYaw(snap(at.getYaw(), 45));
+            }
+            m.hologram = at;
             saved(p, m);
         });
         menu.put(28, icons.button(player, "edit", "hologram-type", Material.PAINTING, info), (p, c) -> {
@@ -380,7 +422,7 @@ public final class Menus {
                 m.turn = all[(m.turn.ordinal() + 1) % all.length];
             } else if (at != null) {
                 Location turned = at.clone();
-                turned.setYaw(at.getYaw() + (c.isShiftClick() ? 15 : 45));
+                turned.setYaw(snap(at.getYaw(), 15) + (c.isShiftClick() ? 15 : 45));
                 m.hologram = turned;
             }
             saved(p, m);
@@ -432,6 +474,11 @@ public final class Menus {
             out.add(e.getKey().name + " &7" + Info.number(Math.round(e.getValue() * 100) / 100D) + "%");
         }
         return String.join("\n", out);
+    }
+
+    /** The nearest multiple of the step, from 0 to 359. */
+    private static float snap(float yaw, int step) {
+        return Math.floorMod(Math.round(yaw / step) * step, 360);
     }
 
     private Location place(Player p, Mine m, Location old, double up) {

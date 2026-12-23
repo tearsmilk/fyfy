@@ -51,3 +51,44 @@
 +lore: ["", "&7All resources you carry", "&#7CFFB2▪ &7You have: &f{count} pcs.", "&#7CFFB2▪ &7You get: &#FFD447{sum}", "", "&a▶ Click to sell"]
 -name: "&aSell everything"
 +name: "&#FFD447&lSell everything"
+@4
+-title: "<gradient:#2563EB:#1E3A8A>&lShop</gradient> &8{mine}"
++title: "<gradient:#3B82F6:#1E40AF>&lMine shop</gradient> &8{mine}"
+-lore: ["{rarity}", "&8• &7{blocks}", "", "&7Price: &#FFD447{price}", "&aClick: this mine comes next"]
++lore: ["{rarity} &7• {kind}", "", "&7Blocks:", "   &7{blocks}", "", "&#7CC7FF▪ &7Price: &#FFD447{price}", "&#7CC7FF▪ &7Status: {state}", "", "{action}"]
+-name: "&#FF7A5CReset the mine now"
++name: "&#FF7A5C&lReset the mine now"
+-lore: ["&7Price: &#FFD447{price}", "&7Blocks left: &f{percent}%", "", "&aClick to buy a reset"]
++lore: ["", "&7The mine is filled again at once", "&#7CC7FF▪ &7Blocks left: &f{percent}%", "&#7CC7FF▪ &7Price: &#FFD447{price}", "", "{action}"]
+-buyer: {name: "&aResource buyer", lore: ["&7Sell resources"]}
++buyer: {name: "&#7CFFB2&lResource buyer", lore: ["", "&7Sell what you have mined", "", "&a▶ Click to open"]}
+-lore: ["&7Now: {type}", "&7Next: {next}", "&7In the queue: &f{queue}", "&7Balance: &#FFD447{balance}"]
++lore: ["", "{bar} &f{percent}%", "", "&#7CC7FF▪ &7Now: {type}", "&#7CC7FF▪ &7Next: {next}", "&#7CC7FF▪ &7In the queue: &f{queue}", "&#7CC7FF▪ &7Reset: &e{time}"]
+-lore: ["&7Left click a block: first corner", "&7Right click a block: second corner", "&8/mines create <name>"]
++lore: ["&7Left click a block: first corner", "&7Right click a block: second corner", "&e/mines create <id> [name]"]
+-given: "&aSelect two corners with the axe, then &e/mines create <name>"
++given: "&aSelect two corners with the axe, then &e/mines create <id> [name]"
+-created: "&aMine &f{mine}&a created, it is being filled."
++created: "&aMine created. Id: &f{id}&a, name in chat: &f{mine}&a. Change the name: &e/mines rename {id} <name>"
+-bad-id: "&cName: latin letters, digits, _ and -, up to 32 characters."
++bad-id: "&cId: latin letters, digits, _ and -, up to 32 characters. The name goes after the id and may be anything."
+-ask-name: "&eType the mine's name in chat (colours allowed)."
++ask-name: "&eType the mine's name in chat, players will see it (colours allowed)."
+-name: {name: "&#8AD8FFName: &f{mine}", lore: ["&aClick to change"]}
++name: {name: "&#8AD8FFName: &f{mine}", lore: ["&7Players see it in chat and menus", "&7Id for commands: &f{id}", "", "&aClick to change the name"]}
+-- "&6/mines create <name> [types|all] &8- &7create a mine"
++- "&6/mines create <id> [types|all] [name] &8- &7create a mine"
+-soon: "&eMine &f{mine}&e resets in &f{time} &es."
++soon: "&f{mine}&e resets in &f{time} &es."
+-done: "&aMine &f{mine}&a was reset: {type} &8({rarity}&8)"
++done: "&f{mine}&a was reset. Now here: {type} &7({rarity}&7)"
+-done-paid: "&aMine &f{mine}&a was reset: {type} &8({rarity}&8)&a. Ordered by &f{player}"
++done-paid: "&f{mine}&a was reset. Now here: {type} &7({rarity}&7)&a. Ordered by &f{player}"
+-bought-reset: "&aMine &f{mine}&a is resetting, &#FFD447{price}&a paid"
++bought-reset: "&f{mine}&a is resetting, &#FFD447{price}&a paid"
+-announce-type: "&f{player} &7bought {type} &8({rarity}&8)&7 for the mine &f{mine}"
++announce-type: "&f{player} &7ordered {type} &7({rarity}&7) for &f{mine}"
+-deleted: "&aMine &f{mine}&a deleted, its blocks stay."
++deleted: "&aDeleted: &f{mine}&a. Its blocks stay."
+-overlaps: "&cThe area overlaps the mine {mine}."
++overlaps: "&cThe area overlaps another mine: &f{mine}&c."

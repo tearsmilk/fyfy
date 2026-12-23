@@ -14,6 +14,7 @@
 
 1. `/mines wand`, выдели топориком два угла (ЛКМ и ПКМ).
 2. `/mines create spawn all`: шахта, в которой по шансам появляются все 22 вида, кроме лесорубов. Или один вид: `/mines create almaz diamond`. Или без вида: `/mines create moya`, тогда состав собираешь сам.
+   Первое слово это айди для команд, а после видов можно сразу написать имя для игроков: `/mines create vip all &6Шахта VIP`. Поменять имя: `/mines rename vip Новое имя` или кнопкой в меню.
 3. Откроется меню настройки. Там же ставятся голограмма, скупщик и точка телепорта: встань на место и нажми кнопку.
 
 ## Как работает
@@ -107,7 +108,7 @@ PlaceholderAPI: `%minesfy_<значение>_<шахта>%`, например `%
 | `/mines tp <шахта>` | `minesfy.tp` (все) |
 | `/mines shop [шахта]`, `buy <шахта> <вид>`, `buyreset <шахта>` | `minesfy.shop` (все) |
 | `/mines buyer [шахта]`, `sell [all или hand]` | `minesfy.sell` (все) |
-| `/mines wand, create, redefine, edit, delete` | `minesfy.admin` (op) |
+| `/mines wand, create, rename, redefine, edit, delete` | `minesfy.admin` (op) |
 | `/mines reset <шахта> [вид], resetall, queue <шахта> <вид> [игрок]` | `minesfy.admin` |
 | `/mines type <list, create, edit, delete>, addtype <шахта> <вид> [шанс]` | `minesfy.admin` |
 | `/mines eco, export, reload` | `minesfy.admin` |
