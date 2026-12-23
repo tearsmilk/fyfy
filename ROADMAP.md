@@ -12,6 +12,7 @@
 | `fy-03` | MinesFy | [`fy-03-minesfy/`](fy-03-minesfy/) |
 | `fy-04` | MeteorFy | [`fy-04-meteorfy/`](fy-04-meteorfy/) |
 | `fy-05` | RainFy | [`fy-05-rainfy/`](fy-05-rainfy/) |
+| `fy-06` | ChestFy | [`fy-06-chestfy/`](fy-06-chestfy/) |
 | `fy-07` | RelogFy | [`fy-07-relogfy/`](fy-07-relogfy/) |
 | `fy-08` | BowFy | [`fy-08-bowfy/`](fy-08-bowfy/) |
 

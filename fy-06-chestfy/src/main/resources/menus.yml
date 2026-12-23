@@ -1,0 +1,42 @@
+# item: материал, nexo:id, oraxen:id или itemsadder:namespace:id.
+# Можно добавить custom-model-data: 1 и item-model: namespace:id (1.21.4+).
+# Тексты и заголовки лежат в messages_<язык>.yml (gui.*), туда же вставляются глифы: {glyph:имя}.
+# Свой фон меню: глиф в gui.chest.title и filler {enabled: false}.
+# enabled: false убирает и рамку меню покупки.
+filler: {enabled: true, item: PURPLE_STAINED_GLASS_PANE}
+chest:
+  locked: {item: GRAY_STAINED_GLASS_PANE}
+  # Следующий слот на продажу, с ценой.
+  locked-next: {item: LIME_STAINED_GLASS_PANE}
+  # column: место в нижнем ряду, 0-8. Убери column, и кнопки не будет.
+  buttons:
+    previous: {column: 0, item: ARROW}
+    search: {column: 2, item: COMPASS}
+    search-active: {item: ENDER_PEARL}
+    sort: {column: 3, item: HOPPER}
+    info: {column: 4, item: ENDER_CHEST}
+    close: {column: 5, item: BARRIER}
+    buy: {column: 6, item: EMERALD}
+    next: {column: 8, item: ARROW}
+buy:
+  frame: {item: MAGENTA_STAINED_GLASS_PANE}
+  corner: {item: PURPLE_STAINED_GLASS_PANE}
+  # по одной кнопке на валюту, количество в стопке = сколько слотов
+  vault: {item: EMERALD}
+  cmi: {item: EMERALD}
+  playerpoints: {item: NETHER_STAR}
+  builtin: {item: GOLD_NUGGET}
+  back: {item: ARROW}
+  # вместо back, если открывать хранилище командой нельзя
+  close: {item: BARRIER}
+  info: {item: ENDER_CHEST}
+  # PLAYER_HEAD покажет лицо игрока
+  balance: {item: PLAYER_HEAD}
+# Ключ звука, громкость, высота. Подойдёт и звук из ресурспака. Пустая строка "" = тишина.
+sounds:
+  open: "block.ender_chest.open 0.6 1.0"
+  close: "block.ender_chest.close 0.6 1.0"
+  page: "item.book.page_turn 0.7 1.2"
+  sort: "block.barrel.close 0.6 1.4"
+  buy: "entity.experience_orb.pickup 0.6 1.2"
+  search: "ui.button.click 0.4 1.4"

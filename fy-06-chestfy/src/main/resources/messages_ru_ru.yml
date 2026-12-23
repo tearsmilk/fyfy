@@ -1,0 +1,420 @@
+# Тексты ChestFy. Цвета: &a, &#RRGGBB, <gradient:#a:#b>текст</gradient>, <rainbow>. Глифы: {glyph:имя}.
+# Работают плейсхолдеры PlaceholderAPI. Пустая строка "" отключает сообщение.
+prefix: "<gradient:#C38BFF:#6A4BFF>&lChestFy</gradient> &8» &r"
+
+general:
+  no-permission: "&cНет прав."
+  players-only: "&cТолько для игроков."
+  unknown-command: "&cНе понял команду. Список: /cfy help"
+  unknown-player: "&cИгрок {player} не найден."
+  reloaded: "&aКонфиги перечитаны."
+  # {files}
+  reload-failed: "&cОшибка в файле: {files}. Работают прежние настройки, подробности в консоли."
+
+open:
+  usage: "&fКак надо: /cfy open <ник>"
+  broken: "&cХранилище повреждено и закрыто, чтобы ничего не потерять. Позови администрацию."
+  failed: "&cХранилище сейчас не открывается, попробуй ещё раз."
+
+rules:
+  item: "&cЭтот предмет хранить нельзя."
+  shulker-box: "&cШалкеры хранить нельзя."
+  inside: "&cВнутри лежит то, что хранить нельзя."
+  world: "&cВ этом мире хранилище закрыто."
+  # {seconds}
+  cooldown: "&cПодожди ещё {seconds} сек."
+
+search:
+  ask: "&fНапиши в чат, что найти. &7Отмена: &f-"
+
+export:
+  usage: "&cКак надо: /cfy export <deluxemenus|chestcommands>"
+  # {file}
+  done: "&aМеню записано: &f{file}"
+  failed: "&cНе получилось записать файл, причина в консоли."
+  # Тексты готового меню. Числа подставит PlaceholderAPI.
+  menu:
+    title: "<gradient:#8B3FE0:#5B21B6>&lХранилище</gradient>"
+    open:
+      name: "&#C38BFF&lОткрыть хранилище"
+      lore: ["", "&#C38BFF▪ &7Занято: &f%chestfy_used% &7из &f%chestfy_slots%", "&#C38BFF▪ &7Страниц: &f%chestfy_pages%", "", "&a▶ Нажми, чтобы открыть"]
+    # {amount}
+    buy:
+      name: "&#7CFFB2&lСлоты: +{amount}"
+      lore: ["", "&#C38BFF▪ &7Цена: &#FFD447%chestfy_price_{amount}%", "", "&a▶ Нажми, чтобы купить"]
+
+import:
+  started: "&aПереношу старые эндер-сундуки у игроков в сети: {players}"
+  done: "&aПредметы из старого эндер-сундука перенесены: {amount}"
+  failed: "&cНе вышло перенести старый эндер-сундук, предметы остались в нём. Попробуй ещё раз."
+
+shop:
+  bought: "&aКуплено слотов: {amount} за {price}. &7Теперь их {slots}, осталось {balance}"
+  no-money: "&cНе хватает денег: нужно {price}, у тебя {balance}."
+  no-room: "&cСтолько слотов уже не поместится, можно ещё {room}."
+  rank-covers: "&cТвой ранг и так даёт {permission}. Чтобы стало больше, нужно купить не меньше {need}."
+  bad-amount: "&cКоличество: от 1 до {max}."
+  no-currency: "&cТакой валюты нет. Есть: {currencies}"
+  no-economy: "&cСейчас слоты не за что купить: нет ни одной валюты."
+  disabled: "&cСлоты не продаются."
+  price-changed: "&eЦена изменилась: теперь {price}. Ничего не списано, нажми ещё раз."
+  busy: "&eПредыдущая покупка ещё идёт."
+  failed: "&cОплата не прошла, ничего не списано."
+  unknown: "&cСлоты не выданы: плагин экономики сломался посреди оплаты. Проверь баланс: если {price} списаны, позови администрацию, в консоли есть запись."
+  refund-failed: "&cСлоты не выданы, а вернуть {price} не вышло. Позови администрацию, в консоли есть запись."
+  not-own: "&7Это чужое хранилище. Выдать слоты: /cfy give-slots"
+
+slots:
+  info: "&f{player}&7: слотов &f{slots}&7, занято &f{used}&7, свободно &f{free}&7. С начала {start}, куплено {bought}, выдано {given}, по праву {permission}"
+  received: "&aТебе выдали слоты: {amount}. &7Теперь их {slots}"
+  give: "&a{player}: выдано {amount}, теперь {slots}."
+  give-partly: "&e{player}: выдано {amount} из {asked}, дальше ограничение. Теперь {slots}."
+  take: "&a{player}: забрано {amount}, теперь {slots}. &7Предметы на месте, их можно забрать."
+  take-partly: "&e{player}: забрано {amount} из {asked}, своих больше нет. Теперь {slots}."
+  set: "&a{player}: теперь {slots}."
+  set-partly: "&e{player}: просили {asked}, вышло {slots} (мешают слоты по праву или ограничение)."
+  usage: "&fКак надо: /cfy slots <ник>"
+  usage-give: "&fКак надо: /cfy give-slots <ник> <кол-во>&7, число от 1 до 1000000000"
+  usage-take: "&fКак надо: /cfy take-slots <ник> <кол-во>&7, число от 1 до 1000000000"
+  usage-set: "&fКак надо: /cfy set-slots <ник> <всего>&7, число от 0 до 1000000000"
+  broken: "&cХранилище {player} повреждено, слоты не изменены. Подробности в консоли."
+  failed: "&cНе вышло прочитать хранилище {player}."
+
+eco:
+  balance: "&7Баланс {player}: &f{balance}"
+  failed: "&cНе вышло. Баланс {player}: {balance}"
+  usage: "&fКак надо: /cfy eco <give|take|set> <ник> <сумма> или /cfy eco balance <ник>&7. Это встроенная валюта"
+
+gui:
+  chest:
+    # {page} {pages} {slots} {used} {free} {player} {search} {jump} {price}
+    title: "<gradient:#8B3FE0:#5B21B6>&lХранилище</gradient> &8{page}/{pages}"
+    title-foreign: "<gradient:#8B3FE0:#5B21B6>&l{player}</gradient> &8{page}/{pages}"
+    title-search: "<gradient:#8B3FE0:#5B21B6>&lПоиск:</gradient> &8{search} {page}/{pages}"
+    # {slot} {price}, {status}: строка из gui.buy.status
+    locked: {name: "&7Закрытый слот", lore: []}
+    locked-next:
+      name: "&#7CFFB2&lСлот {slot}"
+      lore: ["", "&#C38BFF▪ &7Цена: &#FFD447{price}", "", "{status}"]
+    buttons:
+      previous: {name: "&#C38BFF◀ Назад", lore: ["&7Shift: сразу на {jump}"]}
+      next: {name: "&#C38BFFВперёд ▶", lore: ["&7Shift: сразу на {jump}"]}
+      info:
+        name: "&#C38BFF&lХранилище"
+        lore: ["", "&#C38BFF▪ &7Слоты: &f{slots}", "&#C38BFF▪ &7Занято: &f{used}", "&#C38BFF▪ &7Свободно: &#7CFFB2{free}"]
+      search: {name: "&#7DF9FF&lПоиск", lore: ["", "&7По названию предмета", "", "&a▶ Нажми и напиши в чат"]}
+      search-active: {name: "&#7DF9FF&lПоиск: &f{search}", lore: ["", "&a▶ Нажми, чтобы показать всё"]}
+      sort: {name: "&#FFD447&lСортировка", lore: ["", "&7Складывает одинаковое", "&7и убирает пустые места", "", "&a▶ Нажми, чтобы разложить"]}
+      buy:
+        name: "&#7CFFB2&lКупить слоты"
+        lore: ["", "&#C38BFF▪ &7Сейчас слотов: &f{slots}", "&#C38BFF▪ &7Следующий: &#FFD447{price}", "", "&a▶ Нажми, чтобы открыть"]
+      close: {name: "&#FF7A5C&lЗакрыть", lore: []}
+  buy:
+    # {amount} {price} {balance} {slots} {after} {status}
+    title: "<gradient:#8B3FE0:#5B21B6>&lПокупка слотов</gradient>"
+    vault:
+      name: "&#7CFFB2&lСлоты: +{amount}"
+      lore: ["", "&#C38BFF▪ &7Цена: &#FFD447{price}", "&#C38BFF▪ &7Слотов: &f{slots} &7→ &#7CFFB2{after}", "", "{status}"]
+    cmi:
+      name: "&#7CFFB2&lСлоты: +{amount}"
+      lore: ["", "&#C38BFF▪ &7Цена: &#FFD447{price}", "&#C38BFF▪ &7Слотов: &f{slots} &7→ &#7CFFB2{after}", "", "{status}"]
+    playerpoints:
+      name: "&#7DF9FF&lСлоты: +{amount}"
+      lore: ["", "&#C38BFF▪ &7Цена: &#FFD447{price}", "&#C38BFF▪ &7Слотов: &f{slots} &7→ &#7CFFB2{after}", "", "{status}"]
+    builtin:
+      name: "&#FFD447&lСлоты: +{amount}"
+      lore: ["", "&#C38BFF▪ &7Цена: &#FFD447{price}", "&#C38BFF▪ &7Слотов: &f{slots} &7→ &#7CFFB2{after}", "", "{status}"]
+    # {missing}: сколько денег не хватает
+    status:
+      ok: "&a▶ Нажми, чтобы купить"
+      poor: "&c✘ Не хватает {missing}"
+      room: "&c✘ Больше слотов не бывает"
+      rank: "&c✘ Ранг уже даёт больше"
+    back: {name: "&#C38BFF◀ Назад", lore: []}
+    close: {name: "&#FF7A5C&lЗакрыть", lore: []}
+    # {slots} {used} {free} {bought} {balance}; {balances}: по строке на каждую валюту
+    info:
+      name: "&#C38BFF&lХранилище"
+      lore: ["", "&#C38BFF▪ &7Слоты: &f{slots}", "&#C38BFF▪ &7Занято: &f{used}", "&#C38BFF▪ &7Куплено: &f{bought}"]
+    balance:
+      name: "&#FFD447&lТвой баланс"
+      lore: ["", "&#C38BFF▪ &#FFD447{balances}"]
+
+help:
+  player:
+    - "&d/cfy &7- &fоткрыть хранилище"
+    - "&d/cfy slots &7- &fсколько слотов и сколько занято"
+    - "&d/cfy buy [кол-во] [валюта] &7- &fкупить слоты"
+    - "&d/cfy balance &7- &fбаланс"
+  admin:
+    - "&d/cfy &7- &fоткрыть хранилище"
+    - "&d/cfy slots &7- &fсколько слотов и сколько занято"
+    - "&d/cfy buy [кол-во] [валюта] &7- &fкупить слоты"
+    - "&d/cfy balance &7- &fбаланс"
+    - "&d/cfy open <ник> &7- &fхранилище игрока, даже не в сети"
+    - "&d/cfy slots <ник> &7- &fслоты игрока"
+    - "&d/cfy give-slots <ник> <кол-во> &7- &fвыдать слоты"
+    - "&d/cfy take-slots <ник> <кол-во> &7- &fзабрать слоты, предметы останутся"
+    - "&d/cfy set-slots <ник> <всего> &7- &fпоставить точное число"
+    - "&d/cfy eco <give|take|set|balance> <ник> [сумма] &7- &fвстроенная валюта"
+    - "&d/cfy import &7- &fперенести старые эндер-сундуки у всех в сети"
+    - "&d/cfy export <deluxemenus|chestcommands> &7- &fготовое меню для другого плагина"
+    - "&d/cfy reload &7- &fперечитать конфиги"
+
+# Поиск на русском: сервер знает только английские id предметов, поэтому тут кусок id и начало русского
+# слова (через пробел, если их несколько). Можно дополнять. Своё имя предмета ищется и без этого.
+search-words:
+  # материалы
+  DIAMOND: алмаз
+  EMERALD: изумруд
+  IRON: желез
+  GOLD: золот
+  GOLDEN: золот
+  NETHERITE: незерит
+  COPPER: медн медь
+  COAL: угол уголь
+  CHARCOAL: угол уголь древесн
+  LAPIS: лазурит
+  LAZULI: лазурит
+  REDSTONE: редстоун красн
+  QUARTZ: кварц
+  AMETHYST: аметист
+  STONE: камен камн
+  COBBLESTONE: булыжник
+  BLACKSTONE: чернит
+  SANDSTONE: песчаник
+  GLOWSTONE: светокамен светящ
+  END: энд края край
+  DEEPSLATE: сланец сланц
+  GRANITE: гранит
+  DIORITE: диорит
+  ANDESITE: андезит
+  OBSIDIAN: обсидиан
+  BASALT: базальт
+  PRISMARINE: призмарин
+  WOOD: дерев древ
+  WOODEN: дерев
+  PLANKS: доск дерев
+  LOG: бревн дерев
+  STEM: стебель стебл
+  OAK: дуб
+  SPRUCE: ел
+  BIRCH: берез
+  JUNGLE: тропическ джунгл
+  ACACIA: акаци
+  MANGROVE: мангр
+  CHERRY: вишн
+  BAMBOO: бамбук
+  CRIMSON: багров
+  WARPED: искажен
+  LEATHER: кож
+  CHAINMAIL: кольчу
+  TURTLE: черепа
+  WOOL: шерст
+  GLASS: стекл
+  SAND: песок песч песк
+  GRAVEL: грави
+  DIRT: земл
+  GRASS: трав дерн
+  CLAY: глин
+  MUD: гряз
+  TERRACOTTA: терракот
+  CONCRETE: бетон
+  POWDER: порошок сухой цемент
+  BRICK: кирпич
+  BRICKS: кирпич
+  ICE: лед льд
+  SNOW: снег снеж
+  SPONGE: губк
+  NETHERRACK: незерак
+  NETHER: незер адск
+  SOUL: душ
+  MOSS: мох мш
+  SCULK: скалк
+  # формы
+  INGOT: слит
+  NUGGET: самород кусоч
+  ORE: руд
+  RAW: необработан сыр рудн
+  SCRAP: лом обломк
+  BLOCK: блок
+  SLAB: плит полублок
+  STAIRS: ступен лестниц
+  WALL: стен оград
+  FENCE: забор
+  GATE: калитк
+  DOOR: двер
+  TRAPDOOR: люк
+  PANE: панел
+  CARPET: ковер ковр
+  BED: кроват
+  BANNER: флаг
+  SIGN: табличк
+  LADDER: лестниц
+  LEAVES: листв листь
+  SAPLING: сажен
+  # инструменты и броня
+  SWORD: меч
+  PICKAXE: кирк
+  AXE: топор
+  SHOVEL: лопат
+  HOE: мотыг
+  BOW: лук
+  CROSSBOW: арбалет
+  ARROW: стрел
+  TRIDENT: трезубец трезубц
+  MACE: булав
+  SHIELD: щит
+  SPEAR: копье копь
+  HELMET: шлем
+  CHESTPLATE: нагрудник кирас
+  LEGGINGS: понож штан
+  BOOTS: ботин
+  HORSE: лошад конск
+  ELYTRA: элитр
+  SADDLE: седл
+  SHEARS: ножниц
+  FISHING: удочк
+  FLINT: кремен огнив
+  BUCKET: ведр
+  COMPASS: компас
+  CLOCK: час
+  SPYGLASS: подзорн
+  BRUSH: кист
+  LEAD: поводок
+  # редкости
+  TOTEM: тотем
+  BEACON: маяк
+  STAR: звезд
+  CONDUIT: проводник
+  SHULKER: шалкер
+  SHELL: панцир
+  ENCHANTED: зачарован чар
+  EXPERIENCE: опыт
+  PEARL: жемчуг перл
+  EYE: око глаз
+  CRYSTAL: кристалл
+  DRAGON: дракон
+  EGG: яйц
+  SPAWN: призыв
+  SPAWNER: спавнер
+  SKULL: череп
+  HEAD: голов
+  WITHER: иссушител визер
+  POTION: зель
+  SPLASH: взрывн
+  LINGERING: туман
+  BOTTLE: пузыр бутыл
+  BREWING: варочн
+  ROCKET: ракет фейерверк
+  FIREWORK: фейерверк
+  TEMPLATE: шаблон
+  SMITHING: кузнечн
+  DISC: пластинк
+  # блоки-механизмы
+  CHEST: сундук
+  ENDER: эндер
+  BARREL: бочк
+  FURNACE: печ
+  CRAFTING: верстак
+  TABLE: стол
+  ANVIL: наковальн
+  HOPPER: воронк
+  DISPENSER: раздатчик
+  DROPPER: выбрасыват
+  OBSERVER: наблюдател
+  PISTON: поршен поршн
+  STICKY: липк
+  REPEATER: повторител
+  COMPARATOR: компаратор
+  LEVER: рычаг
+  BUTTON: кнопк
+  RAIL: рельс
+  MINECART: вагонетк
+  BOAT: лодк
+  TORCH: факел
+  LANTERN: фонар
+  LAMP: ламп
+  CANDLE: свеч
+  CAMPFIRE: костер костр
+  TNT: тнт динамит
+  BOOKSHELF: полк
+  BOOK: книг
+  PAPER: бумаг
+  MAP: карт
+  NAME: бирк
+  FRAME: рамк
+  PAINTING: картин
+  # еда и растения
+  APPLE: яблок
+  BREAD: хлеб
+  CARROT: морков
+  POTATO: картоф картош
+  BEETROOT: свекл
+  WHEAT: пшениц
+  SEEDS: семен семеч
+  MELON: арбуз
+  PUMPKIN: тыкв
+  BERRIES: ягод
+  CAKE: торт
+  COOKIE: печень
+  STEW: рагу суп
+  HONEY: мед
+  SUGAR: сахар
+  CANE: тростник
+  KELP: ламинар
+  CACTUS: кактус
+  MUSHROOM: гриб
+  FUNGUS: гриб
+  FLOWER: цвет
+  VINE: лиан
+  WART: нарост
+  CHORUS: хорус
+  BEEF: говядин
+  PORKCHOP: свинин
+  CHICKEN: куриц курятин
+  MUTTON: баранин
+  RABBIT: крол
+  COD: треск
+  SALMON: лосос
+  COOKED: жарен
+  ROTTEN: гнил
+  FLESH: плот
+  # добыча
+  STICK: палк
+  STRING: нит
+  FEATHER: перо перь
+  BONE: кость кости костн
+  MEAL: мук
+  GUNPOWDER: порох
+  SLIME: слиз
+  BALL: сгуст шар
+  BLAZE: ифрит огнен
+  ROD: стерж
+  GHAST: гаст
+  TEAR: слез
+  MAGMA: магм
+  CREAM: сгуст
+  PHANTOM: фантом
+  MEMBRANE: мембран
+  SPIDER: паук пауч
+  INK: чернил
+  SAC: мешок
+  BUNDLE: мешок
+  DYE: крас
+  # цвета
+  WHITE: бел
+  ORANGE: оранжев
+  MAGENTA: пурпурн
+  LIGHT: светл
+  BLUE: син
+  YELLOW: желт
+  LIME: лаймов
+  PINK: розов
+  GRAY: сер
+  CYAN: бирюзов
+  PURPLE: фиолетов
+  BROWN: коричнев
+  GREEN: зелен
+  RED: красн
+  BLACK: черн
