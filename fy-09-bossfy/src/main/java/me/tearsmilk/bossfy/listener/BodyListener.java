@@ -32,6 +32,7 @@ import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.entity.EntityTeleportEvent;
 import org.bukkit.event.entity.EntityTransformEvent;
 import org.bukkit.event.entity.ExplosionPrimeEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.PlayerLeashEntityEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
@@ -243,6 +244,17 @@ public final class BodyListener implements Listener {
                     if (plugin.arenas().at(event.getLocation()) != null) {
                         event.setCancelled(true);
                     }
+            }
+        }
+    }
+
+    /** The death message takes the name of the killer as it is right after this event. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onLastHit(EntityDamageEvent event) {
+        if (event.getEntity() instanceof Player && event.getFinalDamage() >= ((Player) event.getEntity()).getHealth()) {
+            Fight f = plugin.fights().with((Player) event.getEntity());
+            if (f != null) {
+                f.body().plainName();
             }
         }
     }

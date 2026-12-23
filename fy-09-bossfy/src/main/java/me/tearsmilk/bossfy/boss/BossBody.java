@@ -272,6 +272,19 @@ public final class BossBody {
         speed();
     }
 
+    /** The name without the health, for the death message that the game is about to write; the plate is back at once. */
+    public void plainName() {
+        if (valid() && plugin.sched().owns(entity)) {
+            entity.setCustomName(Messages.name(type.name));
+            name = -1;
+            plugin.sched().entityLater(entity, () -> {
+                if (valid()) {
+                    rename();
+                }
+            }, 1L);
+        }
+    }
+
     private void rename() {
         double percent = Math.ceil(fight.ledger.fraction() * 100);
         if (percent != name) {
