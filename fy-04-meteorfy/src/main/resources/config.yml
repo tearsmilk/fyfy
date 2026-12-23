@@ -1,0 +1,154 @@
+# ============================================================================
+#  MeteorFy (fy-04) - автор tearsmilk, лицензия MIT
+#  https://github.com/tearsmilk/fyfy
+# ============================================================================
+# Цвета во всех текстах: &a, &#RRGGBB, <#RRGGBB>, <red>, <bold>,
+#   <gradient:#FF0000:#00FF00>текст</gradient> (цветов может быть больше двух),
+#   <rainbow>текст</rainbow>. Глифы: {glyph:имя} (Nexo / Oraxen / ItemsAdder).
+# Сами метеориты, их блоки, добыча и цены: types.yml. После правок: /meteor reload
+
+# Файл messages_<язык>.yml. В комплекте ru_ru и en_en, можно добавить свой.
+language: ru_ru
+
+# Метеориты по расписанию.
+schedule:
+  enabled: true
+  interval-minutes: 40
+  # К интервалу добавляется случайное время от 0 до этого числа минут.
+  random-extra-minutes: 10
+  # Меньше игроков онлайн: метеорит ждёт, пока они зайдут.
+  min-players: 2
+
+# Шансы редкостей: чем больше число, тем чаще. Внутри редкости выбор идёт по weight типа.
+rarities:
+  common: 45
+  rare: 28
+  epic: 15
+  mythic: 8
+  legendary: 4
+
+# Очередь купленных и поставленных админом метеоритов. Хранится в queue.yml и переживает перезапуск.
+queue:
+  max-size: 10
+  # Сколько заказов может ждать у одного игрока, 0 = без ограничения.
+  max-per-player: 2
+  # Сколько раз искать место для заказа. Не вышло: заказ снимается, деньги возвращаются.
+  tries: 3
+  # Пауза между концом одного метеорита и началом следующего.
+  pause-seconds: 60
+
+landing:
+  # random - случайное место | points - только точки из /meteor point add | mixed - пополам
+  mode: random
+  # Где искать место. Центр: точка спавна мира, или свои x и z.
+  worlds:
+    world: {radius: 1500, min-radius: 100}
+    # world_the_end: {x: 1000, z: 0, radius: 500, min-radius: 0}
+  # Сколько мест попробовать. За раз проверяется одно, чанки грузятся по одному.
+  attempts: 100
+  # Можно ли падать туда, где ещё никто не был: auto | true | false.
+  # auto - да на Paper, Purpur и Folia (чанки создаются в фоне), нет на Spigot (там сервер бы подвисал).
+  generate-chunks: auto
+  # Не падать на регионы WorldGuard (по всей высоте мира).
+  avoid-worldguard-regions: true
+  # Наибольший перепад высоты под метеоритом (0-5).
+  max-slope: 3
+  # Земля, на которую можно падать. Крыши и дороги сюда не входят. "*" заменяет часть имени.
+  surfaces: [GRASS_BLOCK, DIRT, COARSE_DIRT, ROOTED_DIRT, PODZOL, MYCELIUM, MUD, MOSS_BLOCK, SAND, RED_SAND, GRAVEL,
+    CLAY, STONE, GRANITE, DIORITE, ANDESITE, DEEPSLATE, TUFF, CALCITE, SANDSTONE, RED_SANDSTONE, "*TERRACOTTA", SNOW_BLOCK,
+    PACKED_ICE, END_STONE, NETHERRACK, SOUL_SAND, SOUL_SOIL, BASALT, BLACKSTONE, "*_NYLIUM"]
+  # Если рядом есть хоть один такой блок, выбирается другое место. Сундуки, печи, таблички и всё,
+  # что хранит данные, обходятся всегда, их перечислять не нужно. Действует и для своих точек.
+  never-touch: ["*TORCH*", "*RAIL*", "REDSTONE_WIRE", "REPEATER", "COMPARATOR", "TRIPWIRE*", "*BUTTON", "LEVER",
+    "*PRESSURE_PLATE", "*CARPET", "*DOOR", "LADDER", "*LANTERN", "*PLANKS", "*FENCE*", "*_WALL", "*GLASS*", "*WOOL",
+    "*CONCRETE", "*BED", "SCAFFOLDING", "*PORTAL*", "FARMLAND", "WHEAT", "CARROTS", "POTATOES", "BEETROOTS",
+    "*PISTON*", "*ANVIL", "OBSIDIAN", "BEDROCK", "BARRIER", "STRUCTURE*", "TNT", "*_STAIRS", "*_SLAB", "*BRICKS"]
+
+countdown:
+  seconds: 120
+  # За сколько секунд до падения писать в чат.
+  announce-at: [60, 30, 10, 5, 4, 3, 2, 1]
+
+announce:
+  title: true
+  bossbar: true
+
+# Как показывать дорогу: actionbar (стрелка и расстояние) | compass | both | off.
+# Каждый игрок может спрятать полоску и стрелку командой /meteor guide
+guide:
+  mode: actionbar
+  hide-closer-than: 8
+
+fall:
+  seconds: 4
+  # С какой высоты и насколько сбоку летит.
+  height: 70
+  side: 40
+  # Показывать летящие блоки (иначе только огонь и дым).
+  body: true
+
+# Удар по игрокам рядом. Блоки взрывом не ломаются, кроме самого кратера.
+impact:
+  radius: 8
+  damage: 6
+  knockback: 1.2
+
+# Ядро первые секунды раскалено: его нельзя копать, а стоящие рядом горят.
+core:
+  hot-seconds: 10
+  # За сколько блоков от глыбы ещё жжёт.
+  burn-distance: 3
+  damage: 2
+  fire-ticks: 40
+
+loot:
+  # true - сразу в инвентарь (что не влезло, падает под ноги), false - выпадает из блока.
+  to-inventory: true
+  # Можно ли добывать в творческом режиме. false - блоки не ломаются, добычи нет.
+  creative: false
+
+protection:
+  # Разрешить копать метеорит, даже если другой плагин запретил ломать блоки в этом месте.
+  override-other-plugins: false
+
+finish:
+  # Когда все блоки добыты, местность возвращается через столько секунд.
+  delay-when-mined: 15
+
+hologram:
+  enabled: true
+  # Высота над верхним блоком.
+  height: 1
+
+# Ключи звуков игры, "" = без звука.
+sounds:
+  announce: entity.ender_dragon.growl
+  countdown: block.note_block.pling
+  fall: entity.blaze.shoot
+  impact: entity.generic.explode
+
+# Как показывать имя мира в текстах.
+world-names:
+  world: "Обычный мир"
+  world_nether: "Ад"
+  world_the_end: "Край"
+
+economy:
+  # auto = vault, затем cmi, playerpoints, builtin (что найдётся первым).
+  # Или строго одна: vault | cmi | playerpoints | builtin
+  provider: auto
+  format:
+    vault: "{amount}$"
+    cmi: "{amount}$"
+    playerpoints: "{amount} поинтов"
+    builtin: "{amount}⛃"
+  # Своя экономика плагина: деньги приходят из добычи метеоритов и командой /meteor eco.
+  builtin:
+    start-balance: 0
+
+shop:
+  # Встроенный магазин /meteor. Внешний вид в shop.yml. Если магазин сделан в DeluxeMenus
+  # или ChestCommands, встроенный можно выключить: /meteor buy <id> продолжит работать.
+  enabled: true
+  # Защита от двойного клика.
+  click-delay-ms: 500

@@ -1,0 +1,163 @@
+# Тексты MeteorFy. Цвета: &a, &#RRGGBB, <gradient:#a:#b>текст</gradient>, <rainbow>.
+# Глифы: {glyph:имя}. Пустая строка "" отключает сообщение.
+# Работают плейсхолдеры PlaceholderAPI. Полоска и голограмма общие для всех, там только плейсхолдеры о сервере.
+# Про метеорит можно вставить: {type} {rarity} {world} {x} {y} {z} {time} {blocks} {total} {buyer}
+prefix: "<gradient:#FFB347:#D7263D>&lMeteorFy</gradient> &8» &r"
+
+rarity:
+  common: "&#B8B8B8Обычная"
+  rare: "&#4FA8FFРедкая"
+  epic: "&#C26BFFЭпическая"
+  mythic: "&#FF5E7AМифическая"
+  legendary: "<gradient:#FFE680:#FF8A00>Легендарная</gradient>"
+
+announce:
+  summoned: "&f{buyer} &7призывает метеорит!"
+  coming: "&7К земле летит {type} &8({rarity}&8)&7. Упадёт через &f{time}&7: {world}&7, &e{x} {y} {z}"
+  countdown: "{type} &7упадёт через &f{time}&7, &e{x} {y} {z}"
+  falling: "&cМетеорит входит в атмосферу, отойди от &e{x} {y} {z}&c!"
+  landed: "{type} &7упал: {world}&7, &e{x} {y} {z}&7. Ядро ещё раскалено."
+  mined-out: "&7Метеорит добыт полностью, местность скоро восстановится."
+  over: "{type} &7рассыпался в пыль."
+  over-best: "{type} &7исчез. Больше всех добыл &f{player}&7: &e{count} &7бл."
+  burned: "{type} &7сгорел в атмосфере."
+
+title:
+  coming: ["{type}", "&7Упадёт через &f{time}"]
+  landed: ["<gradient:#FFB347:#D7263D>&lУдар!</gradient>", "&e{x} {y} {z}"]
+
+bossbar:
+  coming: "{type} &8| &fчерез {time} &8| &e{x} {y} {z}"
+  landed: "{type} &8| &fосталось {time} &8| &e{x} {y} {z} &8| &f{blocks}/{total}"
+
+# Стрелка над инвентарём: {arrow} {distance}
+guide: "&f{arrow} &e{distance} м &7до метеорита"
+
+hologram:
+  - "{type}"
+  - "&7Редкость: {rarity}"
+  - "&7Блоков: &f{blocks}&8/{total}"
+  - "&7Осталось: &f{time}"
+
+mine:
+  hot-block: "&cЯдро раскалено, ещё {time} с."
+  hot-near: "&cЖарко! Отойди от метеорита."
+  protected: "&cЗдесь можно копать только сам метеорит."
+  creative: "&cВ творческом режиме метеорит не добывается."
+  money: "&aНайдено: &#FFD447{money}"
+
+shop:
+  title: "<gradient:#C2410C:#7C2D12>&lПризыв метеорита</gradient>"
+  lore:
+    - "&7{description}"
+    - ""
+    - "&#FFB347▪ &7Редкость: {rarity}"
+    - "&#FFB347▪ &7Размер: &f{size} бл."
+    - "&#FFB347▪ &7Лежит: &f{time}"
+    - "&#FFB347▪ &7Цена: &#FFD447{price}"
+    - ""
+    - "{action}"
+  can-buy: "&a▶ Нажми, чтобы призвать"
+  too-expensive: "&cНе хватает {missing}"
+  buttons:
+    previous: {name: "&eНазад", lore: []}
+    next: {name: "&eВперёд", lore: []}
+    close: {name: "&cЗакрыть", lore: []}
+    balance: {name: "&#FFD447Баланс: &f{balance}", lore: []}
+    queue: {name: "&eВ очереди: &f{queue}", lore: ["&7Метеориты падают по одному"]}
+  bought: "&aКуплен призыв: {type} &aза &#FFD447{price}&a. Место в очереди: &f{place}"
+  no-money: "&cНе хватает денег: нужно {price}, у тебя {balance}."
+  no-economy: "&cЭкономика для этой покупки недоступна. Сообщи администрации."
+  no-place: "&cСейчас метеориту негде упасть. Сообщи администрации, деньги не списаны."
+  failed: "&cПокупка не прошла, деньги не потрачены."
+  not-sold: "&cЭтот метеорит не продаётся."
+  disabled: "&cМагазин выключен."
+
+queue:
+  empty: "&7Очередь пуста."
+  line: " &8{n}. {type} &8- &7{player}"
+  full: "&cОчередь заполнена, попробуй позже. Деньги не списаны."
+  player-limit: "&cУ тебя уже {max} в очереди, дождись их падения. Деньги не списаны."
+  added: "&aВ очередь добавлен {type}&a, место: &f{place}"
+  removed: "&aУбрано из очереди: &f{count}&a. За купленные деньги возвращены."
+  bad-number: "&cНет такого номера."
+  retry: "{type}&7: места пока не нашлось, попробую ещё раз."
+  no-place: "{type}&c: места так и не нашлось, метеорит не упадёт."
+  returned: "&aЗаказ снят: {type}&a. Возвращено &#FFD447{price}"
+  not-returned: "&cЗаказ снят: {type}&c, но вернуть {price} не вышло. Сообщи администрации."
+
+info:
+  coming:
+    - "{type} &8({rarity}&8)"
+    - "&7Упадёт через &f{time}&7: {world}&7, &e{x} {y} {z}"
+  landed:
+    - "{type} &8({rarity}&8)"
+    - "&7Лежит: {world}&7, &e{x} {y} {z}"
+    - "&7Блоков: &f{blocks}&8/{total}&7, осталось &f{time}"
+  next: "&7Следующий метеорит по расписанию через &f{time}"
+  no-schedule: "&7Сейчас метеорита нет. Призвать свой: &e/meteor"
+  waiting: "&7Метеорит по расписанию ждёт игроков: нужно не меньше &f{min}"
+  waiting-short: "ждёт игроков"
+
+# Для %meteorfy_state%
+state:
+  none: "Нет"
+  searching: "Ищет место"
+  countdown: "Летит"
+  falling: "Падает"
+  landed: "Упал"
+  restoring: "Исчезает"
+  over: "Нет"
+
+list:
+  line: " &8• &7{id} &8- {type} &8- {rarity} &8- &#FFD447{price}"
+
+admin:
+  started: "&aИщу место для {type}&a..."
+  busy: "&cМетеорит уже идёт. Останови его: /meteor stop, или поставь в очередь: /meteor queue add"
+  stopped: "&aМетеорит убран."
+  nothing: "&7Сейчас метеорита нет."
+  no-place: "&cПодходящее место не нашлось, причины в консоли."
+  start-usage: "&cИспользование: /meteor start [тип|random] [here | x z [мир]]"
+  point-added: "&aТочка добавлена. Чтобы метеориты падали в точки: landing.mode в config.yml"
+  point-removed: "&aТочка удалена."
+  point-line: " &8{n}. &f{point}"
+  no-points: "&7Точек нет. Встань на место и выполни /meteor point add"
+
+eco:
+  balance: "&7Баланс {player}: &#FFD447{balance}"
+  usage: "&cИспользование: /meteor eco <give|take|set|balance> <игрок> [сумма] (встроенная экономика)"
+
+export:
+  done: "&aМеню записано: &f{file}"
+  usage: "&cИспользование: /meteor export <deluxemenus|chestcommands>"
+
+general:
+  no-permission: "&cНедостаточно прав."
+  player-only: "&cКоманда для игроков."
+  no-player: "&cИгрок не найден."
+  no-type: "&cТакого метеорита нет. Список: /meteor list"
+  guide-on: "&aПодсказки о метеоритах включены."
+  guide-off: "&7Подсказки о метеоритах скрыты. Вернуть: /meteor guide"
+  reloaded: "&aПерезагружено, метеоритов: {count}"
+  error: "&cНе удалось записать файл, подробности в консоли."
+
+help:
+  player:
+    - "&e/meteor &8- &7магазин призывов"
+    - "&e/meteor buy <id> &8- &7купить призыв"
+    - "&e/meteor info &8- &7где метеорит и когда следующий"
+    - "&e/meteor list, queue, balance &8- &7виды, очередь, баланс"
+    - "&e/meteor guide &8- &7скрыть или показать полоску и стрелку"
+  admin:
+    - "&e/meteor &8- &7магазин призывов"
+    - "&e/meteor buy <id> [игрок] &8- &7купить (игрок платит сам)"
+    - "&e/meteor info, list, queue, guide, balance"
+    - "&e/meteor start [тип|random] [here | x z [мир]] &8- &7начать сейчас"
+    - "&e/meteor stop &8- &7убрать метеорит и вернуть местность"
+    - "&e/meteor queue add <тип|random> [имя] &8- &7бесплатно в очередь"
+    - "&e/meteor queue remove <номер>, clear &8- &7убрать с возвратом денег"
+    - "&e/meteor point add, remove <номер>, list &8- &7свои точки падения"
+    - "&e/meteor eco <give|take|set|balance> <игрок> [сумма] &8- &7встроенная экономика"
+    - "&e/meteor export <deluxemenus|chestcommands> &8- &7готовое меню"
+    - "&e/meteor shop <игрок>, /meteor reload"

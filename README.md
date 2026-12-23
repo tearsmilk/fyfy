@@ -33,3 +33,4 @@
 | `fy-01` | TrophyFy | Охота за трофеями: носители трофеев получают доход, остальные их выслеживают. Vault/PlayerPoints/CMI/своя эко/опыт, Folia, глифы Nexo/Oraxen/ItemsAdder. | [`fy-01-trophyfy/`](fy-01-trophyfy/) |
 | `fy-02` | TotemsFy | 26 тотемов с зарядами и способностями, магазин, Vault/CMI/PlayerPoints/своя эко, Nexo/Oraxen/ItemsAdder, ресурспак и core-шейдеры, Folia. | [`fy-02-totemsfy/`](fy-02-totemsfy/) |
 | `fy-03` | MinesFy | Обновляемые шахты: 5 редкостей, 25 готовых видов, настройка состава в меню, скупщик, магазин спавнов и сбросов, голограммы, своя защита или WorldGuard, Folia. | [`fy-03-minesfy/`](fy-03-minesfy/) |
+| `fy-04` | MeteorFy | Падающие метеориты: 13 видов, расписание и призыв за деньги, компас и голограмма, кратер возвращается блок в блок даже после падения сервера, WorldGuard, Folia. | [`fy-04-meteorfy/`](fy-04-meteorfy/) |

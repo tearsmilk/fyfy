@@ -10,6 +10,7 @@
 | `fy-01` | TrophyFy | [`fy-01-trophyfy/`](fy-01-trophyfy/) |
 | `fy-02` | TotemsFy | [`fy-02-totemsfy/`](fy-02-totemsfy/) |
 | `fy-03` | MinesFy | [`fy-03-minesfy/`](fy-03-minesfy/) |
+| `fy-04` | MeteorFy | [`fy-04-meteorfy/`](fy-04-meteorfy/) |
 
 ## В планах
 
