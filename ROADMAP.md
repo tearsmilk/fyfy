@@ -16,7 +16,7 @@
 | `fy-07` | RelogFy | [`fy-07-relogfy/`](fy-07-relogfy/) |
 | `fy-08` | BowFy | [`fy-08-bowfy/`](fy-08-bowfy/) |
 | `fy-09` | BossFy | [`fy-09-bossfy/`](fy-09-bossfy/) |
-| `fy-10` | VolcanoFy | [`fy-10-volcanofy/`](fy-10-volcanofy/) |
+| `fy-10` | EventyFy | [`fy-10-eventyfy/`](fy-10-eventyfy/) |
 
 ## В работе
 

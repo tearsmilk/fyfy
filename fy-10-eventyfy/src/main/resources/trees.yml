@@ -1,0 +1,251 @@
+# Виды ёлок. После правок: /event reload
+# name, lore  - имя и описание, можно на двух языках
+# icon        - предмет в меню
+# weight      - как часто выпадает среди случайных ёлок, 0 = только команда или семя
+# color, bar  - цвет частиц и полосы (PINK BLUE RED GREEN YELLOW PURPLE WHITE)
+# phases      - свои секунды частей, например phases: {eruption: 140}
+# mountain    - снежная гора под куполом:
+#   radius 16-32  - радиус стеклянного купола
+#   height 2-16   - высота горы, на которой стоит ёлка
+#   tree 12-32    - высота самой ёлки
+#   foot 0-12     - ширина снега вокруг купола
+#   ribs 4-16     - сколько балок у купола
+#   places 5-80   - сколько мест под подарки приготовить
+#   decor 0-2     - ёлочки, камни, снеговики, фонари на горе: 0 - нет, 1 - обычно, 2 - вдвое больше
+#   blocks: snow сверху, core внутри, path дорожки, frame балки, base низ купола и двери, glass стекло, trunk ствол,
+#     leaves хвоя, balls шары, lights огни, lights-off погасшие огни, star звезда, candy леденцы (по очереди снизу вверх)
+#     "GLASS 14" = вес 14. "SHROOMLIGHT|GLOWSTONE" = первый блок, который есть на вашей версии. Только целые блоки.
+# presents    - подарки:
+#   waves             - сколько волн за время раздачи
+#   amount            - сколько подарков всего, amount-per-player - ещё столько за каждого игрока рядом, amount-max - не больше
+#   last              - сколько упадёт в самом конце, вместе с главным
+#   life-seconds      - сколько лежит закрытый подарок
+#   give: burst       - добыча выпрыгивает на землю для всех, opener - сразу тому, кто открыл
+#   radius            - на сколько блоков можно отойти, пока открываешь
+#   tiers             - редкости: weight вес, loot список из loot.yml, rolls сколько вещей внутри, open-seconds сколько открывать,
+#                       block блок на земле, fly блок в полёте, color цвет искр, special: true - сияет, о нём пишут в чат
+#                       Своя редкость: добавь блок сюда и имя в messages_*.yml, present, tier
+#   big               - главный подарок: chance шанс появиться, block бумага, ribbon лента, bow бант, остальное как у tiers
+#   snow 0-5          - сколько снега в воздухе
+#   bells             - колокольчики: volume громкость (0 - тихо), beat-seconds длина ноты, melody ноты 0-24 и - пауза
+#   blink-seconds     - как часто мигают огни, 0 - горят ровно
+#   star-beam         - луч над звездой, виден издалека
+trees:
+
+  classic:
+    name: {ru_ru: "<gradient:#2FBF71:#D7263D>&lНовогодняя ёлка</gradient>", en_en: "<gradient:#2FBF71:#D7263D>&lChristmas Tree</gradient>"}
+    lore: {ru_ru: ["&7снежная гора под стеклянным куполом"], en_en: ["&7a snowy mountain under a glass dome"]}
+    icon: "SPRUCE_SAPLING"
+    weight: 20
+    color: "#2FBF71"
+    bar: GREEN
+    mountain:
+      radius: 26
+      height: 10
+      tree: 23
+      foot: 5
+      ribs: 8
+      places: 40
+      decor: 1
+      blocks:
+        snow: ["SNOW_BLOCK 12", "PACKED_ICE 0.4"]
+        core: ["SNOW_BLOCK 2", "STONE"]
+        path: ["SPRUCE_PLANKS 3", "STRIPPED_SPRUCE_WOOD 2"]
+        frame: ["SPRUCE_PLANKS"]
+        base: ["DARK_OAK_PLANKS"]
+        glass: ["GLASS 14", "WHITE_STAINED_GLASS", "LIGHT_BLUE_STAINED_GLASS"]
+        trunk: ["SPRUCE_WOOD"]
+        leaves: ["SPRUCE_LEAVES"]
+        balls: ["RED_CONCRETE 4", "YELLOW_CONCRETE 2", "BLUE_CONCRETE", "MAGENTA_CONCRETE"]
+        lights: ["SHROOMLIGHT|GLOWSTONE 3", "SEA_LANTERN"]
+        lights-off: ["BROWN_TERRACOTTA"]
+        star: ["GLOWSTONE"]
+        candy: ["RED_CONCRETE", "WHITE_CONCRETE"]
+    presents:
+      waves: 6
+      amount: 14
+      amount-per-player: 3
+      amount-max: 80
+      last: 4
+      life-seconds: 90
+      give: burst
+      radius: 3
+      tiers:
+        common: {weight: 65, loot: tree_common, rolls: 2, open-seconds: 3, block: CHEST, fly: RED_WOOL, color: "#FF5A5A"}
+        rare: {weight: 27, loot: tree_rare, rolls: 3, open-seconds: 5, block: LIGHT_BLUE_SHULKER_BOX, fly: LIGHT_BLUE_WOOL, color: "#5BC8FF"}
+        epic: {weight: 8, loot: tree_epic, rolls: 4, open-seconds: 8, block: PURPLE_SHULKER_BOX, fly: PURPLE_WOOL, color: "#D98CFF", special: true}
+      big: {chance: 100, loot: tree_big, rolls: 5, open-seconds: 20, block: RED_WOOL, ribbon: GOLD_BLOCK, bow: LANTERN}
+      snow: 1
+      bells: {volume: 0.5, beat-seconds: 0.3, melody: "7 - 11 14 - 11 9 - 12 - 7 - - - 6 - 9 14 - 12 11 - 7 - - - - - - -"}
+      blink-seconds: 0.8
+      star-beam: true
+
+  frost:
+    name: {ru_ru: "<gradient:#BDEBFF:#3A7BD5>&lЛедяная ель</gradient>", en_en: "<gradient:#BDEBFF:#3A7BD5>&lFrozen Spruce</gradient>"}
+    lore: {ru_ru: ["&7синий лёд и холодные огни"], en_en: ["&7blue ice and cold lights"]}
+    icon: "PACKED_ICE"
+    weight: 14
+    color: "#8FD8FF"
+    bar: BLUE
+    mountain:
+      radius: 27
+      height: 13
+      tree: 22
+      ribs: 12
+      decor: 0.8
+      blocks:
+        snow: ["SNOW_BLOCK 6", "PACKED_ICE 1.5", "BLUE_ICE 0.4"]
+        core: ["PACKED_ICE", "SNOW_BLOCK"]
+        path: ["POLISHED_DIORITE 3", "PACKED_ICE"]
+        frame: ["QUARTZ_BLOCK"]
+        base: ["POLISHED_DIORITE"]
+        glass: ["LIGHT_BLUE_STAINED_GLASS 3", "GLASS 2", "WHITE_STAINED_GLASS"]
+        balls: ["LIGHT_BLUE_CONCRETE 2", "WHITE_CONCRETE 2", "BLUE_CONCRETE", "DIAMOND_BLOCK 0.3"]
+        lights: ["SEA_LANTERN"]
+        lights-off: ["CYAN_TERRACOTTA"]
+        star: ["SEA_LANTERN"]
+        candy: ["LIGHT_BLUE_CONCRETE", "WHITE_CONCRETE"]
+    presents:
+      waves: 7
+      amount: 14
+      amount-per-player: 3
+      amount-max: 80
+      last: 4
+      life-seconds: 90
+      give: burst
+      radius: 3
+      tiers:
+        common: {weight: 60, loot: tree_common, rolls: 2, open-seconds: 3, block: WHITE_SHULKER_BOX, fly: WHITE_WOOL, color: "#FFFFFF"}
+        rare: {weight: 32, loot: tree_rare, rolls: 3, open-seconds: 5, block: LIGHT_BLUE_SHULKER_BOX, fly: LIGHT_BLUE_WOOL, color: "#5BC8FF"}
+        epic: {weight: 8, loot: tree_epic, rolls: 4, open-seconds: 8, block: PURPLE_SHULKER_BOX, fly: PURPLE_WOOL, color: "#D98CFF", special: true}
+      big: {chance: 100, loot: tree_big, rolls: 5, open-seconds: 20, block: LIGHT_BLUE_WOOL, ribbon: WHITE_WOOL, bow: SOUL_LANTERN}
+      snow: 2
+      bells: {volume: 0.5, beat-seconds: 0.3, melody: "4 - 7 - 11 - 16 - 14 - 11 - 7 - - - 2 - 6 - 9 - 14 - 11 - - - - - - -"}
+      blink-seconds: 1.2
+      star-beam: true
+
+  royal:
+    name: {ru_ru: "<gradient:#FFE27A:#C8860D>&lЗолотая ель</gradient>", en_en: "<gradient:#FFE27A:#C8860D>&lGolden Spruce</gradient>"}
+    lore: {ru_ru: ["&7редкая: золото, тёмный дуб и красные шары"], en_en: ["&7rare: gold, dark oak and red balls"]}
+    icon: "GOLD_BLOCK"
+    weight: 6
+    color: "#FFD24A"
+    bar: YELLOW
+    mountain:
+      radius: 30
+      height: 12
+      tree: 27
+      foot: 6
+      ribs: 12
+      places: 50
+      decor: 1.2
+      blocks:
+        path: ["RED_CONCRETE 6", "RED_WOOL 4"]
+        frame: ["GOLD_BLOCK"]
+        base: ["POLISHED_BLACKSTONE_BRICKS"]
+        glass: ["GLASS 8", "YELLOW_STAINED_GLASS"]
+        balls: ["GOLD_BLOCK 3", "RED_CONCRETE 3"]
+        lights: ["GLOWSTONE"]
+        lights-off: ["YELLOW_TERRACOTTA"]
+        candy: ["RED_CONCRETE", "GOLD_BLOCK"]
+    presents:
+      waves: 8
+      amount: 20
+      amount-per-player: 3
+      amount-max: 80
+      last: 4
+      life-seconds: 90
+      give: burst
+      radius: 3
+      tiers:
+        common: {weight: 50, loot: tree_common, rolls: 2, open-seconds: 3, block: YELLOW_SHULKER_BOX, fly: YELLOW_WOOL, color: "#FFD24A"}
+        rare: {weight: 36, loot: tree_rare, rolls: 3, open-seconds: 5, block: RED_SHULKER_BOX, fly: RED_WOOL, color: "#5BC8FF"}
+        epic: {weight: 14, loot: tree_epic, rolls: 5, open-seconds: 8, block: PURPLE_SHULKER_BOX, fly: PURPLE_WOOL, color: "#D98CFF", special: true}
+      big: {chance: 100, loot: tree_big, rolls: 7, open-seconds: 20, block: YELLOW_WOOL, ribbon: REDSTONE_BLOCK, bow: LANTERN}
+      snow: 0.8
+      bells: {volume: 0.5, beat-seconds: 0.3, melody: "5 9 12 - 17 - 12 9 5 - 10 - 14 - 17 - 7 11 14 - 19 - 14 11 5 - - - - - - -"}
+      blink-seconds: 0.6
+      star-beam: true
+
+  candy:
+    name: {ru_ru: "<gradient:#FF8FD0:#FFF1B8>&lСладкая ёлка</gradient>", en_en: "<gradient:#FF8FD0:#FFF1B8>&lCandy Tree</gradient>"}
+    lore: {ru_ru: ["&7леденцы, пряничные дорожки и розовые огни"], en_en: ["&7sweets, gingerbread paths and pink lights"]}
+    icon: "PINK_CONCRETE"
+    weight: 12
+    color: "#FF9AD5"
+    bar: PINK
+    mountain:
+      radius: 24
+      height: 8
+      tree: 20
+      ribs: 8
+      decor: 1.6
+      blocks:
+        snow: ["SNOW_BLOCK 14", "PINK_CONCRETE 0.5"]
+        path: ["BROWN_TERRACOTTA 2", "ORANGE_TERRACOTTA"]
+        frame: ["PINK_CONCRETE", "WHITE_CONCRETE"]
+        base: ["BROWN_TERRACOTTA"]
+        glass: ["GLASS 6", "PINK_STAINED_GLASS", "WHITE_STAINED_GLASS"]
+        balls: ["PINK_CONCRETE 2", "LIME_CONCRETE", "YELLOW_CONCRETE", "LIGHT_BLUE_CONCRETE"]
+        lights: ["SHROOMLIGHT|GLOWSTONE"]
+        lights-off: ["PINK_TERRACOTTA"]
+        candy: ["PINK_CONCRETE", "WHITE_CONCRETE", "LIME_CONCRETE"]
+    presents:
+      waves: 6
+      amount: 18
+      amount-per-player: 3
+      amount-max: 80
+      last: 4
+      life-seconds: 90
+      give: burst
+      radius: 3
+      tiers:
+        common: {weight: 65, loot: tree_common, rolls: 2, open-seconds: 3, block: PINK_SHULKER_BOX, fly: PINK_WOOL, color: "#FF9CCB"}
+        rare: {weight: 27, loot: tree_rare, rolls: 3, open-seconds: 5, block: LIME_SHULKER_BOX, fly: LIME_WOOL, color: "#9CFF8A"}
+        epic: {weight: 8, loot: tree_epic, rolls: 4, open-seconds: 8, block: PURPLE_SHULKER_BOX, fly: PURPLE_WOOL, color: "#D98CFF", special: true}
+      big: {chance: 100, loot: tree_big, rolls: 5, open-seconds: 20, block: PINK_WOOL, ribbon: WHITE_WOOL, bow: LANTERN}
+      snow: 1
+      bells: {volume: 0.5, beat-seconds: 0.3, melody: "12 12 16 - 19 16 12 - 14 14 17 - 21 - - - 19 17 16 14 - 16 12 - - - - -"}
+      blink-seconds: 0.8
+      star-beam: true
+
+  small:
+    name: {ru_ru: "<gradient:#A8D08D:#4F7942>&lЛесная ёлочка</gradient>", en_en: "<gradient:#A8D08D:#4F7942>&lForest Spruce</gradient>"}
+    lore: {ru_ru: ["&7маленькая, помещается почти везде"], en_en: ["&7a small one that fits nearly everywhere"]}
+    icon: "SPRUCE_LOG"
+    weight: 12
+    color: "#8CC084"
+    bar: GREEN
+    mountain:
+      radius: 18
+      height: 6
+      tree: 15
+      foot: 4
+      ribs: 6
+      places: 24
+      decor: 1.3
+      blocks:
+        snow: ["SNOW_BLOCK 8", "MOSS_BLOCK|PODZOL 0.4"]
+        path: ["COARSE_DIRT 2", "SPRUCE_PLANKS"]
+        frame: ["SPRUCE_WOOD"]
+        base: ["COBBLESTONE", "MOSSY_COBBLESTONE", "STONE_BRICKS"]
+        balls: ["RED_CONCRETE", "ORANGE_CONCRETE", "WHITE_CONCRETE"]
+        candy: ["SPRUCE_WOOD"]
+    presents:
+      waves: 4
+      amount: 8
+      amount-per-player: 3
+      amount-max: 40
+      last: 2
+      life-seconds: 90
+      give: burst
+      radius: 3
+      tiers:
+        common: {weight: 65, loot: tree_common, rolls: 2, open-seconds: 3, block: CHEST, fly: RED_WOOL, color: "#FF5A5A"}
+        rare: {weight: 27, loot: tree_rare, rolls: 3, open-seconds: 5, block: LIGHT_BLUE_SHULKER_BOX, fly: LIGHT_BLUE_WOOL, color: "#5BC8FF"}
+        epic: {weight: 8, loot: tree_epic, rolls: 4, open-seconds: 8, block: PURPLE_SHULKER_BOX, fly: PURPLE_WOOL, color: "#D98CFF", special: true}
+      big: {chance: 100, loot: tree_big, rolls: 4, open-seconds: 15, block: RED_WOOL, ribbon: GOLD_BLOCK, bow: LANTERN}
+      snow: 1
+      bells: {volume: 0.5, beat-seconds: 0.3, melody: "7 - 11 14 - 11 9 - 12 - 7 - - - 6 - 9 14 - 12 11 - 7 - - - - - - -"}
+      blink-seconds: 0.8
+      star-beam: true

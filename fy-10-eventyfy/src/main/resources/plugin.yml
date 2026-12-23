@@ -1,0 +1,72 @@
+name: EventyFy
+version: '${project.version}'
+main: me.tearsmilk.eventyfy.EventyFyPlugin
+api-version: '1.16'
+folia-supported: true
+author: tearsmilk
+description: PvP events - a volcano or a snowy mountain with a Christmas tree grows out of the ground, gives loot, then the land comes back.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, WorldGuard, GriefPrevention, Towny, Lands, Residence, PlotSquared, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, Multiverse-Core]
+
+commands:
+  event:
+    description: EventyFy main command.
+    aliases: [eventyfy, events]
+    usage: /event help
+  volcano:
+    description: The same command, random means a volcano.
+    aliases: [volcanofy, vulkan]
+    usage: /volcano help
+  tree:
+    description: The same command, random means a tree.
+    aliases: [elka]
+    usage: /tree help
+
+permissions:
+  eventyfy.*:
+    description: Everything.
+    default: op
+    children:
+      eventyfy.admin: true
+  eventyfy.admin:
+    description: start, stop, point, item, seed, loot, eco, export, reload.
+    default: op
+    children:
+      eventyfy.use: true
+      eventyfy.tp: true
+      eventyfy.buy: true
+  eventyfy.use:
+    description: Menu, info, list, top.
+    default: true
+  eventyfy.tp:
+    description: Teleport to the event.
+    default: true
+  eventyfy.buy:
+    description: Buy seeds.
+    default: true
+  # The names of VolcanoFy still count.
+  volcanofy.*:
+    description: Old name of eventyfy.*.
+    default: false
+    children:
+      eventyfy.*: true
+  volcanofy.admin:
+    description: Old name of eventyfy.admin.
+    default: false
+    children:
+      eventyfy.admin: true
+  volcanofy.use:
+    description: Old name of eventyfy.use.
+    default: false
+    children:
+      eventyfy.use: true
+  volcanofy.tp:
+    description: Old name of eventyfy.tp.
+    default: false
+    children:
+      eventyfy.tp: true
+  volcanofy.buy:
+    description: Old name of eventyfy.buy.
+    default: false
+    children:
+      eventyfy.buy: true
