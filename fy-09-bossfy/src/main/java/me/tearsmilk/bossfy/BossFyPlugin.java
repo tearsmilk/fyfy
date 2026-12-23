@@ -20,8 +20,10 @@ import me.tearsmilk.bossfy.listener.WandListener;
 import me.tearsmilk.bossfy.module.Module;
 import me.tearsmilk.bossfy.service.ServiceModule;
 import me.tearsmilk.bossfy.util.ChunkLoader;
+import me.tearsmilk.bossfy.util.ConfigUpgrade;
 import me.tearsmilk.bossfy.util.Messages;
 import me.tearsmilk.bossfy.util.Problems;
+import me.tearsmilk.bossfy.util.SafeFile;
 import me.tearsmilk.bossfy.util.Sched;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -33,6 +35,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -65,6 +68,7 @@ public final class BossFyPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        upgradeConfig();
         sched = new Sched(this);
         economy = new EconomyService(getDataFolder(), getLogger());
         chunks = new ChunkLoader(this, sched);
@@ -183,6 +187,25 @@ public final class BossFyPlugin extends JavaPlugin {
         Problems problems = new Problems(language);
         bosses.load(read("bosses.yml"), problems);
         return problems;
+    }
+
+    /** Settings of an older version are changed once, comments and own values stay. A file with a typo is left alone. */
+    private void upgradeConfig() {
+        File file = new File(getDataFolder(), "config.yml");
+        try {
+            String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+            String next = ConfigUpgrade.upgrade(text);
+            if (next == null) {
+                return;
+            }
+            new YamlConfiguration().loadFromString(text);
+            new YamlConfiguration().loadFromString(next);
+            SafeFile.write(file, next);
+            reloadConfig();
+            getLogger().info("config.yml was updated: PvP in arenas is off now (arena.pvp).");
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().warning("config.yml was not updated: " + e.getMessage());
+        }
     }
 
     /** Copy a bundled file into the folder of the plugin unless it is there. */

@@ -4,7 +4,7 @@ main: me.tearsmilk.bossfy.BossFyPlugin
 api-version: '1.16'
 folia-supported: true
 author: tearsmilk
-description: Bosses on shared PvP arenas - schedule, summoning cores, phases, rewards by the damage dealt.
+description: Bosses on shared arenas - schedule, summoning cores, phases, rewards by the damage dealt.
 website: https://github.com/tearsmilk/fyfy
 softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, WorldGuard, Citizens, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, Multiverse-Core]
 

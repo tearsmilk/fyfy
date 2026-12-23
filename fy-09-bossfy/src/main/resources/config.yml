@@ -7,6 +7,9 @@
 #   <rainbow>текст</rainbow>. Глифы: {glyph:имя} (Nexo / Oraxen / ItemsAdder).
 # Сами боссы: bosses.yml. Арены: команда /boss arena. После правок: /boss reload
 
+# Номер версии файла, по нему плагин обновляет старые настройки. Не менять.
+config-version: 2
+
 # Файл messages_<язык>.yml. В комплекте ru_ru и en_en, можно добавить свой.
 language: ru_ru
 
@@ -60,7 +63,7 @@ fight:
 
 arena:
   # Могут ли игроки бить друг друга на арене. Для одной арены: /boss arena pvp <айди> <allow|deny|default>
-  pvp: true
+  pvp: false
   # Сохранять вещи тем, кто погиб на арене во время боя.
   keep-inventory: false
   # Самая большая сторона арены в блоках.
