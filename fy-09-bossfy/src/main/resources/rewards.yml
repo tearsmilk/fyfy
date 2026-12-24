@@ -119,3 +119,20 @@ themes:
         - {item: "ENCHANTED_BOOK", weight: 8, enchants: {protection: 4}}
         - {item: NETHERITE_SCRAP, weight: 10, amount: "1-2"}
         - {item: SHULKER_SHELL, weight: 8}
+  pirates:
+    items:
+      rolls: 6
+      per-fighter: 3
+      list:
+        - {item: GOLD_INGOT, weight: 20, amount: "6-14"}
+        - {item: EMERALD, weight: 20, amount: "2-6"}
+        - {item: DIAMOND, weight: 20, amount: "1-3"}
+        - {item: TNT, weight: 10, amount: "2-6"}
+        - {item: NAUTILUS_SHELL, weight: 10, amount: "1-3"}
+        - {item: "ENCHANTED_BOOK", weight: 6, enchants: {loyalty: 3}}
+        - {item: "ENCHANTED_BOOK", weight: 6, enchants: {luck_of_the_sea: 3}}
+        - {item: HEART_OF_THE_SEA, weight: 3}
+        - {item: NETHERITE_SCRAP, weight: 6}
+
+# Версия файла для обновлений плагина. Не менять.
+config-version: 2

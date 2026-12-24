@@ -52,10 +52,10 @@ public class BundledBossesTest {
     public void everyBossLoadsWithoutOneComplaint() {
         assertEquals(Collections.emptyList(), load("en_en"));
         assertEquals(Collections.emptyList(), load("ru_ru"));
-        assertEquals(48, bosses.all().size());
+        assertEquals(56, bosses.all().size());
         Map<String, Integer> themes = new HashMap<>();
         bosses.all().forEach(b -> themes.merge(b.theme, 1, Integer::sum));
-        assertEquals(6, themes.size());
+        assertEquals(7, themes.size());
         themes.forEach((t, n) -> assertEquals(t, 8, (int) n));
     }
 

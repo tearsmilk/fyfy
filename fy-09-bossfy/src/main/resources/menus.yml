@@ -16,6 +16,7 @@ themes:
   duelists: IRON_SWORD
   machines: "COPPER_BLOCK|PISTON"
   titans: END_CRYSTAL
+  pirates: CROSSBOW
 
 main:
   frame: ORANGE_STAINED_GLASS_PANE

@@ -50,6 +50,7 @@ public final class Rewards {
 
     void reload(Problems problems) {
         plugin.saveMissing("rewards.yml");
+        plugin.upgrade("rewards.yml");
         YamlConfiguration yaml = plugin.read("rewards.yml");
         ConfigurationSection themes = yaml.getConfigurationSection("themes");
         Map<String, Loot> read = new HashMap<>();

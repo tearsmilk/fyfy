@@ -63,6 +63,7 @@ public final class BossRegistry {
             readThemes.put(id, themeBlock.text(id, id));
         }
         Params all = root.child("bosses");
+        root.leave("config-version");
         root.finish();
         Map<String, BossType> read = new LinkedHashMap<>();
         for (String raw : all.raw().getKeys(false)) {

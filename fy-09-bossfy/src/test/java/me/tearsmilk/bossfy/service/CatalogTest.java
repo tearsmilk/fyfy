@@ -124,7 +124,7 @@ public class CatalogTest {
         Problems p = new Problems(language);
         r.load(yaml("bosses.yml"), p);
         assertEquals(Collections.emptyList(), p.list());
-        assertTrue(r.all().size() >= 48);
+        assertTrue(r.all().size() >= 56);
         return r;
     }
 

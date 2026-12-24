@@ -22,6 +22,7 @@ import me.tearsmilk.bossfy.module.Module;
 import me.tearsmilk.bossfy.service.ServiceModule;
 import me.tearsmilk.bossfy.util.ChunkLoader;
 import me.tearsmilk.bossfy.util.ConfigUpgrade;
+import me.tearsmilk.bossfy.util.ContentUpgrade;
 import me.tearsmilk.bossfy.util.Messages;
 import me.tearsmilk.bossfy.util.Problems;
 import me.tearsmilk.bossfy.util.SafeFile;
@@ -31,6 +32,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -188,6 +190,7 @@ public final class BossFyPlugin extends JavaPlugin {
         String provider = getConfig().getString("economy.provider");
         economy.configure(provider, getConfig().getDouble("economy.builtin.start-balance"));
         saveMissing("bosses.yml");
+        upgrade("bosses.yml");
         Problems problems = new Problems(language);
         bosses.load(read("bosses.yml"), problems);
         return problems;
@@ -209,6 +212,34 @@ public final class BossFyPlugin extends JavaPlugin {
             getLogger().info("config.yml was updated: PvP in arenas is off now (arena.pvp).");
         } catch (IOException | InvalidConfigurationException e) {
             getLogger().warning("config.yml was not updated: " + e.getMessage());
+        }
+    }
+
+    /** The bosses of a new version come into a file of an older one, once. A file with a typo is left alone. */
+    public void upgrade(String name) {
+        File file = new File(getDataFolder(), name);
+        try (InputStream in = getResource(name)) {
+            byte[] now = SafeFile.read(file);
+            if (now == null || in == null) {
+                return;
+            }
+            ByteArrayOutputStream bundled = new ByteArrayOutputStream();
+            byte[] part = new byte[8192];
+            for (int n = in.read(part); n > 0; n = in.read(part)) {
+                bundled.write(part, 0, n);
+            }
+            ContentUpgrade next = ContentUpgrade.of(SafeFile.text(now), new String(bundled.toByteArray(), StandardCharsets.UTF_8));
+            if (next == null) {
+                return;
+            }
+            File copy = next.edited ? SafeFile.copy(file, now, "before-update") : null;
+            SafeFile.write(file, next.text);
+            getLogger().info(name + " was updated" + (copy == null ? "."
+                    : ", your changes stay. New in it: " + (next.added.isEmpty() ? "nothing" : String.join(", ", next.added)) + ". The old file is " + copy.getName()));
+        } catch (InvalidConfigurationException e) {
+            getLogger().fine(name + " was not updated: " + e.getMessage()); // reported when it is read
+        } catch (IOException e) {
+            getLogger().warning(name + " was not updated: " + e);
         }
     }
 
