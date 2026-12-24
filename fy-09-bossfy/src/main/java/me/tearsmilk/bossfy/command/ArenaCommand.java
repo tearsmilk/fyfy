@@ -6,6 +6,7 @@ import me.tearsmilk.bossfy.arena.ArenaRegistry;
 import me.tearsmilk.bossfy.arena.Builder;
 import me.tearsmilk.bossfy.arena.Cuboid;
 import me.tearsmilk.bossfy.arena.Spot;
+import me.tearsmilk.bossfy.arena.Style;
 import me.tearsmilk.bossfy.listener.WandListener;
 import me.tearsmilk.bossfy.util.Compat;
 import me.tearsmilk.bossfy.util.Items;
@@ -41,6 +42,9 @@ final class ArenaCommand extends Sub {
         String word = args[0].toLowerCase(Locale.ROOT);
         if (args.length == 2 && !Arrays.asList("wand", "pos1", "pos2", "create", "build", "list").contains(word)) {
             plugin.arenas().all().forEach(a -> out.add(a.id));
+        } else if (args.length == 3 && word.equals("build")) {
+            out.addAll(Style.ids());
+            out.add("random");
         } else if (args.length == 3 && word.equals("pvp")) {
             out.addAll(Arrays.asList("allow", "deny", "default"));
         } else if (args.length >= 3 && word.equals("bosses")) {
@@ -59,7 +63,7 @@ final class ArenaCommand extends Sub {
         String word = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
         String id = args.length < 2 ? null : args[1].toLowerCase(Locale.ROOT);
         if (!WORDS.contains(word)) {
-            plugin.messages().sendList(sender, "arena.help");
+            help(sender);
             return;
         }
         Player p = sender instanceof Player ? (Player) sender : null;
@@ -83,7 +87,7 @@ final class ArenaCommand extends Sub {
             default:
         }
         if (id == null) {
-            plugin.messages().sendList(sender, "arena.help");
+            help(sender);
             return;
         }
         if (word.equals("create") || word.equals("build")) {
@@ -94,7 +98,7 @@ final class ArenaCommand extends Sub {
             } else if (word.equals("create")) {
                 create(p, id);
             } else {
-                build(p, id);
+                build(p, id, args.length < 3 ? Style.CLASSIC.id() : args[2]);
             }
             return;
         }
@@ -111,7 +115,8 @@ final class ArenaCommand extends Sub {
     }
 
     private void line(CommandSender to, Arena a) {
-        to.sendMessage(Messages.format(null, plugin.messages().raw("arena.line", "{id}"), "id", a.id, "world", a.world,
+        String look = a.style() == null ? "" : plugin.messages().raw("arena.line-style", "").replace("{style}", name(a.style()));
+        to.sendMessage(Messages.format(null, plugin.messages().raw("arena.line", "{id}") + look, "id", a.id, "world", a.world,
                 "size", (a.box.maxX - a.box.minX + 1) + "x" + (a.box.maxY - a.box.minY + 1) + "x" + (a.box.maxZ - a.box.minZ + 1),
                 "entries", String.valueOf(a.entries().size()), "state", plugin.messages().plain("arena.state-"
                         + (a.working() ? "working" : !a.enabled() ? "disabled" : a.world() == null ? "no-world" : plugin.fights().in(a.id) != null ? "fight" : "free"))));
@@ -144,7 +149,21 @@ final class ArenaCommand extends Sub {
         say(p, a.contains(p) ? "arena.created" : "arena.created-no-boss", "id", id);
     }
 
-    private void build(Player p, String id) {
+    private String name(Style style) {
+        return plugin.messages().raw("arena.style-" + style.id(), style.id());
+    }
+
+    private void help(CommandSender to) {
+        plugin.messages().sendList(to, "arena.help");
+        plugin.messages().sendList(to, "arena.help-styles");
+    }
+
+    private void build(Player p, String id, String look) {
+        Style style = Style.of(look);
+        if (style == null) {
+            say(p, "arena.bad-style", "style", look, "styles", String.join(", ", Style.ids()) + ", random");
+            return;
+        }
         Location at = p.getLocation().getBlock().getLocation();
         Cuboid box = Builder.box(at);
         Arena other = plugin.arenas().overlapping(at.getWorld().getName(), box);
@@ -153,7 +172,7 @@ final class ArenaCommand extends Sub {
             return;
         }
         say(p, "arena.building", "id", id);
-        plugin.builder().build(id, at, key -> say(p, key, "id", id));
+        plugin.builder().build(id, at, style, key -> say(p, key, "id", id));
     }
 
     private void edit(CommandSender sender, Player p, Arena a, String word, String[] args) {
@@ -189,7 +208,7 @@ final class ArenaCommand extends Sub {
             case "pvp": {
                 String v = args.length < 3 ? "" : args[2].toLowerCase(Locale.ROOT);
                 if (!Arrays.asList("allow", "deny", "default").contains(v)) {
-                    plugin.messages().sendList(sender, "arena.help");
+                    help(sender);
                     return;
                 }
                 plugin.arenas().change(a, x -> ArenaRegistry.pvp(x, v.equals("default") ? null : (Boolean) v.equals("allow")));

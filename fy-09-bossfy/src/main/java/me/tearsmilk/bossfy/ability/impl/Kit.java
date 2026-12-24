@@ -2,6 +2,7 @@ package me.tearsmilk.bossfy.ability.impl;
 
 import me.tearsmilk.bossfy.ability.AbilityContext;
 import me.tearsmilk.bossfy.ability.Area;
+import me.tearsmilk.bossfy.arena.Cuboid;
 import me.tearsmilk.bossfy.boss.look.Part;
 import me.tearsmilk.bossfy.fight.Hit;
 import me.tearsmilk.bossfy.util.Messages;
@@ -15,6 +16,9 @@ import java.util.List;
 
 /** Small things several abilities need. */
 final class Kit {
+
+    /** Half the width of the place where one attack happens; the bosses are made for this. */
+    static final double WIDE = 22;
 
     static final int[] SAFE = {92, 255, 122};
     static final int[] DANGER = {255, 60, 48};
@@ -48,12 +52,43 @@ final class Kit {
     /** Middle of the arena on the floor, where the boss appears. */
     static Location middle(AbilityContext ctx) {
         Location spot = ctx.arena().bossSpot();
-        return ground(ctx, spot == null ? ctx.bossAt() : spot);
+        Location at = ctx.bossAt();
+        if (spot == null) {
+            return ground(ctx, at);
+        }
+        Cuboid box = ctx.arena().box;
+        spot.setX(middle(box.minX, box.maxX + 1, spot.getX(), at.getX()));
+        spot.setZ(middle(box.minZ, box.maxZ + 1, spot.getZ(), at.getZ()));
+        return ground(ctx, spot);
     }
 
-    /** How far the walls are from the middle at most. */
+    /** On a wide arena not its own middle: such attacks go on around the boss, as near to him as the walls let them. */
+    static double middle(double from, double to, double spot, double boss) {
+        return !wide(from, to) ? spot : Math.max(from + WIDE, Math.min(to - WIDE, boss));
+    }
+
+    private static boolean wide(double from, double to) {
+        return to - from > 2 * WIDE + 2;
+    }
+
+    /** The part of a side of the arena in which one attack happens: {from, to}; all of it unless it is very long. */
+    static double[] part(double from, double to, double middle) {
+        return wide(from, to) ? new double[] {Math.max(from, middle - WIDE), Math.min(to, middle + WIDE)} : new double[] {from, to};
+    }
+
+    /** Whether an attack on "the whole arena" reaches this place. */
+    static boolean reached(AbilityContext ctx, Location middle, Location at) {
+        Cuboid box = ctx.arena().box;
+        return !wide(box.minX, box.maxX + 1) && !wide(box.minZ, box.maxZ + 1) || distance(middle, at) <= WIDE + 1;
+    }
+
+    /** How far an attack on "the whole arena" goes from its middle: to the walls, but not farther than anybody can run. */
     static double reach(AbilityContext ctx) {
-        return Math.max(ctx.arena().box.maxX - ctx.arena().box.minX, ctx.arena().box.maxZ - ctx.arena().box.minZ) / 2D + 1;
+        return reach(ctx.arena().box);
+    }
+
+    static double reach(Cuboid box) {
+        return Math.min(WIDE, Math.max(box.maxX - box.minX, box.maxZ - box.minZ) / 2D + 1);
     }
 
     /** Height of the feet above the floor below them; a jump gives up to 1.25. */

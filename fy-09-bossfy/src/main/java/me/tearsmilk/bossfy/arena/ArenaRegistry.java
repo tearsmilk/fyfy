@@ -63,6 +63,7 @@ public final class ArenaRegistry {
                 arena.enabled = s.getBoolean("enabled", true);
                 arena.pvp = s.contains("pvp") ? (Boolean) s.getBoolean("pvp") : null;
                 arena.bosses = s.getStringList("bosses");
+                arena.style = Style.of(s.getString("style"));
                 arenas.put(id, arena);
             } catch (RuntimeException e) {
                 broken = true;
@@ -164,6 +165,7 @@ public final class ArenaRegistry {
             yaml.set(p + "min", a.box.minX + " " + a.box.minY + " " + a.box.minZ);
             yaml.set(p + "max", a.box.maxX + " " + a.box.maxY + " " + a.box.maxZ);
             yaml.set(p + "built", a.built ? true : null);
+            yaml.set(p + "style", a.style == null ? null : a.style.id());
             yaml.set(p + "boss", a.boss == null ? null : a.boss.toString());
             yaml.set(p + "exit", a.exit == null ? null : a.exit.toString());
             yaml.set(p + "exit-world", a.exitWorld);

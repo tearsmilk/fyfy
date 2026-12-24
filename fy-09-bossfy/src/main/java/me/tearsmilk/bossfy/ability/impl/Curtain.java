@@ -52,11 +52,14 @@ public final class Curtain implements Ability {
         Cuboid box = ctx.arena().box;
         boolean alongX = side < 2; // the wall moves along x
         boolean back = side % 2 == 1;
-        double from = alongX ? box.minX : box.minZ;
-        double to = (alongX ? box.maxX : box.maxZ) + 1;
-        double wideFrom = alongX ? box.minZ : box.minX;
-        double wide = (alongX ? box.maxZ : box.maxX) + 1 - wideFrom;
-        double y = Kit.middle(ctx).getY();
+        Location middle = Kit.middle(ctx);
+        double[] way = alongX ? Kit.part(box.minX, box.maxX + 1, middle.getX()) : Kit.part(box.minZ, box.maxZ + 1, middle.getZ());
+        double[] across = alongX ? Kit.part(box.minZ, box.maxZ + 1, middle.getZ()) : Kit.part(box.minX, box.maxX + 1, middle.getX());
+        double from = way[0];
+        double to = way[1];
+        double wideFrom = across[0];
+        double wide = across[1] - wideFrom;
+        double y = middle.getY();
         double[] holes = new double[gaps];
         for (int g = 0; g < gaps; g++) { // one in every part of the wall, so there is always one near
             double part = wide / gaps;
@@ -82,7 +85,7 @@ public final class Curtain implements Ability {
                 Location l = p.getLocation();
                 double along = alongX ? l.getX() : l.getZ();
                 double cross = (alongX ? l.getZ() : l.getX()) - wideFrom;
-                if (Math.abs(along - now) <= speed / 2 + 0.4 && !free(cross, holes, 0.3) && (!low || Kit.lift(ctx, p) < 0.45) && touched.add(p.getUniqueId())) {
+                if (cross >= 0 && cross <= wide && Math.abs(along - now) <= speed / 2 + 0.4 && !free(cross, holes, 0.3) && (!low || Kit.lift(ctx, p) < 0.45) && touched.add(p.getUniqueId())) {
                     blow.hit(ctx, p, at(ctx, alongX, now - (back ? -1 : 1), wideFrom + cross, y));
                 }
             }

@@ -27,6 +27,8 @@ public final class Arena {
     volatile List<Spot> entries = Collections.emptyList();
     volatile boolean enabled = true;
     volatile Boolean pvp;
+    /** Null: not built by the plugin, or before there were styles. */
+    volatile Style style;
     volatile List<String> bosses = Collections.emptyList();
     /** The ready-made arena is being built or taken down. */
     volatile boolean working;
@@ -62,6 +64,11 @@ public final class Arena {
 
     public List<Spot> entries() {
         return entries;
+    }
+
+    /** The look of a ready-made arena, null for others. */
+    public Style style() {
+        return !built ? null : style == null ? Style.CLASSIC : style;
     }
 
     public boolean enabled() {

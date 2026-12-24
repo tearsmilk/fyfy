@@ -884,7 +884,7 @@ public final class Fight {
     public Location place(Location around, double min, double max) {
         Location best = null;
         double off = Double.MAX_VALUE;
-        for (int i = 0; i < 60; i++) {
+        for (int i = 0; i < 200; i++) { // the place may be a small part of a wide arena
             int[] c = reach.pick(random);
             if (c == null) {
                 return null;

@@ -76,7 +76,7 @@ public final class Safe implements Ability {
                 }
             });
             for (Player p : ctx.targets()) {
-                if (safe.stream().noneMatch(a -> a.contains(p.getLocation()))) {
+                if (Kit.reached(ctx, middle, p.getLocation()) && safe.stream().noneMatch(a -> a.contains(p.getLocation()))) {
                     blow.hit(ctx, p, null);
                 }
             }

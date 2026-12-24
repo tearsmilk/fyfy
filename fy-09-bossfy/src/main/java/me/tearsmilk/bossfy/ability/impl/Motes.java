@@ -33,7 +33,7 @@ public final class Motes implements Ability {
     public void cast(AbilityContext ctx) {
         ctx.busy(20);
         ctx.repeat(every, count, n -> {
-            Location at = ctx.place(ctx.bossAt(), 10, 40);
+            Location at = ctx.place(ctx.bossAt(), 10, 26);
             if (at != null) {
                 at.add(0, 1, 0);
                 Part part = Kit.part(ctx, skin, at);

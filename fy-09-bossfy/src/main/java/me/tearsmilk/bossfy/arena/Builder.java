@@ -1,10 +1,10 @@
 package me.tearsmilk.bossfy.arena;
 
 import me.tearsmilk.bossfy.BossFyPlugin;
+import me.tearsmilk.bossfy.util.Compat;
 import me.tearsmilk.bossfy.util.SafeFile;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
@@ -23,6 +23,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,23 +33,30 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
- * The ready-made arena: a round hall of blackstone. The terrain it replaces is written to built/ID.yml
+ * The ready-made arena: a round hall in one of the {@link Style}s. The terrain it replaces is written to built/ID.yml
  * before the first block changes; the file says which of the two should be in the world, so work that
  * was cut off by a crash goes on at the next start.
  */
 public final class Builder implements Listener {
 
-    public static final int RADIUS = 20;
-    private static final int HEIGHT = 14;
-    private static final int DEPTH = 3;
+    public static final int RADIUS = 35;
+    /** So much air above the floor belongs to the arena. */
+    static final int HEIGHT = 24;
+    static final int DEPTH = 3;
+    /** The wall and the pillars, without the battlements. */
+    static final int WALL = 14;
+    private static final int ENTRIES = 27;
     private static final int PER_TICK = 600;
+    /** A slow machine changes fewer blocks in a tick. */
+    private static final long NANOS = 8_000_000L;
     private static final long SETTLE = 20 * 60_000L;
     /** So long after the last block nobody is hurt by a fall: the ground has just changed. */
     private static final long QUIET = 8000;
 
-    private static final class Cell {
+    static final class Cell {
         final int x;
         final int y;
         final int z;
@@ -62,7 +72,7 @@ public final class Builder implements Listener {
     }
 
     /** Everything about one built arena. */
-    private static final class Job {
+    static final class Job {
         final String id;
         final String world;
         final Map<Long, List<Cell>> chunks = new ConcurrentHashMap<>();
@@ -76,6 +86,9 @@ public final class Builder implements Listener {
             this.id = id;
             this.world = world;
         }
+
+        /** Each text of a block is kept once. */
+        final Map<String, String> texts = new ConcurrentHashMap<>();
 
         /** Around all cells; null without any. */
         volatile Cuboid box;
@@ -105,41 +118,112 @@ public final class Builder implements Listener {
 
     // ---------------------------------------------------------------- the plan
 
-    static String look(int dx, int dy, int dz) {
+    /** Pillars, lamps in the floor and in the wall: offsets from the middle. */
+    private static final int[][] PILLARS = circle(8, 26, 0.5);
+    private static final Set<Long> LAMPS = new HashSet<>();
+    /** Places of the wall that carry a lamp and a lantern. */
+    private static final Set<Long> LIGHTS = new HashSet<>();
+
+    static {
+        for (int[][] ring : new int[][][] {circle(8, 12, 0), circle(8, 21, 0.5), circle(16, 30, 0)}) {
+            for (int[] at : ring) {
+                LAMPS.add(flat(at[0], at[1]));
+            }
+        }
+        for (double a = 0.5; a < 24; a++) { // where the ray meets the wall
+            for (double d = RADIUS + 1; d > RADIUS - 2; d -= 0.1) {
+                int x = (int) Math.round(Math.cos(a * Math.PI / 12) * d);
+                int z = (int) Math.round(Math.sin(a * Math.PI / 12) * d);
+                if (edge(x, z)) {
+                    LIGHTS.add(flat(x, z));
+                    break;
+                }
+            }
+        }
+    }
+
+    private static long flat(int x, int z) {
+        return (long) x << 32 | z & 0xFFFFFFFFL;
+    }
+
+    /** @param shift 0.5 = turned by half a step */
+    private static int[][] circle(int count, int radius, double shift) {
+        int[][] out = new int[count][];
+        for (int i = 0; i < count; i++) {
+            double a = (i + shift) * 2 * Math.PI / count;
+            out[i] = new int[] {(int) Math.round(Math.cos(a) * radius), (int) Math.round(Math.sin(a) * radius)};
+        }
+        return out;
+    }
+
+    private static boolean edge(int dx, int dz) {
+        double d = Math.sqrt(dx * dx + dz * dz);
+        return d <= RADIUS + 0.5 && d > RADIUS - 0.9;
+    }
+
+    /** Names of the block here, or null outside of the hall. dy 0 is the first block above the floor. */
+    static String look(Style s, int dx, int dy, int dz) {
         double d = Math.sqrt(dx * dx + dz * dz);
         if (d > RADIUS + 0.5) {
             return null;
         }
-        boolean edge = d > RADIUS - 0.9;
-        boolean cracked = (dx * 31 + dz * 17 + dy * 7 & 7) == 0;
-        String bricks = cracked ? "CRACKED_POLISHED_BLACKSTONE_BRICKS" : "POLISHED_BLACKSTONE_BRICKS";
+        boolean mixed = (dx * 31 + dz * 17 + dy * 7 & 7) == 0;
         if (dy < -1) {
-            return "BLACKSTONE";
+            return s.base;
         }
         if (dy == -1) {
-            if (d < 1.5) {
-                return "GILDED_BLACKSTONE";
-            }
-            if (Math.abs(d - 10) < 0.5 || Math.abs(d - 4) < 0.5) {
-                return "CHISELED_POLISHED_BLACKSTONE";
-            }
-            boolean ray = dx == 0 || dz == 0 || Math.abs(dx) == Math.abs(dz);
-            return ray && d < 16 ? Math.abs(d - 13) < 0.8 ? "SHROOMLIGHT" : "POLISHED_BASALT" : bricks;
+            return floor(s, dx, dz, d, mixed);
         }
-        boolean gate = (Math.abs(dx) <= 1 || Math.abs(dz) <= 1) && dy < 3;
-        if (edge && dy < 4) {
-            return gate ? "AIR" : bricks;
+        if (edge(dx, dz)) {
+            return wall(s, dx, dy, dz, mixed);
         }
-        if (edge && dy == 4) {
-            return (dx + dz & 1) == 0 ? "POLISHED_BLACKSTONE_BRICKS" : "POLISHED_BLACKSTONE_BRICK_SLAB";
-        }
-        for (int i = 0; i < 8 && dy < 6; i++) {
-            double a = Math.PI / 8 + i * Math.PI / 4;
-            if (Math.abs(dx - Math.round(Math.cos(a) * 15)) <= (dy < 4 ? 1 : 0) && Math.abs(dz - Math.round(Math.sin(a) * 15)) <= (dy < 4 ? 1 : 0)) {
-                return dy == 5 ? "SHROOMLIGHT" : dy == 4 ? "POLISHED_BASALT" : bricks;
+        for (int[] p : PILLARS) {
+            int off = Math.max(Math.abs(dx - p[0]), Math.abs(dz - p[1]));
+            if (off <= 1 && dy < WALL + 1) {
+                if (dy == 0 || dy == WALL - 1) {
+                    return s.capital;
+                }
+                return dy < WALL ? s.pillar : off == 0 ? s.lamp : "AIR";
             }
         }
         return "AIR";
+    }
+
+    private static String floor(Style s, int dx, int dz, double d, boolean mixed) {
+        if (d < 2.5) {
+            return s.heart;
+        }
+        if (LAMPS.contains(flat(dx, dz))) {
+            return s.lamp;
+        }
+        if (Math.abs(d - 7) < 0.5 || Math.abs(d - 17) < 0.5 || Math.abs(d - 33) < 0.5) {
+            return s.ring;
+        }
+        boolean ray = dx == 0 || dz == 0 || Math.abs(dx) == Math.abs(dz);
+        return ray && d < 33 ? s.ray : mixed ? s.floorMixed : s.floor;
+    }
+
+    /** Four gates, a band half way up, battlements with lanterns. */
+    private static String wall(Style s, int dx, int dy, int dz, boolean mixed) {
+        boolean light = LIGHTS.contains(flat(dx, dz));
+        if (dy < WALL) {
+            if (Math.min(Math.abs(dx), Math.abs(dz)) <= 2 && dy < 6) {
+                return "AIR";
+            }
+            return light && (dy == 4 || dy == 10) ? s.lamp : dy == 0 || dy == 7 ? s.band : mixed ? s.wallMixed : s.wall;
+        }
+        boolean full = light || (dx + dz & 1) == 0;
+        return dy == WALL ? full ? s.wall : s.slab : dy == WALL + 1 && light ? s.lantern : "AIR";
+    }
+
+    /** Between the pillars, each looks at the middle. */
+    static List<Spot> entries(int x, int y, int z) {
+        List<Spot> out = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4;
+            out.add(new Spot(x + 0.5 + Math.cos(a) * ENTRIES, y, z + 0.5 + Math.sin(a) * ENTRIES, (float) Math.toDegrees(a) + 90, 0));
+        }
+        return out;
     }
 
     public static Cuboid box(Location floor) {
@@ -154,70 +238,82 @@ public final class Builder implements Listener {
      *
      * @param tell gets a key of the messages: "arena.built", or a reason under "arena.build-"
      */
-    public void build(String id, Location at, Consumer<String> tell) {
+    public void build(String id, Location at, Style style, Consumer<String> tell) {
         World w = at.getWorld();
         Cuboid box = box(at);
-        Job job = new Job(id, w.getName());
-        for (int dy = -DEPTH; dy <= HEIGHT; dy++) {
-            for (int dx = -RADIUS - 1; dx <= RADIUS + 1; dx++) {
-                for (int dz = -RADIUS - 1; dz <= RADIUS + 1; dz++) {
-                    String m = look(dx, dy, dz);
-                    if (m != null) {
-                        job.add(new Cell(at.getBlockX() + dx, at.getBlockY() + dy, at.getBlockZ() + dz, Material.valueOf(m).createBlockData().getAsString()));
-                    }
-                }
-            }
-        }
-        Job was = jobs.get(id);
-        if (was != null && (was.arena || was.doneAt == 0)) {
-            tell.accept("arena.build-busy");
+        if (box.maxY >= w.getMaxHeight() || box.minY < Compat.minHeight(w)) {
+            tell.accept("arena.build-height");
             return;
         }
-        jobs.put(id, job);
-        List<Long> todo = new ArrayList<>(job.chunks.keySet());
-        capture(job, w, box, todo, 0, problem -> {
-            if (problem != null) {
-                jobs.remove(id);
-                tell.accept(problem);
+        Job job = new Job(id, w.getName());
+        synchronized (jobs) {
+            Job was = jobs.get(id);
+            boolean busy = was != null && (was.arena || was.doneAt == 0);
+            for (Job other : jobs.values()) { // another one is measured or built here at this moment
+                busy |= other.arena && other.doneAt == 0 && other.world.equals(job.world) && other.box != null && other.box.overlaps(box);
+            }
+            if (busy) {
+                tell.accept("arena.build-busy");
                 return;
             }
-            Arena arena = new Arena(id, w.getName(), box, true);
-            arena.working = true;
-            arena.boss = new Spot(at.getBlockX() + 0.5, at.getBlockY(), at.getBlockZ() + 0.5, 0, 0);
-            List<Spot> entries = new ArrayList<>();
-            for (int i = 0; i < 8; i++) {
-                double a = i * Math.PI / 4;
-                entries.add(new Spot(at.getBlockX() + 0.5 + Math.cos(a) * 16, at.getBlockY(), at.getBlockZ() + 0.5 + Math.sin(a) * 16,
-                        (float) Math.toDegrees(a) + 90, 0));
-            }
-            arena.entries = entries;
-            forget(job);
-            plugin.io(() -> {
-                if (!save(job)) {
+            job.box = box;
+            jobs.put(id, job);
+        }
+        plugin.io(() -> { // more than a hundred thousand blocks: not on the thread of the player
+            plan(job, style, at.getBlockX(), at.getBlockY(), at.getBlockZ(), m -> Compat.material(m).createBlockData().getAsString());
+            capture(job, w, box, new ArrayList<>(job.chunks.keySet()), 0, problem -> {
+                if (problem != null) {
                     jobs.remove(id);
-                    tell.accept("arena.build-disk");
+                    tell.accept(problem);
                     return;
                 }
-                plugin.arenas().add(arena);
-                run(job, () -> tell.accept("arena.built"));
+                Arena arena = new Arena(id, w.getName(), box, true);
+                arena.working = true;
+                arena.style = style;
+                arena.boss = new Spot(at.getBlockX() + 0.5, at.getBlockY(), at.getBlockZ() + 0.5, 0, 0);
+                arena.entries = entries(at.getBlockX(), at.getBlockY(), at.getBlockZ());
+                plugin.io(() -> {
+                    forget(job);
+                    if (!save(job)) {
+                        jobs.remove(id);
+                        tell.accept("arena.build-disk");
+                        return;
+                    }
+                    plugin.arenas().add(arena);
+                    run(job, () -> tell.accept("arena.built"));
+                });
             });
         });
     }
 
+    static void plan(Job job, Style style, int x, int y, int z, Function<String, String> text) {
+        Map<String, String> data = new HashMap<>();
+        for (int dy = -DEPTH; dy <= HEIGHT; dy++) {
+            for (int dx = -RADIUS; dx <= RADIUS; dx++) {
+                for (int dz = -RADIUS; dz <= RADIUS; dz++) {
+                    String m = look(style, dx, dy, dz);
+                    if (m != null) {
+                        job.add(new Cell(x + dx, y + dy, z + dz, data.computeIfAbsent(m, text)));
+                    }
+                }
+            }
+        }
+    }
+
     /** Where a new arena stands now, the terrain of one removed a moment ago must not come back. */
     private void forget(Job job) {
-        Set<String> mine = new HashSet<>();
-        job.chunks.values().forEach(l -> l.forEach(c -> mine.add(c.x + " " + c.y + " " + c.z)));
         for (Job other : jobs.values()) {
-            if (other != job && !other.arena && other.world.equals(job.world)) {
+            if (other != job && !other.arena && other.world.equals(job.world) && other.box != null && other.box.overlaps(job.box)) {
                 boolean[] any = {false};
                 other.chunks.replaceAll((k, l) -> {
+                    Set<String> mine = new HashSet<>();
+                    job.chunks.getOrDefault(k, Collections.emptyList()).forEach(c -> mine.add(c.x + " " + c.y + " " + c.z));
                     List<Cell> rest = new ArrayList<>(l);
                     any[0] |= rest.removeIf(c -> mine.contains(c.x + " " + c.y + " " + c.z));
                     return rest;
                 });
                 if (any[0]) {
-                    plugin.io(() -> save(other));
+                    save(other);
                 }
             }
         }
@@ -248,16 +344,40 @@ public final class Builder implements Listener {
                     problem = "arena.build-container";
                 }
             }
-            for (Cell c : job.chunks.get(key)) {
-                c.original = w.getBlockAt(c.x, c.y, c.z).getBlockData().getAsString();
-            }
-            plugin.chunks().release(w, cx, cz);
             if (problem != null) {
+                plugin.chunks().release(w, cx, cz);
                 done.accept(problem);
-            } else {
-                capture(job, w, box, todo, n + 1, done);
+                return;
             }
+            Location at = new Location(w, (cx << 4) + 8, 64, (cz << 4) + 8);
+            read(job, w, job.chunks.get(key), 0, at, () -> {
+                plugin.chunks().release(w, cx, cz);
+                next(at, () -> capture(job, w, box, todo, n + 1, done));
+            });
         });
+    }
+
+    /** Chunks that are loaded already answer at once: without a break all of them would be done in one tick. */
+    private void next(Location at, Runnable code) {
+        plugin.sched().regionLater(at, code, 1L);
+    }
+
+    /** The blocks of one chunk, over several ticks when the machine is slow. */
+    private void read(Job job, World w, List<Cell> cells, int from, Location at, Runnable done) {
+        long end = System.nanoTime() + NANOS;
+        int i = from;
+        for (; i < cells.size() && (i - from < 50 || System.nanoTime() < end); i++) {
+            Cell c = cells.get(i);
+            String was = w.getBlockAt(c.x, c.y, c.z).getBlockData().getAsString();
+            String known = job.texts.putIfAbsent(was, was);
+            c.original = known == null ? was : known;
+        }
+        int next = i;
+        if (next < cells.size()) {
+            plugin.sched().regionLater(at, () -> read(job, w, cells, next, at, done), 1L);
+        } else {
+            done.run();
+        }
     }
 
     /** Take a built arena down and bring the terrain back. The arena disappears from the list when it is done. */
@@ -423,9 +543,10 @@ public final class Builder implements Listener {
             } else if (!arena) {
                 out(job);
             }
-            some(job, w, cells, 0, arena, new Location(w, (cx << 4) + 8, 64, (cz << 4) + 8), () -> {
+            Location at = new Location(w, (cx << 4) + 8, 64, (cz << 4) + 8);
+            some(job, w, cells, 0, arena, at, () -> {
                 plugin.chunks().release(w, cx, cz);
-                chunk(job, arena, check, todo, n + 1, done);
+                next(at, () -> chunk(job, arena, check, todo, n + 1, done));
             });
         });
     }
@@ -468,7 +589,8 @@ public final class Builder implements Listener {
     private void some(Job job, World w, List<Cell> cells, int from, boolean arena, Location at, Runnable done) {
         int changed = 0;
         int i = from;
-        for (; i < cells.size() && changed < PER_TICK; i++) {
+        long end = System.nanoTime() + NANOS;
+        for (; i < cells.size() && changed < PER_TICK && (i - from < 50 || System.nanoTime() < end); i++) {
             Cell c = cells.get(i);
             String want = arena ? c.placed : c.original;
             Block b = w.getBlockAt(c.x, c.y, c.z);
@@ -496,9 +618,8 @@ public final class Builder implements Listener {
 
     private boolean save(Job job) {
         Map<String, Integer> palette = new LinkedHashMap<>();
-        List<String> cells = new ArrayList<>();
-        job.chunks.values().forEach(list -> list.forEach(c -> cells.add(c.x + " " + c.y + " " + c.z + " "
-                + palette.computeIfAbsent(c.original, k -> palette.size()) + " " + palette.computeIfAbsent(c.placed, k -> palette.size()))));
+        List<String> columns = new ArrayList<>();
+        job.chunks.values().forEach(list -> columns(list, palette, columns));
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.options().header("The terrain under a built arena. Do not edit or delete: it is brought back from this file.");
         yaml.set("world", job.world);
@@ -506,13 +627,68 @@ public final class Builder implements Listener {
         yaml.set("done-at", job.doneAt);
         yaml.set("settled", job.settled);
         yaml.set("palette", new ArrayList<>(palette.keySet()));
-        yaml.set("cells", cells);
+        yaml.set("columns", columns);
         try {
             SafeFile.write(new File(folder, job.id + ".yml"), yaml.saveToString());
             return true;
         } catch (IOException e) {
             plugin.getLogger().severe("built/" + job.id + ".yml cannot be written: " + e.getMessage());
             return false;
+        }
+    }
+
+    /** "x z y N:OLD:NEW N:OLD:NEW ...": upwards from y, N blocks with these numbers of the palette. */
+    static void columns(List<Cell> cells, Map<String, Integer> palette, List<String> out) {
+        List<Cell> all = new ArrayList<>(cells);
+        all.sort(Comparator.<Cell>comparingInt(c -> c.x).thenComparingInt(c -> c.z).thenComparingInt(c -> c.y));
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < all.size(); ) {
+            Cell c = all.get(i);
+            Cell last = i == 0 ? null : all.get(i - 1);
+            if (last == null || last.x != c.x || last.z != c.z || last.y + 1 != c.y) {
+                if (line.length() > 0) {
+                    out.add(line.toString());
+                    line.setLength(0);
+                }
+                line.append(c.x).append(' ').append(c.z).append(' ').append(c.y);
+            }
+            int n = 1;
+            while (i + n < all.size() && follows(c, all.get(i + n), n)) {
+                n++;
+            }
+            line.append(' ').append(n).append(':').append(palette.computeIfAbsent(c.original, k -> palette.size()))
+                    .append(':').append(palette.computeIfAbsent(c.placed, k -> palette.size()));
+            i += n;
+        }
+        if (line.length() > 0) {
+            out.add(line.toString());
+        }
+    }
+
+    private static boolean follows(Cell c, Cell next, int n) {
+        return next.x == c.x && next.z == c.z && next.y == c.y + n && next.original.equals(c.original) && next.placed.equals(c.placed);
+    }
+
+    /** The cells of a file; one written before there were columns has a line for each. */
+    static void read(YamlConfiguration yaml, Job job) {
+        List<String> palette = yaml.getStringList("palette");
+        for (String line : yaml.getStringList("cells")) {
+            String[] p = line.split(" ");
+            Cell c = new Cell(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]), palette.get(Integer.parseInt(p[4])));
+            c.original = palette.get(Integer.parseInt(p[3]));
+            job.add(c);
+        }
+        for (String line : yaml.getStringList("columns")) {
+            String[] p = line.split(" ");
+            int y = Integer.parseInt(p[2]);
+            for (int i = 3; i < p.length; i++) {
+                String[] run = p[i].split(":");
+                for (int n = Integer.parseInt(run[0]); n > 0; n--) {
+                    Cell c = new Cell(Integer.parseInt(p[0]), y++, Integer.parseInt(p[1]), palette.get(Integer.parseInt(run[2])));
+                    c.original = palette.get(Integer.parseInt(run[1]));
+                    job.add(c);
+                }
+            }
         }
     }
 
@@ -526,13 +702,7 @@ public final class Builder implements Listener {
             try {
                 yaml.load(f);
                 job = new Job(f.getName().replace(".yml", ""), yaml.getString("world", ""));
-                List<String> palette = yaml.getStringList("palette");
-                for (String line : yaml.getStringList("cells")) {
-                    String[] p = line.split(" ");
-                    Cell c = new Cell(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]), palette.get(Integer.parseInt(p[4])));
-                    c.original = palette.get(Integer.parseInt(p[3]));
-                    job.add(c);
-                }
+                read(yaml, job);
                 job.arena = !"terrain".equals(yaml.getString("in-world"));
                 job.doneAt = yaml.getLong("done-at");
                 job.settled = yaml.getBoolean("settled");

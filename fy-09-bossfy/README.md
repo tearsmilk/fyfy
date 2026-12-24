@@ -37,7 +37,8 @@
 ## Быстрый старт
 
 ```
-/boss arena build main        готовая арена вокруг тебя, местность сохраняется
+/boss arena build main        готовая круглая арена вокруг тебя
+/boss arena build main abyss  она же в другом виде: classic, abyss, desert или random
 /boss arena exit main         встань там, куда переносить после боя
 /boss altar set               посмотри на блок, он станет алтарём
 /boss npc create keeper       хранитель ядер на твоём месте
@@ -45,6 +46,18 @@
 ```
 
 Своя арена вместо готовой: `/boss arena wand`, два угла топориком, встать в центр, `/boss arena create main`, потом по точкам входа `/boss arena entry main`.
+
+Готовая арена: 71 блок в ширину, стены в 14 блоков, над полом свободно 24. Нужно ровное или холмистое место без сундуков, местность под ней сохраняется.
+
+| Вид | Как выглядит |
+|---|---|
+| `classic` | чёрный камень и тёплые лампы, обычный вид |
+| `abyss` | «Бездна»: глубинный сланец, тёмный призмарин, синие полосы, холодный свет. До 1.17 вместо сланца чёрный камень |
+| `desert` | «Пустыня»: светлый и красный песчаник с золотом |
+
+Построенные раньше арены остаются прежнего размера и вида. Вид показывает `/boss arena info`.
+
+На широкой арене удары «по всему полу» (клетки, стены огня, безопасные круги) идут вокруг босса на 22 блока, а не вокруг её середины.
 
 `/boss arena remove` возвращает местность под построенной ареной.
 
@@ -240,7 +253,8 @@ bosses:
 | `/boss buy <ядро>` | `bossfy.buy` (все) |
 | `/boss buy <ядро> <игрок>` | `bossfy.admin` (op) |
 | `/boss start [босс, random] [арена] [секунды]`, `/boss stop [арена]` | `bossfy.admin` |
-| `/boss arena ...`: `wand`, `pos1`, `pos2`, `create`, `build`, `boss`, `entry`, `clearentries`, `exit`, `pvp`, `bosses`, `enable`, `disable`, `info`, `tp`, `list`, `remove` | `bossfy.admin` |
+| `/boss arena build <айди> [classic, abyss, desert, random]` | `bossfy.admin` |
+| `/boss arena ...`: `wand`, `pos1`, `pos2`, `create`, `boss`, `entry`, `clearentries`, `exit`, `pvp`, `bosses`, `enable`, `disable`, `info`, `tp`, `list`, `remove` | `bossfy.admin` |
 | `/boss core give <игрок> <ядро> [сколько]` | `bossfy.admin` |
 | `/boss altar set [арена]`, `remove`, `list` | `bossfy.admin` |
 | `/boss npc create, move, name, remove, link, unlink, list` | `bossfy.admin` |

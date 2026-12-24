@@ -237,4 +237,13 @@ public final class Compat {
             return false;
         }
     }
+
+    /** The lowest block of a world, 0 before 1.17. */
+    public static int minHeight(org.bukkit.World w) {
+        try {
+            return (Integer) org.bukkit.World.class.getMethod("getMinHeight").invoke(w);
+        } catch (ReflectiveOperationException e) {
+            return 0;
+        }
+    }
 }
