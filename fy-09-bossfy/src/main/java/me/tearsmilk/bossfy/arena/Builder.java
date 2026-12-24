@@ -49,6 +49,8 @@ public final class Builder implements Listener {
     /** The wall and the pillars, without the battlements. */
     static final int WALL = 14;
     private static final int ENTRIES = 27;
+    /** Leaves so far from a log that was taken away would wither. */
+    static final int CROWN = 7;
     private static final int PER_TICK = 600;
     /** A slow machine changes fewer blocks in a tick. */
     private static final long NANOS = 8_000_000L;
@@ -60,8 +62,10 @@ public final class Builder implements Listener {
         final int x;
         final int y;
         final int z;
+        /** Null until it is measured. */
         String original;
-        final String placed;
+        /** Null for a place beside the hall: only leaves stay there in the plan, they are kept from withering. */
+        String placed;
 
         Cell(int x, int y, int z, String placed) {
             this.x = x;
@@ -69,6 +73,33 @@ public final class Builder implements Listener {
             this.z = z;
             this.placed = placed;
         }
+
+        boolean beside() {
+            return placed == null || placed.contains("_leaves[");
+        }
+
+        /** Measured. @return whether this place belongs to the plan */
+        boolean found(String was) {
+            original = was;
+            if (placed == null) {
+                if (!was.contains("_leaves[") || !was.contains("persistent=false")) {
+                    return false;
+                }
+                placed = was.replace("persistent=false", "persistent=true");
+            }
+            return true;
+        }
+    }
+
+    /** Of a block without the distance of leaves to their log: the game changes that by itself. */
+    private static String steady(String data) {
+        int i = data.indexOf("distance=");
+        return i < 0 || !data.contains("_leaves[") ? data : data.substring(0, i) + data.substring(Math.min(data.length(), i + 10));
+    }
+
+    private static String kind(String data) {
+        int i = data.indexOf('[');
+        return i < 0 ? data : data.substring(0, i);
     }
 
     /** Everything about one built arena. */
@@ -95,7 +126,7 @@ public final class Builder implements Listener {
 
         void add(Cell c) {
             Cuboid b = box;
-            if (b == null || !b.contains(c.x, c.y, c.z, 0)) {
+            if (!c.beside() && (b == null || !b.contains(c.x, c.y, c.z, 0))) {
                 box = b == null ? new Cuboid(c.x, c.y, c.z, c.x, c.y, c.z)
                         : new Cuboid(Math.min(b.minX, c.x), Math.min(b.minY, c.y), Math.min(b.minZ, c.z), Math.max(b.maxX, c.x), Math.max(b.maxY, c.y), Math.max(b.maxZ, c.z));
             }
@@ -288,12 +319,15 @@ public final class Builder implements Listener {
 
     static void plan(Job job, Style style, int x, int y, int z, Function<String, String> text) {
         Map<String, String> data = new HashMap<>();
-        for (int dy = -DEPTH; dy <= HEIGHT; dy++) {
-            for (int dx = -RADIUS; dx <= RADIUS; dx++) {
-                for (int dz = -RADIUS; dz <= RADIUS; dz++) {
-                    String m = look(style, dx, dy, dz);
+        int far = RADIUS + CROWN;
+        for (int dy = -DEPTH; dy <= HEIGHT + CROWN; dy++) {
+            for (int dx = -far; dx <= far; dx++) {
+                for (int dz = -far; dz <= far; dz++) {
+                    String m = dy > HEIGHT ? null : look(style, dx, dy, dz);
                     if (m != null) {
                         job.add(new Cell(x + dx, y + dy, z + dz, data.computeIfAbsent(m, text)));
+                    } else if (dx * dx + dz * dz <= far * far) {
+                        job.add(new Cell(x + dx, y + dy, z + dz, null));
                     }
                 }
             }
@@ -370,12 +404,13 @@ public final class Builder implements Listener {
             Cell c = cells.get(i);
             String was = w.getBlockAt(c.x, c.y, c.z).getBlockData().getAsString();
             String known = job.texts.putIfAbsent(was, was);
-            c.original = known == null ? was : known;
+            c.found(known == null ? was : known);
         }
         int next = i;
         if (next < cells.size()) {
             plugin.sched().regionLater(at, () -> read(job, w, cells, next, at, done), 1L);
         } else {
+            cells.removeIf(c -> c.placed == null);
             done.run();
         }
     }
@@ -561,7 +596,7 @@ public final class Builder implements Listener {
         for (int i = cells.size() - 1; i >= 0; i--) {
             Cell c = cells.get(i);
             if (!c.placed.equals(c.original)) {
-                if (w.getBlockAt(c.x, c.y, c.z).getBlockData().getAsString().equals(arena ? c.original : c.placed)) {
+                if (steady(w.getBlockAt(c.x, c.y, c.z).getBlockData().getAsString()).equals(steady(arena ? c.original : c.placed))) {
                     out.add(0, c);
                 } else if (out.size() < 8) {
                     return new ArrayList<>();
@@ -594,7 +629,8 @@ public final class Builder implements Listener {
             Cell c = cells.get(i);
             String want = arena ? c.placed : c.original;
             Block b = w.getBlockAt(c.x, c.y, c.z);
-            if (!b.getBlockData().getAsString().equals(want)) {
+            String now = b.getBlockData().getAsString();
+            if (!now.equals(want) && !(c.beside() && !kind(now).equals(kind(want)))) { // cut down by somebody: stays so
                 try {
                     b.setBlockData(Bukkit.createBlockData(want), false);
                 } catch (IllegalArgumentException e) {

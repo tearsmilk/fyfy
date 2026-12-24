@@ -150,7 +150,8 @@ public class BuilderTest {
     public void theTerrainComesBackFromItsFile() throws Exception {
         Builder.Job job = new Builder.Job("main", "world");
         Builder.plan(job, Style.ABYSS, -1003, 70, 517, m -> "minecraft:" + m.toLowerCase() + "[a=b,c=d]");
-        job.chunks.values().forEach(l -> l.forEach(c -> c.original = c.y < 75 + (c.x + c.z & 7) ? "minecraft:dirt" : c.y % 9 == 0 ? "minecraft:oak_leaves[distance=1]" : "minecraft:air"));
+        job.chunks.values().forEach(l -> l.removeIf(c -> !c.found(c.y < 75 + (c.x + c.z & 7) ? "minecraft:dirt"
+                : c.y % 9 == 0 ? "minecraft:oak_leaves[distance=1,persistent=false]" : "minecraft:air")));
         job.chunks.values().iterator().next().removeIf(c -> c.y == 80); // given to another arena
         YamlConfiguration yaml = new YamlConfiguration();
         Map<String, Integer> palette = new LinkedHashMap<>();
@@ -167,6 +168,8 @@ public class BuilderTest {
         Map<String, String> was = cells(job);
         Map<String, String> now = cells(read);
         assertEquals(was, now);
+        assertEquals("the box is that of the hall", -1003 - R, read.box.minX);
+        assertTrue(now.containsValue("minecraft:oak_leaves[distance=1,persistent=false]>minecraft:oak_leaves[distance=1,persistent=true]"));
         for (long k : job.chunks.keySet()) { // and in the same order in every chunk
             String start = k + " ";
             assertEquals(order(was, start), order(now, start));
