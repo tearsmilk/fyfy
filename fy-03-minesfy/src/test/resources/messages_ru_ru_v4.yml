@@ -1,0 +1,380 @@
+# Тексты MinesFy. Цвета: &a, &#RRGGBB, <gradient:#a:#b>текст</gradient>, <rainbow>. Глифы: {glyph:имя}.
+# Работают плейсхолдеры PlaceholderAPI. Пустая строка "" отключает сообщение.
+prefix: "<gradient:#8AD8FF:#4F7BFF>&lMinesFy</gradient> &8» &r"
+
+# Версия текстов, нужна для обновления плагина. Не меняй.
+texts-version: 4
+
+hologram:
+  # {mine} {id} {type} {rarity} {percent} {bar} {left} {total} {mined} {time} {next} {queue} {threshold}
+  # Строка с {blocks} повторяется для каждого блока.
+  lines:
+    - "{type} &7• {rarity}"
+    - "{bar} &f{percent}%"
+    - "&7Осталось блоков: &f{left}&7/{total}"
+    - "&7{blocks}"
+    - "&7Обновление через: &e{time}"
+    - "&7Следующая: {next} &7(в очереди: &f{queue}&7)"
+    - "&eКупить спавн или сброс: &f/mines shop"
+
+info:
+  none: "&7нет"
+  never: "только по остатку"
+  resetting: "обновляется"
+  random: "&fслучайная"
+  by-rarity: "по редкости"
+  bar-full: "&a"
+  bar-empty: "&7"
+  block: "{block} &f{percent}%"
+  kind-fill: "шахта"
+  kind-lumber: "лесоруб"
+  mode-random: "случайно, по шансам"
+  mode-sequence: "по очереди"
+  look-lines: "строки"
+  look-panel: "панель"
+  look-cube: "панель и кубик"
+  turn-follow: "к игроку"
+  turn-static: "на месте"
+  turn-spin: "крутится"
+  region-builtin: "своя защита"
+  region-worldguard: "WorldGuard"
+  region-none: "выключена"
+  enabled: "&aвключено"
+  disabled: "&cвыключено"
+  line: "&f{mine} &8({id}) &7{type} &8• {rarity} &8• &f{percent}% &8• &7сброс: &e{time}"
+  type-line: "&f{id} &8- {type} &8• {rarity}"
+
+mine:
+  unnamed: "Шахта {id}"
+  no-permission: "&cНет доступа: &f{mine}&c."
+  no-spawn: "&cУ шахты не задана точка телепорта, а рядом нет места. Сообщи администрации."
+  teleported: "&aТы на месте: &f{mine}&a."
+
+reset:
+  soon: "&f{mine}&e: обновление через &f{time} &eс."
+  done: "&f{mine}&a: обновление! Теперь здесь: {type} &7({rarity}&7)"
+  done-paid: "&f{mine}&a: обновление! Теперь здесь: {type} &7({rarity}&7)&a. Заказал &f{player}"
+  moved: "&7Шахта обновляется, тебя вывели наружу."
+
+shop:
+  price-line: "&7Цена: &#FFD447{price}"
+  bought-type: "&aКуплено: {type}&a за &#FFD447{price}&a. Место в очереди: &f{position}"
+  bought-reset: "&f{mine}&a: обновление куплено, списано &#FFD447{price}"
+  announce-type: "&f{player} &7заказал: {type} &7({rarity}&7), место: &f{mine}"
+  announce-reset: "&f{player} &7купил обновление: &f{mine}"
+  refunded: "&f{mine}&e: заказ отменён, возвращено &#FFD447{price}"
+  closed: "&cМагазин этой шахты закрыт."
+  no-economy: "&cЭкономика недоступна. Сообщи администрации."
+  no-money: "&cНе хватает денег: нужно {price}, у тебя {balance}."
+  failed: "&cОплата не прошла, деньги не списаны."
+  not-sold: "&cЭтот вид здесь не продаётся."
+  queue-full: "&cОчередь заполнена ({limit}), деньги не списаны."
+  own-limit: "&cУ тебя уже достаточно заказов в очереди."
+  reset-cooldown: "&cСброс можно купить через {time} с."
+  reset-busy: "&cШахту сейчас нельзя обновить."
+
+buyer:
+  category-title: "<gradient:#1FA855:#0E7A3B>&l{category}</gradient>"
+  categories:
+    earth: "&#E0B07AЗемля и песок"
+    stone: "&#D6DADFКамень"
+    ores: "&#FFD98AРуды и металлы"
+    gems: "&#A8FFF6Драгоценности"
+    nether: "&#FF9A8AАд и Край"
+    ocean: "&#8DF5E4Океан"
+    wood: "&#D9B77CДерево"
+    other: "&fОстальное"
+  npc-name: "<gradient:#7CFFB2:#1FA855>&lСкупщик</gradient>"
+  sold: "&aПродано: &f{amount} шт.&a за &#FFD447{price}"
+  usage: "&cИспользование: /mines sell [all|hand]"
+  nothing: "&cНечего продавать."
+  too-little: "&cСлишком мало: сумма меньше одной монеты."
+  failed: "&cОплата не прошла, предметы остались у тебя."
+
+wand:
+  name: "<gradient:#FFE36E:#FF9A1A>&lТопорик шахт</gradient>"
+  lore: ["&7ЛКМ по блоку: первый угол", "&7ПКМ по блоку: второй угол", "&e/mines create <айди> [имя]"]
+  given: "&aВыдели топориком два угла и напиши &e/mines create <айди> [имя]"
+  first: "&aПервый угол: &f{x} {y} {z} &8(блоков: {volume})"
+  second: "&aВторой угол: &f{x} {y} {z} &8(блоков: {volume})"
+
+edit:
+  renamed: "&aШахта &f{id}&a теперь называется &f{mine}"
+  rename-usage: "&e/mines rename <айди> <имя>"
+  created: "&aШахта создана. Айди: &f{id}&a, имя в чате: &f{mine}&a. Сменить имя: &e/mines rename {id} <имя>"
+  redefined: "&f{mine}&a: границы изменены."
+  deleted: "&aУдалено: &f{mine}&a. Блоки остались на месте."
+  exists: "&cШахта с таким именем уже есть. Новые границы: /mines redefine <имя>"
+  overlaps: "&cОбласть пересекается с другой шахтой: &f{mine}&c."
+  too-big: "&cСлишком большая область, предел {limit} блоков (max-volume)."
+  no-selection: "&cСначала выдели два угла: /mines wand"
+  bad-id: "&cАйди: латинские буквы, цифры, _ и -, до 32 символов. Имя пиши после айди, оно может быть любым."
+  no-types: "&cУ шахты нет ни одного вида. Добавь его в меню: /mines edit"
+  no-worldguard: "&cWorldGuard не найден или отказал. Защита выключена."
+  reset-started: "&aОбновляется: &f{mine}"
+  queued: "&f{mine}&a: в очередь добавлено {type}"
+  type-added: "&f{mine}&a: добавлено {type}"
+  type-exists: "&cТакой вид уже есть."
+  type-deleted: "&aВид &f{type}&a удалён."
+  not-a-block: "&cЭто не блок."
+  already-there: "&cТакой блок уже есть или в списке нет места."
+  bad-number: "&cНужно число."
+  ask-name: "&eНапиши в чат имя шахты, его увидят игроки (можно с цветами)."
+  ask-cancel: "&8Отмена: напиши &7отмена"
+  cancelled: "&7Отменено."
+  no-displays: "&cПанель и кубик работают с 1.19.4, на этом сервере только строки."
+  other-world: "&cВстань в мире этой шахты."
+  ask-type: "&eНапиши в чат имя нового вида шахты латиницей, например &fcrystal"
+  ask-percent: "&eНапиши в чат долю в процентах, например &f12.5"
+  ask-price: "&eНапиши в чат цену спавна. &7-1 - цена редкости."
+
+eco:
+  balance: "&7Баланс {player}: &#FFD447{balance}"
+  usage: "&cИспользование: /mines eco <give|take|set|balance> <игрок> [сумма] (встроенная экономика)"
+  refused: "&cНе получилось: неверная сумма или не хватает денег. Баланс &f{player}&c: &f{balance}"
+  closed: "&cБаланс &f{player}&c закрыт: ошибка в balances.yml. Подробности в консоли."
+
+export:
+  done: "&aМеню записано: &f{file}"
+  usage: "&cИспользование: /mines export <deluxemenus|chestcommands|economyshopgui> <шахта>"
+
+general:
+  no-permission: "&cНедостаточно прав."
+  player-only: "&cКоманда для игроков."
+  no-player: "&cИгрок не найден."
+  no-mine: "&cТакой шахты нет. Список: /mines"
+  no-type: "&cТакого вида нет. Список: /mines type list"
+  no-world: "&cМир шахты не загружен."
+  reloaded: "&aПерезагружено. Шахт: {mines}, видов: {types}"
+  error: "&cНе удалось записать файл, подробности в консоли."
+
+gui:
+  common:
+    previous: {name: "&eНазад", lore: []}
+    next: {name: "&eВперёд", lore: []}
+    back: {name: "&eВернуться", lore: []}
+    close: {name: "&cЗакрыть", lore: []}
+  mines:
+    title: "<gradient:#2563EB:#1E3A8A>&lШахты</gradient>"
+    mine:
+      name: "&#8AD8FF&l{mine}"
+      lore: ["{type} &8• {rarity}", "{bar} &f{percent}%", "&8• &7{blocks}", "&7Обновление через: &e{time}", "", "&aЛКМ: телепорт", "&aПКМ: магазин"]
+    mine-admin:
+      name: "&#8AD8FF&l{mine} &8({id})"
+      lore: ["{type} &8• {rarity}", "{bar} &f{percent}%", "&8• &7{blocks}", "&7Обновление через: &e{time}", "", "&aЛКМ: телепорт", "&aПКМ: магазин", "&6Shift + клик: настройка"]
+  shop:
+    title: "<gradient:#3B82F6:#1E40AF>&lМагазин шахты</gradient> &8{mine}"
+    type:
+      name: "{type}"
+      lore: ["{rarity} &7• {kind}", "", "&7Состав:", "   &7{blocks}", "", "&#7CC7FF▪ &7Цена: &#FFD447{price}", "&#7CC7FF▪ &7Статус: {state}", "", "{action}"]
+    reset:
+      name: "&#FF7A5C&lОбновить шахту сейчас"
+      lore: ["", "&7Шахта заполнится заново сразу", "&#7CC7FF▪ &7Осталось блоков: &f{percent}%", "&#7CC7FF▪ &7Цена: &#FFD447{price}", "", "{action}"]
+    buyer: {name: "&#7CFFB2&lСкупщик", lore: ["", "&7Продать то, что накопал", "", "&a▶ Нажми, чтобы открыть"]}
+    info:
+      name: "&#8AD8FF{mine}"
+      lore: ["", "{bar} &f{percent}%", "", "&#7CC7FF▪ &7Сейчас: {type}", "&#7CC7FF▪ &7Следующая: {next}", "&#7CC7FF▪ &7В очереди: &f{queue}", "&#7CC7FF▪ &7Обновление: &e{time}"]
+    balance:
+      name: "&#FFD447Баланс: &f{balance}"
+      lore: ["", "&7Купленная шахта придёт", "&7при следующем обновлении"]
+    state-now: "&#7CFFB2сейчас в шахте"
+    state-queued: "&#FFD447уже в очереди"
+    state-free: "&fможно заказать"
+    can-buy: "&a▶ Нажми, чтобы купить"
+    too-expensive: "&c✘ Не хватает {missing}"
+  buyer:
+    title: "<gradient:#1FA855:#0E7A3B>&lСкупщик ресурсов</gradient>"
+    item:
+      name: "&f&l{item}"
+      lore: ["", "&#7CFFB2▪ &7Цена за штуку: &#FFD447{price}", "&#7CFFB2▪ &7У тебя: &f{count} шт.", "&#7CFFB2▪ &7Выйдет: &#FFD447{sum}", "", "&a▶ Нажми, чтобы продать"]
+    category:
+      name: "{category}"
+      lore: ["", "&#7CFFB2▪ &7Ресурсов в разделе: &f{kinds}", "&#7CFFB2▪ &7У тебя: &f{count} шт.", "&#7CFFB2▪ &7Выйдет: &#FFD447{sum}", "{blocks}", "", "&a▶ ЛКМ &7открыть раздел", "&e▶ Shift + ЛКМ &7продать весь раздел"]
+      have: "   &7{item} &fx{count}"
+      more: "   &7и ещё видов: &f{count}"
+    sell-category:
+      name: "&a&lПродать раздел"
+      lore: ["", "&7Раздел: {category}", "&#7CFFB2▪ &7У тебя: &f{count} шт.", "&#7CFFB2▪ &7Выйдет: &#FFD447{sum}", "", "&a▶ Нажми, чтобы продать"]
+    all:
+      name: "&#FFD447&lПродать всё"
+      lore: ["", "&7Все ресурсы из твоего инвентаря", "&#7CFFB2▪ &7У тебя: &f{count} шт.", "&#7CFFB2▪ &7Выйдет: &#FFD447{sum}", "", "&a▶ Нажми, чтобы продать"]
+    balance:
+      name: "&#FFD447Баланс: &f{balance}"
+      lore: ["", "&#7CFFB2▪ &7Множитель цен: &fx{multiplier}"]
+    info:
+      name: "&#8AD8FFКак это работает"
+      lore: ["", "&7Копай в шахте и продавай ресурсы здесь.", "&7Предметы с именем и зачарованием", "&7скупщик не берёт, они не пропадут."]
+  edit:
+    title: "&8Настройка: {mine}"
+    types: {name: "&#8AD8FFВиды шахт и блоки", lore: ["&7{chances}", "", "&aНажми, чтобы выбрать виды и блоки"]}
+    mode: {name: "&#8AD8FFПорядок: &f{mode}", lore: ["&7Как выбирается следующая шахта", "", "&aНажми, чтобы переключить"]}
+    interval: {name: "&#8AD8FFОбновление: &f{interval}", lore: ["&aЛКМ/ПКМ: плюс/минус минута", "&aShift: 10 минут", "&7Ноль отключает таймер"]}
+    threshold: {name: "&#8AD8FFОбновлять при остатке: &f{threshold}%", lore: ["&aЛКМ/ПКМ: плюс/минус 1%", "&aShift: 10%", "&7Ноль: не обновлять по остатку"]}
+    region: {name: "&#8AD8FFЗащита: &f{region}", lore: ["&aНажми, чтобы переключить", "&7своя, WorldGuard или без защиты"]}
+    permission: {name: "&#8AD8FFДоступ по праву: {permission}", lore: ["&7Право: &fminesfy.mine.{id}", "", "&aНажми, чтобы переключить"]}
+    shop: {name: "&#8AD8FFМагазин шахты: {shop}", lore: ["&aНажми, чтобы переключить"]}
+    hologram: {name: "&#8AD8FFГолограмма: {hologram}", lore: ["&aЛКМ: поставить там, где стоишь", "&aПКМ: убрать"]}
+    hologram-type: {name: "&#8AD8FFВид голограммы: &f{hologram-type}", lore: ["&7строки, панель с фоном", "&7или панель с кубиком шахты", "", "&aНажми, чтобы переключить"]}
+    hologram-turn: {name: "&#8AD8FFПоворот: &f{hologram-turn}", lore: ["&7Для панели и кубика:", "&7к игроку, на месте или крутится", "", "&aЛКМ: переключить", "&aПКМ: повернуть на 45°", "&aShift + ПКМ: на 15°"]}
+    buyer: {name: "&#8AD8FFСкупщик: {buyer}", lore: ["&aЛКМ: поставить там, где стоишь", "&aПКМ: убрать"]}
+    multiplier: {name: "&#8AD8FFМножитель скупщика: &fx{multiplier}", lore: ["&aЛКМ/ПКМ: плюс/минус 0.1"]}
+    spawn: {name: "&#8AD8FFТочка телепорта", lore: ["&aЛКМ: там, где стоишь", "&aПКМ: сбросить (место рядом с шахтой)"]}
+    name: {name: "&#8AD8FFИмя: &f{mine}", lore: ["&7Его видят игроки в чате и меню", "&7Айди для команд: &f{id}", "", "&aНажми, чтобы изменить имя"]}
+    reset: {name: "&#FF7A5CОбновить сейчас", lore: ["&7Размер: &f{size}"]}
+    delete: {name: "&cУдалить шахту", lore: ["&cShift + ПКМ, чтобы удалить"]}
+  types:
+    title: "&8Виды: {mine}"
+    added: {name: "&a✔ {type}", lore: ["{rarity} &8• &7{kind}", "&8• &7{blocks}", "", "&7Шанс: &f{chance}% &8({weight})", "&aЛКМ: убрать", "&aПКМ: свой шанс +1, Shift + ПКМ: -1", "&6Shift + ЛКМ: изменить блоки"]}
+    available: {name: "&7✘ {type}", lore: ["{rarity} &8• &7{kind}", "&8• &7{blocks}", "", "&aЛКМ: добавить", "&6Shift + ЛКМ: изменить блоки"]}
+    create: {name: "&aНовый вид", lore: ["&7Создать свой вид шахты"]}
+  blocks:
+    title: "&8Блоки: {type} &8{sum}%"
+    block: {name: "&f{block}: &a{percent}%", lore: ["&7Реальный шанс: &f{real}%", "", "&aЛКМ/ПКМ: плюс/минус 1", "&aShift: 10", "&aF: ввести число в чат", "&cQ: убрать"]}
+    unknown: {name: "&c{block}: {percent}%", lore: ["&7Такого блока нет в этой версии", "", "&cQ: убрать"]}
+    rarity: {name: "&7Редкость: {rarity}", lore: ["&aНажми, чтобы переключить"]}
+    kind: {name: "&7Тип: &f{kind}", lore: ["&7Шахта заполняет всю область,", "&7лесоруб ставит стволы деревьев", "", "&aНажми, чтобы переключить"]}
+    help: {name: "&eКак добавить блок", lore: ["&7Возьми блок курсором и положи сюда", "&7или нажми по нему Shift + ЛКМ", "&7в своём инвентаре. Блок не тратится.", "", "&7Сумма долей: &f{sum}%", "&7Она может быть любой, шансы", "&7пересчитываются сами."]}
+    normalize: {name: "&7Привести сумму к 100%", lore: ["&7Сейчас: &f{sum}%"]}
+    price: {name: "&7Цена спавна: &#FFD447{price}", lore: ["&aНажми, чтобы изменить"]}
+
+help:
+  player:
+    - "&e/mines &8- &7список шахт"
+    - "&e/mines shop [шахта] &8- &7купить спавн или сброс"
+    - "&e/mines buyer, /mines sell [all|hand] &8- &7продать ресурсы"
+    - "&e/mines tp <шахта>, info [шахта], balance"
+  admin:
+    - "&6/mines wand &8- &7топорик для выделения"
+    - "&6/mines create <айди> [виды|all] [имя] &8- &7создать шахту"
+    - "&6/mines rename <айди> <имя> &8- &7имя шахты для чата и меню"
+    - "&6/mines edit [шахта] &8- &7меню настройки"
+    - "&6/mines redefine, delete <шахта> &8- &7новые границы, удаление"
+    - "&6/mines reset <шахта> [вид], resetall"
+    - "&6/mines queue <шахта> <вид> [игрок] &8- &7в очередь бесплатно"
+    - "&6/mines buy <шахта> <вид> [игрок], buyreset <шахта> [игрок]"
+    - "&6/mines type <list|create|edit|delete> <вид>, addtype <шахта> <вид> [шанс]"
+    - "&6/mines eco, export, reload"
+
+rarities:
+  common: "&#B8C0C8Обычная"
+  rare: "&#4FA8FFРедкая"
+  epic: "&#B44DFFЭпическая"
+  mythic: "<gradient:#FF4D6D:#FF8A3D>Мифическая</gradient>"
+  legendary: "<gradient:#FFE36E:#FF9A1A>&lЛегендарная</gradient>"
+
+# Названия видов шахт
+types:
+  quarry: "<gradient:#C9CDD2:#8A9199>Старая штольня</gradient>"
+  gravel_pit: "<gradient:#B9AFA6:#90867C>Гравийный карьер</gradient>"
+  dwarven: "<gradient:#9FD8FF:#4D90CB>Рудник гномов</gradient>"
+  mossy: "<gradient:#B6E37C:#5C9A3B>Замшелая шахта</gradient>"
+  azure: "<gradient:#A7B8FF:#7582E7>Лазурный грот</gradient>"
+  amethyst: "<gradient:#E3B5FF:#AF71E6>Аметистовая пещера</gradient>"
+  inferno: "<gradient:#FFB25C:#EA6D58>Адская жила</gradient>"
+  sunken: "<gradient:#8DF5E4:#21A0A0>Затонувший храм</gradient>"
+  dragon: "<gradient:#FFE36E:#FF7A1A>Сокровищница дракона</gradient>"
+  end_heart: "<gradient:#F3C6FF:#9974FF>Сердце Края</gradient>"
+  earth: "<gradient:#C79A6B:#A58167>Земляная шахта</gradient>"
+  stone: "<gradient:#D6DADF:#9AA1A9>Каменная шахта</gradient>"
+  ores: "<gradient:#FFD98A:#C98A2B>Рудная шахта</gradient>"
+  sand: "<gradient:#FFF0B8:#D9B463>Песчаная шахта</gradient>"
+  coal: "<gradient:#A6A9AE:#83868B>Угольная шахта</gradient>"
+  copper: "<gradient:#FFB68A:#CF7753>Медная шахта</gradient>"
+  iron: "<gradient:#F3E3D6:#C0A08A>Железная шахта</gradient>"
+  gold: "<gradient:#FFF07A:#E0A81E>Золотая шахта</gradient>"
+  redstone: "<gradient:#FF9A8A:#E26E66>Редстоуновая шахта</gradient>"
+  lapis: "<gradient:#9DB6FF:#6E86E1>Лазуритовая шахта</gradient>"
+  emerald: "<gradient:#9CFFB8:#17B24A>Изумрудная шахта</gradient>"
+  diamond: "<gradient:#A8FFF6:#27B9C9>Алмазная шахта</gradient>"
+  lumber_oak: "<gradient:#D9B77C:#A18255>Дубовая роща</gradient>"
+  lumber_taiga: "<gradient:#A9C48A:#758F6C>Тёмная чаща</gradient>"
+  lumber_nether: "<gradient:#FF9FB2:#CE7084>Багровый лес</gradient>"
+
+# Названия блоков в голограмме и меню. Чего здесь нет, пишется по id: Diamond Ore
+materials:
+  stone: "Камень"
+  cobblestone: "Булыжник"
+  mossy_cobblestone: "Замшелый булыжник"
+  andesite: "Андезит"
+  polished_andesite: "Полированный андезит"
+  granite: "Гранит"
+  diorite: "Диорит"
+  calcite: "Кальцит"
+  gravel: "Гравий"
+  flint: "Кремень"
+  dirt: "Земля"
+  coarse_dirt: "Каменистая земля"
+  rooted_dirt: "Корнистая земля"
+  podzol: "Подзол"
+  clay: "Глина"
+  clay_ball: "Комок глины"
+  sand: "Песок"
+  red_sand: "Красный песок"
+  sandstone: "Песчаник"
+  cut_sandstone: "Резной песчаник"
+  deepslate: "Глубинный сланец"
+  cobbled_deepslate: "Колотый глубинный сланец"
+  blackstone: "Чернит"
+  gilded_blackstone: "Позолоченный чернит"
+  basalt: "Базальт"
+  smooth_basalt: "Гладкий базальт"
+  moss_block: "Моховый блок"
+  netherrack: "Незерак"
+  magma_block: "Магмовый блок"
+  end_stone: "Эндерняк"
+  purpur_block: "Пурпурный блок"
+  prismarine: "Призмарин"
+  prismarine_bricks: "Призмариновые кирпичи"
+  dark_prismarine: "Тёмный призмарин"
+  prismarine_shard: "Осколок призмарина"
+  prismarine_crystals: "Кристаллы призмарина"
+  sea_lantern: "Морской фонарь"
+  amethyst_block: "Аметистовый блок"
+  amethyst_shard: "Осколок аметиста"
+  coal_ore: "Угольная руда"
+  coal: "Уголь"
+  coal_block: "Угольный блок"
+  copper_ore: "Медная руда"
+  raw_copper: "Необработанная медь"
+  copper_ingot: "Медный слиток"
+  copper_block: "Медный блок"
+  iron_ore: "Железная руда"
+  raw_iron: "Необработанное железо"
+  iron_ingot: "Железный слиток"
+  iron_block: "Железный блок"
+  gold_ore: "Золотая руда"
+  raw_gold: "Необработанное золото"
+  raw_gold_block: "Блок необработанного золота"
+  gold_nugget: "Золотой самородок"
+  gold_ingot: "Золотой слиток"
+  gold_block: "Золотой блок"
+  nether_gold_ore: "Незерская золотая руда"
+  nether_quartz_ore: "Кварцевая руда"
+  quartz: "Кварц"
+  redstone_ore: "Редстоуновая руда"
+  redstone: "Редстоун"
+  redstone_block: "Редстоуновый блок"
+  lapis_ore: "Лазуритовая руда"
+  lapis_lazuli: "Лазурит"
+  lapis_block: "Лазуритовый блок"
+  emerald_ore: "Изумрудная руда"
+  emerald: "Изумруд"
+  emerald_block: "Изумрудный блок"
+  diamond_ore: "Алмазная руда"
+  diamond: "Алмаз"
+  diamond_block: "Алмазный блок"
+  ancient_debris: "Древние обломки"
+  netherite_scrap: "Незеритовый лом"
+  netherite_block: "Незеритовый блок"
+  oak_log: "Дубовое бревно"
+  birch_log: "Берёзовое бревно"
+  spruce_log: "Еловое бревно"
+  dark_oak_log: "Бревно тёмного дуба"
+  stripped_dark_oak_log: "Обтёсанный тёмный дуб"
+  crimson_stem: "Багровый стебель"
+  warped_stem: "Искажённый стебель"
+  shroomlight: "Грибосвет"
+  orange_terracotta: "Оранжевая терракота"
+  green_terracotta: "Зелёная терракота"
+  purple_terracotta: "Фиолетовая терракота"
+  orange_concrete: "Оранжевый бетон"

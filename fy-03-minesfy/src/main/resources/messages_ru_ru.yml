@@ -3,16 +3,13 @@
 prefix: "<gradient:#8AD8FF:#4F7BFF>&lMinesFy</gradient> &8» &r"
 
 # Версия текстов, нужна для обновления плагина. Не меняй.
-texts-version: 4
+texts-version: 5
 
 hologram:
   # {mine} {id} {type} {rarity} {percent} {bar} {left} {total} {mined} {time} {next} {queue} {threshold}
   # Строка с {blocks} повторяется для каждого блока.
   lines:
     - "{type} &7• {rarity}"
-    - "{bar} &f{percent}%"
-    - "&7Осталось блоков: &f{left}&7/{total}"
-    - "&7{blocks}"
     - "&7Обновление через: &e{time}"
     - "&7Следующая: {next} &7(в очереди: &f{queue}&7)"
     - "&eКупить спавн или сброс: &f/mines shop"

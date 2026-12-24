@@ -92,3 +92,10 @@
 +deleted: "&aDeleted: &f{mine}&a. Its blocks stay."
 -overlaps: "&cThe area overlaps the mine {mine}."
 +overlaps: "&cThe area overlaps another mine: &f{mine}&c."
+@5
+-- "{bar} &f{percent}%"
++
+-- "&7Blocks left: &f{left}&7/{total}"
++
+-- "&7{blocks}"
++

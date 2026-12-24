@@ -106,3 +106,10 @@
 +queued: "&f{mine}&a: в очередь добавлено {type}"
 -type-added: "&aК шахте &f{mine}&a добавлено: {type}"
 +type-added: "&f{mine}&a: добавлено {type}"
+@5
+-- "{bar} &f{percent}%"
++
+-- "&7Осталось блоков: &f{left}&7/{total}"
++
+-- "&7{blocks}"
++

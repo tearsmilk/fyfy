@@ -3,16 +3,13 @@
 prefix: "<gradient:#8AD8FF:#4F7BFF>&lMinesFy</gradient> &8» &r"
 
 # Version of the texts, used when the plugin is updated. Leave it.
-texts-version: 4
+texts-version: 5
 
 hologram:
   # {mine} {id} {type} {rarity} {percent} {bar} {left} {total} {mined} {time} {next} {queue} {threshold}
   # A line with {blocks} is repeated for every block.
   lines:
     - "{type} &7• {rarity}"
-    - "{bar} &f{percent}%"
-    - "&7Blocks left: &f{left}&7/{total}"
-    - "&7{blocks}"
     - "&7Resets in: &e{time}"
     - "&7Next: {next} &7(queue: &f{queue}&7)"
     - "&eBuy a spawn or a reset: &f/mines shop"
