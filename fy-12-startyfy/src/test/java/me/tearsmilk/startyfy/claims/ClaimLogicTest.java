@@ -4,19 +4,24 @@ import me.tearsmilk.startyfy.api.ClaimInfo;
 import me.tearsmilk.startyfy.api.ClaimsApi;
 import me.tearsmilk.startyfy.axe.Box;
 import org.bukkit.Location;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.logging.Logger;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -298,5 +303,134 @@ public class ClaimLogicTest {
             yes += is ? 1 : 0;
         }
         assertTrue("both answers happen: " + yes, yes > 1000 && yes < 19000);
+    }
+
+    private static YamlConfiguration disk(ClaimIndex i, Map<UUID, String> names) throws Exception {
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString(ClaimFile.write(i, names).saveToString());
+        return y;
+    }
+
+    private static ClaimIndex load(YamlConfiguration y, Map<UUID, String> names) {
+        ClaimIndex i = new ClaimIndex();
+        ClaimFile.read(y, i, names, Logger.getAnonymousLogger());
+        return i;
+    }
+
+    /** A is the offline UUID, C the one of the licence, B a friend. */
+    private static ClaimIndex village(Map<UUID, String> names) {
+        ClaimIndex i = new ClaimIndex();
+        Claim house = new Claim("House", "w", new Box(0, 0, 0, 9, 9, 9), 7, new int[] {5, 5, 5}); // of a private block
+        house.kind = "small";
+        house.owner(A, true);
+        house.member(B, true);
+        i.add(house);
+        Claim shared = claim("shared", new Box(20, 0, 0, 29, 9, 9), B, 0);
+        shared.owner(A, true);
+        i.add(shared);
+        Claim guest = claim("guest", new Box(40, 0, 0, 49, 9, 9), B, 0);
+        guest.member(A, true);
+        i.add(guest);
+        i.add(claim("other", new Box(60, 0, 0, 69, 9, 9), B, 0));
+        Claim world = new Claim(ClaimsModule.GLOBAL, "w", null, 0, null);
+        world.member(A, true);
+        i.global(world);
+        names.put(A, "Ann");
+        names.put(B, "Bob");
+        return i;
+    }
+
+    private static void moved(ClaimIndex i, Map<UUID, String> names) {
+        assertEquals(Collections.singleton(C), i.byName("house").owners());
+        assertEquals(Collections.singleton(B), i.byName("house").members());
+        assertEquals("small", i.byName("house").kind);
+        assertEquals(5, i.byName("house").block[0]);
+        assertEquals(new HashSet<>(Arrays.asList(B, C)), i.byName("shared").owners());
+        assertEquals(Collections.singleton(C), i.byName("guest").members());
+        assertEquals(Collections.singleton(B), i.byName("other").owners());
+        assertTrue(i.byName("other").members().isEmpty());
+        assertEquals(Collections.singleton(C), i.global("w").members());
+        assertTrue(i.allowed(Flag.BUILD, "w", 5, 5, 5, C, USUAL));
+        assertFalse(i.allowed(Flag.BUILD, "w", 5, 5, 5, A, USUAL));
+        assertEquals("Ann", names.get(C));
+        assertFalse(names.containsKey(A));
+    }
+
+    @Test
+    public void claimsFollowTheLicence() throws Exception {
+        Map<UUID, String> names = new HashMap<>();
+        ClaimIndex i = village(names);
+        String before = ClaimFile.write(i, names).saveToString();
+        assertTrue(ClaimFile.move(i, names, A, C));
+        moved(i, names);
+        String after = ClaimFile.write(i, names).saveToString();
+        assertFalse("nothing of the old one is left on the disk", after.contains(A.toString()));
+        Map<UUID, String> read = new HashMap<>();
+        moved(load(disk(i, names), read), read);
+        assertFalse("twice", ClaimFile.move(i, names, A, C));
+        assertEquals(after, ClaimFile.write(i, names).saveToString());
+        assertFalse("onto himself", ClaimFile.move(i, names, C, C));
+        assertTrue("and back", ClaimFile.move(i, names, C, A));
+        assertEquals(new java.util.TreeSet<>(Arrays.asList(before.split("\n"))), new java.util.TreeSet<>(Arrays.asList(ClaimFile.write(i, names).saveToString().split("\n"))));
+    }
+
+    @Test
+    public void claimsFollowAfterACrash() throws Exception {
+        Map<UUID, String> names = new HashMap<>();
+        ClaimIndex i = village(names);
+        YamlConfiguration old = disk(i, names);
+        ClaimFile.move(i, names, A, C); // and the server dies before the file is written
+        Map<UUID, String> read = new HashMap<>();
+        ClaimIndex next = load(old, read);
+        assertTrue(ClaimFile.move(next, read, A, C));
+        moved(next, read);
+        Map<UUID, String> again = new HashMap<>();
+        ClaimIndex third = load(disk(next, read), again); // dies after the file, before the end of the move was noted
+        assertFalse(ClaimFile.move(third, again, A, C));
+        moved(third, again);
+    }
+
+    @Test
+    public void claimsOfTheLicenceStay() {
+        Map<UUID, String> names = new HashMap<>();
+        ClaimIndex i = village(names);
+        i.add(claim("mine", new Box(80, 0, 0, 89, 9, 9), C, 0));
+        i.byName("house").member(C, true);
+        i.byName("shared").member(C, true);
+        i.byName("guest").owner(C, true);
+        assertTrue(ClaimFile.move(i, names, A, C));
+        assertEquals(Collections.singleton(C), i.byName("mine").owners());
+        assertEquals(Collections.singleton(C), i.byName("house").owners());
+        assertEquals("an owner is no member too", Collections.singleton(B), i.byName("house").members());
+        assertTrue(i.byName("shared").members().isEmpty());
+        assertEquals(new HashSet<>(Arrays.asList(B, C)), i.byName("guest").owners());
+        assertTrue(i.byName("guest").members().isEmpty());
+        ClaimIndex empty = new ClaimIndex();
+        empty.add(claim("mine", new Box(0, 0, 0, 9, 9, 9), C, 0));
+        assertFalse("the old one had nothing", ClaimFile.move(empty, names, A, C));
+        assertEquals(Collections.singleton(C), empty.byName("mine").owners());
+    }
+
+    /** Others read while he moves: a stranger never gets in and the friend never loses his right. */
+    @Test
+    public void readersDuringAMove() throws Exception {
+        ClaimIndex i = village(new HashMap<>());
+        AtomicBoolean end = new AtomicBoolean();
+        AtomicReference<String> bad = new AtomicReference<>();
+        UUID stranger = new UUID(0, 9);
+        Thread t = new Thread(() -> {
+            while (!end.get()) {
+                if (i.allowed(Flag.BUILD, "w", 5, 5, 5, stranger, USUAL) || !i.allowed(Flag.BUILD, "w", 5, 5, 5, B, USUAL)) {
+                    bad.set("hole");
+                }
+            }
+        });
+        t.start();
+        for (int n = 0; n < 20000; n++) {
+            assertTrue(ClaimFile.move(i, new HashMap<>(), n % 2 == 0 ? A : C, n % 2 == 0 ? C : A));
+        }
+        end.set(true);
+        t.join();
+        assertNull(bad.get());
     }
 }

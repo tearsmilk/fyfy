@@ -1,7 +1,7 @@
 # Texts of the claims
 claims:
   denied: "&cThis is the claim &f{claim}&c, owner: &f{owner}"
-  denied-world: "&cYou cannot do that here in this world."
+  denied-world: "&cYou cannot do that in this world."
   no-pvp: "&cNo fights here."
   greeting: "&a{text}"
   farewell: "&7{text}"

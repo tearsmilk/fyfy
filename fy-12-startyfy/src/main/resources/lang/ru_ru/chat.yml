@@ -21,7 +21,7 @@ chat:
   muted-forever: "&cТебе нельзя писать. &7Причина: &f{why}"
   no-reason: "не указана"
   forever: "навсегда"
-  mute-done: "&7Игрок &f{player} &7молчит: &f{time}&7. Причина: &f{why}"
+  mute-done: "&7Игрок &f{player} &7в муте: &f{time}&7. Причина: &f{why}"
   mute-exempt: "&cИгрока &f{player} &cзаглушить нельзя."
   unmuted: "&aИгрок &f{player} &aснова может писать."
   not-muted: "&cИгроку &f{player} &cписать и так можно."

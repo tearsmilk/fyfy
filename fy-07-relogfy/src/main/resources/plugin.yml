@@ -6,7 +6,7 @@ folia-supported: true
 author: tearsmilk
 description: Combat tag and anti-relog with a full set of combat rules, displays, bodies and hooks.
 website: https://github.com/tearsmilk/fyfy
-softdepend: [Vault, PlayerPoints, CMI, Essentials, WorldGuard, PlaceholderAPI, Nexo, Oraxen, ItemsAdder, LuckPerms, PermissionsEx]
+softdepend: [Vault, PlayerPoints, CMI, Essentials, WorldGuard, PlaceholderAPI, Nexo, Oraxen, ItemsAdder, LuckPerms, PermissionsEx, StartyFy]
 
 commands:
   relog:

@@ -384,6 +384,27 @@ public final class Store {
         saveState();
     }
 
+    /** The player has a new id: his paid orders. */
+    public boolean move(java.util.UUID from, java.util.UUID to) {
+        boolean found = false;
+        for (Mine m : mines.values()) {
+            synchronized (m) {
+                List<Mine.Order> all = new ArrayList<>(m.queue);
+                all.add(m.running);
+                for (Mine.Order o : all) {
+                    if (o != null && from.equals(o.payer)) {
+                        o.payer = to;
+                        found = true;
+                    }
+                }
+            }
+        }
+        if (found) {
+            saveState();
+        }
+        return found;
+    }
+
     /** What is currently in every mine, and the paid queue. Written after each purchase, every minute and on shutdown. */
     public synchronized void saveState() {
         YamlConfiguration y = new YamlConfiguration();

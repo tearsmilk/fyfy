@@ -48,7 +48,7 @@ public final class Claims implements Listener {
     /** A core that was put into an altar. */
     private static final class Deposit {
         String id;
-        UUID player;
+        volatile UUID player;
         String item;
         String source;
         /** It has really left the inventory. */
@@ -187,6 +187,9 @@ public final class Claims implements Listener {
                 deposits.put(id, d);
                 break;
             }
+            case "P":
+                rename(UUID.fromString(f[1]), UUID.fromString(f[2]));
+                break;
             case "T":
                 deposits.get(id).taken = true;
                 break;
@@ -202,6 +205,41 @@ public final class Claims implements Listener {
             default:
                 throw new IllegalArgumentException(f[0]);
         }
+    }
+
+    /** @return whether something belonged to him */
+    private boolean rename(UUID from, UUID to) {
+        boolean found = false;
+        List<Claim> all = new ArrayList<>(claims.values());
+        purchases.values().forEach(p -> all.add(p.goods));
+        for (Claim c : all) {
+            if (c.player.equals(from)) {
+                c.player = to;
+                found = true;
+            }
+        }
+        for (Deposit d : deposits.values()) {
+            if (d.player.equals(from)) {
+                d.player = to;
+                found = true;
+            }
+        }
+        return found;
+    }
+
+    /**
+     * The player has a new id: what waits for him follows. On the writing thread, one line for all of it:
+     * whatever is written before that line belongs to the old id, so the file and the memory agree.
+     */
+    boolean move(UUID from, UUID to) throws IOException {
+        if (!rename(from, to)) {
+            return false;
+        }
+        unwritten.add(Journal.line("P", from, to));
+        journal.append(unwritten);
+        written += unwritten.size();
+        unwritten.clear();
+        return true;
     }
 
     /** Lines that lead to the present state. */
@@ -417,11 +455,12 @@ public final class Claims implements Listener {
     }
 
     private void pay(Player p, Claim c) {
-        move(c.player, () -> {
+        UUID who = c.player;
+        move(who, () -> {
             Economy e = plugin.economy().resolve(c.currency);
             if (e == null) {
                 c.state = Claim.State.READY;
-                moved(c.player);
+                moved(who);
                 plugin.messages().send(p, "rewards.no-economy", "currency", c.currency);
                 return;
             }
@@ -430,18 +469,18 @@ public final class Claims implements Listener {
                 if (!ok || !plugin.isEnabled()) {
                     c.state = Claim.State.READY;
                     write(null, Journal.line("U", c.id)); // the line above may still reach the disk later
-                    moved(c.player);
+                    moved(who);
                     return;
                 }
                 plugin.sched().global(() -> {
                     if (e.deposit(p, c.amount())) {
                         finishMoney(e, Collections.singletonList(Journal.line("-", c.id)), () -> {
                             claims.remove(c.id);
-                            moved(c.player);
+                            moved(who);
                         });
                     } else {
                         c.state = Claim.State.READY;
-                        write(ok2 -> moved(c.player), Journal.line("U", c.id));
+                        write(ok2 -> moved(who), Journal.line("U", c.id));
                         plugin.messages().send(p, "rewards.no-economy", "currency", e.id());
                     }
                 });

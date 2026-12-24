@@ -6,7 +6,7 @@ folia-supported: true
 author: tearsmilk
 description: Resetting mines with rarities, an in-game editor, a resource buyer, a shop and holograms.
 website: https://github.com/tearsmilk/fyfy
-softdepend: [WorldGuard, WorldEdit, Vault, PlayerPoints, CMI, PlaceholderAPI, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, EconomyShopGUI, EconomyShopGUI-Premium, Multiverse-Core]
+softdepend: [WorldGuard, WorldEdit, Vault, PlayerPoints, CMI, PlaceholderAPI, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, EconomyShopGUI, EconomyShopGUI-Premium, Multiverse-Core, StartyFy]
 
 commands:
   mines:

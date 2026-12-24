@@ -126,6 +126,28 @@ public final class RainQueue {
         save();
     }
 
+    /** The player has a new id: his orders and refunds, also of a rain that is falling. */
+    public synchronized boolean move(UUID from, UUID to) {
+        List<QueuedRain> all = new ArrayList<>(list);
+        all.addAll(owed);
+        for (ActiveRain r : plugin.service().active()) {
+            if (r.order != null) {
+                all.add(r.order);
+            }
+        }
+        boolean found = false;
+        for (QueuedRain q : all) {
+            if (from.equals(q.buyer)) {
+                q.buyer = to;
+                found = true;
+            }
+        }
+        if (found) {
+            save();
+        }
+        return found;
+    }
+
     /** @return whether it is on the disk */
     private boolean save() {
         // Orders that are falling now are written too, first: after a crash they are not lost.

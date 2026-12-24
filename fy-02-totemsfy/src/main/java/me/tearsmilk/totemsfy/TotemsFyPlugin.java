@@ -17,6 +17,7 @@ import me.tearsmilk.totemsfy.totem.TotemItems;
 import me.tearsmilk.totemsfy.totem.TotemRegistry;
 import me.tearsmilk.totemsfy.totem.TotemService;
 import me.tearsmilk.totemsfy.totem.Tracker;
+import me.tearsmilk.totemsfy.util.IdentityMoves;
 import me.tearsmilk.totemsfy.util.Messages;
 import me.tearsmilk.totemsfy.util.Sched;
 import org.bukkit.command.PluginCommand;
@@ -31,6 +32,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 
 /** TotemsFy (fy-02) by tearsmilk. */
 public final class TotemsFyPlugin extends JavaPlugin {
@@ -71,6 +73,7 @@ public final class TotemsFyPlugin extends JavaPlugin {
         packs = new PackExporter(this, getFile());
         loadFiles();
 
+        IdentityMoves.start(this, (from, to) -> CompletableFuture.completedFuture(IdentityMoves.what("money", economy.builtIn().move(from, to), "cooldowns", service.move(from, to))));
         for (Listener l : new Listener[] {combat, statuses, summons, tracker, shop, new RescueListener(this), new RewardListener(this)}) {
             getServer().getPluginManager().registerEvents(l, this);
         }

@@ -8,7 +8,6 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Container;
-import org.bukkit.block.Lidded;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Directional;
 import org.bukkit.entity.Entity;
@@ -19,20 +18,20 @@ import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 /**
- * One present. What is inside is rolled when it is opened, the block on the ground is only its look: it is an own cell of
+ * One present. It is beaten open. What is inside is rolled when it bursts, the block on the ground is only its look: it is an own cell of
  * the mountain, so the land journal takes it away whatever happens to the server. Region thread of the place.
  */
 final class Present {
 
-    enum State { FLYING, CLOSED, OPEN, GONE }
+    enum State { FLYING, CLOSED, GONE }
 
     private static final BlockFace[] SIDES = {BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST};
-    /** Ticks an open present is still seen. */
-    private static final int SHOWN = 30;
-    private static final int LAMPS = 20;
+    /** Ticks somebody still sees the line of a present he has hit. */
+    private static final int WATCH = 40;
+    /** Ticks the bow of the big one is in the air. */
+    private static final int HOP = 9;
 
     private final Party home;
     final PresentSpec.Tier tier;
@@ -49,27 +48,25 @@ final class Present {
     private final List<Entity> labels = new ArrayList<>();
     private List<String> shown = new ArrayList<>();
 
-    private UUID opener;
-    private String openerName = "";
-    private int done;
-    /** Blocks the opener may be away. */
-    private double leash;
-    private int told = -1000;
-    private boolean loud;
+    Health health;
+    private int quarter = 4;
+    /** The bow while it jumps, and the tick it is back. */
+    private FallingBlock hopping;
+    private int hopEnd;
 
-    /** @param from where it flies from, null when it appears on its place */
-    Present(Party home, PresentSpec.Tier tier, boolean big, Location cell, Location from, int now) {
+    /** @param arc its way through the air, null when it appears on its place */
+    Present(Party home, PresentSpec.Tier tier, boolean big, Location cell, Arc arc, int now) {
         this.home = home;
         this.tier = tier;
         this.big = big;
         this.cell = cell;
         this.born = now;
-        if (from == null) {
-            arc = null;
-            return;
+        this.health = new Health(tier.hits, home.spec.heal);
+        this.arc = arc;
+        if (arc != null) {
+            Location from = new Location(cell.getWorld(), arc.x, arc.y, arc.z);
+            picture = home.displays().block(from, data(tier.fly, Material.RED_WOOL), new Vector(arc.vx, arc.vy, arc.vz));
         }
-        arc = Arc.between(from.getX(), from.getY(), from.getZ(), cell.getX() + 0.5, cell.getY(), cell.getZ() + 0.5, 1.2);
-        picture = home.displays().block(from, data(tier.fly, Material.RED_WOOL), new Vector(arc.vx, arc.vy, arc.vz));
     }
 
     private static BlockData data(String names, Material otherwise) {
@@ -79,10 +76,6 @@ final class Present {
 
     State state() {
         return state;
-    }
-
-    UUID opener() {
-        return opener;
     }
 
     Location middle() {
@@ -107,13 +100,6 @@ final class Present {
                 break;
             case CLOSED:
                 closed(now, near);
-                break;
-            case OPEN:
-                if (now - since > SHOWN) {
-                    home.dust("cloud", middle(), 8, big ? 1 : 0.3, 0.02, tier.color);
-                    erase();
-                    state = State.GONE;
-                }
                 break;
             default:
         }
@@ -148,6 +134,7 @@ final class Present {
             picture.remove();
         }
         if (big) {
+            health = new Health(tier.hits + home.spec.hitsPerPlayer * Math.max(0, home.visitors() - 1), home.spec.heal);
             BlockData paper = data(tier.block, Material.RED_WOOL);
             BlockData ribbon = data(tier.fly, Material.YELLOW_WOOL);
             for (int dy = 0; dy < 3; dy++) {
@@ -180,7 +167,7 @@ final class Present {
     /** Somebody with the right to build has broken it: it stands there again. */
     private void mend() {
         for (int i = 0; i < blocks.size(); i++) {
-            if (blocks.get(i).isEmpty()) {
+            if (blocks.get(i).isEmpty() && (hopping == null || i != blocks.size() - 1)) {
                 blocks.get(i).setBlockData(looks.get(i), false);
             }
         }
@@ -197,133 +184,124 @@ final class Present {
     }
 
     private void closed(int now, List<Player> near) {
-        if (!big && opener == null && now - since > home.spec.life) {
+        if (!big && now - since > home.spec.life && !fought(near, now)) {
             home.dust("cloud", middle(), 6, 0.3, 0.02, tier.color);
             erase();
             state = State.GONE;
             return;
         }
-        if (opener != null) {
-            opening(now, near);
+        if (hopping != null && now >= hopEnd) {
+            hopDown();
         }
-        if (state == State.CLOSED && now % 5 == 0) {
+        if (health.heal(now)) {
+            quarter = 4;
+            near.forEach(p -> blocks.forEach(b -> Compat.crack(p, b.getLocation(), 0)));
+            Compat.sound(middle(), "block.note_block.chime", 0.7f, 0.6f);
+        }
+        if (now % 5 == 0) {
             draw();
         }
-        if (state == State.CLOSED && now % 20 == 0) {
+        if (now % 20 == 0) {
             mend();
         }
-        if (state == State.CLOSED && tier.special && now % 10 == 0) {
+        if (tier.special && now % 10 == 0) {
             home.dust("end_rod", top(), 2, big ? 1 : 0.3, 0.02, tier.color);
         }
     }
 
-    // ---------------------------------------------------------------- opening
+    // ---------------------------------------------------------------- hits
 
-    /** Somebody has clicked it. */
-    void click(Player p, int now) {
-        if (state != State.CLOSED) {
-            home.tell(p, "present.gone");
-            return;
-        }
-        if (opener != null) {
-            if (!opener.equals(p.getUniqueId())) {
-                home.tell(p, "present.taken", "player", openerName);
+    /** It does not vanish under the hands of those who are at it. */
+    private boolean fought(List<Player> near, int now) {
+        for (Player p : near) {
+            if (health.fights(p.getUniqueId(), now, 60)) {
+                return true;
             }
+        }
+        return false;
+    }
+
+    /** A hit that counts. */
+    void hit(Player p, Location block, int now, List<Player> near) {
+        if (state != State.CLOSED || health.left() == 1 && !home.allowed(p, this)) {
+            return; // another plugin may keep it closed
+        }
+        boolean last = health.hit(p.getUniqueId(), p.getName(), now);
+        float done = (float) health.damage();
+        Location at = block.clone().add(0.5, 0.5, 0.5);
+        home.chips(looks.get(Math.max(0, blocks.indexOf(block.getBlock()))), at, big ? 24 : 14, 0.35);
+        if (last) {
+            burst(p, near);
             return;
         }
-        if (!home.mayOpen(p)) {
-            return;
-        }
-        opener = p.getUniqueId();
-        openerName = p.getName();
-        done = 0;
-        leash = Math.max(home.spec.radius + (big ? 1.5 : 0), way(p.getLocation()) + 0.3); // from afar he need not come closer
-        Compat.sound(middle(), "block.wool.hit", 1f, 0.8f);
-        loud = big && now - told > 100; // somebody who clicks on and on does not fill the chat
-        if (loud) {
-            told = now;
-            home.announce("big.opening", "player", openerName, "seconds", seconds());
-        }
-    }
-
-    private String seconds() {
-        return String.valueOf((tier.open - done + 19) / 20);
-    }
-
-    private double way(Location l) {
-        return Math.hypot(l.getX() - cell.getX() - 0.5, l.getZ() - cell.getZ() - 0.5);
-    }
-
-    private boolean close(Player p) {
-        Location l = p.getLocation();
-        return l.getWorld().equals(cell.getWorld()) && way(l) <= leash && Math.abs(l.getY() - cell.getY()) <= 5;
-    }
-
-    private void opening(int now, List<Player> near) {
-        Player p = null;
+        Compat.sound(at, "entity.player.attack.strong", 0.8f, 0.7f + 0.8f * done);
+        Compat.sound(at, big ? "block.note_block.basedrum" : "block.wood.hit", 1f, 0.6f + 1.2f * done);
+        home.dust("item_snowball", at, big ? 12 : 5, 0.4, 0.05, tier.color);
+        String bar = home.bar(this);
         for (Player n : near) {
-            p = n.getUniqueId().equals(opener) ? n : p;
+            Compat.crack(n, block, done);
+            if (health.fights(n.getUniqueId(), now, WATCH)) {
+                Compat.actionBar(n, bar);
+            }
         }
-        if (p == null || !home.canTake(p) || !close(p)) {
-            interrupt(p, "present.far");
+        if (big) {
+            shake(now);
+            if (health.quarter() < quarter) {
+                quarter = health.quarter();
+                home.dust("firework", top(), 60, 0.6, 0.25, tier.color);
+                home.dust("dust", top(), 40, 1.2, 0, tier.color);
+                Compat.sound(middle(), "entity.firework_rocket.blast", 3f, 0.7f + 0.2f * (4 - quarter));
+                Compat.sound(middle(), "entity.firework_rocket.twinkle", 2f, 1f);
+            }
+        }
+        draw();
+    }
+
+    /** The bow jumps, snow falls off. */
+    private void shake(int now) {
+        home.dust("item_snowball", top().subtract(0, 1, 0), 25, 1.1, 0.1, tier.color);
+        if (hopping != null || blocks.size() < 28) {
             return;
         }
-        done++;
-        if (now % 4 == 0) {
-            int lit = Math.min(LAMPS, done * LAMPS / tier.open);
-            StringBuilder bar = new StringBuilder("&a");
-            for (int i = 0; i < LAMPS; i++) {
-                bar.append(i == lit ? "&7" : "").append('|');
-            }
-            Compat.actionBar(p, home.text("present.opening", "tier", home.name(tier), "bar", bar.toString(), "seconds", seconds()));
-        }
-        if (done % 10 == 0) {
-            home.dust("dust", top(), 3, 0.3, 0, tier.color);
-            Compat.sound(middle(), "block.wool.step", 0.8f, 0.8f + 0.8f * done / tier.open);
-        }
-        if (done >= tier.open) {
-            if (!home.allowed(p, this)) {
-                interrupt(null, "");
-                return;
-            }
-            open(p, now);
+        Block bow = blocks.get(blocks.size() - 1);
+        bow.setBlockData(Material.AIR.createBlockData(), false);
+        hopping = home.displays().block(bow.getLocation().add(0.5, 0, 0.5), looks.get(looks.size() - 1), new Vector(0, 0.2, 0));
+        hopEnd = now + HOP;
+    }
+
+    private void hopDown() {
+        hopping.remove();
+        hopping = null;
+        Block bow = blocks.get(blocks.size() - 1);
+        if (bow.isEmpty()) {
+            bow.setBlockData(looks.get(looks.size() - 1), false);
         }
     }
 
-    /** @param p the opener, null when he is not here any more */
-    void interrupt(Player p, String why) {
-        String who = openerName;
-        opener = null;
-        openerName = "";
-        done = 0;
-        if (p != null) {
-            home.tell(p, why);
+    private void burst(Player p, List<Player> near) {
+        state = State.GONE;
+        Location top = top();
+        for (int i = 0; i < blocks.size(); i++) {
+            Location b = blocks.get(i).getLocation();
+            near.forEach(n -> Compat.crack(n, b, 0));
+            home.chips(looks.get(i), b.clone().add(0.5, 0.5, 0.5), big ? 12 : 40, 0.4);
         }
-        if (loud) {
-            home.announce("big.interrupted", "player", who);
-        }
-        Compat.sound(middle(), "block.chest.close", 1f, 0.7f);
-    }
-
-    private void open(Player p, int now) {
-        state = State.OPEN;
-        since = now;
-        unlabel();
-        BlockState b = blocks.get(0).getState();
-        if (b instanceof Lidded) {
-            ((Lidded) b).open();
-        }
-        Compat.sound(middle(), "block.chest.open", 1.2f, 1.2f);
+        erase();
+        Compat.sound(middle(), "block.wood.break", 1.2f, 0.8f);
+        Compat.sound(middle(), "entity.firework_rocket." + (big ? "large_blast" : "blast"), big ? 4f : 1f, big ? 0.8f : 1.3f);
         Compat.sound(middle(), "entity.player.levelup", big ? 2f : 0.7f, big ? 0.8f : 1.5f);
-        home.dust("firework", top(), big ? 80 : 20, big ? 1 : 0.3, 0.12, tier.color);
-        home.dust("dust", top(), big ? 80 : 20, big ? 1.2 : 0.4, 0, tier.color);
-        home.opened(p, this, top());
+        if (big) {
+            Compat.sound(middle(), "entity.generic.explode", 3f, 1.1f);
+        }
+        home.dust("firework", middle(), big ? 120 : 20, big ? 1 : 0.3, big ? 0.3 : 0.12, tier.color);
+        home.dust("dust", middle(), big ? 80 : 20, big ? 1.4 : 0.4, 0, tier.color);
+        home.opened(p, this, top);
     }
 
     // ---------------------------------------------------------------- its look
 
     private void draw() {
-        List<String> want = home.label(this, openerName, done * 100 / tier.open);
+        List<String> want = home.label(this);
         boolean whole = labels.size() == want.size() && labels.stream().allMatch(Entity::isValid);
         if (whole && want.equals(shown)) {
             return;
@@ -353,6 +331,10 @@ final class Present {
         unlabel();
         if (picture != null) {
             picture.remove();
+        }
+        if (hopping != null) {
+            hopping.remove();
+            hopping = null;
         }
         for (Block b : blocks) {
             BlockState s = b.getState();

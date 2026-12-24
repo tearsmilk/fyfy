@@ -46,4 +46,18 @@ public class PendingTest {
         assertArrayEquals(bad, Files.readAllBytes(new File(folder.getRoot(), "pending.yml.broken").toPath()));
         assertEquals(Pending.Kind.KILL, open().get(a));
     }
+
+    @Test
+    public void thePenaltyFollowsToANewId() throws Exception {
+        java.io.File folder = java.nio.file.Files.createTempDirectory("pending").toFile();
+        java.util.UUID old = new java.util.UUID(1, 1);
+        java.util.UUID now = new java.util.UUID(2, 2);
+        Pending p = new Pending(folder, java.util.logging.Logger.getAnonymousLogger());
+        org.junit.Assert.assertTrue(p.put(old, Pending.Kind.KILL));
+        org.junit.Assert.assertTrue(p.move(old, now));
+        org.junit.Assert.assertFalse(p.move(old, now));
+        p = new Pending(folder, java.util.logging.Logger.getAnonymousLogger());
+        org.junit.Assert.assertEquals(Pending.Kind.KILL, p.get(now));
+        org.junit.Assert.assertNull(p.get(old));
+    }
 }

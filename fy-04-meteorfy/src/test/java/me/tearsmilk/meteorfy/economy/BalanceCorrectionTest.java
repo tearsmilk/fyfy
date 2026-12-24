@@ -119,4 +119,55 @@ public class BalanceCorrectionTest {
         e.save();
         assertTrue(text(f), text(f).contains(a + ": 11.0"));
     }
+
+    /** The player got the id of his licence. */
+    @Test
+    public void theMoneyFollowsToANewIdOnce() throws Exception {
+        UUID old = UUID.randomUUID();
+        UUID now = UUID.randomUUID();
+        String before = "balances:\n  " + old + ": 100.25\n  " + now + ": 7.5\n";
+        File f = write(before);
+        BuiltInEconomy e = new BuiltInEconomy(dir.getRoot(), LOG);
+        assertTrue(e.move(old, now));
+        assertFalse("nothing is left to move", e.move(old, now));
+        assertEquals(107.75, new BuiltInEconomy(dir.getRoot(), LOG).balance(player(now)), 1e-9);
+        assertFalse(text(f), text(f).contains(old.toString()));
+        write(before); // the server died before the file was written: the same again gives the same
+        e = new BuiltInEconomy(dir.getRoot(), LOG);
+        assertTrue(e.move(old, now));
+        assertEquals(107.75, e.balance(player(now)), 1e-9);
+        assertTrue("and back", e.move(now, old));
+        e = new BuiltInEconomy(dir.getRoot(), LOG);
+        assertEquals(107.75, e.balance(player(old)), 1e-9);
+        assertEquals(0, e.balance(player(now)), 1e-9);
+    }
+
+    @Test
+    public void aMoveThatCannotBeWrittenIsNotUndoneByTheOldFile() throws Exception {
+        UUID old = UUID.randomUUID();
+        UUID now = UUID.randomUUID();
+        write("balances:\n  " + old + ": 100.0\n");
+        BuiltInEconomy e = new BuiltInEconomy(dir.getRoot(), LOG);
+        File tmp = new File(dir.getRoot(), "balances.yml.tmp");
+        assertTrue(tmp.mkdir()); // the write fails
+        e.move(old, now);
+        e.save();
+        assertTrue(tmp.delete());
+        write("balances:\n  " + old + ": 100.0\n# seen by the admin\n");
+        e.save();
+        e = new BuiltInEconomy(dir.getRoot(), LOG);
+        assertEquals(100, e.balance(player(now)), 1e-9);
+        assertEquals(0, e.balance(player(old)), 1e-9);
+    }
+
+    @Test
+    public void nothingMovesOntoAnEntryThatCannotBeRead() throws Exception {
+        UUID old = UUID.randomUUID();
+        UUID now = UUID.randomUUID();
+        write("balances:\n  " + old + ": 100.0\n  " + now + ": 5O0.0\n");
+        BuiltInEconomy e = new BuiltInEconomy(dir.getRoot(), LOG);
+        assertFalse(e.move(old, now));
+        assertEquals(100, e.balance(player(old)), 1e-9);
+        assertFalse("the other way round neither", e.move(now, old));
+    }
 }

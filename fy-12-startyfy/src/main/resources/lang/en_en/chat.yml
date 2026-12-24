@@ -21,7 +21,7 @@ chat:
   muted-forever: "&cYou may not write. &7Reason: &f{why}"
   no-reason: "none given"
   forever: "for good"
-  mute-done: "&f{player} &7is silent: &f{time}&7. Reason: &f{why}"
+  mute-done: "&f{player} &7is muted: &f{time}&7. Reason: &f{why}"
   mute-exempt: "&f{player} &ccannot be muted."
   unmuted: "&f{player} &amay write again."
   not-muted: "&f{player} &cis not muted."

@@ -13,8 +13,10 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
 
@@ -26,6 +28,8 @@ public final class BuiltInEconomy implements Economy {
     private final Map<UUID, Double> balances = new HashMap<>();
     /** Entries that could not be read. They are written back as they were, their money does not move until an admin corrects or sets it. */
     private final Map<String, Object> unread = new LinkedHashMap<>();
+    /** Their money went to another id and the file does not know it yet: what it says about them is old. */
+    private final Set<UUID> moved = new HashSet<>();
     private double startBalance;
     private boolean dirty;
     /** The file as it was read or written last. */
@@ -129,7 +133,10 @@ public final class BuiltInEconomy implements Economy {
                 if (Double.isNaN(sum) || Double.isInfinite(sum)) {
                     throw new IllegalArgumentException("is not a number");
                 }
-                balances.putIfAbsent(UUID.fromString(key), sum);
+                UUID id = UUID.fromString(key);
+                if (!moved.contains(id)) {
+                    balances.putIfAbsent(id, sum);
+                }
             } catch (IllegalArgumentException e) {
                 unread.put(key, value);
             }
@@ -214,6 +221,31 @@ public final class BuiltInEconomy implements Economy {
         return true;
     }
 
+    /**
+     * The player has a new id. The sums are added up; both are in one file, so there is no moment with the money twice.
+     * What cannot be read stays under the old id until it is corrected.
+     */
+    public synchronized boolean move(UUID from, UUID to) {
+        Double sum = broken || unread.containsKey(from.toString()) ? null : balances.get(from);
+        if (sum == null) {
+            return false;
+        }
+        if (unread.containsKey(to.toString())) {
+            logger.warning("balances.yml: the money of " + from + " cannot move to " + to + ", the entry there cannot be read. Correct it, the next join tries again.");
+            return false;
+        }
+        balances.remove(from);
+        moved.add(from);
+        Double had = balances.get(to);
+        balances.put(to, Math.round((sum + (had == null ? 0D : had)) * 100D) / 100D);
+        if (had != null) {
+            logger.info("balances.yml: " + from + " had " + sum + " and " + to + " had " + had + ", now they are added up.");
+        }
+        dirty = true;
+        save();
+        return true;
+    }
+
     /** On the disk when this returns; a crash cannot leave half a file. */
     public synchronized void save() {
         if (!dirty || broken) {
@@ -235,6 +267,7 @@ public final class BuiltInEconomy implements Economy {
             String text = yaml.saveToString();
             SafeFile.write(file, text);
             known = text.getBytes(StandardCharsets.UTF_8);
+            moved.clear();
             dirty = false;
         } catch (IOException e) {
             logger.warning("Could not save balances.yml: " + e.getMessage());

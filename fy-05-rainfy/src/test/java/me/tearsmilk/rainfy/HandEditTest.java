@@ -128,4 +128,27 @@ public class HandEditTest {
         assertEquals(70, money[0]);
         assertEquals(1, new RainQueue(plugin).size());
     }
+
+    @Test
+    public void ordersFollowToANewId() throws Exception {
+        RainFyPlugin plugin = plugin();
+        for (Field f : RainFyPlugin.class.getDeclaredFields()) {
+            if (f.getType() == RainService.class) {
+                set(RainFyPlugin.class, plugin, f.getName(), new RainService(plugin));
+            }
+        }
+        java.util.UUID old = new java.util.UUID(1, 1);
+        java.util.UUID now = new java.util.UUID(2, 2);
+        RainQueue queue = new RainQueue(plugin);
+        QueuedRain order = new QueuedRain("coins", null, old, "Ann", 30, "builtin");
+        assertEquals(RainQueue.Result.ACCEPTED, queue.offer(order, () -> true, () -> { }));
+        queue.owe(new QueuedRain("coins", null, old, "Ann", 5, "builtin"));
+        assertTrue(queue.move(old, now));
+        assertFalse(queue.move(old, now));
+        RainQueue read = new RainQueue(plugin);
+        assertEquals(now, read.all().get(0).buyer);
+        assertEquals(now, read.owed().get(0).buyer);
+        assertTrue("and back", read.move(now, old));
+        assertEquals(old, new RainQueue(plugin).all().get(0).buyer);
+    }
 }

@@ -169,6 +169,7 @@ public final class ChatModule extends Module implements Listener {
         } catch (IOException e) {
             throw new IllegalStateException(e.getMessage(), e);
         }
+        identity("mutes", mutes::move);
         closed = false;
         noteAt = System.currentTimeMillis();
         listen(this);

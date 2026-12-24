@@ -7,8 +7,8 @@ public final class Order {
 
     public final String id;
     public final String type;
-    /** Who asked for it; null for the console. */
-    public final UUID player;
+    /** Who asked for it; null for the console. Another one when the player gets a new id. */
+    public volatile UUID player;
     public final String name;
     /** What was really paid, 0 for a free one. */
     public final double paid;

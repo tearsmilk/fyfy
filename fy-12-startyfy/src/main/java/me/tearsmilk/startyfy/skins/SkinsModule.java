@@ -7,7 +7,7 @@ import me.tearsmilk.startyfy.gui.Pages;
 import me.tearsmilk.startyfy.module.Module;
 import me.tearsmilk.startyfy.service.Skins;
 import me.tearsmilk.startyfy.util.Heads;
-import me.tearsmilk.startyfy.util.LineStore;
+import me.tearsmilk.startyfy.util.Records;
 import me.tearsmilk.startyfy.util.Messages;
 import me.tearsmilk.startyfy.util.Problems;
 import me.tearsmilk.startyfy.util.Skin;
@@ -61,9 +61,8 @@ public final class SkinsModule extends Module implements Listener, Skins {
 
     private Wardrobe wardrobe;
     private Dresser dresser;
-    private LineStore store;
+    private Records choices;
     private final NamespacedKey last;
-    private final Map<UUID, Choice> choices = new ConcurrentHashMap<>();
     private final Map<UUID, Skin> worn = new ConcurrentHashMap<>();
     private final Map<UUID, Long> pauses = new ConcurrentHashMap<>();
     private volatile boolean byName;
@@ -101,18 +100,12 @@ public final class SkinsModule extends Module implements Listener, Skins {
         try {
             wardrobe = new Wardrobe(plugin);
             settings();
-            store = new LineStore(new File(plugin.getDataFolder(), "data/skins.txt"));
-            choices.clear();
-            store.load().forEach((id, f) -> {
-                try {
-                    choices.put(UUID.fromString(id), new Choice(f[0], new Skin(f[1], f[2])));
-                } catch (RuntimeException e) {
-                    plugin.getLogger().warning("data/skins.txt: a wrong line for " + id);
-                }
-            });
+            choices = new Records(new File(plugin.getDataFolder(), "data/skins.txt"),
+                    key -> plugin.getLogger().warning("data/skins.txt: a wrong line for " + key));
         } catch (IOException e) {
             throw new IllegalStateException(e.getMessage(), e);
         }
+        identity("skins", choices::move);
         dresser = new Dresser(plugin);
         plugin.skins(this);
         listen(this);
@@ -129,6 +122,12 @@ public final class SkinsModule extends Module implements Listener, Skins {
     }
 
     // ---------------------------------------------------------------- which skin
+
+    /** What he has chosen himself, or null. */
+    private Choice choice(UUID id) {
+        String[] f = choices.look(id).get("");
+        return f == null || f.length < 3 ? null : new Choice(f[0], new Skin(f[1], f[2]));
+    }
 
     /** What a player without a choice wears. Any thread. */
     private CompletableFuture<Skin> usual(UUID id, String name) {
@@ -158,9 +157,14 @@ public final class SkinsModule extends Module implements Listener, Skins {
             return;
         }
         UUID id = event.getUniqueId();
-        Choice c = choices.get(id);
+        Choice c = choice(id);
         Skin skin = c == null ? null : c.skin;
         if (c == null) {
+            Skin own = dresser.worn(event);
+            if (own != null) { // the login has proved his licence, the picture of it is there and fresh
+                worn.put(id, own);
+                return;
+            }
             try {
                 skin = usual(id, event.getName()).get(joinWait, TimeUnit.MILLISECONDS);
             } catch (ExecutionException | TimeoutException e) {
@@ -183,13 +187,18 @@ public final class SkinsModule extends Module implements Listener, Skins {
     }
 
     private void later(Player p) {
-        Choice c = choices.get(p.getUniqueId());
+        Choice c = choice(p.getUniqueId());
         if (c != null) {
             wear(p, c.skin);
             return;
         }
+        Skin own = plugin.licences().licence(p.getName()) == null ? null : dresser.worn(p);
+        if (own != null) {
+            worn.put(p.getUniqueId(), own);
+            return;
+        }
         usual(p.getUniqueId(), p.getName()).whenComplete((skin, error) -> {
-            if (skin != null && !choices.containsKey(p.getUniqueId())) {
+            if (skin != null && choice(p.getUniqueId()) == null) {
                 plugin.sched().entity(p, () -> wear(p, skin));
             }
         });
@@ -260,7 +269,6 @@ public final class SkinsModule extends Module implements Listener, Skins {
                 menu(p, 0);
                 break;
             case "clear":
-                choices.remove(p.getUniqueId());
                 save(p.getUniqueId(), null);
                 usual(p.getUniqueId(), p.getName()).whenComplete((skin, e) -> plugin.sched().entity(p, () -> {
                     wear(p, skin);
@@ -316,8 +324,7 @@ public final class SkinsModule extends Module implements Listener, Skins {
                 return;
             }
             plugin.sched().entity(p, () -> {
-                choices.put(p.getUniqueId(), new Choice(name, skin));
-                save(p.getUniqueId(), choices.get(p.getUniqueId()));
+                save(p.getUniqueId(), new Choice(name, skin));
                 wear(p, skin);
                 remember(p, name);
                 plugin.messages().send(s, s == p ? "skins.on" : "skins.on-other", "name", name, "player", p.getName());
@@ -329,7 +336,7 @@ public final class SkinsModule extends Module implements Listener, Skins {
         if (!pause(s)) {
             return;
         }
-        Choice c = choices.get(p.getUniqueId());
+        Choice c = choice(p.getUniqueId());
         UUID licence = plugin.licences().licence(p.getName());
         String key = c != null ? c.name : licence != null ? licence.toString() : p.getName();
         wardrobe.find(key, true).whenComplete((skin, error) -> {
@@ -338,9 +345,9 @@ public final class SkinsModule extends Module implements Listener, Skins {
                 return;
             }
             plugin.sched().entity(p, () -> {
-                if (c != null && choices.get(p.getUniqueId()) == c) {
-                    choices.put(p.getUniqueId(), new Choice(c.name, skin));
-                    save(p.getUniqueId(), choices.get(p.getUniqueId()));
+                Choice now = choice(p.getUniqueId());
+                if (c != null && now != null && now.name.equals(c.name)) {
+                    save(p.getUniqueId(), new Choice(c.name, skin));
                 }
                 wear(p, skin);
                 plugin.messages().send(s, "skins.updated");
@@ -349,13 +356,14 @@ public final class SkinsModule extends Module implements Listener, Skins {
     }
 
     private void save(UUID id, Choice c) {
+        if (c == null) {
+            choices.of(id).remove("");
+        } else {
+            choices.of(id).put("", new String[] {c.name, c.skin.value, c.skin.signature});
+        }
         plugin.io(() -> {
             try {
-                if (c == null) {
-                    store.remove(id.toString());
-                } else {
-                    store.put(id.toString(), c.name, c.skin.value, c.skin.signature);
-                }
+                choices.write(id, "");
             } catch (IOException e) {
                 plugin.trouble("data/skins.txt", e);
             }
@@ -418,7 +426,7 @@ public final class SkinsModule extends Module implements Listener, Skins {
                 choose(pl, pl, text.trim());
             }
         }));
-        pages.menu.put(bottom + 4, icons.text(Heads.of(of(p)), p, "skins", "now", "name", choices.containsKey(p.getUniqueId()) ? choices.get(p.getUniqueId()).name : p.getName()), null);
+        pages.menu.put(bottom + 4, icons.text(Heads.of(of(p)), p, "skins", "now", "name", choice(p.getUniqueId()) != null ? choice(p.getUniqueId()).name : p.getName()), null);
         pages.menu.put(bottom + 5, icons.button(p, "skins", "clear", Material.MILK_BUCKET), (pl, c) -> {
             pl.closeInventory();
             command(pl, new String[] {"clear"});

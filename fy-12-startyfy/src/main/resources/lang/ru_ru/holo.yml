@@ -27,7 +27,7 @@ gui:
     one: {name: "&e{name}", lore: ["&7{text}", "&7Мир: &f{world}&7, страниц: &f{pages}", "", "&eЩелчок &7- править"]}
     create: {name: "&aНовая голограмма", lore: ["&7Появится перед тобой"]}
   holo-edit:
-    title: "{name}: страница {page} из {pages}"
+    title: "{page} из {pages}: {name}"
     line: {name: "&fСтрока {number}", lore: ["{text}", "", "&eЛевый &7- изменить, &eправый &7- удалить", "&eShift+левый &7- выше, &eShift+правый &7- ниже"]}
     add: {name: "&aДобавить строку", lore: ["&7Напишешь текст в чат"]}
     item: {name: "&aДобавить предмет", lore: ["&7Тот, что у тебя в руке"]}

@@ -4,13 +4,15 @@ import me.tearsmilk.startyfy.util.LineStore;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
-/** All bonds: in memory and in data/licences.txt. A change is on the disk before it counts. One name has one licence and the other way round. */
+/** All bonds: in memory and in data/premium.txt. A change is on the disk before it counts. One name has one licence and the other way round. */
 public final class Bonds {
 
     private final LineStore store;
@@ -29,6 +31,31 @@ public final class Bonds {
                 throw new IOException(file.getName() + ": the record of \"" + e.getKey() + "\" is damaged", x);
             }
         }
+    }
+
+    /**
+     * The file of the versions that left a bound player under his old UUID: those bonds end here. Two kinds stay, because
+     * otherwise somebody else or nobody could get in: names without a password and licences that have another name by now.
+     * @return how many ended and how many stayed, or null when there is no such file
+     */
+    public synchronized int[] replace(File old, Predicate<String> hasPassword) throws IOException {
+        if (!old.isFile()) {
+            return null;
+        }
+        int[] count = new int[2];
+        for (Bond b : new Bonds(old).all()) {
+            boolean stays = !hasPassword.test(b.name) || !b.licenceName.equals(b.name);
+            count[stays ? 1 : 0]++;
+            if (stays) {
+                add(b);
+            }
+        }
+        File kept = new File(old.getParentFile(), "licences-old.txt");
+        for (int i = 2; kept.exists(); i++) {
+            kept = new File(old.getParentFile(), "licences-old-" + i + ".txt");
+        }
+        Files.move(old.toPath(), kept.toPath());
+        return count;
     }
 
     private static String key(String name) {

@@ -358,6 +358,15 @@ public final class Shooter implements Listener {
         }
     }
 
+    /** The player has a new id: his cooldowns go with him. */
+    public boolean move(UUID from, UUID to) {
+        Map<String, Long> old = cooldowns.remove(from);
+        if (old != null) {
+            old.forEach((id, until) -> cooldowns.computeIfAbsent(to, k -> new ConcurrentHashMap<>()).merge(id, until, Math::max));
+        }
+        return old != null;
+    }
+
     /** Cooldowns stay after a quit: leaving the server must not reset them. */
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {

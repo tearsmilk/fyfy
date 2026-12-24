@@ -41,7 +41,7 @@ gui:
     look: {name: "&eСмотрит на игроков", lore: ["{value}"]}
     here: {name: "&bПеренести сюда", lore: []}
     click: {name: "&eПо щелчку", lore: ["&f{list}", "", "&eЩелчок &7- добавить команду", "&eShift+правый &7- убрать все"]}
-    cooldown: {name: "&eЖдать между щелчками", lore: ["&f{time}"]}
+    cooldown: {name: "&eПауза между щелчками", lore: ["&f{time}"]}
     price: {name: "&eЦена щелчка", lore: ["&f{price}"]}
     gear: {name: "&f{slot}", lore: ["&eЛевый &7- надеть то, что у тебя в руке", "&eПравый &7- снять"]}
     delete: {name: "&cУдалить", lore: ["&eShift+щелчок"]}

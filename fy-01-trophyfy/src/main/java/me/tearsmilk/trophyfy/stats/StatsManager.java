@@ -118,6 +118,17 @@ public final class StatsManager {
         }
     }
 
+    /** The player has a new id: his numbers are added to what is there. */
+    public boolean move(UUID from, UUID to) {
+        PlayerStats old = stats.remove(from);
+        if (old == null) {
+            return false;
+        }
+        get(to, old.name()).add(old);
+        save();
+        return true;
+    }
+
     public void save() {
         YamlConfiguration yaml = new YamlConfiguration();
         unread.forEach((id, value) -> yaml.set("players." + id, value));

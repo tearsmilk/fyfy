@@ -11,4 +11,12 @@ public interface Travel {
      * @param arrived on the thread of the player after a successful teleport, or null
      */
     void go(Player player, Location to, Runnable arrived);
+
+    /** Where /back leads after a teleport that another plugin has made. Any thread. */
+    default void remember(Player player, Location from) { }
+
+    /** Seconds until he may leave a fight, 0 = he is in none. */
+    default long fighting(Player player) {
+        return 0;
+    }
 }

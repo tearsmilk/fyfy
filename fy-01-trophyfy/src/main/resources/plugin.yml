@@ -12,7 +12,7 @@ website: https://github.com/tearsmilk/fyfy
 #   economy -> Vault, PlayerPoints, CMI
 #   glyphs  -> Nexo, Oraxen, ItemsAdder
 #   regions -> WorldGuard, ProtectionStones
-softdepend: [Vault, PlayerPoints, CMI, Nexo, Oraxen, ItemsAdder, WorldGuard, ProtectionStones]
+softdepend: [Vault, PlayerPoints, CMI, Nexo, Oraxen, ItemsAdder, WorldGuard, ProtectionStones, StartyFy]
 
 commands:
   trophyfy:

@@ -22,6 +22,7 @@ import me.tearsmilk.meteorfy.shop.DropsGui;
 import me.tearsmilk.meteorfy.shop.MenuExporter;
 import me.tearsmilk.meteorfy.shop.Purchases;
 import me.tearsmilk.meteorfy.shop.ShopGui;
+import me.tearsmilk.meteorfy.util.IdentityMoves;
 import me.tearsmilk.meteorfy.util.Messages;
 import me.tearsmilk.meteorfy.util.SafeFile;
 import me.tearsmilk.meteorfy.util.Sched;
@@ -41,6 +42,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 
 /** MeteorFy (fy-04) by tearsmilk. */
 public final class MeteorFyPlugin extends JavaPlugin {
@@ -91,6 +93,7 @@ public final class MeteorFyPlugin extends JavaPlugin {
         loadFiles();
         meteors.schedule();
 
+        IdentityMoves.start(this, (from, to) -> CompletableFuture.completedFuture(IdentityMoves.what("money", economy.builtIn().move(from, to), "paid orders", queue.move(from, to))));
         for (Listener l : new Listener[] {craters, effects, hologram, guide, shop, dropsGui, new ProtectionListener(this)}) {
             getServer().getPluginManager().registerEvents(l, this);
         }

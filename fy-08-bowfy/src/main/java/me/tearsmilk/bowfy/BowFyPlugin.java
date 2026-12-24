@@ -17,6 +17,7 @@ import me.tearsmilk.bowfy.shot.Combat;
 import me.tearsmilk.bowfy.shot.Effects;
 import me.tearsmilk.bowfy.shot.Shooter;
 import me.tearsmilk.bowfy.shot.ShotManager;
+import me.tearsmilk.bowfy.util.IdentityMoves;
 import me.tearsmilk.bowfy.util.Messages;
 import me.tearsmilk.bowfy.util.Sched;
 import org.bukkit.command.PluginCommand;
@@ -34,6 +35,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 
 /** BowFy (fy-08) by tearsmilk. */
 public final class BowFyPlugin extends JavaPlugin {
@@ -74,6 +76,7 @@ public final class BowFyPlugin extends JavaPlugin {
         bowListener = new BowListener(this);
         loadFiles();
 
+        IdentityMoves.start(this, (from, to) -> CompletableFuture.completedFuture(IdentityMoves.what("money", economy.builtIn().move(from, to), "cooldowns", shooter.move(from, to))));
         for (Listener l : new Listener[] {combat, shots, shooter, bowListener, menuListener, new RewardListener(this)}) {
             getServer().getPluginManager().registerEvents(l, this);
         }

@@ -161,12 +161,17 @@ final class HoloCommands {
         return false;
     }
 
+    /** What a new hologram or a new page says until it is written. */
+    String firstLine(String name) {
+        return plugin.messages().raw("holo.first-line", "{name}").replace("{name}", name);
+    }
+
     boolean create(Player p, String name, String text) {
         if (!free(p, name)) {
             return false;
         }
         Holo h = new Holo(name, before(p));
-        h.page(0, Collections.singletonList(text == null ? plugin.messages().raw("holo.first-line", name) : text));
+        h.page(0, Collections.singletonList(text == null ? firstLine(name) : text));
         holos.add(h);
         tell(p, "holo.created", "name", name);
         return true;
@@ -174,7 +179,7 @@ final class HoloCommands {
 
     private void page(Player p, Holo h, String what) {
         if (what.equalsIgnoreCase("add")) {
-            if (!h.page(h.pages(), Collections.singletonList(plugin.messages().raw("holo.first-line", h.name)))) {
+            if (!h.page(h.pages(), Collections.singletonList(firstLine(h.name)))) {
                 tell(p, "holo.full");
                 return;
             }

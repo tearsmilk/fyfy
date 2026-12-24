@@ -91,6 +91,14 @@ public final class EligibilityService {
         reselectCooldown.clear();
     }
 
+    /** The player has a new id. */
+    public void move(UUID from, UUID to) {
+        Long until = reselectCooldown.remove(from);
+        if (until != null) {
+            reselectCooldown.merge(to, until, Math::max);
+        }
+    }
+
     public boolean isOnCooldown(UUID uuid) {
         Long until = reselectCooldown.get(uuid);
         if (until == null) {

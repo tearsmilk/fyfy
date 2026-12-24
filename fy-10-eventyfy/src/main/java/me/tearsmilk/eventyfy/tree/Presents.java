@@ -1,7 +1,6 @@
 package me.tearsmilk.eventyfy.tree;
 
 import me.tearsmilk.eventyfy.EventyFyPlugin;
-import me.tearsmilk.eventyfy.event.Attacker;
 import me.tearsmilk.eventyfy.event.Phase;
 import me.tearsmilk.eventyfy.event.Place;
 import me.tearsmilk.eventyfy.event.Play;
@@ -9,6 +8,7 @@ import me.tearsmilk.eventyfy.event.Volcano;
 import me.tearsmilk.eventyfy.module.Module;
 import me.tearsmilk.eventyfy.util.Compat;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.entity.Player;
@@ -16,12 +16,13 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.player.PlayerAnimationEvent;
+import org.bukkit.event.player.PlayerAnimationType;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.util.RayTraceResult;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -135,27 +136,49 @@ public final class Presents implements Module, Play, Listener {
 
     // ---------------------------------------------------------------- players and presents
 
-    private boolean present(Location block) {
-        Party p = current;
-        return p != null && p.isPresent(block);
-    }
-
-    /** The protection of the mountain has denied it already: that is no reason not to look. */
+    /** A left click is a hit, a right click only a mistake. The protection of the mountain has denied both: no reason not to look. */
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onClick(PlayerInteractEvent event) {
-        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || !present(event.getClickedBlock().getLocation())) {
+        Party p = current;
+        if (p == null || event.getClickedBlock() == null || !p.isPresent(event.getClickedBlock().getLocation())) {
             return;
         }
-        event.setCancelled(true); // the block has no inventory for anybody
-        Party p = current;
-        if (event.getHand() == EquipmentSlot.HAND && p != null) {
-            p.click(event.getPlayer(), event.getClickedBlock().getLocation());
+        if (event.getAction() == Action.RIGHT_CLICK_BLOCK) {
+            event.setCancelled(true); // the block has no inventory for anybody
+            p.wrong(event.getPlayer());
+        } else if (event.getAction() == Action.LEFT_CLICK_BLOCK) {
+            event.setCancelled(true); // it never breaks
+            p.hit(event.getPlayer(), event.getClickedBlock().getLocation());
         }
+    }
+
+    /** In adventure mode and while the button is held the server is told of nothing but the arm. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onSwing(PlayerAnimationEvent event) {
+        Party p = current;
+        if (p == null || event.getAnimationType() != PlayerAnimationType.ARM_SWING) {
+            return;
+        }
+        Player player = event.getPlayer();
+        if (!p.near(player.getLocation()) || p.justWrong(player)) {
+            return;
+        }
+        RayTraceResult seen = player.rayTraceBlocks(player.getGameMode() == GameMode.CREATIVE ? 5.2 : 4.7);
+        if (seen == null || seen.getHitBlock() == null || !p.isPresent(seen.getHitBlock().getLocation())) {
+            return;
+        }
+        Location eye = player.getEyeLocation();
+        double way = seen.getHitPosition().distance(eye.toVector());
+        if (way > 0.05 && player.getWorld().rayTraceEntities(eye, eye.getDirection(), way, e -> e instanceof Player && !e.equals(player)) != null) {
+            return; // he hits the player in front of it
+        }
+        p.hit(player, seen.getHitBlock().getLocation());
     }
 
     private boolean present(Inventory inventory) {
-        Location l = current == null ? null : inventory.getLocation();
-        return l != null && l.getWorld() != null && present(new Location(l.getWorld(), l.getBlockX(), l.getBlockY(), l.getBlockZ()));
+        Party p = current;
+        Location l = p == null ? null : inventory.getLocation();
+        return l != null && l.getWorld() != null && p.isPresent(new Location(l.getWorld(), l.getBlockX(), l.getBlockY(), l.getBlockZ()));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -169,19 +192,6 @@ public final class Presents implements Module, Play, Listener {
     public void onHopper(InventoryMoveItemEvent event) {
         if (current != null && (present(event.getDestination()) || present(event.getSource()))) {
             event.setCancelled(true);
-        }
-    }
-
-    /** Whoever is hit by somebody drops the lid. */
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onHit(EntityDamageByEntityEvent event) {
-        Party p = current;
-        if (p == null || !(event.getEntity() instanceof Player)) {
-            return;
-        }
-        Player by = Attacker.of(event.getDamager());
-        if (by != null && !by.equals(event.getEntity())) {
-            p.hit(event.getEntity().getUniqueId());
         }
     }
 }

@@ -80,7 +80,7 @@ title:
     countdown: ["{kind}", "&7in {time}: &e{x} {z}"]
     tremor: ["&bA snowstorm gathers", "&e{x} {z}"]
     eruption: ["&aPresents!", "&7PvP is on under the dome"]
-    cooling: ["&6The big present", "&7it is under the tree, open it in time"]
+    cooling: ["&6The big present", "&7it is under the tree, break it in time"]
 
 bossbar:
   countdown: "{kind} &7in &f{time}"
@@ -227,7 +227,7 @@ stats:
   volcanoes: "Events with loot"
   wins: "First places"
   kills: "Players killed"
-  presents: "Presents opened"
+  presents: "Presents broken"
   big: "Big presents"
 
 # ------------------------------------------------------------------ presents
@@ -239,17 +239,13 @@ present:
     epic: "&#D98CFFEpic present"
     big: "&#FFC94DBig present"
   # Above the present.
-  hologram: ["{tier}", "&fRight click"]
-  hologram-opening: ["{tier}", "&7{player}: &f{percent}%"]
-  # Above the hotbar while you open it.
-  opening: "{tier} {bar} &f{seconds} s"
-  opened: "{tier} &7is open"
-  # Why it did not work.
-  far: "&cYou walked away, the present closed."
-  hit: "&cYou were hit, the present closed. &7Start again."
-  taken: "&f{player} &7is opening this present. Stop him!"
-  gone: "&7This present is already open."
-  not-now: "&7The presents are still closed."
+  look: ["{tier}", "&7Hit it: &fleft click"]
+  look-hit: ["{tier}", "{bar}"]
+  # Above the hotbar of those who hit it. {left} hits that are left, {hits} hits it had.
+  bar: "{tier} {bar} &7left: &f{left}"
+  burst: "{tier} &7is broken!"
+  # After a right click.
+  hint: "&eHit the present with &fleft click&e!"
   # A wave of presents, above the hotbar of everybody near. "" = silent.
   wave: "&aPresents have landed: &f{count}"
   epic-landed: "&#D98CFFAn epic present &7has landed under the dome!"
@@ -259,14 +255,15 @@ present:
   got: "&a+{amount} &f{item}"
 
 big:
-  appeared: "&6The big present &7is under the tree! &fIt takes {seconds} s to open&7, and everybody sees who does it."
-  hologram: ["&#FFC94DBig present", "&fRight click &7and stay near"]
-  opening: "&f{player} &7is opening &6the big present&7! &f{seconds} s &7left"
-  interrupted: "&f{player} &7lost hold of &6the big present&7. It is free again!"
-  warning: "&cThe mountain melts soon! &7The big present is still closed, &f{seconds} s &7left"
-  won: "&f{player} &7opened &6the big present&7: {prizes}"
-  won-nothing: "&f{player} &7opened &6the big present&7."
-  lost: "&7The big present melted, nobody opened it."
+  # {hits} hits it takes.
+  landed: "&6The big present &7is under the tree! &fBeat it together&7, hits it takes: &f{hits}"
+  look: ["&#FFC94DBig present", "&7Hit it together: &fleft click"]
+  look-hit: ["&#FFC94DBig present", "{bar} &f{left}"]
+  warning: "&cThe mountain melts soon! &7The big present is still whole, &f{seconds} s &7left"
+  # {player} hit last and took the prizes, {top} hit the most: {hits} of {all}.
+  beaten: "&f{player} &7broke &6the big present&7: {prizes}&7. Most hits: &f{top}&7, {hits} of {all}"
+  beaten-nothing: "&f{player} &7broke &6the big present&7. Most hits: &f{top}&7, {hits} of {all}"
+  lost: "&7The big present melted, nobody broke it."
   source: "&6the big present"
 
 dome:
@@ -449,7 +446,7 @@ gui:
           - ""
           - "&7Below is all that may be in the presents."
           - "&7The big present comes at the end"
-          - "&7and takes the longest to open."
+          - "&7and takes the most hits."
   shop:
     title: "<gradient:#FFE259:#FF7A18>&lSeeds</gradient>"
     can-buy: "&aClick to buy"
@@ -514,7 +511,7 @@ gui:
     nobody:
       name: "&7Nobody yet"
       lore: ["&7Be the first at the next event."]
-    presents: {name: "&ePresents opened", lore: ["&7You: &f{value}", "&7Your place: &f{place}"]}
+    presents: {name: "&ePresents broken", lore: ["&7You: &f{value}", "&7Your place: &f{place}"]}
     big: {name: "&eBig presents", lore: ["&7You: &f{value}", "&7Your place: &f{place}"]}
     loot: {name: "&eLoot collected", lore: ["&7You: &f{value}", "&7Your place: &f{place}"]}
     hearts: {name: "&eVolcano hearts", lore: ["&7You: &f{value}", "&7Your place: &f{place}"]}

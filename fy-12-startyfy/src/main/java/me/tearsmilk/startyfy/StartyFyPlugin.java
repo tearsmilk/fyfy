@@ -73,6 +73,7 @@ public final class StartyFyPlugin extends JavaPlugin {
 
     private volatile Logins logins = p -> true;
     private volatile Licences licences = NO_LICENCES;
+    private me.tearsmilk.startyfy.identity.Identities identities;
     private volatile Lands lands = OPEN_LANDS;
     private volatile Skins skins = NO_SKINS;
     private volatile Travel travel = this::plainTravel;
@@ -142,6 +143,13 @@ public final class StartyFyPlugin extends JavaPlugin {
         prompts = new Prompts(this);
         names = new Names(this);
         getServer().getPluginManager().registerEvents(names, this);
+        try {
+            identities = new me.tearsmilk.startyfy.identity.Identities(this);
+        } catch (IOException e) {
+            throw new IllegalStateException("data/identity.txt: " + e.getMessage(), e);
+        }
+        getServer().getPluginManager().registerEvents(identities, this);
+        identities.add("money", economy.builtIn()::move);
         getServer().getPluginManager().registerEvents(menus, this);
         modules = new Modules(this);
         ModuleList.fill(this, modules);
@@ -163,6 +171,7 @@ public final class StartyFyPlugin extends JavaPlugin {
         sched.globalLater(() -> {
             Problems problems = new Problems("en_en");
             modules.settle(problems);
+            identities.start();
             commands.started();
         }, 1L);
         sched.globalTimer(() -> io(economy.builtIn()::save), 20L * 60);
@@ -366,6 +375,11 @@ public final class StartyFyPlugin extends JavaPlugin {
     /** null = back to "everybody has passed". */
     public void logins(Logins next) {
         logins = next == null ? p -> true : next;
+    }
+
+    /** Who has got the UUID of his licence. */
+    public me.tearsmilk.startyfy.identity.Identities identities() {
+        return identities;
     }
 
     public Licences licences() {

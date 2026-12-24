@@ -63,4 +63,26 @@ public class StatsTest {
         assertArrayEquals(bad, Files.readAllBytes(new File(folder.getRoot(), "stats.yml.broken").toPath()));
         assertEquals(1, open().get(a, Stats.Kind.KILLS));
     }
+
+    @Test
+    public void theNumbersFollowToANewIdOnce() throws Exception {
+        java.io.File folder = java.nio.file.Files.createTempDirectory("stats").toFile();
+        java.util.UUID old = new java.util.UUID(1, 1);
+        java.util.UUID now = new java.util.UUID(2, 2);
+        Stats s = new Stats(folder, java.util.logging.Logger.getAnonymousLogger());
+        s.addKill(old, "Ann");
+        s.addKill(old, "Ann");
+        s.acceptPvp(old, "Ann");
+        s.addKill(now, "Ann");
+        s.addDeath(now, "Ann");
+        org.junit.Assert.assertTrue(s.move(old, now));
+        org.junit.Assert.assertFalse(s.move(old, now));
+        s = new Stats(folder, java.util.logging.Logger.getAnonymousLogger());
+        org.junit.Assert.assertEquals(3, s.get(now, Stats.Kind.KILLS));
+        org.junit.Assert.assertEquals(1, s.get(now, Stats.Kind.DEATHS));
+        org.junit.Assert.assertTrue(s.pvpAccepted(now));
+        org.junit.Assert.assertEquals(0, s.get(old, Stats.Kind.KILLS));
+        org.junit.Assert.assertTrue("and back", s.move(now, old));
+        org.junit.Assert.assertEquals(3, s.get(old, Stats.Kind.KILLS));
+    }
 }

@@ -80,7 +80,7 @@ public final class Teleports implements Listener {
                         p.leaveVehicle();
                         p.setFallDistance(0);
                         Compat.teleport(p, to);
-                        plugin.messages().send(p, "teleport.done", plugin.volcanoes().values(v));
+                        plugin.messages().send(p, v.kind.event, "teleport.done", plugin.volcanoes().values(v));
                     }
                 });
             }, 1L);

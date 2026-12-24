@@ -117,6 +117,7 @@ public final class BaseModule extends Module implements Listener {
         try {
             cooldowns = new Cooldowns(plugin);
             homes = new Homes(plugin, this);
+            letters = new Letters(plugin, this);
         } catch (IOException e) {
             throw new IllegalStateException(e.getMessage(), e);
         }
@@ -124,7 +125,6 @@ public final class BaseModule extends Module implements Listener {
         warps = new Warps(plugin, this);
         kits = new Kits(plugin, this);
         calls = new Calls(plugin, this);
-        letters = new Letters(plugin, this);
         spawnFile = new DataFile(plugin, "spawn", () -> {
             YamlConfiguration y = new YamlConfiguration();
             y.set("spawn", spawn);
@@ -132,6 +132,10 @@ public final class BaseModule extends Module implements Listener {
         });
         spawn = spawnFile.read().getString("spawn");
         apply();
+        identity("homes", homes::move);
+        identity("cooldowns", cooldowns::move);
+        identity("back", travels::move);
+        identity("letters", letters::move);
         listen(this);
         listen(travels);
         plugin.travel(travels);
@@ -157,7 +161,7 @@ public final class BaseModule extends Module implements Listener {
             plugin.messages().send(p, "spawn.set");
         });
         command("back").everyone().player((p, a) -> {
-            Location to = travels.back(p);
+            Location to = travels.back(p.getUniqueId());
             if (to == null) {
                 plugin.messages().send(p, "travel.no-back");
             } else {

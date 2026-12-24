@@ -8,6 +8,7 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -52,6 +53,9 @@ public final class StorageManager {
     private final Path old;
     private final Path broken;
     private final Path imports;
+    private final Path moves;
+    /** Moves that are decided but not finished on the disk, null until the folder was read. Guarded by writing. */
+    private List<Path> unfinished;
     private final Logger logger;
     private final Map<UUID, Entry> entries = new HashMap<>(); // guarded by this
     private final Object writing = new Object();
@@ -65,6 +69,7 @@ public final class StorageManager {
         this.old = data.resolve("old");
         this.broken = folder.toPath().resolve("broken");
         this.imports = folder.toPath().resolve("imports");
+        this.moves = folder.toPath().resolve("moves");
         this.logger = logger;
     }
 
@@ -272,10 +277,16 @@ public final class StorageManager {
     }
 
     private void load(UUID owner, Entry entry) {
+        synchronized (this) {
+            if (entry.storage != null || entries.get(owner) != entry) {
+                return; // a move was faster
+            }
+        }
         Path file = file(owner);
         Storage storage;
         byte[] bytes = null;
         try {
+            finishMoves(owner);
             try {
                 bytes = Files.readAllBytes(file);
                 storage = Storage.of(StorageCodec.read(bytes, owner));
@@ -335,6 +346,7 @@ public final class StorageManager {
                 if (storage.isSaved(snapshot.revision)) {
                     return true;
                 }
+                finishMoves(snapshot.owner);
                 beforeWrite.run();
                 keepOld(storage);
                 StorageCodec.write(file(snapshot.owner), snapshot);
@@ -380,6 +392,155 @@ public final class StorageManager {
         } catch (IOException | RuntimeException e) { // no reason to keep the items of today off the disk
             logger.log(Level.WARNING, "No copy of the old " + file + " could be made", e);
         }
+    }
+
+    // ---- a player with a new id ---------------------------------------------------------
+
+    /**
+     * Everything of one id goes to another one, in memory and on the disk. If both have something, both is kept.
+     *
+     * <p>Two files change, and a crash in between may neither lose nor double an item. So the result is written
+     * to moves/OLD_NEW.cfy first. From then on the move is decided, and whoever needs one of the two files
+     * finishes it before: the new file is written, the old one goes to data/moved, then the note is deleted.
+     *
+     * @return false when there was nothing to move; fails when one of the two cannot be read, then nothing has changed
+     */
+    public CompletableFuture<Boolean> move(UUID from, UUID to) {
+        CompletableFuture<Boolean> done = new CompletableFuture<>();
+        try {
+            io.execute(() -> {
+                try {
+                    done.complete(moveNow(from, to));
+                } catch (IOException | RuntimeException | Error e) {
+                    done.completeExceptionally(e);
+                }
+            });
+        } catch (RejectedExecutionException e) {
+            done.completeExceptionally(e);
+        }
+        return done;
+    }
+
+    private boolean moveNow(UUID from, UUID to) throws IOException {
+        synchronized (writing) {
+            finishMoves(from);
+            finishMoves(to);
+        }
+        boolean known;
+        synchronized (this) {
+            known = entries.containsKey(from);
+        }
+        if (!known && !Files.exists(file(from))) {
+            afterLoad.accept(new Storage(from)); // paid for the first slots right before a crash
+            return false;
+        }
+        Storage old = hold(from);
+        try {
+            Storage now = hold(to);
+            try {
+                return merge(old, now);
+            } finally {
+                release(now);
+            }
+        } finally {
+            release(old);
+        }
+    }
+
+    private boolean merge(Storage old, Storage now) throws IOException {
+        synchronized (writing) {
+            Path file = file(old.owner());
+            synchronized (old) { // the only place with two storages locked, and only on the file thread
+                synchronized (now) {
+                    if (old.isEmpty() && !Files.exists(file)) {
+                        return false;
+                    }
+                    beforeWrite.run();
+                    Storage.Snapshot was = old.snapshot();
+                    Storage.Snapshot all = Storage.merge(was, now.snapshot(), now.owner());
+                    if (was.imported == Storage.Import.PENDING) { // the list of what may still lie in the vanilla chest
+                        Storage.Snapshot copy = StorageCodec.read(Files.readAllBytes(imports.resolve(was.owner + ".cfy")), was.owner);
+                        StorageCodec.write(imports.resolve(all.owner + ".cfy"), new Storage.Snapshot(all.owner, copy.name, 0, 0, 0,
+                                Storage.Import.DONE, 0L, copy.items, 0L, Storage.NEW));
+                    }
+                    if (!was.items.isEmpty() && now.used() > 0) {
+                        logger.info("Both " + was.owner + " (" + was.items.size() + " stacks) and " + all.owner + " (" + now.used()
+                                + " stacks) have an ender chest. All of it is in the one of " + all.owner + " now, stacks whose slot was taken lie in the first free ones");
+                    }
+                    keepOld(now);
+                    Path note = moves.resolve(was.owner + "_" + all.owner + ".cfy");
+                    StorageCodec.write(note, all);
+                    unfinished.add(note);
+                    now.become(all);
+                    old.become(new Storage(old.owner()).snapshot());
+                    now.failed = true; // until the note is worked off
+                }
+            }
+            old.saved(old.revision());
+            finishMoves(now.owner());
+            now.saved(now.revision());
+            now.game = StorageCodec.game();
+            now.failed = false;
+            old.game = Storage.NEW;
+            return true;
+        }
+    }
+
+    /** Like acquire, on the file thread: read now, not after everything that waits. */
+    private Storage hold(UUID owner) throws IOException {
+        Entry entry;
+        synchronized (this) {
+            entry = entries.computeIfAbsent(owner, id -> new Entry());
+            entry.users++;
+        }
+        load(owner, entry);
+        synchronized (this) {
+            if (entry.storage == null) {
+                throw new IOException("the storage of " + owner + " cannot be read, see above");
+            }
+            return entry.storage;
+        }
+    }
+
+    /** Bring decided moves to their end. Fails when one of this player cannot be finished: his files must not be used then. */
+    private void finishMoves(UUID owner) throws IOException {
+        synchronized (writing) {
+            if (unfinished == null) {
+                List<Path> found = new ArrayList<>();
+                if (Files.isDirectory(moves)) {
+                    try (DirectoryStream<Path> notes = Files.newDirectoryStream(moves, "*.cfy")) {
+                        notes.forEach(found::add);
+                    }
+                }
+                unfinished = found;
+            }
+            for (Path note : new ArrayList<>(unfinished)) {
+                try {
+                    finish(note);
+                    unfinished.remove(note);
+                } catch (IOException | RuntimeException e) {
+                    if (note.getFileName().toString().contains(owner.toString())) {
+                        throw new IOException("the move " + note + " cannot be finished: " + e.getMessage(), e);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Can be repeated from any point: the new file is not used by anybody before the note is gone. */
+    private void finish(Path note) throws IOException {
+        String[] ids = note.getFileName().toString().replace(".cfy", "").split("_");
+        UUID from = UUID.fromString(ids[0]);
+        UUID to = UUID.fromString(ids[1]);
+        byte[] all = Files.readAllBytes(note);
+        StorageCodec.read(all, to);
+        Disk.replace(file(to), all);
+        if (Files.exists(file(from))) {
+            Path moved = data.resolve("moved");
+            Disk.folder(moved);
+            Files.move(file(from), moved.resolve(from + "-" + System.currentTimeMillis() + ".cfy"), StandardCopyOption.REPLACE_EXISTING);
+        }
+        Files.delete(note);
     }
 
     // ---- copies of vanilla ender chests ------------------------------------------------

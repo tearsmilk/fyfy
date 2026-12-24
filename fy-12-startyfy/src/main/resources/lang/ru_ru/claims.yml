@@ -1,7 +1,7 @@
 # Тексты приватов
 claims:
   denied: "&cЭто приват &f{claim}&c, хозяин: &f{owner}"
-  denied-world: "&cВ этом мире здесь так нельзя."
+  denied-world: "&cВ этом мире так делать нельзя."
   no-pvp: "&cЗдесь драться нельзя."
   greeting: "&a{text}"
   farewell: "&7{text}"
@@ -114,12 +114,12 @@ gui:
     pvp: {name: "&fДраки", lore: ["{value}"]}
     monsters: {name: "&fПоявление монстров", lore: ["{value}"]}
     explosions: {name: "&fВзрывы ломают", lore: ["{value}"]}
-    fire: {name: "&fОгонь расходится", lore: ["{value}"]}
+    fire: {name: "&fОгонь распространяется", lore: ["{value}"]}
     mob-grief: {name: "&fМобы портят блоки", lore: ["{value}"]}
     leaves: {name: "&fЛиства опадает", lore: ["{value}"]}
     hunger: {name: "&fГолод", lore: ["{value}"]}
-    greeting: {name: "&fПривет на входе", lore: ["&7{value}"]}
-    farewell: {name: "&fПока на выходе", lore: ["&7{value}"]}
+    greeting: {name: "&fПриветствие", lore: ["&7{value}"]}
+    farewell: {name: "&fПрощание", lore: ["&7{value}"]}
   claim-shop:
     title: "Блоки приватов"
     sale: {name: "&aЗащита {width}x{width}", lore: ["&7Высота: &f{height}", "&7Цена: &6{price}", "", "&eЩелчок &7- купить"]}

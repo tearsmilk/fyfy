@@ -126,6 +126,23 @@ public final class Stats {
         return rows.size() > count ? new ArrayList<>(rows.subList(0, count)) : rows;
     }
 
+    /** The player has a new id: his numbers are added to what is there. */
+    public synchronized boolean move(UUID from, UUID to) {
+        Entry old = all.remove(from);
+        if (old == null) {
+            return false;
+        }
+        Entry e = all.computeIfAbsent(to, k -> new Entry());
+        e.name = old.name;
+        for (Kind k : Kind.values()) {
+            e.values[k.ordinal()] += old.values[k.ordinal()];
+        }
+        e.pvp |= old.pvp;
+        dirty = true;
+        save();
+        return true;
+    }
+
     public synchronized void save() {
         if (!dirty) {
             return;

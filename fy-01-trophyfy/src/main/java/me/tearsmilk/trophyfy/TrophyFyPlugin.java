@@ -17,11 +17,13 @@ import me.tearsmilk.trophyfy.scheduler.Schedulers;
 import me.tearsmilk.trophyfy.stats.StatsManager;
 import me.tearsmilk.trophyfy.trophy.TrophyItemFactory;
 import me.tearsmilk.trophyfy.util.GlyphService;
+import me.tearsmilk.trophyfy.util.IdentityMoves;
 import me.tearsmilk.trophyfy.util.Notify;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.util.concurrent.CompletableFuture;
 
 /** TrophyFy (fy-01) — free trophy-hunt plugin by tearsmilk. */
 public final class TrophyFyPlugin extends JavaPlugin {
@@ -63,6 +65,10 @@ public final class TrophyFyPlugin extends JavaPlugin {
             cmd.setTabCompleter(new TrophyTabCompleter());
         }
 
+        IdentityMoves.start(this, (from, to) -> {
+            eligibility.move(from, to);
+            return CompletableFuture.completedFuture(IdentityMoves.what("money", economy.builtIn().move(from, to), "statistics", stats.move(from, to)));
+        });
         getServer().getPluginManager().registerEvents(new CombatListener(this), this);
         getServer().getPluginManager().registerEvents(new PlayerConnectionListener(this, scheduler), this);
         getServer().getPluginManager().registerEvents(new TrophyItemListener(this), this);

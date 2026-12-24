@@ -86,6 +86,7 @@ public final class AxeModule extends Module implements Listener {
         store = new UndoStore(new File(plugin.getDataFolder(), "data/undo"));
         store.keep = Math.max(1, conf().getInt("undo.keep"));
         store.clean(System.currentTimeMillis() - Math.max(1, conf().getInt("undo.days")) * 86_400_000L);
+        identity("axe", this::moveOwner);
         selections = Selections.hold(plugin, this);
         brushes = new Brushes(this, plugin);
         listen(this);
@@ -96,6 +97,18 @@ public final class AxeModule extends Module implements Listener {
         new AxeCommands(this, plugin).register();
         for (Player p : Bukkit.getOnlinePlayers()) {
             session(p).left = 0;
+        }
+    }
+
+    /** Undo, brushes and the copied piece go to the new UUID. */
+    private void moveOwner(UUID from, UUID to) throws IOException {
+        store.move(from, to);
+        Session s = sessions.get(from);
+        if (s != null && !from.equals(to)) {
+            sessions.put(to, s.of(to));
+            if (!s.busy()) {
+                sessions.remove(from, s);
+            }
         }
     }
 

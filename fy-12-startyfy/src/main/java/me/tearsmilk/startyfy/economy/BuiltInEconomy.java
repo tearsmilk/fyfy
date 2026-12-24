@@ -122,6 +122,30 @@ public final class BuiltInEconomy implements Economy {
         return true;
     }
 
+    /** The account goes to the new UUID of its owner. On the disk when this returns. */
+    public synchronized void move(UUID from, UUID to) throws IOException {
+        if (broken) {
+            throw new IOException("balances.yml has an error");
+        }
+        Object odd = unread.remove(from.toString());
+        Double sum = balances.remove(from);
+        if (odd == null && sum == null) {
+            return;
+        }
+        unread.remove(to.toString());
+        balances.remove(to);
+        if (odd != null) {
+            unread.put(to.toString(), odd);
+        } else {
+            balances.put(to, sum);
+        }
+        dirty = true;
+        save();
+        if (dirty) {
+            throw new IOException("balances.yml could not be written");
+        }
+    }
+
     /** On the disk when this returns; a crash cannot leave half a file. */
     public synchronized void save() {
         if (!dirty) {

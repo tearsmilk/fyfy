@@ -32,6 +32,17 @@ final class Session {
         this.id = id;
     }
 
+    /** The same tools for another UUID; what runs stays here. */
+    Session of(UUID other) {
+        Session s = new Session(other);
+        s.clip = clip;
+        s.mask = mask;
+        s.maskText = maskText;
+        s.brushes.putAll(brushes);
+        s.left = left;
+        return s;
+    }
+
     /** @return false when too much is waiting already */
     boolean add(Task task) {
         synchronized (this) {

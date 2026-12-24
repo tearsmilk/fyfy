@@ -28,6 +28,16 @@ public final class StartyApi {
         return plugin().licences().licence(name);
     }
 
+    /** The UUID this player had before the last change (see {@link PlayerIdentityMoveEvent}), or null. For data that still lies under it. */
+    public static UUID previous(UUID current) {
+        return plugin().identities().previous(current);
+    }
+
+    /** The UUID the owner of this one has now: the same one when he never got another. */
+    public static UUID current(UUID any) {
+        return plugin().identities().current(any);
+    }
+
     /** The spawn of the server, a copy. */
     public static Location spawn() {
         return plugin().spawn();
@@ -36,6 +46,15 @@ public final class StartyApi {
     /** Sends a player away with the waiting time and the checks the owner has set up. On the thread of the player. @param arrived may be null */
     public static void teleport(Player player, Location to, Runnable arrived) {
         plugin().travel().go(player, to, arrived);
+    }
+
+    /**
+     * Makes /back lead to this place. Call it after your own teleport has worked, with the place from before it.
+     * On Paper and Spigot long teleports of other plugins are noticed without this, Folia does not tell about them.
+     * Nothing happens before the player has logged in or when the base module is off.
+     */
+    public static void rememberBack(Player player, Location from) {
+        plugin().travel().remember(player, from);
     }
 
     /** {value, signature} of the skin of a licence name; null inside when there is none. */

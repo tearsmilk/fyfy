@@ -195,6 +195,23 @@ public final class BuiltInEconomy implements Economy {
         return true;
     }
 
+    /** The player has a new id. The sums are added up; both are in one file, so there is no moment with the money twice. */
+    public boolean move(UUID from, UUID to) {
+        synchronized (this) {
+            Double sum = readable ? balances.remove(from) : null;
+            if (sum == null) {
+                return false;
+            }
+            Double had = balances.get(to);
+            set(to, sum + (had == null ? 0D : had));
+            if (had != null) {
+                logger.info("balances.yml: " + from + " had " + sum + " and " + to + " had " + had + ", now they are added up.");
+            }
+        }
+        save();
+        return true;
+    }
+
     /** For the reload command: tell the admin at once when his edit of the file is not used. */
     public void reload() {
         synchronized (writing) {

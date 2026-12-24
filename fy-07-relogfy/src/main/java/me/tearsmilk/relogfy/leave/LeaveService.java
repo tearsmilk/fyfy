@@ -28,6 +28,7 @@ import org.bukkit.event.server.ServerCommandEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -97,6 +98,8 @@ public final class LeaveService implements Listener {
     private final Map<UUID, Kick> kicks = new ConcurrentHashMap<>();
     private final Map<UUID, Absent> absent = new ConcurrentHashMap<>();
     private final Map<UUID, Resume> resume = new ConcurrentHashMap<>();
+    /** Of bodies whose owner comes back with a new id. */
+    private final Map<UUID, Double> healths = new ConcurrentHashMap<>();
     /** Whether he came back in time is decided once, whatever thread asks. */
     private final Object fate = new Object();
     private final Map<UUID, Death> killing = new ConcurrentHashMap<>();
@@ -300,6 +303,30 @@ public final class LeaveService implements Listener {
         plugin.kills().count(tag.id, tag.name, tag.opponent(), tag.opponentName(), true, player.getLocation());
     }
 
+    /** The player has a new id and is about to come back with it: his body goes first, otherwise its items would be there twice. */
+    public boolean move(UUID from, UUID to) throws IOException {
+        Double kept = healths.remove(from); // moved once already
+        double health = kept != null ? kept : plugin.bodies().take(from);
+        if (health >= 0D) {
+            healths.put(to, health);
+        }
+        synchronized (fate) {
+            Absent was = absent.remove(from);
+            if (was != null) {
+                absent.put(to, was);
+            }
+        }
+        Resume r = resume.remove(from);
+        if (r != null) {
+            resume.put(to, r);
+        }
+        String fine = fined.remove(from);
+        if (fine != null) {
+            fined.put(to, fine);
+        }
+        return plugin.pending().move(from, to) | health >= 0D;
+    }
+
     /** Called every second on the global thread. */
     public void tick() {
         long now = Tag.now();
@@ -347,7 +374,8 @@ public final class LeaveService implements Listener {
         synchronized (fate) {
             was = absent.remove(id);
         }
-        double health = plugin.bodies().take(id);
+        Double kept = healths.remove(id);
+        double health = kept != null ? kept : plugin.bodies().take(id);
         String fine = fined.remove(id);
         if (fine != null) {
             plugin.sched().entityLater(player, () -> plugin.messages().send(player, "leave.punished-money", "money", fine), 20L);

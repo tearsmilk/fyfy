@@ -227,6 +227,60 @@ public final class Storage {
         return new Snapshot(owner, name, extra, purchased, permission, imported, payment, new TreeMap<>(items), revision, NEW);
     }
 
+    /** Nothing that anybody would miss. */
+    synchronized boolean isEmpty() {
+        return items.isEmpty() && extra == 0 && purchased == 0 && imported == Import.NONE;
+    }
+
+    /** Everything as in this snapshot, for a player with a new id; open menus see that the slots have changed. */
+    synchronized void become(Snapshot s) {
+        for (int slot : occupied()) {
+            if (items.get(slot) != s.items.get(slot)) {
+                stamps.put(slot, ++revision);
+            }
+        }
+        for (int slot : s.items.keySet()) {
+            stamps.put(slot, ++revision);
+        }
+        items.clear();
+        items.putAll(s.items);
+        name = s.name;
+        extra = s.extra;
+        purchased = s.purchased;
+        permission = s.permission;
+        imported = s.imported;
+        payment = s.payment;
+        revision++;
+    }
+
+    /**
+     * Two storages of one player as one. Nothing is lost: a stack whose slot is taken goes to the first free one, whatever the limit is.
+     *
+     * @param owner who has it all
+     */
+    static Snapshot merge(Snapshot old, Snapshot now, UUID owner) {
+        TreeMap<Integer, Held> all = new TreeMap<>(now.items);
+        int free = 0;
+        for (Map.Entry<Integer, Held> e : old.items.entrySet()) {
+            int slot = e.getKey();
+            if (all.containsKey(slot)) {
+                while (all.containsKey(free) || old.items.containsKey(free)) {
+                    free++;
+                }
+                slot = free;
+            }
+            all.put(slot, e.getValue());
+        }
+        // The vanilla chest he has from now on is the one of the old id, so the state of its import counts.
+        Import imported = old.imported == Import.NONE && now.imported == Import.PENDING ? now.imported : old.imported;
+        return new Snapshot(owner, now.name.isEmpty() ? old.name : now.name, clamp((long) old.extra + now.extra), clamp((long) old.purchased + now.purchased),
+                Math.max(old.permission, now.permission), imported, Math.max(old.payment, now.payment), all, 0L, NEW);
+    }
+
+    private static int clamp(long value) {
+        return (int) Math.max(-MAX, Math.min(MAX, value));
+    }
+
     static Storage of(Snapshot s) {
         Storage storage = new Storage(s.owner);
         storage.name = s.name;

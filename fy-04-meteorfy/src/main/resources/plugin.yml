@@ -6,7 +6,7 @@ folia-supported: true
 author: tearsmilk
 description: Meteorites that fall by schedule, by command or as a purchase, with loot and terrain that comes back.
 website: https://github.com/tearsmilk/fyfy
-softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, WorldGuard, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands]
+softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, WorldGuard, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, StartyFy]
 
 commands:
   meteor:

@@ -267,6 +267,18 @@ final class Limbo {
         }));
     }
 
+    /** The real place follows the player to his new UUID. */
+    void move(UUID from, UUID to) throws IOException {
+        String[] f = real.get(from);
+        if (f == null) {
+            return;
+        }
+        store.put(to.toString(), f);
+        real.put(to, f);
+        real.remove(from);
+        store.remove(from.toString());
+    }
+
     private void keep(UUID id, Location l) {
         if (l.getWorld() == null || real.containsKey(id)) { // what is there already is the real one, this is only where he left the server
             return;

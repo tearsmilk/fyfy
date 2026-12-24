@@ -17,10 +17,17 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.permissions.PermissionAttachmentInfo;
+import org.bukkit.event.Event;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockIgniteEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.event.world.PortalCreateEvent;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -33,6 +40,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
 
 /** Protected places of players. */
 public final class ClaimsModule extends Module implements Lands {
@@ -43,11 +51,14 @@ public final class ClaimsModule extends Module implements Lands {
 
     private ClaimIndex index = new ClaimIndex();
     private DataFile file;
+    /** A move of a player is not on the disk yet. */
+    private volatile boolean unsaved;
     private Selections selections;
     Visits visits;
     private final Map<UUID, String> names = new ConcurrentHashMap<>();
     /** Admins that asked to be treated like everybody. */
     private final Set<UUID> modest = ConcurrentHashMap.newKeySet();
+    final Refusals refusals = new Refusals();
     private final Map<UUID, Long> told = new ConcurrentHashMap<>();
 
     volatile Map<Flag, Boolean> usual = Collections.emptyMap();
@@ -113,15 +124,27 @@ public final class ClaimsModule extends Module implements Lands {
             Bukkit.getPluginManager().addPermission(new org.bukkit.permissions.Permission("startyfy.claims.create", org.bukkit.permissions.PermissionDefault.TRUE));
         }
         index = new ClaimIndex();
-        file = new DataFile(plugin, "claims", this::write);
-        read(file.read());
+        file = new DataFile(plugin, "claims", () -> ClaimFile.write(index, names));
+        ClaimFile.read(file.read(), index, names, plugin.getLogger());
+        identity("claims", this::moveOwner);
         selections = Selections.hold(plugin, this);
         ClaimMenus menus = new ClaimMenus(this, plugin);
         visits = new Visits(this, plugin);
-        listen(new GuardPlayers(this, plugin));
+        GuardPlayers players = new GuardPlayers(this, plugin);
+        listen(players);
         listen(new GuardWorld(this, plugin));
         listen(blocks);
         listen(visits);
+        Listener end = new Listener() {};
+        listen(end);
+        refusals.forget();
+        refusals.hear(players, end, plugin);
+        refusals.hear(blocks, end, plugin);
+        refusals.hear(PlayerMoveEvent.class, end, plugin);
+        refusals.hear(PlayerTeleportEvent.class, end, plugin);
+        refusals.hear(EntityChangeBlockEvent.class, end, plugin);
+        refusals.hear(BlockIgniteEvent.class, end, plugin);
+        refusals.hear(PortalCreateEvent.class, end, plugin);
         LateEvents.register(this::listenLate, this, plugin);
         new ClaimCommands(this, plugin, menus).register();
         every(20L, visits::showBorders);
@@ -156,7 +179,7 @@ public final class ClaimsModule extends Module implements Lands {
         plugin.placeholders().add("claim", this::placeholder);
     }
 
-    void listenLate(org.bukkit.event.Listener l) {
+    void listenLate(Listener l) {
         listen(l);
     }
 
@@ -226,23 +249,33 @@ public final class ClaimsModule extends Module implements Lands {
         return may(p, f, b.getWorld().getName(), b.getX(), b.getY(), b.getZ());
     }
 
-    /** Asks and tells him when he may not; not more often than once a second. */
-    boolean ask(Player p, Flag f, Block b) {
+    /** Asks and tells him when he may not, at the end of the event and not more often than once a second. The caller cancels it. */
+    boolean ask(Event event, Player p, Flag f, Block b) {
         if (may(p, f, b)) {
             return true;
         }
-        refuse(p, at(b));
+        refuse(event, p, at(b));
         return false;
     }
 
-    boolean ask(Player p, Flag f, Location l) {
+    boolean ask(Event event, Player p, Flag f, Location l) {
         if (may(p, f, l)) {
             return true;
         }
-        refuse(p, at(l));
+        refuse(event, p, at(l));
         return false;
     }
 
+    void refuse(Event event, Player p, Claim c) {
+        refusals.later(event, () -> refuse(p, c));
+    }
+
+    /** @param still whether it is still forbidden, asked at the end of the event */
+    void refuse(Event event, BooleanSupplier still, Player p, Claim c) {
+        refusals.later(event, still, () -> refuse(p, c));
+    }
+
+    /** At once: only where no other plugin can allow it again. */
     void refuse(Player p, Claim c) {
         long now = System.currentTimeMillis();
         Long last = told.get(p.getUniqueId());
@@ -458,117 +491,20 @@ public final class ClaimsModule extends Module implements Lands {
         return g;
     }
 
-    private static List<String> texts(Collection<UUID> ids) {
-        List<String> out = new ArrayList<>();
-        ids.forEach(i -> out.add(i.toString()));
-        return out;
-    }
-
-    private YamlConfiguration write() {
-        YamlConfiguration y = new YamlConfiguration();
-        Set<UUID> used = new HashSet<>();
-        for (Claim c : index.all()) {
-            if (c.name.charAt(0) == 0) {
-                continue; // the shadow of one that is being replaced
-            }
-            String k = "claims." + c.name.toLowerCase(Locale.ROOT) + ".";
-            y.set(k + "name", c.name);
-            y.set(k + "world", c.world);
-            y.set(k + "box", c.box.toString());
-            y.set(k + "made", c.made);
-            if (c.priority != 0) {
-                y.set(k + "priority", c.priority);
-            }
-            if (c.block != null) {
-                y.set(k + "kind", c.kind);
-                y.set(k + "block", c.block[0] + " " + c.block[1] + " " + c.block[2]);
-            }
-            double[] h = c.home;
-            if (h != null) {
-                y.set(k + "home", h[0] + " " + h[1] + " " + h[2] + " " + h[3] + " " + h[4]);
-            }
-            people(y, k, c, used);
+    /**
+     * Everything of one UUID belongs to the other. Claims the other has already stay his, they are never left without an owner:
+     * both are the same person.
+     */
+    void moveOwner(UUID from, UUID to) throws IOException {
+        synchronized (this) { // not while a claim is being made bigger or gets another name
+            unsaved |= ClaimFile.move(index, names, from, to);
         }
-        for (Claim c : index.globals()) {
-            y.set("worlds." + c.world.replace('.', '\u2024') + ".name", c.world);
-            people(y, "worlds." + c.world.replace('.', '\u2024') + ".", c, used);
+        if (modest.remove(from)) {
+            modest.add(to);
         }
-        for (UUID id : used) {
-            y.set("names." + id, nameOfAnyThread(id));
-        }
-        return y;
-    }
-
-    private String nameOfAnyThread(UUID id) {
-        return names.get(id);
-    }
-
-    private static void people(YamlConfiguration y, String k, Claim c, Set<UUID> used) {
-        used.addAll(c.owners());
-        used.addAll(c.members());
-        if (!c.owners().isEmpty()) {
-            y.set(k + "owners", texts(c.owners()));
-        }
-        if (!c.members().isEmpty()) {
-            y.set(k + "members", texts(c.members()));
-        }
-        c.flags().forEach((f, v) -> y.set(k + "flags." + f.id, v));
-    }
-
-    private void read(YamlConfiguration y) {
-        ConfigurationSection n = y.getConfigurationSection("names");
-        for (String k : n == null ? Collections.<String>emptySet() : n.getKeys(false)) {
-            try {
-                names.put(UUID.fromString(k), n.getString(k, "?"));
-            } catch (IllegalArgumentException ignored) {
-                // a broken line costs a name, nothing more
-            }
-        }
-        ConfigurationSection all = y.getConfigurationSection("claims");
-        for (String k : all == null ? Collections.<String>emptySet() : all.getKeys(false)) {
-            ConfigurationSection s = all.getConfigurationSection(k);
-            try {
-                double[] b = numbers(s.getString("box"), 6);
-                double[] block = s.getString("block") == null ? null : numbers(s.getString("block"), 3);
-                Claim c = new Claim(s.getString("name", k), java.util.Objects.requireNonNull(s.getString("world")),
-                        new Box((int) b[0], (int) b[1], (int) b[2], (int) b[3], (int) b[4], (int) b[5]), s.getLong("made"),
-                        block == null ? null : new int[] {(int) block[0], (int) block[1], (int) block[2]});
-                c.priority = s.getInt("priority");
-                c.kind = s.getString("kind");
-                c.home = s.getString("home") == null ? null : numbers(s.getString("home"), 5);
-                people(s, c);
-                index.add(c);
-            } catch (RuntimeException e) {
-                plugin.getLogger().severe("data/claims.yml: claim " + k + " cannot be read: " + e);
-            }
-        }
-        ConfigurationSection worlds = y.getConfigurationSection("worlds");
-        for (String k : worlds == null ? Collections.<String>emptySet() : worlds.getKeys(false)) {
-            ConfigurationSection s = worlds.getConfigurationSection(k);
-            Claim c = new Claim(GLOBAL, s.getString("name", k), null, 0, null);
-            people(s, c);
-            index.global(c);
-        }
-    }
-
-    private static double[] numbers(String text, int n) {
-        String[] p = text.split(" ");
-        double[] out = new double[n];
-        for (int i = 0; i < n; i++) {
-            out[i] = Double.parseDouble(p[i]);
-        }
-        return out;
-    }
-
-    private static void people(ConfigurationSection s, Claim c) {
-        s.getStringList("owners").forEach(i -> c.owner(UUID.fromString(i), true));
-        s.getStringList("members").forEach(i -> c.member(UUID.fromString(i), true));
-        ConfigurationSection f = s.getConfigurationSection("flags");
-        for (String k : f == null ? Collections.<String>emptySet() : f.getKeys(false)) {
-            Flag flag = Flag.of(k);
-            if (flag != null) {
-                c.flag(flag, f.getString(k));
-            }
+        if (unsaved) {
+            file.writeNow();
+            unsaved = false;
         }
     }
 }

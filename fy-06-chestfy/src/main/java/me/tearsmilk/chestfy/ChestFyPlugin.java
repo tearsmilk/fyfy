@@ -18,6 +18,7 @@ import me.tearsmilk.chestfy.hook.PapiExpansion;
 import me.tearsmilk.chestfy.shop.Purchases;
 import me.tearsmilk.chestfy.storage.StorageManager;
 import me.tearsmilk.chestfy.storage.VanillaImport;
+import me.tearsmilk.chestfy.util.IdentityMoves;
 import me.tearsmilk.chestfy.util.Messages;
 import me.tearsmilk.chestfy.util.Sched;
 import org.bukkit.command.PluginCommand;
@@ -86,6 +87,8 @@ public final class ChestFyPlugin extends JavaPlugin {
         chestMenu.lockedAction(purchases::clickLocked);
         chestMenu.action("buy", purchases::clickButton);
 
+        IdentityMoves.start(this, (from, to) -> storages.move(from, to)
+                .thenApply(moved -> IdentityMoves.what("ender chest", moved, "money", economy.builtIn().move(from, to))));
         getServer().getPluginManager().registerEvents(new ChestListener(this), this);
         getServer().getPluginManager().registerEvents(new DeathDrop(this), this);
         getServer().getPluginManager().registerEvents(menuListener, this);

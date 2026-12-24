@@ -121,6 +121,26 @@ public final class Queue {
         return true;
     }
 
+    /** The player has a new id: his orders, also the one that is falling or lies on the ground. */
+    public synchronized boolean move(UUID from, UUID to) {
+        List<Order> all = new ArrayList<>(orders);
+        Meteor m = plugin.meteors().current();
+        if (m != null && m.order != null) {
+            all.add(m.order);
+        }
+        boolean found = false;
+        for (Order o : all) {
+            if (from.equals(o.player)) {
+                o.player = to;
+                found = true;
+            }
+        }
+        if (found) {
+            save();
+        }
+        return found;
+    }
+
     /** Write to the buyer if he is online. */
     public void tell(Order o, String path, String money) {
         Player p = o.player == null ? null : Bukkit.getPlayer(o.player);

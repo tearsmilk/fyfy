@@ -6,7 +6,7 @@ folia-supported: true
 author: tearsmilk
 description: A universal bow with switchable ammunition, upgrades and a shop. New modes are built in one YAML file.
 website: https://github.com/tearsmilk/fyfy
-softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, WorldGuard]
+softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, WorldGuard, StartyFy]
 
 commands:
   bow:

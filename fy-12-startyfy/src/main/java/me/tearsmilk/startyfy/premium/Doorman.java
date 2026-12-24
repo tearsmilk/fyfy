@@ -3,6 +3,7 @@ package me.tearsmilk.startyfy.premium;
 import me.tearsmilk.startyfy.StartyFyPlugin;
 import me.tearsmilk.startyfy.auth.Account;
 import me.tearsmilk.startyfy.auth.Accounts;
+import me.tearsmilk.startyfy.identity.Identities;
 import me.tearsmilk.startyfy.net.Channels;
 import me.tearsmilk.startyfy.net.Profiles;
 
@@ -86,12 +87,15 @@ final class Doorman {
     /** Questions to the session service that wait for an answer, by network. */
     private final Map<String, Integer> judging = new ConcurrentHashMap<>();
     private final Rate starts = new Rate(60_000);
+    private final Rate logs = new Rate(60_000);
     private final Rate lookups = new Rate(60_000);
     private final Map<String, Pending> pending = new ConcurrentHashMap<>();
     private final Map<String, Arrival> arrivals = new ConcurrentHashMap<>();
     private final Map<String, Lookup> found = new ConcurrentHashMap<>();
     /** Names whose last try to bind failed, with the text the player reads when he is back. */
     private final Map<String, String> notes = new ConcurrentHashMap<>();
+    /** Names whose things are on the way right now. */
+    private final java.util.Set<String> moving = ConcurrentHashMap.newKeySet();
     private volatile long lastWarning;
 
     volatile int timeoutSeconds = 15;
@@ -289,7 +293,10 @@ final class Doorman {
             return Verdict.out(text("premium.too-often"));
         }
         try {
-            return decide(c, secret, ip);
+            Verdict v = decide(c, secret, ip);
+            say(c, ip, v.kick != null ? "turned away: " + org.bukkit.ChatColor.stripColor(v.kick).split("\n")[0]
+                    : "let in as " + v.name + " with the UUID " + v.id + (v.proven ? ", licence proven, signed skin: " + (v.skin != null ? "yes" : "no") : ", with a password: the session servers are down"));
+            return v;
         } finally {
             judged(wide);
         }
@@ -304,14 +311,17 @@ final class Doorman {
         try {
             p = Profiles.joined(c.name, serverId(secret, publicKey), checkIp ? ip : null);
         } catch (IOException e) {
+            say(c, ip, "no answer of the session servers: " + e.getMessage());
             warn("The session servers did not answer: " + e.getMessage());
             if (c.kind == Check.Kind.LINK) {
                 drop(c.pending, "premium.link-down");
                 return Verdict.out(text("premium.link-down"));
             }
             Account a = c.kind == Check.Kind.BOUND ? accounts.get(c.bond.name) : null;
-            return passwordWhenDown && !(e instanceof Profiles.Refused) && a != null && a.hasPassword() ? Verdict.password(c.bond.name) : Verdict.out(text("premium.down"));
+            return passwordWhenDown && !(e instanceof Profiles.Refused) && a != null && a.hasPassword() && c.bond.licence.equals(plugin.identities().linked(c.bond.name))
+                    ? Verdict.password(c.bond.name, c.bond.licence) : Verdict.out(text("premium.down"));
         }
+        say(c, ip, p == null ? "the session servers know of no licence login under this name" : "the session servers say: licence " + p.id + ", name " + p.name);
         if (p == null || !p.name.equalsIgnoreCase(c.name)) {
             if (c.kind == Check.Kind.LINK) {
                 drop(c.pending, "premium.link-failed");
@@ -327,17 +337,14 @@ final class Doorman {
                         return Verdict.out(text("premium.other-licence", "name", c.name));
                     }
                     bonds.renamed(bonds.of(c.bond.name), p.name);
-                    return Verdict.in(c.bond.name);
+                    return enter(c.bond.name, Identities.offline(c.bond.name), p, null);
                 case LINK:
                     return link(c, p);
                 default:
-                    if (accounts.get(c.name) != null || !p.name.equals(c.name)
-                            || !bonds.add(new Bond(p.name, p.id, p.name, now()))) {
+                    if (accounts.get(c.name) != null || !p.name.equals(c.name) || bonds.of(p.name) != null || bonds.of(p.id) != null) {
                         return Verdict.out(text("premium.error"));
                     }
-                    notes.put(key(p.name), "premium.fresh");
-                    plugin.getLogger().info("Licence " + p.id + " is bound to the new name " + p.name);
-                    return Verdict.in(p.name);
+                    return enter(p.name, Identities.offline(p.name), p, "premium.fresh");
             }
         } catch (IOException e) {
             trouble(e);
@@ -354,16 +361,54 @@ final class Doorman {
             return Verdict.out(text("premium.link-case", "name", c.pending.name, "licence", p.name));
         }
         Bond other = bonds.of(p.id);
-        if (other != null || !bonds.add(new Bond(c.pending.name, p.id, p.name, now()))) {
-            return Verdict.out(text("premium.link-taken", "name", other == null ? c.pending.name : other.name));
+        if (other != null) {
+            return Verdict.out(text("premium.link-taken", "name", other.name));
         }
-        notes.put(key(c.pending.name), "premium.linked");
-        plugin.getLogger().info("The name " + c.pending.name + " is bound to the licence " + p.id);
-        return Verdict.in(c.pending.name);
+        try {
+            return enter(c.pending.name, c.pending.id, p, "premium.linked");
+        } finally {
+            if (bonds.of(c.pending.name) == null && !plugin.identities().moving(c.pending.name)) { // not begun: the next try needs no new command
+                pending.putIfAbsent(key(c.pending.name), c.pending);
+            }
+        }
+    }
+
+    /** The licence is proven. At the first time everything the player has moves to its UUID, and the name is bound with that. */
+    private Verdict enter(String name, UUID from, Profiles.Profile p, String note) {
+        if (!p.id.equals(plugin.identities().linked(name))) {
+            if (moving.size() >= 4) { // the others of the eight workers are for those who only come in
+                return Verdict.out(text("premium.busy"));
+            }
+            if (!moving.add(key(name))) {
+                return Verdict.out(text("identity.moving", "name", name));
+            }
+            try {
+                plugin.identities().move(name, from, p.id, false, p.name);
+            } catch (Identities.Refused e) {
+                return Verdict.out(text(e.key, "name", name));
+            } catch (IOException | RuntimeException | LinkageError e) {
+                plugin.trouble("The things of " + name + " are half way from " + from + " to " + p.id + ". Nobody gets in under this name, it is tried again every minute", e);
+                return Verdict.out(text("identity.moving", "name", name));
+            } finally {
+                moving.remove(key(name));
+            }
+            if (note != null) {
+                notes.put(key(name), note);
+            }
+        }
+        return Verdict.in(name, p.id, p.skin);
+    }
+
+    /** What an admin needs to see why somebody did not get in. Never a secret. Not more than 60 lines a minute. */
+    private void say(Check c, String ip, String what) {
+        if (logs.allow("", 60)) {
+            plugin.getLogger().info("Licence check of " + c.name + " (" + c.kind.name().toLowerCase(Locale.ROOT) + ", " + ip + "): " + what);
+        }
     }
 
     /** The other side gave up, was too slow or answered nonsense. */
     void failed(Check c, String ip, boolean quietly) {
+        say(c, ip, quietly ? "the game gave no proof in time or left: a client without a licence, an expired session or a lost connection" : "the game answered wrongly");
         if (c.kind == Check.Kind.LINK) {
             drop(c.pending, "premium.link-failed");
         }
@@ -390,9 +435,9 @@ final class Doorman {
         return a == null || a.until < now() ? null : a.proven;
     }
 
-    void request(String name, String ip, int minutes) {
+    void request(String name, UUID id, String ip, int minutes) {
         notes.remove(key(name));
-        pending.put(key(name), new Pending(name, ip, now() + minutes * 60_000L));
+        pending.put(key(name), new Pending(name, id, ip, now() + minutes * 60_000L));
     }
 
     Pending pending(String name) {
@@ -416,6 +461,7 @@ final class Doorman {
         found.values().removeIf(l -> l.until < now);
         starts.clean();
         lookups.clean();
+        logs.clean();
         if (notes.size() > 1000) {
             for (Iterator<String> i = notes.keySet().iterator(); i.hasNext() && notes.size() > 500;) {
                 i.next();
@@ -441,6 +487,11 @@ final class Doorman {
             lastWarning = now;
             plugin.getLogger().warning(what);
         }
+    }
+
+    /** Always in the log: without the UUID the whole login is worth nothing. */
+    void unset(String name, UUID id, Throwable e) {
+        plugin.trouble("The UUID " + id + " could not be given to the connection of " + name + ", he was turned away", e);
     }
 
     void trouble(Throwable e) {

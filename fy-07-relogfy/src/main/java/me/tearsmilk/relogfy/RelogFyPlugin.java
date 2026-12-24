@@ -24,6 +24,7 @@ import me.tearsmilk.relogfy.leave.LeaveService;
 import me.tearsmilk.relogfy.leave.Pending;
 import me.tearsmilk.relogfy.stats.Stats;
 import me.tearsmilk.relogfy.util.ConfigUpgrade;
+import me.tearsmilk.relogfy.util.IdentityMoves;
 import me.tearsmilk.relogfy.util.Messages;
 import me.tearsmilk.relogfy.util.Sched;
 import me.tearsmilk.relogfy.util.YamlFiles;
@@ -47,6 +48,7 @@ import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** RelogFy (fy-07) by tearsmilk. */
@@ -100,6 +102,10 @@ public final class RelogFyPlugin extends JavaPlugin {
         loadFiles();
         zones.connect();
 
+        IdentityMoves.start(this, (from, to) -> {
+            boolean money = economy.builtIn().move(from, to);
+            return CompletableFuture.completedFuture(IdentityMoves.what("money", money, "statistics", stats.move(from, to), "penalties of his last fight", leaving.move(from, to)));
+        });
         for (Listener l : new Listener[] {attackers, new HitListener(this), restrictions, cooldowns, kills, bodies, leaving}) {
             getServer().getPluginManager().registerEvents(l, this);
         }

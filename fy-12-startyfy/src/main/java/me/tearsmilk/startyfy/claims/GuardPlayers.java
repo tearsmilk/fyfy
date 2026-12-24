@@ -1,6 +1,7 @@
 package me.tearsmilk.startyfy.claims;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
+import me.tearsmilk.startyfy.util.Compat;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -78,7 +79,7 @@ final class GuardPlayers implements Listener {
     public void onBreak(BlockBreakEvent event) {
         Player p = event.getPlayer();
         Block b = event.getBlock();
-        if (!claims.ask(p, Flag.BUILD, b)) {
+        if (!claims.ask(event, p, Flag.BUILD, b)) {
             event.setCancelled(true);
             return;
         }
@@ -89,7 +90,7 @@ final class GuardPlayers implements Listener {
                 Material m = n.getType();
                 boolean hangs = f == BlockFace.UP && m.hasGravity() || m != Material.AIR && !m.isSolid() && !n.isLiquid() || half(n, b);
                 if (hangs && !claims.may(p, Flag.BUILD, n)) {
-                    claims.refuse(p, c);
+                    claims.refuse(event, p, c);
                     event.setCancelled(true);
                     return;
                 }
@@ -106,14 +107,14 @@ final class GuardPlayers implements Listener {
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
         Player p = event.getPlayer();
-        boolean ok = claims.ask(p, Flag.BUILD, event.getBlock());
+        boolean ok = claims.ask(event, p, Flag.BUILD, event.getBlock());
         if (ok && event instanceof BlockMultiPlaceEvent) {
             for (BlockState s : ((BlockMultiPlaceEvent) event).getReplacedBlockStates()) {
-                ok &= claims.ask(p, Flag.BUILD, s.getBlock());
+                ok &= claims.ask(event, p, Flag.BUILD, s.getBlock());
             }
         }
         Block other = ok ? otherHalf(event.getBlock()) : null;
-        if (!ok || other != null && !claims.ask(p, Flag.CHESTS, other)) {
+        if (!ok || other != null && !claims.ask(event, p, Flag.CHESTS, other)) {
             event.setCancelled(true);
             event.setBuild(false);
         }
@@ -132,7 +133,7 @@ final class GuardPlayers implements Listener {
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onSign(SignChangeEvent event) {
-        if (!claims.ask(event.getPlayer(), Flag.BUILD, event.getBlock())) {
+        if (!claims.ask(event, event.getPlayer(), Flag.BUILD, event.getBlock())) {
             event.setCancelled(true);
         }
     }
@@ -148,7 +149,7 @@ final class GuardPlayers implements Listener {
     }
 
     private void bucket(PlayerBucketEvent event) {
-        if (!claims.ask(event.getPlayer(), Flag.BUILD, event.getBlock()) || !claims.ask(event.getPlayer(), Flag.BUILD, event.getBlockClicked())) {
+        if (!claims.ask(event, event.getPlayer(), Flag.BUILD, event.getBlock()) || !claims.ask(event, event.getPlayer(), Flag.BUILD, event.getBlockClicked())) {
             event.setCancelled(true);
         }
     }
@@ -165,7 +166,7 @@ final class GuardPlayers implements Listener {
             Flag f = Touch.block(m);
             if (f != null && !claims.may(p, f, b)) {
                 if (f == Flag.BUILD) {
-                    claims.refuse(p, claims.at(b));
+                    claims.refuse(event, p, claims.at(b));
                 }
                 event.setCancelled(true);
             }
@@ -173,7 +174,7 @@ final class GuardPlayers implements Listener {
         }
         if (event.getAction() == Action.LEFT_CLICK_BLOCK) {
             Flag f = m == Material.DRAGON_EGG || m == Material.NOTE_BLOCK ? Flag.BUILD : null;
-            if (f != null && !claims.ask(p, f, b)) {
+            if (f != null && !claims.ask(event, p, f, b)) {
                 event.setCancelled(true);
             }
             return;
@@ -181,7 +182,7 @@ final class GuardPlayers implements Listener {
         Flag f = Touch.block(m);
         Block mate = f == Flag.CHESTS ? otherHalf(b) : null;
         if (f != null && !claims.may(p, f, b) || mate != null && !claims.may(p, f, mate)) {
-            claims.refuse(p, claims.at(mate == null || !claims.may(p, f, b) ? b : mate));
+            claims.refuse(event, () -> event.useInteractedBlock() == Event.Result.DENY, p, claims.at(mate == null || !claims.may(p, f, b) ? b : mate));
             event.setUseInteractedBlock(Event.Result.DENY);
             if (f == Flag.BUILD || !Touch.harmless(event.getItem(), m)) {
                 event.setUseItemInHand(Event.Result.DENY);
@@ -194,7 +195,7 @@ final class GuardPlayers implements Listener {
             boolean outside = claims.may(p, Flag.BUILD, b.getRelative(event.getBlockFace()));
             if (!outside || !item.getType().isBlock()) {
                 if (f == null) {
-                    claims.refuse(p, claims.at(claims.may(p, Flag.BUILD, b) ? b.getRelative(event.getBlockFace()) : b));
+                    claims.refuse(event, () -> event.useItemInHand() == Event.Result.DENY, p, claims.at(claims.may(p, Flag.BUILD, b) ? b.getRelative(event.getBlockFace()) : b));
                 }
                 event.setUseItemInHand(Event.Result.DENY);
             }
@@ -203,7 +204,7 @@ final class GuardPlayers implements Listener {
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onLectern(PlayerTakeLecternBookEvent event) {
-        if (!claims.ask(event.getPlayer(), Flag.CHESTS, event.getLectern().getBlock())) {
+        if (!claims.ask(event, event.getPlayer(), Flag.CHESTS, event.getLectern().getBlock())) {
             event.setCancelled(true);
         }
     }
@@ -240,10 +241,10 @@ final class GuardPlayers implements Listener {
         entity(event, event.getPlayer(), event.getEntity());
     }
 
-    private void entity(Cancellable event, Player p, Entity e) {
+    private void entity(Event event, Player p, Entity e) {
         Flag f = Touch.click(e, p);
-        if (f != null && !claims.ask(p, f, e.getLocation())) {
-            event.setCancelled(true);
+        if (f != null && !claims.ask(event, p, f, e.getLocation())) {
+            ((Cancellable) event).setCancelled(true);
         }
     }
 
@@ -251,7 +252,7 @@ final class GuardPlayers implements Listener {
     public void onFish(PlayerFishEvent event) {
         Entity e = event.getCaught();
         if (event.getState() == PlayerFishEvent.State.CAUGHT_ENTITY && e != null && (e instanceof Player
-                ? !fight(event.getPlayer(), (Player) e) : !(e instanceof org.bukkit.entity.Item) && !mayHurt(event.getPlayer(), e))) {
+                ? !fight(event, event.getPlayer(), (Player) e) : !(e instanceof org.bukkit.entity.Item) && !mayHurt(event, event.getPlayer(), e))) {
             event.setCancelled(true);
             event.getHook().remove();
         }
@@ -261,14 +262,14 @@ final class GuardPlayers implements Listener {
     public void onPut(EntityPlaceEvent event) {
         Player p = event.getPlayer();
         Flag f = event.getEntity() instanceof org.bukkit.entity.Vehicle && !(event.getEntity() instanceof LivingEntity) ? Flag.VEHICLES : Flag.BUILD;
-        if (p != null && !claims.ask(p, f, event.getEntity().getLocation())) {
+        if (p != null && !claims.ask(event, p, f, event.getEntity().getLocation())) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onHang(HangingPlaceEvent event) {
-        if (event.getPlayer() != null && (!claims.ask(event.getPlayer(), Flag.BUILD, event.getEntity().getLocation()) || !claims.ask(event.getPlayer(), Flag.BUILD, event.getBlock()))) {
+        if (event.getPlayer() != null && (!claims.ask(event, event.getPlayer(), Flag.BUILD, event.getEntity().getLocation()) || !claims.ask(event, event.getPlayer(), Flag.BUILD, event.getBlock()))) {
             event.setCancelled(true);
         }
     }
@@ -278,26 +279,26 @@ final class GuardPlayers implements Listener {
         Entity by = event.getRemover();
         Player p = Touch.behind(by);
         Location at = event.getEntity().getLocation();
-        if (p != null ? !claims.ask(p, Flag.BUILD, at) : !claims.may(null, by instanceof Creeper ? Flag.EXPLOSIONS : Flag.MOB_GRIEF, at)) {
+        if (p != null ? !claims.ask(event, p, Flag.BUILD, at) : !claims.may(null, by instanceof Creeper ? Flag.EXPLOSIONS : Flag.MOB_GRIEF, at)) {
             event.setCancelled(true);
         }
     }
 
     // ---------------------------------------------------------------- fights
 
-    private boolean mayHurt(Player p, Entity victim) {
+    private boolean mayHurt(Event event, Player p, Entity victim) {
         Flag f = Touch.hurt(victim, p);
-        return f == null || claims.ask(p, f, victim.getLocation());
+        return f == null || claims.ask(event, p, f, victim.getLocation());
     }
 
-    private boolean fight(Player a, Player b) {
+    private boolean fight(Event event, Player a, Player b) {
         if (a == b) {
             return true;
         }
         // on Folia the other one may be in another region; his place is only read
         boolean ok = claims.may(null, Flag.PVP, b.getLocation()) && claims.may(null, Flag.PVP, a.getLocation()) || a.hasPermission(ClaimsModule.ADMIN) && claims.free(a);
         if (!ok) {
-            me.tearsmilk.startyfy.util.Compat.actionBar(a, plugin.messages().line(a, "claims.no-pvp"));
+            claims.refusals.later(event, () -> Compat.actionBar(a, plugin.messages().line(a, "claims.no-pvp")));
         }
         return ok;
     }
@@ -310,13 +311,13 @@ final class GuardPlayers implements Listener {
         EntityDamageEvent.DamageCause cause = event.getCause();
         boolean blast = cause == EntityDamageEvent.DamageCause.ENTITY_EXPLOSION || cause == EntityDamageEvent.DamageCause.BLOCK_EXPLOSION;
         if (victim instanceof Player) {
-            if (p != null ? !fight(p, (Player) victim) : blast && !Touch.enemy(by) && !claims.may(null, Flag.PVP, victim.getLocation())) {
+            if (p != null ? !fight(event, p, (Player) victim) : blast && !Touch.enemy(by) && !claims.may(null, Flag.PVP, victim.getLocation())) {
                 event.setCancelled(true);
             }
             return;
         }
         if (p != null) {
-            if (!mayHurt(p, victim)) {
+            if (!mayHurt(event, p, victim)) {
                 event.setCancelled(true);
                 if (by instanceof Projectile && !(by instanceof Trident)) {
                     by.remove(); // it would hit again and again
@@ -360,7 +361,7 @@ final class GuardPlayers implements Listener {
     public void onCombust(EntityCombustByEntityEvent event) {
         Player p = Touch.behind(event.getCombuster());
         Entity e = event.getEntity();
-        if (p != null && (e instanceof Player ? !fight(p, (Player) e) : !mayHurt(p, e))) {
+        if (p != null && (e instanceof Player ? !fight(event, p, (Player) e) : !mayHurt(event, p, e))) {
             event.setCancelled(true);
         }
     }
@@ -415,7 +416,7 @@ final class GuardPlayers implements Listener {
             return;
         }
         String n = b.getType().name();
-        if ((n.equals("CHORUS_FLOWER") || n.equals("DECORATED_POT") || n.equals("POINTED_DRIPSTONE")) && !claims.ask(p, Flag.BUILD, b)) {
+        if ((n.equals("CHORUS_FLOWER") || n.equals("DECORATED_POT") || n.equals("POINTED_DRIPSTONE")) && !claims.ask(event, p, Flag.BUILD, b)) {
             ((Cancellable) event).setCancelled(true);
             event.getEntity().remove();
         }
@@ -446,11 +447,11 @@ final class GuardPlayers implements Listener {
         vehicle(event, event.getAttacker(), event.getVehicle());
     }
 
-    private void vehicle(Cancellable event, Entity by, Entity vehicle) {
+    private void vehicle(Event event, Entity by, Entity vehicle) {
         Player p = Touch.behind(by);
-        if (p != null ? !claims.ask(p, Flag.VEHICLES, vehicle.getLocation())
+        if (p != null ? !claims.ask(event, p, Flag.VEHICLES, vehicle.getLocation())
                 : by != null && !claims.may(null, by instanceof org.bukkit.entity.Explosive ? Flag.EXPLOSIONS : Flag.MOB_GRIEF, vehicle.getLocation())) {
-            event.setCancelled(true);
+            ((Cancellable) event).setCancelled(true);
         }
     }
 
@@ -460,7 +461,7 @@ final class GuardPlayers implements Listener {
         Entity v = event.getVehicle();
         if (e instanceof Player) {
             Flag f = v instanceof LivingEntity ? Touch.click(v, (Player) e) : Flag.VEHICLES;
-            if (f != null && !claims.ask((Player) e, f, v.getLocation())) {
+            if (f != null && !claims.ask(event, (Player) e, f, v.getLocation())) {
                 event.setCancelled(true);
             }
             return;

@@ -6,7 +6,7 @@ folia-supported: true
 author: tearsmilk
 description: Unlimited paged ender chests with slots to buy, give or grant by permission.
 website: https://github.com/tearsmilk/fyfy
-softdepend: [Vault, PlayerPoints, CMI, LuckPerms, PermissionsEx, PlaceholderAPI, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands]
+softdepend: [Vault, PlayerPoints, CMI, LuckPerms, PermissionsEx, PlaceholderAPI, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, StartyFy]
 
 commands:
   cfy:

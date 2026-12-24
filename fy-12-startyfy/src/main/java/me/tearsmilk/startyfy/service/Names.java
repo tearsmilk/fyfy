@@ -61,13 +61,28 @@ public final class Names implements Listener {
         }
     }
 
+    /** The name has another UUID now. */
+    public void moved(String name, UUID id) {
+        String key = name.toLowerCase(Locale.ROOT);
+        if (!id.equals(ids.put(key, id))) {
+            plugin.io(() -> {
+                try {
+                    store.put(key, id.toString());
+                } catch (IOException e) {
+                    plugin.trouble("data/names.txt", e);
+                }
+            });
+        }
+    }
+
     /** null when nobody with this name has played here */
     public OfflinePlayer find(String name) {
         Player online = Bukkit.getPlayerExact(name);
         if (online != null) {
             return online;
         }
-        UUID id = ids.get(name.toLowerCase(Locale.ROOT));
+        UUID bound = plugin.identities().linked(name);
+        UUID id = bound != null ? bound : ids.get(name.toLowerCase(Locale.ROOT));
         if (id != null) {
             return Bukkit.getOfflinePlayer(id);
         }

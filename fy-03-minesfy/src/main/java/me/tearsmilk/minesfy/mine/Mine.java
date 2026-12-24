@@ -24,7 +24,8 @@ public final class Mine {
     public static final class Order {
         public final String type;
         public final String player;
-        public final UUID payer;
+        /** Another one when the player gets a new id. */
+        public volatile UUID payer;
         public final double price;
         public final String currency;
 

@@ -34,4 +34,24 @@ public class StatsManagerTest {
             assertEquals(2, now.getDouble("players." + id + ".earned"), 0);
         }
     }
+
+    @Test
+    public void theNumbersFollowToANewIdOnce() throws Exception {
+        UUID old = UUID.randomUUID();
+        UUID now = UUID.randomUUID();
+        byte[] before = ("players:\n  " + old + ":\n    name: Ann\n    earned: 7.5\n    steals: 3\n  " + now + ":\n    name: Ann\n    earned: 2.0\n    steals: 1\n")
+                .getBytes(StandardCharsets.UTF_8);
+        File f = new File(dir.getRoot(), "stats.yml");
+        for (int i = 0; i < 2; i++) { // the second time as if the server had died before the write
+            Files.write(f.toPath(), before);
+            StatsManager stats = new StatsManager(dir.getRoot(), Logger.getAnonymousLogger());
+            assertEquals(true, stats.move(old, now));
+            assertEquals(false, stats.move(old, now));
+            YamlConfiguration yaml = YamlConfiguration.loadConfiguration(f);
+            assertEquals(9.5, yaml.getDouble("players." + now + ".earned"), 0);
+            assertEquals(4, yaml.getInt("players." + now + ".steals"));
+            assertEquals(1, stats.top(StatsManager.Category.EARNED, 9).size());
+            assertEquals(false, yaml.contains("players." + old));
+        }
+    }
 }

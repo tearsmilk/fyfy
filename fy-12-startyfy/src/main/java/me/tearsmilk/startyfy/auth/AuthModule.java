@@ -139,6 +139,7 @@ public final class AuthModule extends Module implements Logins {
         } catch (IOException e) {
             throw new IllegalStateException(e.getMessage(), e);
         }
+        identity("limbo", limbo::move);
         limboSettings(new Problems("en_en"));
         AuthCommands commands = new AuthCommands(plugin, this);
         command("login", "l").everyone().player(commands::login);

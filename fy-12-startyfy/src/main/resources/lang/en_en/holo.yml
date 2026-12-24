@@ -27,7 +27,7 @@ gui:
     one: {name: "&e{name}", lore: ["&7{text}", "&7World: &f{world}&7, pages: &f{pages}", "", "&eClick &7- edit"]}
     create: {name: "&aNew hologram", lore: ["&7It appears in front of you"]}
   holo-edit:
-    title: "{name}: page {page} of {pages}"
+    title: "{page} of {pages}: {name}"
     line: {name: "&fLine {number}", lore: ["{text}", "", "&eLeft &7- change, &eright &7- delete", "&eShift+left &7- up, &eShift+right &7- down"]}
     add: {name: "&aAdd a line", lore: ["&7Type it in the chat"]}
     item: {name: "&aAdd an item", lore: ["&7The one in your hand"]}

@@ -1,5 +1,9 @@
 package me.tearsmilk.startyfy.premium;
 
+import me.tearsmilk.startyfy.util.Skin;
+
+import java.util.UUID;
+
 /** What becomes of a connection. */
 final class Verdict {
 
@@ -7,24 +11,30 @@ final class Verdict {
     final String kick;
     /** The name it plays under. */
     final String name;
+    /** The licence it plays under. */
+    final UUID id;
+    /** As Mojang has signed it, or null. */
+    final Skin skin;
     /** false = the password decides (the owner of the server has allowed that while the session servers are down) */
     final boolean proven;
 
-    private Verdict(String kick, String name, boolean proven) {
+    private Verdict(String kick, String name, UUID id, Skin skin, boolean proven) {
         this.kick = kick;
         this.name = name;
+        this.id = id;
+        this.skin = skin;
         this.proven = proven;
     }
 
-    static Verdict in(String name) {
-        return new Verdict(null, name, true);
+    static Verdict in(String name, UUID id, Skin skin) {
+        return new Verdict(null, name, id, skin, true);
     }
 
-    static Verdict password(String name) {
-        return new Verdict(null, name, false);
+    static Verdict password(String name, UUID id) {
+        return new Verdict(null, name, id, null, false);
     }
 
     static Verdict out(String text) {
-        return new Verdict(text, null, false);
+        return new Verdict(text, null, null, null, false);
     }
 }

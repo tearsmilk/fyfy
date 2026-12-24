@@ -113,9 +113,33 @@ public final class Compat {
         }
     }
 
+    /** Players we are teleporting now: on Paper the event of it comes some ticks later. */
+    private static final java.util.Map<java.util.UUID, Integer> ON_THE_WAY = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Whether a teleport of this player is ours, asked in the event of it. */
+    public static boolean teleporting(org.bukkit.entity.Player player) {
+        return ON_THE_WAY.containsKey(player.getUniqueId());
+    }
+
     /** On the thread of the entity. The future ends on some thread of the server: come back with sched().with(entity, ...). */
-    @SuppressWarnings("unchecked")
     public static CompletableFuture<Boolean> teleport(Entity entity, Location to) {
+        if (!(entity instanceof org.bukkit.entity.Player)) {
+            return send(entity, to);
+        }
+        java.util.UUID id = entity.getUniqueId();
+        ON_THE_WAY.merge(id, 1, Integer::sum);
+        CompletableFuture<Boolean> way;
+        try {
+            way = send(entity, to);
+        } catch (RuntimeException | Error e) {
+            ON_THE_WAY.computeIfPresent(id, (k, n) -> n > 1 ? n - 1 : null);
+            throw e;
+        }
+        return way.whenComplete((ok, error) -> ON_THE_WAY.computeIfPresent(id, (k, n) -> n > 1 ? n - 1 : null));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static CompletableFuture<Boolean> send(Entity entity, Location to) {
         if (teleportAsync != null) {
             try {
                 return (CompletableFuture<Boolean>) teleportAsync.invoke(entity, to);

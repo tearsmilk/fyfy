@@ -59,9 +59,14 @@ public final class DataFile {
     /** Write before returning. */
     public void write() {
         try {
-            SafeFile.write(file, content.get().saveToString());
+            writeNow();
         } catch (IOException e) {
             plugin.trouble("data/" + file.getName() + " was not written", e);
         }
+    }
+
+    /** The same for those who must know. One after another, so an older text never lands over a newer one. */
+    public synchronized void writeNow() throws IOException {
+        SafeFile.write(file, content.get().saveToString());
     }
 }

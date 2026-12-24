@@ -26,6 +26,9 @@ starty:
   module-line: "&7- &f{name} &7({module}): {state}"
   left: "&7Used by other plugins: &f{list}&7. To take them over: file commands.yml"
   help: "&7Commands by part of the plugin:"
+  help-one: "&7Commands of &f{name}&7:"
+  help-off: "&f{name} &7does not work now and has no commands: {state}"
+  stuck: "&f{name} &7is switched on but does not work: {state}&7. Switch it off: &f/starty off {module}"
   help-module: "&f/starty help {module} &7- {about}"
   help-line: "&f/{usage} &7- {about}"
   state:
@@ -64,16 +67,27 @@ gui:
     title: "StartyFy: parts"
     module:
       name: "<#38BDF8>{name}"
-      lore: ["&7{about}", "", "&7Now: {state}", "", "&eLeft click &7- switch on or off", "&eRight click &7- commands"]
+      lore: ["&7{about}", "", "&7Now: {state}", "", "{click}", "&eRight click &7- commands"]
+    click-on: "&eLeft click &7- switch off"
+    click-off: "&eLeft click &7- switch on"
+    click-stuck: "&eLeft click &7- why it does not work"
+    click-console: "&7To switch it off, use the console: &f/starty off {module}"
     reload: {name: "&aRead the settings again", lore: ["&7The same as &f/starty reload"]}
 gate:
   closed: "&cThe server is closed for now.\n&7The login check did not start, the admin sees the error in the console."
+identity:
+  moving: "&eThe things of &f{name} &eare moving to another UUID.\n&7It takes a few seconds. Wait a little and join again.\n&7If it takes longer than two minutes, tell the admin."
+  wrong: "&cThe name &f{name} &cbelongs to a Minecraft licence.\n&7Join from the official launcher with that account."
+  off: "&cThe name &f{name} &cbelongs to a licence, and the licence check is switched off now.\n&7Your things are safe. Ask the admin to switch it on: &f/starty on premium"
+  banned: "&cThe name &f{name} &cis banned on this server.\n&7It cannot be bound or unbound until the ban is lifted."
+  not-now: "&eThe server is still starting.\n&7Wait half a minute and join again, nothing is lost."
+  still-here: "&eYour last visit has not ended yet.\n&7Wait half a minute and join again. The name is not bound yet, nothing is lost."
 export: # main menu for DeluxeMenus and ChestCommands
   title: "&#0369A1Server menu"
   spawn: {name: "&aSpawn", lore: ["&7Back to the spawn"]}
   warps: {name: "&bWarps", lore: ["&7Places to see"]}
   homes: {name: "&6Homes", lore: ["&7Your own places"]}
-  kits: {name: "&eKits", lore: ["&7Things every now and then"]}
+  kits: {name: "&eKits", lore: ["&7Ready sets of things"]}
   skins: {name: "&dSkin", lore: ["&7Change your look"]}
   claims: {name: "&2Claims", lore: ["&7Protect what you built"]}
   premium: {name: "&6Licence login", lore: ["&7Keep your name for good"]}

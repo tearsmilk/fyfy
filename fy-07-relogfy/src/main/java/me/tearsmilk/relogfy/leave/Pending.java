@@ -5,6 +5,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -67,6 +68,25 @@ public final class Pending {
         if (all.remove(player) != null) {
             save();
         }
+    }
+
+    /** The player has a new id. His inventory comes from the old one, so what is written about that counts. */
+    synchronized boolean move(UUID from, UUID to) throws IOException {
+        Kind old = all.remove(from);
+        if (old == null) {
+            return false;
+        }
+        Kind had = all.put(to, old);
+        if (save()) {
+            return true;
+        }
+        all.put(from, old);
+        if (had == null) {
+            all.remove(to);
+        } else {
+            all.put(to, had);
+        }
+        throw new IOException("pending.yml could not be written");
     }
 
     private boolean save() {

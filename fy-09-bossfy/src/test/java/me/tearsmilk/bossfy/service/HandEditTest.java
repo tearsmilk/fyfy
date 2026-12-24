@@ -139,4 +139,40 @@ public class HandEditTest {
     public void aConfigInAnotherEncodingIsNotRewritten() throws Exception {
         SafeFile.text("# \u041f\u0440\u0438\u0432\u0435\u0442\n".getBytes("windows-1251"));
     }
+
+    /** The player got the id of his licence. */
+    @Test
+    public void rewardsAndNumbersFollowToANewIdOnce() throws Exception {
+        java.util.UUID old = new java.util.UUID(1, 1);
+        java.util.UUID now = new java.util.UUID(2, 2);
+        write("rewards.log", "+\tc1\t" + old + "\tMONEY\t5\tbuiltin\tBoss\t1\t\n+\tc2\t" + now + "\tMONEY\t6\tbuiltin\tBoss\t1\t\n"
+                + "D\td1\t" + old + "\titem\tcore\n.\n", "UTF-8");
+        write("stats.yml", "players:\n  " + old + ": {name: Ann, kills: 4, wins: 2, last-hits: 1, damage: 50.5}\n  "
+                + now + ": {name: Ann, kills: 1, wins: 0, last-hits: 0, damage: 1.0}\n", "UTF-8");
+        BossFyPlugin plugin = plugin();
+        java.util.concurrent.ExecutorService writer = java.util.concurrent.Executors.newSingleThreadExecutor();
+        writer.shutdown(); // then every task runs at once
+        set(BossFyPlugin.class, plugin, "writer", writer);
+        Claims claims = new Claims(plugin);
+        claims.load();
+        assertTrue(claims.move(old, now));
+        assertFalse(claims.move(old, now));
+        assertEquals(2, claims.of(now).size());
+        Claims read = new Claims(plugin); // from the lines as they were written
+        read.load();
+        assertEquals(2, read.of(now).size());
+        assertEquals(0, read.of(old).size());
+        assertTrue("and back", read.move(now, old));
+        assertEquals(2, read.of(old).size());
+        assertTrue(text(new File(dir.getRoot(), "rewards.log")), text(new File(dir.getRoot(), "rewards.log")).contains("D\td1\t" + now));
+        Stats stats = new Stats(plugin);
+        stats.load();
+        assertTrue(stats.move(old, now));
+        assertFalse(stats.move(old, now));
+        stats = new Stats(plugin);
+        stats.load();
+        assertEquals(5, stats.of(now, "").kills);
+        assertEquals(51.5, stats.of(now, "").damage, 1e-9);
+        assertEquals(0, stats.of(old, "").kills);
+    }
 }

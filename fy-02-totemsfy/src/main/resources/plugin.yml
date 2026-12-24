@@ -6,7 +6,7 @@ folia-supported: true
 author: tearsmilk
 description: 26 totems with charges and unique abilities, a shop, custom items and a resource pack.
 website: https://github.com/tearsmilk/fyfy
-softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands]
+softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, StartyFy]
 
 commands:
   totems:

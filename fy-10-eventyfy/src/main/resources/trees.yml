@@ -20,13 +20,14 @@
 #   waves             - сколько волн за время раздачи
 #   amount            - сколько подарков всего, amount-per-player - ещё столько за каждого игрока рядом, amount-max - не больше
 #   last              - сколько упадёт в самом конце, вместе с главным
-#   life-seconds      - сколько лежит закрытый подарок
-#   give: burst       - добыча выпрыгивает на землю для всех, opener - сразу тому, кто открыл
-#   radius            - на сколько блоков можно отойти, пока открываешь
-#   tiers             - редкости: weight вес, loot список из loot.yml, rolls сколько вещей внутри, open-seconds сколько открывать,
+#   life-seconds      - сколько лежит подарок, который никто не бьёт
+#   give: burst       - добыча выпрыгивает на землю для всех, opener - сразу тому, кто ударил последним
+#   hit-cooldown      - раз во сколько секунд засчитывается удар одного игрока, автокликер быстрее не разобьёт
+#   heal-seconds      - через сколько секунд без ударов подарок снова целый, 0 - никогда
+#   tiers             - редкости: weight вес, loot список из loot.yml, rolls сколько вещей внутри, hits сколько ударов выдержит,
 #                       block блок на земле, fly блок в полёте, color цвет искр, special: true - сияет, о нём пишут в чат
 #                       Своя редкость: добавь блок сюда и имя в messages_*.yml, present, tier
-#   big               - главный подарок: chance шанс появиться, block бумага, ribbon лента, bow бант, остальное как у tiers
+#   big               - главный подарок: chance шанс появиться, block бумага, ribbon лента, bow бант, hits-per-player ещё ударов за каждого игрока под куполом, кроме первого, остальное как у tiers
 #   snow 0-5          - сколько снега в воздухе
 #   bells             - колокольчики: volume громкость (0 - тихо), beat-seconds длина ноты, melody ноты 0-24 и - пауза
 #   blink-seconds     - как часто мигают огни, 0 - горят ровно
@@ -65,18 +66,18 @@ trees:
         candy: ["RED_CONCRETE", "WHITE_CONCRETE"]
     presents:
       waves: 6
-      amount: 14
-      amount-per-player: 3
-      amount-max: 80
-      last: 4
+      amount: 19
+      amount-per-player: 4
+      amount-max: 110
+      last: 5
       life-seconds: 90
       give: burst
-      radius: 3
+      hit-cooldown: 0.25
       tiers:
-        common: {weight: 65, loot: tree_common, rolls: 2, open-seconds: 3, block: CHEST, fly: RED_WOOL, color: "#FF5A5A"}
-        rare: {weight: 27, loot: tree_rare, rolls: 3, open-seconds: 5, block: LIGHT_BLUE_SHULKER_BOX, fly: LIGHT_BLUE_WOOL, color: "#5BC8FF"}
-        epic: {weight: 8, loot: tree_epic, rolls: 4, open-seconds: 8, block: PURPLE_SHULKER_BOX, fly: PURPLE_WOOL, color: "#D98CFF", special: true}
-      big: {chance: 100, loot: tree_big, rolls: 5, open-seconds: 20, block: RED_WOOL, ribbon: GOLD_BLOCK, bow: LANTERN}
+        common: {weight: 65, loot: tree_common, rolls: 2, hits: 3, block: CHEST, fly: RED_WOOL, color: "#FF5A5A"}
+        rare: {weight: 27, loot: tree_rare, rolls: 3, hits: 6, block: LIGHT_BLUE_SHULKER_BOX, fly: LIGHT_BLUE_WOOL, color: "#5BC8FF"}
+        epic: {weight: 8, loot: tree_epic, rolls: 4, hits: 12, block: PURPLE_SHULKER_BOX, fly: PURPLE_WOOL, color: "#D98CFF", special: true}
+      big: {chance: 100, loot: tree_big, rolls: 5, hits: 60, hits-per-player: 15, block: RED_WOOL, ribbon: GOLD_BLOCK, bow: LANTERN}
       snow: 1
       bells: {volume: 0.5, beat-seconds: 0.3, melody: "7 - 11 14 - 11 9 - 12 - 7 - - - 6 - 9 14 - 12 11 - 7 - - - - - - -"}
       blink-seconds: 0.8
@@ -110,18 +111,18 @@ trees:
         candy: ["LIGHT_BLUE_CONCRETE", "WHITE_CONCRETE"]
     presents:
       waves: 7
-      amount: 14
-      amount-per-player: 3
-      amount-max: 80
-      last: 4
+      amount: 19
+      amount-per-player: 4
+      amount-max: 110
+      last: 5
       life-seconds: 90
       give: burst
-      radius: 3
+      hit-cooldown: 0.25
       tiers:
-        common: {weight: 60, loot: tree_common, rolls: 2, open-seconds: 3, block: WHITE_SHULKER_BOX, fly: WHITE_WOOL, color: "#FFFFFF"}
-        rare: {weight: 32, loot: tree_rare, rolls: 3, open-seconds: 5, block: LIGHT_BLUE_SHULKER_BOX, fly: LIGHT_BLUE_WOOL, color: "#5BC8FF"}
-        epic: {weight: 8, loot: tree_epic, rolls: 4, open-seconds: 8, block: PURPLE_SHULKER_BOX, fly: PURPLE_WOOL, color: "#D98CFF", special: true}
-      big: {chance: 100, loot: tree_big, rolls: 5, open-seconds: 20, block: LIGHT_BLUE_WOOL, ribbon: WHITE_WOOL, bow: SOUL_LANTERN}
+        common: {weight: 60, loot: tree_common, rolls: 2, hits: 3, block: WHITE_SHULKER_BOX, fly: WHITE_WOOL, color: "#FFFFFF"}
+        rare: {weight: 32, loot: tree_rare, rolls: 3, hits: 6, block: LIGHT_BLUE_SHULKER_BOX, fly: LIGHT_BLUE_WOOL, color: "#5BC8FF"}
+        epic: {weight: 8, loot: tree_epic, rolls: 4, hits: 12, block: PURPLE_SHULKER_BOX, fly: PURPLE_WOOL, color: "#D98CFF", special: true}
+      big: {chance: 100, loot: tree_big, rolls: 5, hits: 60, hits-per-player: 15, block: LIGHT_BLUE_WOOL, ribbon: WHITE_WOOL, bow: SOUL_LANTERN}
       snow: 2
       bells: {volume: 0.5, beat-seconds: 0.3, melody: "4 - 7 - 11 - 16 - 14 - 11 - 7 - - - 2 - 6 - 9 - 14 - 11 - - - - - - -"}
       blink-seconds: 1.2
@@ -154,18 +155,18 @@ trees:
         candy: ["RED_CONCRETE", "GOLD_BLOCK"]
     presents:
       waves: 8
-      amount: 20
-      amount-per-player: 3
-      amount-max: 80
-      last: 4
+      amount: 27
+      amount-per-player: 4
+      amount-max: 110
+      last: 5
       life-seconds: 90
       give: burst
-      radius: 3
+      hit-cooldown: 0.25
       tiers:
-        common: {weight: 50, loot: tree_common, rolls: 2, open-seconds: 3, block: YELLOW_SHULKER_BOX, fly: YELLOW_WOOL, color: "#FFD24A"}
-        rare: {weight: 36, loot: tree_rare, rolls: 3, open-seconds: 5, block: RED_SHULKER_BOX, fly: RED_WOOL, color: "#5BC8FF"}
-        epic: {weight: 14, loot: tree_epic, rolls: 5, open-seconds: 8, block: PURPLE_SHULKER_BOX, fly: PURPLE_WOOL, color: "#D98CFF", special: true}
-      big: {chance: 100, loot: tree_big, rolls: 7, open-seconds: 20, block: YELLOW_WOOL, ribbon: REDSTONE_BLOCK, bow: LANTERN}
+        common: {weight: 50, loot: tree_common, rolls: 2, hits: 3, block: YELLOW_SHULKER_BOX, fly: YELLOW_WOOL, color: "#FFD24A"}
+        rare: {weight: 36, loot: tree_rare, rolls: 3, hits: 6, block: RED_SHULKER_BOX, fly: RED_WOOL, color: "#5BC8FF"}
+        epic: {weight: 14, loot: tree_epic, rolls: 5, hits: 12, block: PURPLE_SHULKER_BOX, fly: PURPLE_WOOL, color: "#D98CFF", special: true}
+      big: {chance: 100, loot: tree_big, rolls: 7, hits: 60, hits-per-player: 15, block: YELLOW_WOOL, ribbon: REDSTONE_BLOCK, bow: LANTERN}
       snow: 0.8
       bells: {volume: 0.5, beat-seconds: 0.3, melody: "5 9 12 - 17 - 12 9 5 - 10 - 14 - 17 - 7 11 14 - 19 - 14 11 5 - - - - - - -"}
       blink-seconds: 0.6
@@ -197,18 +198,18 @@ trees:
         candy: ["PINK_CONCRETE", "WHITE_CONCRETE", "LIME_CONCRETE"]
     presents:
       waves: 6
-      amount: 18
-      amount-per-player: 3
-      amount-max: 80
-      last: 4
+      amount: 24
+      amount-per-player: 4
+      amount-max: 110
+      last: 5
       life-seconds: 90
       give: burst
-      radius: 3
+      hit-cooldown: 0.25
       tiers:
-        common: {weight: 65, loot: tree_common, rolls: 2, open-seconds: 3, block: PINK_SHULKER_BOX, fly: PINK_WOOL, color: "#FF9CCB"}
-        rare: {weight: 27, loot: tree_rare, rolls: 3, open-seconds: 5, block: LIME_SHULKER_BOX, fly: LIME_WOOL, color: "#9CFF8A"}
-        epic: {weight: 8, loot: tree_epic, rolls: 4, open-seconds: 8, block: PURPLE_SHULKER_BOX, fly: PURPLE_WOOL, color: "#D98CFF", special: true}
-      big: {chance: 100, loot: tree_big, rolls: 5, open-seconds: 20, block: PINK_WOOL, ribbon: WHITE_WOOL, bow: LANTERN}
+        common: {weight: 65, loot: tree_common, rolls: 2, hits: 3, block: PINK_SHULKER_BOX, fly: PINK_WOOL, color: "#FF9CCB"}
+        rare: {weight: 27, loot: tree_rare, rolls: 3, hits: 6, block: LIME_SHULKER_BOX, fly: LIME_WOOL, color: "#9CFF8A"}
+        epic: {weight: 8, loot: tree_epic, rolls: 4, hits: 12, block: PURPLE_SHULKER_BOX, fly: PURPLE_WOOL, color: "#D98CFF", special: true}
+      big: {chance: 100, loot: tree_big, rolls: 5, hits: 60, hits-per-player: 15, block: PINK_WOOL, ribbon: WHITE_WOOL, bow: LANTERN}
       snow: 1
       bells: {volume: 0.5, beat-seconds: 0.3, melody: "12 12 16 - 19 16 12 - 14 14 17 - 21 - - - 19 17 16 14 - 16 12 - - - - -"}
       blink-seconds: 0.8
@@ -216,7 +217,7 @@ trees:
 
   small:
     name: {ru_ru: "<gradient:#A8D08D:#4F7942>&lЛесная ёлочка</gradient>", en_en: "<gradient:#A8D08D:#4F7942>&lForest Spruce</gradient>"}
-    lore: {ru_ru: ["&7маленькая, помещается почти везде"], en_en: ["&7a small one that fits nearly everywhere"]}
+    lore: {ru_ru: ["&7самая маленькая из ёлок"], en_en: ["&7the smallest of the trees"]}
     icon: "SPRUCE_LOG"
     weight: 12
     color: "#8CC084"
@@ -239,18 +240,18 @@ trees:
         candy: ["SPRUCE_WOOD"]
     presents:
       waves: 4
-      amount: 8
-      amount-per-player: 3
-      amount-max: 40
-      last: 2
+      amount: 11
+      amount-per-player: 4
+      amount-max: 55
+      last: 3
       life-seconds: 90
       give: burst
-      radius: 3
+      hit-cooldown: 0.25
       tiers:
-        common: {weight: 65, loot: tree_common, rolls: 2, open-seconds: 3, block: CHEST, fly: RED_WOOL, color: "#FF5A5A"}
-        rare: {weight: 27, loot: tree_rare, rolls: 3, open-seconds: 5, block: LIGHT_BLUE_SHULKER_BOX, fly: LIGHT_BLUE_WOOL, color: "#5BC8FF"}
-        epic: {weight: 8, loot: tree_epic, rolls: 4, open-seconds: 8, block: PURPLE_SHULKER_BOX, fly: PURPLE_WOOL, color: "#D98CFF", special: true}
-      big: {chance: 100, loot: tree_big, rolls: 4, open-seconds: 15, block: RED_WOOL, ribbon: GOLD_BLOCK, bow: LANTERN}
+        common: {weight: 65, loot: tree_common, rolls: 2, hits: 3, block: CHEST, fly: RED_WOOL, color: "#FF5A5A"}
+        rare: {weight: 27, loot: tree_rare, rolls: 3, hits: 6, block: LIGHT_BLUE_SHULKER_BOX, fly: LIGHT_BLUE_WOOL, color: "#5BC8FF"}
+        epic: {weight: 8, loot: tree_epic, rolls: 4, hits: 12, block: PURPLE_SHULKER_BOX, fly: PURPLE_WOOL, color: "#D98CFF", special: true}
+      big: {chance: 100, loot: tree_big, rolls: 4, hits: 40, hits-per-player: 15, block: RED_WOOL, ribbon: GOLD_BLOCK, bow: LANTERN}
       snow: 1
       bells: {volume: 0.5, beat-seconds: 0.3, melody: "7 - 11 14 - 11 9 - 12 - 7 - - - 6 - 9 14 - 12 11 - 7 - - - - - - -"}
       blink-seconds: 0.8

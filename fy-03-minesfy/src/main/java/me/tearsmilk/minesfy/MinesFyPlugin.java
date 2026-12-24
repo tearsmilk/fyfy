@@ -22,6 +22,7 @@ import me.tearsmilk.minesfy.shop.MenuExporter;
 import me.tearsmilk.minesfy.shop.MineShop;
 import me.tearsmilk.minesfy.util.Compat;
 import me.tearsmilk.minesfy.util.FileUpdates;
+import me.tearsmilk.minesfy.util.IdentityMoves;
 import me.tearsmilk.minesfy.util.Messages;
 import me.tearsmilk.minesfy.util.Panels;
 import me.tearsmilk.minesfy.util.SafeFile;
@@ -45,6 +46,7 @@ import java.nio.file.Files;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 /** MinesFy (fy-03) by tearsmilk. */
 public final class MinesFyPlugin extends JavaPlugin {
@@ -87,6 +89,7 @@ public final class MinesFyPlugin extends JavaPlugin {
         loadFiles();
         store.loadMines();
 
+        IdentityMoves.start(this, (from, to) -> CompletableFuture.completedFuture(IdentityMoves.what("money", economy.builtIn().move(from, to), "paid orders", store.move(from, to))));
         for (Listener l : new Listener[] {displays, menuListener, wand, new ProtectionListener(this)}) {
             getServer().getPluginManager().registerEvents(l, this);
         }

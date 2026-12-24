@@ -44,7 +44,9 @@ final class HoloMenu {
             }
         }
         m.put(49, i.button(p, "holo", "create", Material.EMERALD), (x, t) -> plugin.prompts().ask(p, "holo.type-name", line -> {
-            if (line != null && p.hasPermission("startyfy.holo") && commands.create(p, line, null)) {
+            if (line == null || !p.hasPermission("startyfy.holo")) {
+                list(p, page);
+            } else if (commands.create(p, line, null)) {
                 edit(p, holos.get(line), 0);
             }
         }));
@@ -129,7 +131,7 @@ final class HoloMenu {
         });
         m.put(49, i.button(p, "holo-edit", "options", Material.COMPARATOR, "clicks", Messages.literal(h.clicks().isEmpty() ? "-" : String.join(", ", h.clicks())), "name", h.name), null);
         m.put(50, i.button(p, "holo-edit", "add-page", Material.BOOK), (x, t) -> {
-            boolean ok = h.page(h.pages(), Collections.singletonList(plugin.messages().raw("holo.first-line", h.name)));
+            boolean ok = h.page(h.pages(), Collections.singletonList(commands.firstLine(h.name)));
             holos.save();
             edit(p, h, ok ? h.pages() - 1 : page);
         });

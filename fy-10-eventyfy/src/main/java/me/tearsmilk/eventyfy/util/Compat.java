@@ -34,8 +34,14 @@ public final class Compat {
 
     private static Method teleportAsync;
     private static Method setItemModel;
+    private static Method crack;
 
     static {
+        try {
+            crack = Player.class.getMethod("sendBlockDamage", Location.class, float.class, int.class);
+        } catch (NoSuchMethodException ignored) {
+            // before 1.20
+        }
         try {
             teleportAsync = Entity.class.getMethod("teleportAsync", Location.class);
         } catch (NoSuchMethodException ignored) {
@@ -59,6 +65,19 @@ public final class Compat {
             }
         }
         return null;
+    }
+
+    /** Cracks on a block, 0 takes them away, 1 is nearly broken. Older servers show them on one block at a time. */
+    public static void crack(Player player, Location block, float damage) {
+        if (crack != null) {
+            try {
+                crack.invoke(player, block, damage, block.hashCode() | 1 << 30);
+                return;
+            } catch (ReflectiveOperationException ignored) {
+                // the old way
+            }
+        }
+        player.sendBlockDamage(block, damage);
     }
 
     public static void actionBar(Player player, String text) {

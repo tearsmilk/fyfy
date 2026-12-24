@@ -50,6 +50,25 @@ public class PremiumLogicTest {
         assertNull(new Bonds(f).of(one));
     }
 
+    /** The bonds of the versions that kept the old UUID end; nobody else gets a name that has no password. */
+    @Test
+    public void theOldListEnds() throws IOException {
+        File old = new File(dir.getRoot(), "licences.txt");
+        Bonds before = new Bonds(old);
+        before.add(new Bond("Pass", new UUID(1, 1), "Pass", 7));
+        before.add(new Bond("Bare", new UUID(2, 2), "Bare", 7));
+        before.add(new Bond("Moved", new UUID(3, 3), "NewName", 7));
+        File file = new File(dir.getRoot(), "premium.txt");
+        assertEquals("[1, 2]", java.util.Arrays.toString(new Bonds(file).replace(old, name -> !name.equals("Bare"))));
+        assertFalse(old.exists());
+        assertTrue(new File(dir.getRoot(), "licences-old.txt").isFile());
+        Bonds now = new Bonds(file);
+        assertNull(now.of("Pass"));
+        assertEquals(new UUID(2, 2), now.of("bare").licence);
+        assertEquals("Moved", now.of(new UUID(3, 3)).name);
+        assertNull("once", now.replace(old, name -> true));
+    }
+
     @Test
     public void rate() {
         Rate r = new Rate(60_000);

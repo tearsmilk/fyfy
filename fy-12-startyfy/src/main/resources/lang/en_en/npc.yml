@@ -41,7 +41,7 @@ gui:
     look: {name: "&eLooks at players", lore: ["{value}"]}
     here: {name: "&bMove it here", lore: []}
     click: {name: "&eOn a click", lore: ["&f{list}", "", "&eClick &7- add a command", "&eShift+right &7- remove all"]}
-    cooldown: {name: "&eTime between clicks", lore: ["&f{time}"]}
+    cooldown: {name: "&ePause between clicks", lore: ["&f{time}"]}
     price: {name: "&ePrice of a click", lore: ["&f{price}"]}
     gear: {name: "&f{slot}", lore: ["&eLeft &7- wear what is in your hand", "&eRight &7- take off"]}
     delete: {name: "&cDelete", lore: ["&eShift+click"]}

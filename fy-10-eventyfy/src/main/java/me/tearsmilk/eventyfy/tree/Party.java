@@ -14,7 +14,9 @@ import me.tearsmilk.eventyfy.util.Compat;
 import me.tearsmilk.eventyfy.util.Messages;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Particle;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -24,7 +26,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -32,13 +33,15 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 /** What happens at one tree: presents, their loot, the big present, lamps and bells. */
 final class Party extends Stage {
 
-    private static final class Click {
-        final UUID player;
-        final Present present;
+    private static final int LAMPS = 20;
 
-        Click(UUID player, Present present) {
+    private static final class Hit {
+        final UUID player;
+        final Location block;
+
+        Hit(UUID player, Location block) {
             this.player = player;
-            this.present = present;
+            this.block = block;
         }
     }
 
@@ -55,8 +58,11 @@ final class Party extends Stage {
     /** Blocks of the presents that stand there. Any thread. */
     private final Map<Location, Present> standing = new ConcurrentHashMap<>();
     /** From the threads of the players, looked at in the next tick. */
-    private final Queue<Click> clicks = new ConcurrentLinkedQueue<>();
-    private final Set<UUID> hits = ConcurrentHashMap.newKeySet();
+    private final Queue<Hit> hits = new ConcurrentLinkedQueue<>();
+    private final Pace pace;
+    /** When a player last clicked with the wrong button, and when he was last told so. */
+    private final Map<UUID, Long> wrong = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> told = new ConcurrentHashMap<>();
     private volatile int waiting;
     private Present big;
     private boolean cooling;
@@ -67,6 +73,7 @@ final class Party extends Stage {
         super(plugin, v, false);
         this.owner = owner;
         this.spec = v.kind.presents;
+        this.pace = new Pace(spec.cooldown);
         this.spots = v.mountain().spots();
         Location top = v.mountain().star();
         this.star = (top == null ? v.mountain().crater() : top.add(0.5, 0, 0.5)).add(0, 1.2, 0);
@@ -85,24 +92,17 @@ final class Party extends Stage {
 
     @Override
     protected void step(int now, List<Player> near) {
-        for (Click c; (c = clicks.poll()) != null; ) {
-            Player p = player(near, c.player);
-            if (p != null) {
-                c.present.click(p, now);
+        for (Hit h; (h = hits.poll()) != null; ) { // one after another: only one can be the last
+            Present at = standing.get(h.block);
+            Player p = at == null ? null : player(near, h.player);
+            if (p != null && canTake(p) && pace.may(h.player, now)) {
+                at.hit(p, h.block, now, near);
             }
-        }
-        if (!hits.isEmpty()) {
-            for (Present present : presents) {
-                if (present.opener() != null && hits.contains(present.opener())) {
-                    present.interrupt(player(near, present.opener()), "present.hit");
-                }
-            }
-            hits.clear();
         }
         presents.forEach(p -> p.tick(now, near));
         presents.removeIf(p -> p.state() == Present.State.GONE);
         waiting = presents.size();
-        if (cooling && big != null && !warned && big.state() == Present.State.CLOSED && secondsLeft() * 20 < big.tier.open * 2 + 100) {
+        if (cooling && big != null && !warned && big.state() == Present.State.CLOSED && secondsLeft() <= 25) {
             warned = true;
             announce("big.warning", "seconds", String.valueOf(secondsLeft()));
         }
@@ -173,7 +173,7 @@ final class Party extends Stage {
         }
     }
 
-    /** Presents fly from the star, one after another. */
+    /** Presents fly out of the branches, one after another. */
     private void wave(int amount) {
         List<Location> free = new ArrayList<>(spots.subList(Math.min(1, spots.size()), spots.size()));
         presents.forEach(p -> free.remove(p.cell));
@@ -184,9 +184,14 @@ final class Party extends Stage {
             later(5 + i * 4, () -> {
                 PresentSpec.Tier tier = spec.pick(random);
                 if (tier != null && presents.stream().noneMatch(p -> p.cell.equals(to))) {
-                    presents.add(new Present(this, tier, false, to, star, now()));
+                    Location foot = volcano.mountain().crater();
+                    Arc way = new Throw((x, y, z) -> !place.world.getBlockAt(x, y, z).isPassable())
+                            .find(star.getX(), star.getZ(), foot.getY(), star.getY(), to.getX() + 0.5, to.getY(), to.getZ() + 0.5);
+                    presents.add(new Present(this, tier, false, to, way, now()));
                     thrown++;
-                    Compat.sound(star, "entity.firework_rocket.launch", 2f, 1.3f);
+                    Location from = new Location(place.world, way.x, way.y, way.z);
+                    dust("item_snowball", from, 15, 0.5, 0.05);
+                    Compat.sound(from, "entity.firework_rocket.launch", 2f, 1.3f);
                 }
             });
         }
@@ -201,7 +206,7 @@ final class Party extends Stage {
     /** A present stands on its place now. */
     void down(Present p) {
         if (p.big) {
-            announce("big.appeared", "seconds", String.valueOf((p.tier.open + 19) / 20));
+            announce("big.landed", "hits", String.valueOf(p.health.full));
         } else if (p.tier.special && !plugin.messages().raw("present." + p.tier.id + "-landed", "").isEmpty()) {
             announce("present." + p.tier.id + "-landed");
         }
@@ -226,16 +231,35 @@ final class Party extends Stage {
     }
 
     /** Any thread. */
-    void click(Player p, Location block) {
-        Present there = standing.get(block);
-        if (there != null) {
-            clicks.add(new Click(p.getUniqueId(), there));
+    boolean near(Location l) {
+        return place.world.equals(l.getWorld()) && place.flatDistance(l) < place.reach + 5;
+    }
+
+    /** Somebody has hit this block. Any thread. */
+    void hit(Player p, Location block) {
+        hits.add(new Hit(p.getUniqueId(), block));
+    }
+
+    /** Somebody wants to open it like a chest. His thread. */
+    void wrong(Player p) {
+        long now = System.nanoTime();
+        wrong.put(p.getUniqueId(), now);
+        Long before = told.get(p.getUniqueId());
+        if (before == null || now - before > 4_000_000_000L) {
+            told.put(p.getUniqueId(), now);
+            Compat.actionBar(p, text("present.hint"));
         }
     }
 
-    /** Any thread. */
-    void hit(UUID player) {
-        hits.add(player);
+    /** The arm moves after a click with the wrong button as well: that is no hit. */
+    boolean justWrong(Player p) {
+        Long at = wrong.get(p.getUniqueId());
+        return at != null && System.nanoTime() - at < 150_000_000L;
+    }
+
+    /** Players under the dome who can take part. */
+    int visitors() {
+        return (int) near().stream().filter(p -> canTake(p) && volcano.inZone(p.getLocation())).count();
     }
 
     int any(int n) {
@@ -251,18 +275,6 @@ final class Party extends Stage {
         to.setYaw(from.getYaw());
         to.setPitch(from.getPitch());
         return to;
-    }
-
-    boolean mayOpen(Player p) {
-        if (!canTake(p)) {
-            return false;
-        }
-        for (Present other : presents) {
-            if (p.getUniqueId().equals(other.opener())) {
-                other.interrupt(p, "present.far");
-            }
-        }
-        return true;
     }
 
     boolean allowed(Player p, Present present) {
@@ -281,12 +293,14 @@ final class Party extends Stage {
             plugin.loot().owe(id, p.getName(), prizes, plugin.messages().plain("big.source"));
             volcano.score.heart(id, p.getName());
             prizes.forEach(z -> money(id, p.getName(), z));
-            announce(prizes.isEmpty() ? "big.won-nothing" : "big.won", "player", p.getName(), "prizes", plugin.loot().describe(prizes));
+            Health.Fighter best = present.health.best();
+            announce(prizes.isEmpty() ? "big.beaten-nothing" : "big.beaten", "player", p.getName(), "prizes", plugin.loot().describe(prizes),
+                    "top", best.name, "hits", String.valueOf(best.hits), "all", String.valueOf(present.health.full));
             dust("totem_of_undying", p.getLocation().add(0, 1, 0), 60, 0.6, 0.4);
             Compat.sound(p.getLocation(), "ui.toast.challenge_complete", 2f, 1f);
             return;
         }
-        Compat.actionBar(p, text("present.opened", "tier", name(present.tier)));
+        Compat.actionBar(p, text("present.burst", "tier", name(present.tier)));
         if (spec.burst) {
             for (LootTable.Prize z : prizes) {
                 Location to = landing(present, p.getLocation());
@@ -311,8 +325,8 @@ final class Party extends Stage {
         }
     }
 
-    /** A free place a few steps away, else where the opener stands. */
-    private Location landing(Present present, Location opener) {
+    /** A free place a few steps away, else where the player stands. */
+    private Location landing(Present present, Location player) {
         Location at = present.cell;
         for (int i = 0; i < 40; i++) {
             double a = random.nextDouble() * Math.PI * 2;
@@ -328,7 +342,7 @@ final class Party extends Stage {
                 return l;
             }
         }
-        return opener;
+        return player;
     }
 
     /** Under the dome the highest block would be the glass. */
@@ -368,13 +382,35 @@ final class Party extends Stage {
         return plugin.messages().raw("present.tier." + tier.id, "&f" + tier.id);
     }
 
-    List<String> label(Present p, String opener, int percent) {
+    List<String> label(Present p) {
         List<String> out = new ArrayList<>();
-        String path = !opener.isEmpty() ? "present.hologram-opening" : p.big ? "big.hologram" : "present.hologram";
-        for (String line : plugin.messages().rawList(path)) {
-            out.add(Messages.format(null, line, "tier", name(p.tier), "player", opener, "percent", String.valueOf(percent)));
+        for (String line : plugin.messages().rawList((p.big ? "big.look" : "present.look") + (p.health.damage() > 0 ? "-hit" : ""))) {
+            out.add(Messages.format(null, line, values(p)));
         }
         return out;
+    }
+
+    /** For the line over the hotbar. */
+    String bar(Present p) {
+        return text("present.bar", values(p));
+    }
+
+    private String[] values(Present p) {
+        int lit = (int) Math.ceil(LAMPS * (1 - p.health.damage()));
+        StringBuilder bar = new StringBuilder(p.health.quarter() > 2 ? "&a" : p.health.quarter() == 2 ? "&e" : "&c");
+        for (int i = 0; i < LAMPS; i++) {
+            bar.append(i == lit ? "&7" : "").append('|');
+        }
+        return new String[] {"tier", name(p.tier), "bar", bar.toString(), "left", String.valueOf(p.health.left()), "hits", String.valueOf(p.health.full)};
+    }
+
+    /** Pieces of this block fly around. */
+    void chips(BlockData of, Location at, int count, double spread) {
+        Particle p = Compat.particle("block");
+        p = p != null ? p : Compat.particle("block_crack");
+        if (p != null) {
+            place.world.spawnParticle(p, at, count, spread, spread, spread, 0.1, of);
+        }
     }
 
     // ---------------------------------------------------------------- lamps, bells, the star

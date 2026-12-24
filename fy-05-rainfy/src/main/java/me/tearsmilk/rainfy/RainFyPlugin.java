@@ -21,6 +21,7 @@ import me.tearsmilk.rainfy.core.Rains;
 import me.tearsmilk.rainfy.economy.EconomyService;
 import me.tearsmilk.rainfy.shop.ShopModule;
 import me.tearsmilk.rainfy.util.Conf;
+import me.tearsmilk.rainfy.util.IdentityMoves;
 import me.tearsmilk.rainfy.util.Messages;
 import me.tearsmilk.rainfy.util.Sched;
 import me.tearsmilk.rainfy.zone.Zones;
@@ -43,6 +44,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 
@@ -88,6 +90,10 @@ public final class RainFyPlugin extends JavaPlugin {
         loadFiles();
 
         Api api = new Api(this);
+        IdentityMoves.start(this, (from, to) -> {
+            shop.purchases().move(from, to);
+            return CompletableFuture.completedFuture(IdentityMoves.what("money", economy.builtIn().move(from, to), "paid orders", queue.move(from, to)));
+        });
         for (Listener l : new Listener[] {tracker, new DropListener(this), api}) {
             getServer().getPluginManager().registerEvents(l, this);
         }

@@ -6,7 +6,7 @@ folia-supported: true
 author: tearsmilk
 description: Rains of coins, acid, strength, monsters and your own - with regions, a shop and hooks for every moment.
 website: https://github.com/tearsmilk/fyfy
-softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, WorldEdit, WorldGuard, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, EconomyShopGUI, EconomyShopGUI-Premium]
+softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, WorldEdit, WorldGuard, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, EconomyShopGUI, EconomyShopGUI-Premium, StartyFy]
 
 commands:
   rain:

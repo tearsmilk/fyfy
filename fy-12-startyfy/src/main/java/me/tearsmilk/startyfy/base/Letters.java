@@ -4,6 +4,7 @@ import me.tearsmilk.startyfy.StartyFyPlugin;
 import me.tearsmilk.startyfy.api.PrivateMessageEvent;
 import me.tearsmilk.startyfy.util.Compat;
 import me.tearsmilk.startyfy.util.Messages;
+import me.tearsmilk.startyfy.util.Records;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
@@ -11,12 +12,15 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
 /** /msg, /reply, /ignore. */
@@ -27,14 +31,19 @@ final class Letters {
     private final StartyFyPlugin plugin;
     private final BaseModule base;
     private final NamespacedKey key;
+    /** of those who are here */
     private final Map<UUID, Set<UUID>> ignored = new ConcurrentHashMap<>();
+    /** One record for each, the ids with spaces between; also when the list is empty again. */
+    private final Records lists;
     /** whom /reply answers */
     private final Map<UUID, UUID> last = new ConcurrentHashMap<>();
 
-    Letters(StartyFyPlugin plugin, BaseModule base) {
+    Letters(StartyFyPlugin plugin, BaseModule base) throws IOException {
         this.plugin = plugin;
         this.base = base;
         key = new NamespacedKey(plugin, "ignored");
+        lists = new Records(new File(plugin.getDataFolder(), "data/ignored.txt"),
+                k -> plugin.getLogger().warning("data/ignored.txt: a wrong line for " + k));
     }
 
     private static UUID id(CommandSender s) {
@@ -42,19 +51,48 @@ final class Letters {
     }
 
     void load(Player p) {
-        String text = p.getPersistentDataContainer().get(key, PersistentDataType.STRING);
+        String[] saved = lists.look(p.getUniqueId()).get("");
+        String text = saved != null ? saved[0] : p.getPersistentDataContainer().get(key, PersistentDataType.STRING); // older versions: a crash took it back
+        ignored.put(p.getUniqueId(), read(text, plugin.identities()::current));
+    }
+
+    /** @param current a list may have been written before one of them got his other UUID */
+    static Set<UUID> read(String text, UnaryOperator<UUID> current) {
         Set<UUID> set = ConcurrentHashMap.newKeySet();
-        if (text != null && !text.isEmpty()) {
-            for (String s : text.split(" ")) {
-                set.add(UUID.fromString(s));
+        for (String s : text == null ? new String[0] : text.split(" ")) {
+            try {
+                if (!s.isEmpty()) {
+                    set.add(current.apply(UUID.fromString(s)));
+                }
+            } catch (IllegalArgumentException e) {
+                // the others still count
             }
         }
-        ignored.put(p.getUniqueId(), set);
+        return set;
     }
 
     void left(UUID id) {
         ignored.remove(id);
         last.remove(id);
+    }
+
+    /** Another UUID for the same player: those who ignore him go on, and he goes on with his own list. */
+    void move(UUID from, UUID to) throws IOException {
+        lists.move(from, to);
+        move(ignored, last, from, to);
+    }
+
+    static void move(Map<UUID, Set<UUID>> ignored, Map<UUID, UUID> last, UUID from, UUID to) {
+        for (Set<UUID> set : ignored.values()) {
+            if (set.remove(from)) {
+                set.add(to);
+            }
+        }
+        last.replaceAll((who, whom) -> whom.equals(from) ? to : whom);
+        UUID whom = last.remove(from);
+        if (whom != null) {
+            last.put(to, whom);
+        }
     }
 
     boolean ignores(UUID who, UUID whom) {
@@ -136,7 +174,15 @@ final class Letters {
         if (!added) {
             mine.remove(o.getUniqueId());
         }
-        p.getPersistentDataContainer().set(key, PersistentDataType.STRING, mine.stream().map(UUID::toString).collect(Collectors.joining(" ")));
+        UUID id = p.getUniqueId();
+        lists.of(id).put("", new String[] {mine.stream().map(UUID::toString).collect(Collectors.joining(" "))});
+        plugin.io(() -> {
+            try {
+                lists.write(id, "");
+            } catch (IOException e) {
+                plugin.trouble("data/ignored.txt", e);
+            }
+        });
         plugin.messages().send(p, added ? "msg.ignore-on" : "msg.ignore-off", "player", String.valueOf(o.getName()));
         Compat.actionBar(p, "");
     }

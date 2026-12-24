@@ -9,6 +9,7 @@ import me.tearsmilk.bossfy.gui.MenuListener;
 import me.tearsmilk.bossfy.gui.Menus;
 import me.tearsmilk.bossfy.hook.PapiExpansion;
 import me.tearsmilk.bossfy.module.Module;
+import me.tearsmilk.bossfy.util.IdentityMoves;
 import me.tearsmilk.bossfy.util.OwnedYaml;
 import me.tearsmilk.bossfy.util.Problems;
 import org.bukkit.Bukkit;
@@ -16,6 +17,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 
 import java.io.File;
+import java.io.IOException;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 
 /**
@@ -53,10 +57,26 @@ public final class ServiceModule implements Module, FightObserver {
         exporter = new MenuExporter(plugin, this, icons);
     }
 
+    /** The player has a new id. Done when all of it is on the disk. */
+    private CompletableFuture<String> move(UUID from, UUID to) {
+        CompletableFuture<String> done = new CompletableFuture<>();
+        plugin.io(() -> {
+            try {
+                String moved = IdentityMoves.what("rewards", claims.move(from, to), "money", plugin.economy().builtIn().move(from, to),
+                        "statistics", stats.move(from, to));
+                plugin.io(() -> done.complete(moved)); // behind the file of the statistics
+            } catch (IOException | RuntimeException e) {
+                done.completeExceptionally(e);
+            }
+        });
+        return done;
+    }
+
     @Override
     public void enable() {
         claims.load();
         stats.load();
+        IdentityMoves.start(plugin, this::move);
         places.load();
         PlaceListener clicks = new PlaceListener(plugin, this);
         for (Listener l : new Listener[] {claims, menuListener, clicks}) {

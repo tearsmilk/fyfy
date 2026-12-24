@@ -8,8 +8,8 @@ public final class QueuedRain {
     public final String rain;
     /** Zone text, or null for the default of the rain. */
     public final String zone;
-    /** Null when it was added by the console. */
-    public final UUID buyer;
+    /** Null when it was added by the console. Another one when the player gets a new id. */
+    public volatile UUID buyer;
     public final String buyerName;
     /** What was paid, for a refund; 0 when free. */
     public final double price;

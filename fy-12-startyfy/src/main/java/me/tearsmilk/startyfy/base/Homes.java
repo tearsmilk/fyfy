@@ -5,8 +5,8 @@ import me.tearsmilk.startyfy.gui.Icons;
 import me.tearsmilk.startyfy.gui.Menu;
 import me.tearsmilk.startyfy.gui.Pages;
 import me.tearsmilk.startyfy.util.Compat;
-import me.tearsmilk.startyfy.util.LineStore;
 import me.tearsmilk.startyfy.util.Messages;
+import me.tearsmilk.startyfy.util.Records;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -23,34 +23,42 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentSkipListMap;
 
 /** /home, /sethome, /delhome, /homes. */
 final class Homes {
 
     private final StartyFyPlugin plugin;
     private final BaseModule base;
-    private final LineStore store;
-    private final Map<UUID, Map<String, String>> all = new ConcurrentHashMap<>();
+    private final Records all;
 
     Homes(StartyFyPlugin plugin, BaseModule base) throws IOException {
         this.plugin = plugin;
         this.base = base;
-        store = new LineStore(new File(plugin.getDataFolder(), "data/homes.txt"));
-        store.load().forEach((key, f) -> {
-            int split = key.indexOf('/');
-            try {
-                of(UUID.fromString(key.substring(0, split))).put(key.substring(split + 1), f[0]);
-            } catch (RuntimeException e) {
-                plugin.getLogger().warning("data/homes.txt: a wrong line for " + key);
-            }
-        });
+        all = new Records(new File(plugin.getDataFolder(), "data/homes.txt"),
+                key -> plugin.getLogger().warning("data/homes.txt: a wrong line for " + key));
     }
 
+    void move(UUID from, UUID to) throws IOException {
+        all.move(from, to);
+    }
+
+    /** name -> place */
     private Map<String, String> of(UUID id) {
-        return all.computeIfAbsent(id, k -> new ConcurrentSkipListMap<>());
+        Map<String, String> out = new TreeMap<>();
+        all.look(id).forEach((name, f) -> out.put(name, f.length > 0 ? f[0] : ""));
+        return out;
+    }
+
+    private void write(UUID id, String name) {
+        plugin.io(() -> {
+            try {
+                all.write(id, name);
+            } catch (IOException e) {
+                plugin.trouble("data/homes.txt", e);
+            }
+        });
     }
 
     int count(UUID id) {
@@ -96,19 +104,9 @@ final class Homes {
             plugin.messages().send(p, "home.foreign");
             return;
         }
-        put(p.getUniqueId(), name, Spot.write(p.getLocation()));
+        all.of(p.getUniqueId()).put(name, new String[] {Spot.write(p.getLocation())});
+        write(p.getUniqueId(), name);
         plugin.messages().send(p, "home.set", "home", name);
-    }
-
-    private void put(UUID id, String name, String spot) {
-        of(id).put(name, spot);
-        plugin.io(() -> {
-            try {
-                store.put(id + "/" + name, spot);
-            } catch (IOException e) {
-                plugin.trouble("data/homes.txt", e);
-            }
-        });
     }
 
     void delete(Player p, String[] args) {
@@ -116,18 +114,11 @@ final class Homes {
     }
 
     private void delete(Player p, String name) {
-        if (of(p.getUniqueId()).remove(name) == null) {
+        if (all.of(p.getUniqueId()).remove(name) == null) {
             plugin.messages().send(p, "home.none", "home", Messages.literal(name));
             return;
         }
-        UUID id = p.getUniqueId();
-        plugin.io(() -> {
-            try {
-                store.remove(id + "/" + name);
-            } catch (IOException e) {
-                plugin.trouble("data/homes.txt", e);
-            }
-        });
+        write(p.getUniqueId(), name);
         plugin.messages().send(p, "home.deleted", "home", name);
     }
 

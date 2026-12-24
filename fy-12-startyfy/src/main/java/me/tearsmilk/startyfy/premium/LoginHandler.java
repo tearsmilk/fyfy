@@ -216,6 +216,10 @@ final class LoginHandler extends ChannelInboundHandlerAdapter {
             close(ctx);
             return;
         }
+        if (timeout != null) {
+            timeout.cancel(false); // his part is done, now the services and maybe the move of his things take their time
+        }
+        timeout = ctx.executor().schedule(() -> kick(ctx, doorman.text("identity.moving", "name", check.name)), 20, TimeUnit.SECONDS);
         doorman.work(() -> {
             Verdict v = doorman.judge(check, secret, ip);
             onLoop(ctx, () -> {
@@ -233,6 +237,14 @@ final class LoginHandler extends ChannelInboundHandlerAdapter {
         ByteBuf login = held;
         held = null;
         if (v != null) {
+            try {
+                Channels.identity(ctx.channel(), v.id, v.skin);
+            } catch (ReflectiveOperationException | RuntimeException e) { // never under the UUID of an offline server
+                login.release();
+                doorman.unset(v.name, v.id, e);
+                kick(ctx, doorman.text("premium.error"));
+                return;
+            }
             if (!v.name.equals(check.name)) {
                 login.release();
                 login = login(v.name);

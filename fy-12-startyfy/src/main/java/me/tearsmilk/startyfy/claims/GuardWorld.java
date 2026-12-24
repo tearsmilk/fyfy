@@ -211,7 +211,7 @@ final class GuardWorld implements Listener {
         }
         Player p = Touch.behind(e);
         if (p != null) {
-            if (!claims.ask(p, Flag.BUILD, b)) {
+            if (!claims.ask(event, p, Flag.BUILD, b)) {
                 event.setCancelled(true);
             }
         } else if (e instanceof Projectile && ((Projectile) e).getShooter() instanceof org.bukkit.projectiles.BlockProjectileSource) {
@@ -261,7 +261,7 @@ final class GuardWorld implements Listener {
         Player p = event.getPlayer() != null ? event.getPlayer() : Touch.behind(event.getIgnitingEntity());
         Block b = event.getBlock();
         Block by = event.getIgnitingBlock();
-        if (p != null ? !claims.ask(p, Flag.BUILD, b) : !claims.may(null, Flag.FIRE, b) || by != null && !reach(by, b)) {
+        if (p != null ? !claims.ask(event, p, Flag.BUILD, b) : !claims.may(null, Flag.FIRE, b) || by != null && !reach(by, b)) {
             event.setCancelled(true);
         }
     }
@@ -320,7 +320,7 @@ final class GuardWorld implements Listener {
             if (!claims.may(p, Flag.BUILD, s.getWorld().getName(), s.getX(), s.getY(), s.getZ())) {
                 event.setCancelled(true);
                 if (p != null) {
-                    claims.refuse(p, claims.index().at(s.getWorld().getName(), s.getX(), s.getY(), s.getZ()));
+                    claims.refuse(event, p, claims.index().at(s.getWorld().getName(), s.getX(), s.getY(), s.getZ()));
                 }
                 return;
             }

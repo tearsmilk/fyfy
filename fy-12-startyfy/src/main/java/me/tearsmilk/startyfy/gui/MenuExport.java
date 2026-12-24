@@ -19,7 +19,7 @@ public final class MenuExport {
     /** button, item, command, module */
     private static final String[][] BUTTONS = {{"spawn", "COMPASS", "spawn", "base"}, {"warps", "ENDER_PEARL", "warps", "base"},
             {"homes", "RED_BED", "homes", "base"}, {"kits", "CHEST", "kit", "base"}, {"skins", "PLAYER_HEAD", "skin", "skins"},
-            {"claims", "SHIELD", "claim", "claims"}, {"premium", "GOLD_INGOT", "premium link", "premium"}};
+            {"claims", "SHIELD", "rg", "claims"}, {"premium", "GOLD_INGOT", "premium link", "premium"}};
     private static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16};
 
     private MenuExport() {}

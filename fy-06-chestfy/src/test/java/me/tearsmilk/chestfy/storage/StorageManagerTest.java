@@ -377,4 +377,178 @@ public class StorageManagerTest {
             throw new AssertionError(e);
         }
     }
+
+    // ---- a player with a new id ----
+
+    private static final UUID NEW = new UUID(7, 7);
+
+    private Path at(UUID id) {
+        return folder.getRoot().toPath().resolve("data/" + id + ".cfy");
+    }
+
+    private static List<Integer> amounts(Storage s) {
+        List<Integer> all = new ArrayList<>();
+        for (int slot : s.occupied()) {
+            all.add(s.get(slot).getAmount());
+        }
+        java.util.Collections.sort(all);
+        return all;
+    }
+
+    private void restart() {
+        manager.shutdown();
+        manager = manager();
+    }
+
+    @Test
+    public void everythingFollowsToANewIdAndBack() throws Exception {
+        manager.release(filled());
+        restart();
+        assertTrue(get(manager.move(ID, NEW)));
+        assertFalse("twice changes nothing", get(manager.move(ID, NEW)));
+        assertFalse(Files.exists(file));
+        restart();
+        Storage s = get(manager.acquire(NEW));
+        assertEquals(Arrays.asList(0, 5000), s.occupied());
+        assertEquals(Arrays.asList(-5, 3, 9), Arrays.asList(s.extra(), s.purchased(), s.permission()));
+        assertEquals(Storage.Import.DONE, s.imported());
+        assertEquals("\u0418\u0433\u0440\u043e\u043a", s.name());
+        manager.release(s);
+        assertEquals(0, get(manager.acquire(ID)).used());
+        assertTrue(get(manager.move(NEW, ID)));
+        restart();
+        assertEquals(Arrays.asList(64, 127), amounts(get(manager.acquire(ID))));
+        assertEquals(0, get(manager.acquire(NEW)).used());
+    }
+
+    @Test
+    public void ifBothHaveSomethingNothingIsLost() throws Exception {
+        manager.release(filled());
+        Storage own = get(manager.acquire(NEW));
+        own.purchased(2);
+        own.set(0, new ItemStack(Material.DIRT, 1));
+        own.set(1, new ItemStack(Material.DIRT, 2));
+        // he is in the world with the chest open: the move happens in what he sees
+        assertTrue(get(manager.move(ID, NEW)));
+        assertSame(own, manager.loaded(NEW));
+        assertEquals(Arrays.asList(1, 2, 64, 127), amounts(own));
+        assertEquals("his own stacks keep their slots", 1, own.get(0).getAmount());
+        assertEquals("the other one is in the first free slot", 64, own.get(2).getAmount());
+        assertEquals(127, own.get(5000).getAmount());
+        assertEquals(5, own.purchased());
+        assertFalse(own.dirty());
+        own.set(3, new ItemStack(Material.DIRT, 3));
+        manager.release(own);
+        restart();
+        assertEquals(Arrays.asList(1, 2, 3, 64, 127), amounts(get(manager.acquire(NEW))));
+        assertEquals(0, get(manager.acquire(ID)).used());
+    }
+
+    /** The power goes off after each single step; the note, the new file, the old file. */
+    @Test
+    public void aCrashAnywhereNeitherLosesNorDoubles() throws Exception {
+        manager.release(filled());
+        Storage own = get(manager.acquire(NEW));
+        own.set(0, new ItemStack(Material.DIRT, 1));
+        manager.release(own);
+        manager.shutdown();
+        byte[] oldFile = Files.readAllBytes(file);
+        byte[] newFile = Files.readAllBytes(at(NEW));
+        manager = manager();
+        assertTrue(get(manager.move(ID, NEW)));
+        manager.shutdown();
+        byte[] merged = Files.readAllBytes(at(NEW));
+        Path note = folder.getRoot().toPath().resolve("moves/" + ID + "_" + NEW + ".cfy");
+        assertFalse(Files.exists(note));
+        for (int step = 0; step < 4; step++) {
+            for (UUID first : new UUID[] {ID, NEW, null}) { // whoever is asked for first
+                Files.deleteIfExists(note);
+                Files.write(at(NEW), step < 2 ? newFile : merged);
+                Files.write(file, oldFile);
+                if (step > 0) {
+                    Files.write(note, merged);
+                }
+                if (step == 3) {
+                    Files.delete(file);
+                }
+                manager = manager();
+                if (step == 0 || first == null) {
+                    get(manager.move(ID, NEW));
+                }
+                if (first == ID) {
+                    assertEquals("step " + step, 0, get(manager.acquire(ID)).used());
+                }
+                assertEquals("step " + step + " first " + first, Arrays.asList(1, 64, 127), amounts(get(manager.acquire(NEW))));
+                assertEquals("step " + step, 0, get(manager.acquire(ID)).used());
+                assertFalse(get(manager.move(ID, NEW)));
+                assertFalse(Files.exists(note));
+                manager.shutdown();
+            }
+        }
+    }
+
+    @Test
+    public void nothingMovesWhenOneOfTheTwoCannotBeRead() throws Exception {
+        manager.release(filled());
+        manager.shutdown();
+        byte[] good = Files.readAllBytes(file);
+        byte[] bad = Arrays.copyOf(good, good.length - 9);
+        manager = manager();
+        Files.write(at(NEW), bad);
+        for (UUID[] way : new UUID[][] {{ID, NEW}, {NEW, ID}}) {
+            try {
+                get(manager.move(way[0], way[1]));
+                fail("moved");
+            } catch (ExecutionException e) {
+                assertTrue(e.getCause() instanceof IOException);
+            }
+            assertArrayEquals(good, Files.readAllBytes(file));
+            assertArrayEquals(bad, Files.readAllBytes(at(NEW)));
+        }
+        Files.delete(at(NEW));
+        assertTrue("repaired, it works", get(manager.move(ID, NEW)));
+        assertEquals(2, get(manager.acquire(NEW)).used());
+    }
+
+    @Test
+    public void aDiskThatFailsInTheMiddleIsTriedAgain() throws Exception {
+        manager.release(filled());
+        restart();
+        Path moved = folder.getRoot().toPath().resolve("data/moved");
+        Files.write(moved, new byte[1]); // the folder for the old file cannot be made
+        Storage now = get(manager.acquire(NEW));
+        try {
+            get(manager.move(ID, NEW));
+            fail("done");
+        } catch (ExecutionException e) {
+            assertTrue(e.getCause() instanceof IOException);
+        }
+        assertEquals("he has his things in any case", 2, now.used());
+        try {
+            get(manager.acquire(ID));
+            fail("the old one must not open meanwhile, its items would be there twice");
+        } catch (ExecutionException e) {
+            assertTrue(e.getCause() instanceof BrokenStorageException);
+        }
+        now.set(1, new ItemStack(Material.DIRT, 1));
+        Files.delete(moved);
+        manager.retry();
+        restart();
+        assertEquals(Arrays.asList(1, 64, 127), amounts(get(manager.acquire(NEW))));
+        assertEquals(0, get(manager.acquire(ID)).used());
+    }
+
+    @Test
+    public void anImportThatWasCutOffGoesOnUnderTheNewId() throws Exception {
+        Storage s = filled();
+        s.imported(Storage.Import.PENDING);
+        java.util.TreeMap<Integer, Storage.Held> list = new java.util.TreeMap<>();
+        list.put(4, new Storage.Held(new ItemStack(Material.DIAMOND, 64), null));
+        assertTrue(get(manager.writeImport(new Storage.Snapshot(ID, "a", 0, 0, 0, Storage.Import.DONE, 0L, list, 0L, Storage.NEW))));
+        manager.release(s);
+        assertTrue(get(manager.move(ID, NEW)));
+        restart();
+        assertEquals(Storage.Import.PENDING, get(manager.acquire(NEW)).imported());
+        assertEquals("the slots are those of the vanilla chest", 64, get(manager.readImport(NEW)).items.get(4).item.getAmount());
+    }
 }

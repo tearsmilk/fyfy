@@ -160,7 +160,7 @@ final class PrivateBlocks implements Listener {
         Player p = event.getPlayer();
         if (!c.owns(p.getUniqueId()) && !p.hasPermission(ClaimsModule.ADMIN)) {
             event.setCancelled(true);
-            plugin.messages().send(p, "claims.block-owner");
+            claims.refusals.later(event, () -> plugin.messages().send(p, "claims.block-owner"));
             return;
         }
         Kind k = c.kind == null ? null : kinds.get(c.kind);

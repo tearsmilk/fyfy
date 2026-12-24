@@ -197,6 +197,14 @@ public final class Purchases {
         return true;
     }
 
+    /** The player has a new id. */
+    public void move(UUID from, UUID to) {
+        Long before = last.remove(from);
+        if (before != null) {
+            last.merge(to, before, (a, b) -> a - b > 0 ? a : b);
+        }
+    }
+
     private String limit(UUID player) {
         Long before = last.get(player);
         if (before != null && System.nanoTime() - before < cooldown()) {

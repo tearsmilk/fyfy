@@ -31,6 +31,7 @@ public abstract class Module {
     private final List<Listener> listeners = new ArrayList<>();
     private final List<Runnable> timers = new ArrayList<>();
     private final List<Cmd> commands = new ArrayList<>();
+    private final List<String> identityParts = new ArrayList<>();
 
     protected Module(StartyFyPlugin plugin, String id, String... rivals) {
         this.plugin = plugin;
@@ -74,6 +75,12 @@ public abstract class Module {
         listeners.add(listener);
     }
 
+    /** Data that belongs to a UUID follows the player when he gets the one of his licence. Call it in {@link #enable} when the data is loaded. */
+    protected final void identity(String data, me.tearsmilk.startyfy.identity.Identities.Part part) {
+        plugin.identities().add(data, part);
+        identityParts.add(data);
+    }
+
     /** On the global thread every so many ticks. */
     protected final void every(long ticks, Runnable task) {
         timers.add(plugin.sched().globalTimer(task, ticks));
@@ -97,6 +104,8 @@ public abstract class Module {
     final void stop() {
         listeners.forEach(HandlerList::unregisterAll);
         listeners.clear();
+        identityParts.forEach(plugin.identities()::remove);
+        identityParts.clear();
         timers.forEach(Runnable::run);
         timers.clear();
         commands.forEach(plugin.commands()::remove);

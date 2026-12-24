@@ -136,4 +136,23 @@ public class BuiltInEconomyTest {
         money.save();
         assertEquals(5, open().balance(player), 0);
     }
+
+    /** The player got the id of his licence. */
+    @Test
+    public void theMoneyFollowsToANewIdOnce() throws Exception {
+        UUID old = new UUID(5, 5);
+        Path file = folder.getRoot().toPath().resolve("balances.yml");
+        byte[] before = ("balances:\n  " + old + ": 100.25\n  " + id + ": 7.5\n").getBytes(StandardCharsets.UTF_8);
+        for (int i = 0; i < 2; i++) { // the second time as if the server had died before the write
+            Files.write(file, before);
+            BuiltInEconomy money = open();
+            assertTrue(money.move(old, id));
+            assertFalse(money.move(old, id));
+            assertEquals(107.75, open().balance(player), 0);
+        }
+        BuiltInEconomy money = open();
+        assertTrue(money.move(id, old));
+        assertEquals(0, open().balance(player), 0);
+        assertTrue(new String(Files.readAllBytes(file), StandardCharsets.UTF_8).contains(old + ": 107.75"));
+    }
 }

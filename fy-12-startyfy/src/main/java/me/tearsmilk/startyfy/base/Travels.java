@@ -14,6 +14,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.projectiles.ProjectileSource;
 
 import java.util.Map;
@@ -59,14 +60,20 @@ final class Travels implements Travel, Listener {
         go(p, to, () -> true, () -> { }, arrived);
     }
 
+    @Override
+    public long fighting(Player p) {
+        long fight = combat * 1000L - (System.currentTimeMillis() - fights.getOrDefault(p.getUniqueId(), 0L));
+        return fight > 0 && !p.hasPermission("startyfy.teleport.combat") ? fight / 1000 + 1 : 0;
+    }
+
     void go(Player p, Location to, BooleanSupplier before, Runnable failed, Runnable arrived) {
         if (to == null || to.getWorld() == null) {
             plugin.messages().send(p, "travel.no-world");
             return;
         }
-        long fight = combat * 1000L - (System.currentTimeMillis() - fights.getOrDefault(p.getUniqueId(), 0L));
-        if (fight > 0 && !p.hasPermission("startyfy.teleport.combat")) {
-            plugin.messages().send(p, "travel.combat", "time", plugin.messages().time(fight / 1000 + 1));
+        long fight = fighting(p);
+        if (fight > 0) {
+            plugin.messages().send(p, "travel.combat", "time", plugin.messages().time(fight));
             return;
         }
         Trip old = trips.remove(p.getUniqueId());
@@ -142,7 +149,7 @@ final class Travels implements Travel, Listener {
                 plugin.messages().send(p, "travel.failed");
                 return;
             }
-            back.put(p.getUniqueId(), from);
+            remember(p.getUniqueId(), from);
             p.setFallDistance(0);
             if (arrived != null) {
                 arrived.run();
@@ -150,8 +157,51 @@ final class Travels implements Travel, Listener {
         }));
     }
 
-    Location back(Player p) {
-        return back.get(p.getUniqueId());
+    /** Another UUID for the same player. */
+    void move(UUID from, UUID to) {
+        Location l = back.remove(from);
+        if (l != null) {
+            back.put(to, l);
+        }
+        Long fight = fights.remove(from);
+        if (fight != null) {
+            fights.put(to, fight);
+        }
+    }
+
+    Location back(UUID id) {
+        return back.get(id);
+    }
+
+    void remember(UUID id, Location at) {
+        back.put(id, at);
+    }
+
+    /** Not before the login: /back would tell where the owner of the name has left. */
+    @Override
+    public void remember(Player p, Location from) {
+        if (from != null && from.getWorld() != null && plugin.logins().passed(p)) {
+            remember(p.getUniqueId(), from.clone());
+        }
+    }
+
+    /** Another world or more than 30 blocks: a way worth coming back. */
+    static boolean far(Location from, Location to) {
+        double x = from.getX() - to.getX();
+        double y = from.getY() - to.getY();
+        double z = from.getZ() - to.getZ();
+        return from.getWorld() != to.getWorld() || x * x + y * y + z * z > 900;
+    }
+
+    /** Teleports of other plugins and of the game. Folia never calls this for its own way to teleport, there is StartyApi.rememberBack. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent event) {
+        PlayerTeleportEvent.TeleportCause cause = event.getCause();
+        Player p = event.getPlayer();
+        if ((cause == PlayerTeleportEvent.TeleportCause.PLUGIN || cause == PlayerTeleportEvent.TeleportCause.COMMAND) && event.getTo() != null
+                && !Compat.teleporting(p) && far(event.getFrom(), event.getTo())) {
+            remember(p, event.getFrom());
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -179,7 +229,7 @@ final class Travels implements Travel, Listener {
         Player p = event.getEntity();
         cancel(p, "travel.hurt");
         if (backOnDeath) {
-            back.put(p.getUniqueId(), p.getLocation());
+            remember(p.getUniqueId(), p.getLocation());
         }
     }
 

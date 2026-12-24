@@ -75,8 +75,11 @@ public class PresentSpecTest {
         PresentSpec s = read("{}");
         assertEquals(Arrays.asList("tree_common", "tree_rare", "tree_epic", "tree_big"), new ArrayList<>(s.tables()));
         assertTrue(s.burst);
-        assertEquals(60, s.tiers.get(0).open);
-        assertEquals(400, s.big.open);
+        assertEquals(Arrays.asList(3, 6, 12), Arrays.asList(s.tiers.get(0).hits, s.tiers.get(1).hits, s.tiers.get(2).hits));
+        assertEquals(60, s.big.hits);
+        assertEquals(15, s.hitsPerPlayer);
+        assertEquals(5, s.cooldown);
+        assertEquals(0, s.heal);
         assertEquals(0, problems.list().size());
     }
 
@@ -85,7 +88,7 @@ public class PresentSpecTest {
         PresentSpec s = read("give: Opener\ntiers:\n  Coal: {weight: 5, loot: MINE, open-seconds: 1}\nbells: {melody: '3 - 25 24'}\nwavez: 3");
         assertEquals("coal", s.tiers.get(0).id);
         assertEquals("mine", s.tiers.get(0).loot);
-        assertEquals(20, s.tiers.get(0).open);
+        assertEquals(1, s.tiers.get(0).hits);
         assertEquals(1, s.tiers.size());
         assertTrue(!s.burst);
         assertEquals(Arrays.asList(3, null, null, 24), s.melody);
@@ -103,5 +106,18 @@ public class PresentSpecTest {
         assertEquals(2000, n[0], 200);
         assertEquals(0, n[2]);
         assertNull(read("tiers: {a: {weight: 0}}").pick(r));
+    }
+
+    /** A file from before presents were beaten: the same feeling, no complaint. */
+    @Test
+    public void oldFilesWork() throws Exception {
+        PresentSpec s = read("radius: 3\ntiers:\n  common: {open-seconds: 3}\n  rare: {open-seconds: 5}\n  epic: {open-seconds: 8}\n  own: {open-seconds: 6.5}\n"
+                + "  quick: {open-seconds: 0.2}\n  both: {open-seconds: 8, hits: 4}\nbig: {open-seconds: 20}");
+        assertEquals(Arrays.asList(3, 6, 12, 9, 1, 4), s.tiers.stream().map(t -> t.hits).collect(java.util.stream.Collectors.toList()));
+        assertEquals(60, s.big.hits);
+        assertEquals(problems.list().toString(), 0, problems.list().size());
+        for (double t = 0.5; t < 20; t += 0.5) {
+            assertTrue(PresentSpec.hits(t) <= PresentSpec.hits(t + 0.5));
+        }
     }
 }

@@ -18,6 +18,51 @@ public final class Channels {
 
     private Channels() {}
 
+    /**
+     * The fields of a connection that give a player his UUID and his skin at the login, as a proxy would set them.
+     * @return UUID field and property array field, or null when this server has none
+     */
+    public static Field[] identity(Class<?> connection) {
+        try {
+            Field id = connection.getField("spoofedUUID");
+            Field skin = connection.getField("spoofedProfile");
+            return id.getType() == java.util.UUID.class && skin.getType().isArray() && skin.getType().getComponentType().getSimpleName().equals("Property")
+                    ? new Field[] {id, skin} : null;
+        } catch (NoSuchFieldException e) {
+            return null;
+        }
+    }
+
+    /** Before any player is here: whether this server lets a login have the UUID of a licence. */
+    public static boolean identities() {
+        String craft = Bukkit.getServer().getClass().getPackage().getName();
+        for (String name : new String[] {"net.minecraft.network.Connection", "net.minecraft.network.NetworkManager",
+                craft.replace("org.bukkit.craftbukkit", "net.minecraft.server") + ".NetworkManager"}) {
+            try {
+                return identity(Class.forName(name)) != null;
+            } catch (ClassNotFoundException e) {
+                // the next name
+            }
+        }
+        return false;
+    }
+
+    /** From here on this connection logs in with this UUID, as on a server with online-mode=true. Before its login packet goes on. */
+    public static void identity(Channel channel, java.util.UUID id, me.tearsmilk.startyfy.util.Skin skin) throws ReflectiveOperationException {
+        ChannelHandler connection = channel.pipeline().get("packet_handler");
+        Field[] f = connection == null ? null : identity(connection.getClass());
+        if (f == null) {
+            throw new NoSuchFieldException("the UUID of a connection");
+        }
+        Class<?> property = f[1].getType().getComponentType();
+        Object all = java.lang.reflect.Array.newInstance(property, skin == null ? 0 : 1);
+        if (skin != null) {
+            java.lang.reflect.Array.set(all, 0, property.getConstructor(String.class, String.class, String.class).newInstance("textures", skin.value, skin.signature));
+        }
+        f[0].set(connection, id);
+        f[1].set(connection, all);
+    }
+
     /** The ports the server listens on; empty when it has not opened them yet. */
     public static List<Channel> listening() throws ReflectiveOperationException {
         Object craft = Bukkit.getServer();

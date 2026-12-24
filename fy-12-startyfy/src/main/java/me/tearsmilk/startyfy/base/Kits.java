@@ -283,7 +283,7 @@ final class Kits {
                     "state", plugin.messages().raw("gui.kits." + state, "").replace("{time}", plugin.messages().time(left)),
                     "again", k.cooldown > 0 ? plugin.messages().raw("gui.kits.again", "").replace("{time}", plugin.messages().time(k.cooldown)) : ""), (pl, click) -> {
                 if (click.isRightClick()) {
-                    look(pl, k, page);
+                    look(pl, k, page, 0);
                 } else {
                     take(pl, k);
                     menu(pl, page);
@@ -294,17 +294,13 @@ final class Kits {
     }
 
     /** What is inside. */
-    private void look(Player p, Kit k, int page) {
-        Menu m = plugin.icons().menu(p, "kit-inside", 6, "kit", k.title);
-        int slot = 10;
-        for (String line : k.items) {
-            ItemStack i = item(line);
-            if (i != null && slot < 44) {
-                m.put(slot, i, null);
-                slot += slot % 9 == 7 ? 3 : 1;
-            }
+    private void look(Player p, Kit k, int page, int part) {
+        List<ItemStack> items = k.items.stream().map(Kits::item).filter(java.util.Objects::nonNull).collect(Collectors.toList());
+        Pages pages = new Pages(plugin, p, "kit-inside", items.size(), part, "kit", k.title);
+        for (int i = 0; i < pages.here(); i++) {
+            pages.menu.put(pages.slot(i), items.get(pages.from() + i), null);
         }
-        m.put(49, plugin.icons().button(p, "common", "back", Material.ARROW), (pl, c) -> menu(pl, page));
-        plugin.menus().open(p, m);
+        pages.menu.put(pages.menu.size() - 5, plugin.icons().button(p, "common", "back", Material.ARROW), (pl, c) -> menu(pl, page));
+        pages.open(next -> look(p, k, page, next));
     }
 }

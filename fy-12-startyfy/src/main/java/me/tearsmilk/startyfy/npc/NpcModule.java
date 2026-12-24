@@ -87,6 +87,7 @@ public final class NpcModule extends Module implements Listener {
                 stages.values().forEach(NpcStage::turnBody);
             }
         });
+        identity("npc", (from, to) -> move(waits, from, to));
         new NpcCommands(this, plugin).register();
     }
 
@@ -197,6 +198,18 @@ public final class NpcModule extends Module implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onClickAt(PlayerInteractAtEntityEvent event) {
         onClick(event);
+    }
+
+    /** The time until somebody may click again goes with him. */
+    static void move(Map<String, Long> waits, UUID from, UUID to) {
+        for (String k : waits.keySet()) {
+            if (k.startsWith(from + " ") && !from.equals(to)) {
+                Long until = waits.remove(k);
+                if (until != null) {
+                    waits.put(to + k.substring(36), until);
+                }
+            }
+        }
     }
 
     private void click(Player p, String name) {

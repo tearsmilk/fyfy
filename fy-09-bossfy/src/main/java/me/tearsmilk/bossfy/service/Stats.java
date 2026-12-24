@@ -123,6 +123,20 @@ public final class Stats {
         save();
     }
 
+    /** The player has a new id: his numbers are added to what is there. */
+    synchronized boolean move(UUID from, UUID to) {
+        Row old = rows.remove(from);
+        if (old == null) {
+            return false;
+        }
+        Row now = rows.getOrDefault(to, new Row(to, old.name, 0, 0, 0, 0));
+        rows.put(to, new Row(to, now.name, now.kills + old.kills, now.wins + old.wins, now.lastHits + old.lastHits,
+                Math.round((now.damage + old.damage) * 10) / 10.0));
+        sorted.clear();
+        save();
+        return true;
+    }
+
     private void save() {
         YamlConfiguration y = new YamlConfiguration();
         for (Row r : rows.values()) {

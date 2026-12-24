@@ -3,8 +3,11 @@ package me.tearsmilk.startyfy.premium;
 import me.tearsmilk.startyfy.StartyFyPlugin;
 import me.tearsmilk.startyfy.api.PlayerReadyEvent;
 import me.tearsmilk.startyfy.auth.Account;
+import me.tearsmilk.startyfy.auth.Accounts;
 import me.tearsmilk.startyfy.auth.AuthModule;
 import me.tearsmilk.startyfy.command.Commands;
+import me.tearsmilk.startyfy.identity.Identities;
+import me.tearsmilk.startyfy.identity.Move;
 import me.tearsmilk.startyfy.module.Module;
 import me.tearsmilk.startyfy.net.Channels;
 import me.tearsmilk.startyfy.net.Proxies;
@@ -33,6 +36,8 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 
 /** Binds a name to a Minecraft licence: afterwards only that licence gets in under the name, and without a password. */
 public final class PremiumModule extends Module implements Listener, Licences {
@@ -52,6 +57,9 @@ public final class PremiumModule extends Module implements Listener, Licences {
         }
         if (Proxies.name() != null) {
             return "premium.unable-proxy";
+        }
+        if (!Channels.identities()) {
+            return "premium.unable-uuid";
         }
         return plugin.modules().on("auth") ? null : "premium.unable-auth";
     }
@@ -76,8 +84,8 @@ public final class PremiumModule extends Module implements Listener, Licences {
     @Override
     protected void enable() {
         try {
-            doorman = new Doorman(plugin, ((AuthModule) plugin.modules().get("auth")).accounts(),
-                    new Bonds(new File(plugin.getDataFolder(), "data/licences.txt")));
+            Accounts accounts = ((AuthModule) plugin.modules().get("auth")).accounts();
+            doorman = new Doorman(plugin, accounts, bonds(accounts));
             settings();
             tap = new Tap("startyfy_login", null, () -> new LoginHandler(doorman));
             if (!tap.open()) {
@@ -90,10 +98,39 @@ public final class PremiumModule extends Module implements Listener, Licences {
             plugin.getLogger().warning("Licences are checked by a server of your own: " + System.getProperty("startyfy.session-server"));
         }
         plugin.licences(this);
+        Bonds bonds = doorman.bonds;
+        plugin.identities().bonding(m -> bind(bonds, m));
         listen(this);
         every(20L * 60, doorman::clean);
         command("premium", "license", "licence").everyone().run(this::command).complete(this::words);
         plugin.placeholders().add("premium", (p, rest) -> p == null || p.getName() == null ? "" : bound(p.getName()) ? "yes" : "no");
+    }
+
+    private Bonds bonds(Accounts accounts) throws IOException {
+        Bonds bonds = new Bonds(new File(plugin.getDataFolder(), "data/premium.txt"));
+        int[] old = bonds.replace(new File(plugin.getDataFolder(), "data/licences.txt"), name -> accounts.get(name) != null && accounts.get(name).hasPassword());
+        if (old != null) {
+            plugin.getLogger().warning("Bound names get the UUID of their licence now, so the old bindings are over: " + old[0] + " players log in with their password and bind again with /premium link. "
+                    + old[1] + " names have no password or a renamed licence, they stay bound. The old list: data/licences-old.txt");
+        }
+        for (Map.Entry<String, UUID> e : plugin.identities().links().entrySet()) { // somebody has deleted the list, the players have their new UUIDs
+            if (bonds.of(e.getKey()) == null) {
+                bonds.add(new Bond(e.getKey(), e.getValue(), e.getKey(), System.currentTimeMillis()));
+            }
+        }
+        return bonds;
+    }
+
+    /** The last step of a move. */
+    private void bind(Bonds bonds, Move m) throws IOException {
+        if (m.unlink) {
+            bonds.remove(m.name);
+            return;
+        }
+        Bond b = bonds.of(m.name);
+        if (b == null && !bonds.add(new Bond(m.name, m.to, m.licenceName, System.currentTimeMillis())) || b != null && !b.licence.equals(m.to)) {
+            throw new IOException("the licence " + m.to + " or the name " + m.name + " is bound to another one");
+        }
     }
 
     private void openLate() {
@@ -109,6 +146,7 @@ public final class PremiumModule extends Module implements Listener, Licences {
     @Override
     protected void disable() {
         plugin.licences(null);
+        plugin.identities().bonding(null);
         if (tap != null) {
             tap.close();
             tap = null;
@@ -139,6 +177,17 @@ public final class PremiumModule extends Module implements Listener, Licences {
         Player p = event.getPlayer();
         if (doorman != null && bound(p.getName()) && !proven(p) && !Boolean.FALSE.equals(doorman.arrival(p.getName(), Channels.ip(p)))) {
             p.kickPlayer(doorman.text("premium.not-licence", "name", p.getName()));
+        }
+    }
+
+    /** For the owner: what the server has made of the login. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onJoined(PlayerJoinEvent event) {
+        Player p = event.getPlayer();
+        if (doorman != null && bound(p.getName())) {
+            boolean right = p.getUniqueId().equals(licence(p.getName()));
+            plugin.getLogger().log(right ? java.util.logging.Level.INFO : java.util.logging.Level.WARNING, p.getName() + " is in the world with the UUID " + p.getUniqueId()
+                    + (right ? ", the one of his licence" : ", but his licence is " + licence(p.getName())) + ", things of before: " + p.hasPlayedBefore());
         }
     }
 
@@ -239,8 +288,15 @@ public final class PremiumModule extends Module implements Listener, Licences {
         } else if (!sure) {
             plugin.messages().sendList(p, "premium.link-about");
         } else {
-            doorman.request(p.getName(), Channels.ip(p), linkMinutes);
-            plugin.messages().send(p, "premium.link-now", "name", p.getName(), "minutes", String.valueOf(linkMinutes));
+            long fight = plugin.travel().fighting(p);
+            if (fight > 0) { // the kick must not save him
+                plugin.messages().send(p, "travel.combat", "time", plugin.messages().time(fight));
+                return;
+            }
+            plugin.getLogger().info(p.getName() + " (" + p.getUniqueId() + ", " + Channels.ip(p) + ") wants to bind his licence and is kicked for that, he has " + linkMinutes + " min");
+            doorman.request(p.getName(), p.getUniqueId(), Channels.ip(p), linkMinutes);
+            String text = doorman.text("premium.link-now", "name", p.getName(), "minutes", String.valueOf(linkMinutes));
+            plugin.sched().entityLater(p, () -> p.kickPlayer(text), 1L);
         }
     }
 
@@ -255,13 +311,25 @@ public final class PremiumModule extends Module implements Listener, Licences {
             plugin.messages().send(s, "premium.unlink-no-password", "name", b.name);
             return;
         }
+        Bonds bonds = doorman.bonds;
+        Player here = Bukkit.getPlayerExact(b.name);
+        if (here != null) {
+            plugin.sched().entityLater(here, () -> here.kickPlayer(plugin.messages().get("premium.unlink-kick", "name", b.name)), 1L);
+        }
         plugin.work(() -> {
             try {
-                doorman.bonds.remove(b.name);
+                if (b.licence.equals(plugin.identities().linked(b.name))) {
+                    UUID before = plugin.identities().previous(b.licence);
+                    plugin.identities().move(b.name, b.licence, before == null ? Identities.offline(b.name) : before, true, b.licenceName);
+                } else {
+                    bonds.remove(b.name);
+                }
                 plugin.getLogger().info("The name " + b.name + " was unbound from the licence " + b.licence + " by " + s.getName());
                 plugin.messages().send(s, "premium.unlinked", "name", b.name);
-            } catch (IOException e) {
-                plugin.trouble("data/licences.txt", e);
+            } catch (Identities.Refused e) {
+                plugin.messages().send(s, e.key.equals("identity.banned") ? e.key : "premium.unlink-busy", "name", b.name);
+            } catch (IOException | RuntimeException e) {
+                plugin.trouble("Unbinding " + b.name, e);
                 plugin.messages().send(s, "command.error");
             }
         });

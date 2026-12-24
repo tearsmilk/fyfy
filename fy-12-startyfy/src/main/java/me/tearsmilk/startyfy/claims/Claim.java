@@ -88,6 +88,21 @@ public final class Claim {
         return changed;
     }
 
+    /** One takes the place of the other. @return whether the first was here */
+    synchronized boolean move(UUID from, UUID to) {
+        if (from.equals(to) || !has(from)) {
+            return false;
+        }
+        Set<UUID> nextOwners = new LinkedHashSet<>();
+        owners.forEach(i -> nextOwners.add(i.equals(from) ? to : i));
+        Set<UUID> nextMembers = new LinkedHashSet<>();
+        members.forEach(i -> nextMembers.add(i.equals(from) ? to : i));
+        nextMembers.removeAll(nextOwners);
+        owners = Collections.unmodifiableSet(nextOwners);
+        members = Collections.unmodifiableSet(nextMembers);
+        return true;
+    }
+
     /** What was set here, or null. */
     public String flag(Flag f) {
         return flags.get(f);

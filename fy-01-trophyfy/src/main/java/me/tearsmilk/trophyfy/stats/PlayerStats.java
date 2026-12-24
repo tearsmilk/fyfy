@@ -85,4 +85,14 @@ public final class PlayerStats {
         this.timesBearer = timesBearer;
         this.longestHoldSeconds = longestHold;
     }
+
+    /** The same player under his old id. */
+    void add(PlayerStats old) {
+        name(old.name);
+        totalEarned += old.totalEarned;
+        roundEarned += old.roundEarned;
+        steals += old.steals;
+        timesBearer += old.timesBearer;
+        longestHoldSeconds = Math.max(longestHoldSeconds, old.longestHoldSeconds);
+    }
 }

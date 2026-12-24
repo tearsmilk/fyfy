@@ -61,9 +61,8 @@ public final class StartyCommand implements TabExecutor {
         problems.stream().limit(10).forEach(p -> sender.sendMessage(Messages.format(null, "&7- &f{text}", "text", Messages.literal(p))));
     }
 
-    /** The login can be switched off only from the console: a stolen operator account must not open the doors for everybody. */
     private void turn(CommandSender sender, Module m, boolean on) {
-        if (!on && sender instanceof Player && (m.id.equals("auth") || m.id.equals("premium"))) {
+        if (!on && sender instanceof Player && fromConsole(m)) {
             plugin.messages().send(sender, "starty.console-only", "module", m.id);
             return;
         }
@@ -82,7 +81,13 @@ public final class StartyCommand implements TabExecutor {
         Messages t = plugin.messages();
         String state = m.state().name().toLowerCase(Locale.ROOT);
         return new String[] {"module", m.id, "name", t.raw("module." + m.id + ".name", m.id), "about", t.raw("module." + m.id + ".about", ""),
-                "state", t.raw("starty.state." + state, state).replace("{why}", t.raw(m.why(), m.why()))};
+                "state", t.raw("starty.state." + state, state).replace("{why}", t.raw(m.why(), m.why())),
+                "click", t.raw("gui.starty.click-" + (m.on() ? fromConsole(m) ? "console" : "on" : m.state() == Module.State.OFF ? "off" : "stuck"), "").replace("{module}", m.id)};
+    }
+
+    /** The login can be switched off only from the console: a stolen operator account must not open the doors for everybody. */
+    private static boolean fromConsole(Module m) {
+        return m.id.equals("auth") || m.id.equals("premium");
     }
 
     private void status(CommandSender sender) {
@@ -98,7 +103,11 @@ public final class StartyCommand implements TabExecutor {
 
     private void help(CommandSender sender, String module) {
         Module m = module == null ? null : plugin.modules().get(module);
-        plugin.messages().send(sender, "starty.help");
+        if (m != null && !m.on()) {
+            plugin.messages().send(sender, "starty.help-off", values(m));
+            return;
+        }
+        plugin.messages().send(sender, m == null ? "starty.help" : "starty.help-one", m == null ? new String[0] : values(m));
         for (Module each : plugin.modules().all()) {
             if (!each.on() || m != null && m != each) {
                 continue;
@@ -127,6 +136,9 @@ public final class StartyCommand implements TabExecutor {
                 if (type.isRightClick()) {
                     pl.closeInventory();
                     help(pl, m.id);
+                } else if (!m.on() && m.state() != Module.State.OFF) { // it is switched on already and cannot work: nothing to write into its file
+                    plugin.messages().send(pl, "starty.stuck", values(m));
+                    menu(pl);
                 } else {
                     plugin.sched().global(() -> {
                         turn(pl, m, m.state() == Module.State.OFF);

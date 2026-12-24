@@ -1,42 +1,49 @@
 package me.tearsmilk.startyfy.base;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
-import me.tearsmilk.startyfy.util.LineStore;
+import me.tearsmilk.startyfy.util.Records;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Map;
+import java.util.ArrayList;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** When a player may do something again. Survives a restart. */
 final class Cooldowns {
 
     private final StartyFyPlugin plugin;
-    private final LineStore store;
-    private final Map<String, Long> until = new ConcurrentHashMap<>();
+    private final Records until;
 
     Cooldowns(StartyFyPlugin plugin) throws IOException {
         this.plugin = plugin;
-        store = new LineStore(new File(plugin.getDataFolder(), "data/cooldowns.txt"));
+        until = new Records(new File(plugin.getDataFolder(), "data/cooldowns.txt"),
+                key -> plugin.getLogger().warning("data/cooldowns.txt: a wrong line for " + key));
         long now = System.currentTimeMillis();
-        for (Map.Entry<String, String[]> e : store.load().entrySet()) {
-            try {
-                long t = Long.parseLong(e.getValue()[0]);
-                if (t > now) {
-                    until.put(e.getKey(), t);
-                } else {
-                    store.remove(e.getKey());
+        for (UUID id : until.players()) {
+            for (String what : new ArrayList<>(until.look(id).keySet())) {
+                if (time(until.look(id).get(what)) <= now) {
+                    until.of(id).remove(what);
+                    until.write(id, what);
                 }
-            } catch (NumberFormatException | ArrayIndexOutOfBoundsException x) {
-                plugin.getLogger().warning("data/cooldowns.txt: a wrong line for " + e.getKey());
             }
+        }
+    }
+
+    void move(UUID from, UUID to) throws IOException {
+        until.move(from, to);
+    }
+
+    private static long time(String[] f) {
+        try {
+            return f == null || f.length == 0 ? 0 : Long.parseLong(f[0]);
+        } catch (NumberFormatException e) {
+            return 0;
         }
     }
 
     /** Seconds, 0 = now. */
     long left(UUID who, String what) {
-        long t = until.getOrDefault(who + "/" + what, 0L) - System.currentTimeMillis();
+        long t = time(until.look(who).get(what)) - System.currentTimeMillis();
         return t <= 0 ? 0 : t / 1000 + 1;
     }
 
@@ -44,33 +51,30 @@ final class Cooldowns {
     boolean start(UUID who, String what, long seconds) {
         long now = System.currentTimeMillis();
         boolean[] ok = new boolean[1];
-        String key = who + "/" + what;
         long next = seconds >= Long.MAX_VALUE / 2000 ? Long.MAX_VALUE / 2 : now + seconds * 1000;
-        until.compute(key, (k, t) -> {
-            ok[0] = t == null || t <= now;
-            return ok[0] ? next : t;
+        until.of(who).compute(what, (k, t) -> {
+            ok[0] = time(t) <= now;
+            return ok[0] ? new String[] {String.valueOf(next)} : t;
         });
         if (ok[0] && seconds > 0) {
-            plugin.io(() -> {
-                try {
-                    store.put(key, String.valueOf(next));
-                } catch (IOException e) {
-                    plugin.trouble("data/cooldowns.txt", e);
-                }
-            });
+            write(who, what);
         }
         return ok[0];
     }
 
     void clear(UUID who, String what) {
-        if (until.remove(who + "/" + what) != null) {
-            plugin.io(() -> {
-                try {
-                    store.remove(who + "/" + what);
-                } catch (IOException e) {
-                    plugin.trouble("data/cooldowns.txt", e);
-                }
-            });
+        if (until.of(who).remove(what) != null) {
+            write(who, what);
         }
+    }
+
+    private void write(UUID who, String what) {
+        plugin.io(() -> {
+            try {
+                until.write(who, what);
+            } catch (IOException e) {
+                plugin.trouble("data/cooldowns.txt", e);
+            }
+        });
     }
 }

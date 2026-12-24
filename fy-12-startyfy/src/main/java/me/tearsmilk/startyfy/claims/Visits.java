@@ -66,8 +66,8 @@ final class Visits implements Listener {
         }
         Player p = event.getPlayer();
         if (!mayGo(p, a, b)) {
-            claims.refuse(p, claims.at(b));
             Location back = a.clone();
+            claims.refuse(event, () -> event.isCancelled() || back.equals(event.getTo()), p, claims.at(b));
             back.setYaw(b.getYaw());
             back.setPitch(b.getPitch());
             event.setTo(back);
@@ -92,7 +92,7 @@ final class Visits implements Listener {
         String cause = event.getCause().name();
         boolean thrown = cause.equals("ENDER_PEARL") || cause.equals("CHORUS_FRUIT") || cause.equals("CONSUMABLE_EFFECT");
         if (!mayGo(p, event.getFrom(), to) || thrown && !claims.may(p, Flag.PEARLS, to)) {
-            claims.refuse(p, claims.at(to));
+            claims.refuse(event, p, claims.at(to));
             event.setCancelled(true);
         }
     }
