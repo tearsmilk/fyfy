@@ -22,13 +22,16 @@ final class TreePlan {
 
     /** Sizes and blocks. */
     static final class Style {
+        /** Radius of the hill. */
         int radius = 26;
+        /** Even snow between the hill and the glass. */
+        int field = 12;
         int hill = 10;
         int tree = 23;
         /** Snow outside the dome. */
         int foot = 5;
         int ribs = 8;
-        int presents = 40;
+        int presents = 56;
         /** Things on the hill, 1 = as many as look good. */
         double decor = 1;
         Mix snow = Mix.of(Arrays.asList("SNOW_BLOCK 12", "PACKED_ICE 0.4"));
@@ -50,6 +53,7 @@ final class TreePlan {
         Style scaled(double k) {
             Style s = new Style();
             s.radius = (int) Math.max(16, Math.round(radius * k));
+            s.field = (int) Math.round(field * k);
             s.hill = (int) Math.max(2, Math.round(hill * k));
             s.tree = (int) Math.max(12, Math.round(tree * k));
             s.foot = (int) Math.round(foot * k);
@@ -76,6 +80,7 @@ final class TreePlan {
     private final Style style;
     private final Land land;
     private final Noise noise;
+    /** Radius of the dome. */
     private final int radius;
     private final int reach;
     private final int side;
@@ -101,8 +106,8 @@ final class TreePlan {
         this.style = style;
         this.land = land;
         this.noise = new Noise(seed * 31 + 11);
-        this.radius = style.radius;
-        this.reach = style.radius + style.foot;
+        this.radius = style.radius + style.field;
+        this.reach = radius + style.foot;
         this.side = 2 * reach + 1;
         this.ground = new int[side * side];
         this.surface = new int[side * side];
@@ -110,7 +115,7 @@ final class TreePlan {
         this.taken = new boolean[side * side];
         this.path = new boolean[side * side];
         this.clear = new boolean[side * side];
-        this.treeRadius = Math.min(style.tree * 0.42, radius * 0.42);
+        this.treeRadius = Math.min(style.tree * 0.42, style.radius * 0.42);
     }
 
     /** Biggest height over the ground block in the middle; the land may lift it a little more, see {@link #LIFT}. */
@@ -180,7 +185,7 @@ final class TreePlan {
 
     private void relief() {
         boolean[] soft = new boolean[surface.length];
-        int far = Math.max(1, radius - 6);
+        int far = Math.max(1, style.radius - 6);
         for (int dx = -reach; dx <= reach; dx++) {
             for (int dz = -reach; dz <= reach; dz++) {
                 int i = column(dx, dz);
@@ -197,7 +202,7 @@ final class TreePlan {
                 }
                 double t = Math.max(0, Math.min(1, (d - 3.5) / (far - 3.5)));
                 double slope = 1 - t * t * (3 - 2 * t);
-                double waves = 1.9 * noise.fractal(dx / 9.0, dz / 9.0) * Math.min(1, 3 * t) * Math.min(1, (radius - d) / 6);
+                double waves = (d > style.radius ? 1.2 : 1.9) * noise.fractal(dx / 9.0, dz / 9.0) * Math.min(1, 3 * t) * Math.min(1, (radius - d) / 6);
                 double rise = style.hill * slope + waves + g * t;
                 surface[i] = Math.max(g, (int) Math.round(rise));
             }
@@ -561,7 +566,8 @@ final class TreePlan {
                 }
             }
         }
-        double many = style.decor * radius * radius / 676.0;
+        double hill = style.radius * style.radius;
+        double many = style.decor * (hill + 0.5 * (radius * radius - hill)) / 676.0; // the even snow is for walking and fighting
         scatter((int) Math.round(9 * many), 1, 1.6, 2, this::spruce);
         scatter((int) Math.round(6 * many), 2, 2.2, 2, this::rock);
         scatter((int) Math.round(3 * many), 3, 1.2, 1, this::snowman);

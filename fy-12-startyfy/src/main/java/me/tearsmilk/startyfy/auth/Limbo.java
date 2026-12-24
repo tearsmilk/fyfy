@@ -164,6 +164,10 @@ final class Limbo {
             keep(v.player.getUniqueId(), now);
         }
         v.moved = true;
+        Location home = askedBefore || plugin.sched().isFolia() ? null : saved(v.player.getUniqueId());
+        for (int i = 0; home != null && i < 4; i++) { // right after this event the server puts back the animal he rode, on 1.16.5 only into a loaded chunk
+            home.getWorld().getChunkAt(home.getBlockX() + (i % 2 == 0 ? -2 : 2) >> 4, home.getBlockZ() + (i < 2 ? -2 : 2) >> 4);
+        }
         if (late()) {
             if (!v.player.isDead()) { // inside the join event this server cannot move him yet
                 plugin.sched().entityLater(v.player, () -> bringHidden(v, to, 5), 1L);

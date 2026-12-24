@@ -172,6 +172,37 @@ public final class ClaimIndex {
         return touching(world, new Box(x, y, z, x, y, z));
     }
 
+    /** Whether a claim has a block in this box. */
+    public boolean anyIn(String world, Box box) {
+        Land l = worlds.get(world);
+        if (l == null) {
+            return false;
+        }
+        if (columns(box) > Math.max(WIDE, l.cells.size())) {
+            for (Claim c : names.values()) {
+                if (c.world.equals(world) && c.box.touches(box)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        for (Claim c : l.wide) {
+            if (c.box.touches(box)) {
+                return true;
+            }
+        }
+        for (int cx = box.x1 >> 5; cx <= box.x2 >> 5; cx++) {
+            for (int cz = box.z1 >> 5; cz <= box.z2 >> 5; cz++) {
+                for (Claim c : l.cells.getOrDefault(key(cx, cz), NONE)) {
+                    if (c.box.touches(box)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     /** All claims that have a block in this box, the strongest first. */
     public List<Claim> touching(String world, Box box) {
         Land l = worlds.get(world);

@@ -5,7 +5,8 @@
 # color, bar  - цвет частиц и полосы (PINK BLUE RED GREEN YELLOW PURPLE WHITE)
 # phases      - свои секунды частей, например phases: {eruption: 140}
 # mountain    - снежная гора под куполом:
-#   radius 16-32  - радиус стеклянного купола
+#   radius 16-32  - радиус горы
+#   field 0-20    - ширина ровного снега между горой и стеклом. Радиус купола = radius + field, без строки 12
 #   height 2-16   - высота горы, на которой стоит ёлка
 #   tree 12-32    - высота самой ёлки
 #   foot 0-12     - ширина снега вокруг купола
@@ -41,11 +42,12 @@ trees:
     bar: GREEN
     mountain:
       radius: 26
+      field: 12
       height: 10
       tree: 23
       foot: 5
       ribs: 8
-      places: 40
+      places: 56
       decor: 1
       blocks:
         snow: ["SNOW_BLOCK 12", "PACKED_ICE 0.4"]
@@ -89,6 +91,7 @@ trees:
     bar: BLUE
     mountain:
       radius: 27
+      field: 12
       height: 13
       tree: 22
       ribs: 12
@@ -133,11 +136,12 @@ trees:
     bar: YELLOW
     mountain:
       radius: 30
+      field: 14
       height: 12
       tree: 27
       foot: 6
       ribs: 12
-      places: 50
+      places: 70
       decor: 1.2
       blocks:
         path: ["RED_CONCRETE 6", "RED_WOOL 4"]
@@ -176,6 +180,7 @@ trees:
     bar: PINK
     mountain:
       radius: 24
+      field: 11
       height: 8
       tree: 20
       ribs: 8
@@ -218,11 +223,12 @@ trees:
     bar: GREEN
     mountain:
       radius: 18
+      field: 8
       height: 6
       tree: 15
       foot: 4
       ribs: 6
-      places: 24
+      places: 34
       decor: 1.3
       blocks:
         snow: ["SNOW_BLOCK 8", "MOSS_BLOCK|PODZOL 0.4"]

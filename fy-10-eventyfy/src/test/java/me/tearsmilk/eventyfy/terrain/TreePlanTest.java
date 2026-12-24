@@ -66,12 +66,14 @@ public class TreePlanTest {
         }
         if (size == 2) {
             s.radius = 32;
+            s.field = 20;
             s.hill = 16;
             s.tree = 32;
             s.presents = 80;
             s.decor = 2;
         } else if (size == 3) {
             s.radius = 16;
+            s.field = 0;
             s.hill = 16;
             s.tree = 32;
             s.foot = 0;
@@ -196,7 +198,7 @@ public class TreePlanTest {
             if (wild) {
                 return;
             }
-            int r = style.radius;
+            int r = style.radius + style.field;
             Set<Long> air = new HashSet<>();
             ArrayDeque<int[]> queue = new ArrayDeque<>();
             queue.add(plan.spots.get(plan.spots.size() - 1));

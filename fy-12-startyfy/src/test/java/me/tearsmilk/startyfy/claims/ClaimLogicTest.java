@@ -1,9 +1,14 @@
 package me.tearsmilk.startyfy.claims;
 
+import me.tearsmilk.startyfy.api.ClaimInfo;
+import me.tearsmilk.startyfy.api.ClaimsApi;
 import me.tearsmilk.startyfy.axe.Box;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
@@ -208,5 +213,90 @@ public class ClaimLogicTest {
         assertNotNull(i.byName(now.name));
         i.add(claim("b", new Box(50, 0, 0, 59, 9, 9), A, 0));
         assertFalse(i.replace(now, now.moved("B", now.box)));
+    }
+
+    private static boolean claimed(ClaimIndex i, String world, int... b) {
+        ClaimsApi.source(new ClaimsApi.Source() {
+            @Override
+            public ClaimInfo at(Location at) {
+                return null;
+            }
+
+            @Override
+            public boolean may(Player player, Location at, String flag) {
+                return true;
+            }
+
+            @Override
+            public Collection<ClaimInfo> of(UUID owner) {
+                return Collections.emptyList();
+            }
+
+            @Override
+            public boolean touched(String w, int x1, int y1, int z1, int x2, int y2, int z2) {
+                return i.anyIn(w, new Box(x1, y1, z1, x2, y2, z2));
+            }
+        });
+        try {
+            return ClaimsApi.isClaimed(world, b[0], b[1], b[2], b[3], b[4], b[5]);
+        } finally {
+            ClaimsApi.source(null);
+        }
+    }
+
+    @Test
+    public void claimedBox() {
+        assertFalse("no module", ClaimsApi.isClaimed("w", 0, 0, 0, 1, 1, 1));
+        ClaimIndex i = new ClaimIndex();
+        assertFalse("nothing at all", claimed(i, "w", -70, -64, -70, 70, 319, 70));
+        i.global(claim("w", null, A, 0));
+        assertFalse("only the settings of the world", claimed(i, "w", -70, -64, -70, 70, 319, 70));
+        assertFalse("the same, a huge box", claimed(i, "w", -30000000, -64, -30000000, 30000000, 319, 30000000));
+        i.add(claim("home", new Box(100, 60, 100, 110, 70, 110), A, 0));
+        assertTrue("claim within the box", claimed(i, "w", 40, -64, 40, 180, 319, 180));
+        assertTrue("box within the claim", claimed(i, "w", 104, 64, 104, 105, 65, 105));
+        for (int c = 0; c < 8; c++) { // every corner: one common block, and one block beside on each axis
+            int x = (c & 1) == 0 ? 100 : 110;
+            int y = (c & 2) == 0 ? 60 : 70;
+            int z = (c & 4) == 0 ? 100 : 110;
+            int ox = (c & 1) == 0 ? -1 : 1;
+            int oy = (c & 2) == 0 ? -1 : 1;
+            int oz = (c & 4) == 0 ? -1 : 1;
+            assertTrue(claimed(i, "w", x, y, z, x + 140 * ox, y + 140 * oy, z + 140 * oz));
+            assertFalse(claimed(i, "w", x + ox, y, z, x + 140 * ox, y + 140 * oy, z + 140 * oz));
+            assertFalse(claimed(i, "w", x, y + oy, z, x + 140 * ox, y + 140 * oy, z + 140 * oz));
+            assertFalse(claimed(i, "w", x, y, z + oz, x + 140 * ox, y + 140 * oy, z + 140 * oz));
+        }
+        assertFalse("other world", claimed(i, "other", 40, -64, 40, 180, 319, 180));
+        assertFalse("no world", claimed(i, null, 40, -64, 40, 180, 319, 180));
+        assertTrue("mixed-up corners", claimed(i, "w", 180, 319, 40, 40, -64, 180));
+        assertTrue("a huge box goes through the names", claimed(i, "w", -30000000, -64, -30000000, 30000000, 319, 30000000));
+        assertFalse(claimed(i, "w", -30000000, 71, -30000000, 30000000, 319, 30000000));
+        i.add(claim("wide", new Box(5000, 0, 5000, 15000, 100, 15000), A, 0));
+        assertTrue("a wide claim", claimed(i, "w", 9000, 100, 9000, 9140, 319, 9140));
+        assertFalse(claimed(i, "w", 9000, 101, 9000, 9140, 319, 9140));
+    }
+
+    /** The same answer as the whole list gives, also for boxes over negative places. */
+    @Test
+    public void claimedIsTheSameAsTouching() {
+        Random r = new Random(9);
+        ClaimIndex i = new ClaimIndex();
+        for (int n = 0; n < 300; n++) {
+            int x = r.nextInt(8000) - 4000;
+            int z = r.nextInt(8000) - 4000;
+            i.add(claim("c" + n, new Box(x, r.nextInt(200), z, x + r.nextInt(n % 60 == 0 ? 3000 : 50), r.nextInt(200), z + r.nextInt(50)), A, 0));
+        }
+        int yes = 0;
+        for (int n = 0; n < 20000; n++) {
+            int x = r.nextInt(8000) - 4000;
+            int z = r.nextInt(8000) - 4000;
+            int y = r.nextInt(200);
+            Box b = new Box(x, y, z, x + 140, y + r.nextInt(100), z + 140);
+            boolean is = !i.touching("w", b).isEmpty();
+            assertEquals(is, i.anyIn("w", b));
+            yes += is ? 1 : 0;
+        }
+        assertTrue("both answers happen: " + yes, yes > 1000 && yes < 19000);
     }
 }

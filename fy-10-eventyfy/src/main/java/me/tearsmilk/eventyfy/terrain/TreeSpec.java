@@ -15,6 +15,7 @@ public final class TreeSpec implements TerrainSpec {
     public static TreeSpec read(Params p) {
         TreePlan.Style s = new TreePlan.Style();
         s.radius = p.integer("radius", s.radius, 16, 32);
+        s.field = p.integer("field", s.field, 0, 20);
         s.hill = p.integer("height", s.hill, 2, 16);
         s.tree = p.integer("tree", s.tree, 12, 32);
         s.foot = p.integer("foot", s.foot, 0, 12);
@@ -51,7 +52,7 @@ public final class TreeSpec implements TerrainSpec {
 
     /** Radius of the dome, without the snow outside. */
     public int radius() {
-        return style.radius;
+        return style.radius + style.field;
     }
 
     @Override
@@ -66,7 +67,7 @@ public final class TreeSpec implements TerrainSpec {
 
     @Override
     public int reach() {
-        return style.radius + style.foot;
+        return radius() + style.foot;
     }
 
     @Override

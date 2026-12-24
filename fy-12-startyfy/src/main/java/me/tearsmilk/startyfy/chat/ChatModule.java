@@ -563,13 +563,16 @@ public final class ChatModule extends Module implements Listener {
         Entity by = null;
         if (hurt instanceof EntityDamageByEntityEvent) {
             by = ((EntityDamageByEntityEvent) hurt).getDamager();
-            if (by instanceof Projectile && ((Projectile) by).getShooter() instanceof Entity) {
-                by = (Entity) ((Projectile) by).getShooter();
+            if (by instanceof Projectile) { // an arrow of long ago may be in another region too
+                Object shooter = plugin.sched().owns(by) ? ((Projectile) by).getShooter() : null;
+                by = shooter instanceof Entity ? (Entity) shooter : plugin.sched().owns(by) ? by : null;
             }
         }
         if (by == null || by == p) {
             by = p.getKiller() == p ? null : p.getKiller();
         }
+        // Folia: he hit long ago and is in another region by now, then only the kind of mob may be asked
+        String name = by == null || !(by instanceof Player) && !plugin.sched().owns(by) ? null : by instanceof Player ? by.getName() : by.getCustomName();
         String cause = hurt == null ? "other" : hurt.getCause().name().toLowerCase(Locale.ROOT);
         String key = by instanceof Player ? "chat.death.player" : by != null ? "chat.death.mob" : "chat.death." + cause;
         String text = plugin.messages().raw(key, null);
@@ -583,8 +586,8 @@ public final class ChatModule extends Module implements Listener {
         out.add(Clicks.part(cut < 0 ? full : full.substring(0, cut), null, null));
         if (cut >= 0 && by != null) {
             String style = Painter.tail(full.substring(0, cut));
-            if (by instanceof Player || by.getCustomName() != null) {
-                out.add(Clicks.part(style + (by instanceof Player ? by.getName() : by.getCustomName()), null, null));
+            if (name != null) {
+                out.add(Clicks.part(style + name, null, null));
             } else { // the client writes the name of the animal in its own language
                 TextComponent box = Clicks.part(style + " ", null, null);
                 box.setText("");
@@ -602,7 +605,7 @@ public final class ChatModule extends Module implements Listener {
                 o.spigot().sendMessage(line);
             }
         }
-        plugin.getLogger().info(p.getName() + " died: " + cause + (by == null ? "" : ", " + by.getName()));
+        plugin.getLogger().info(p.getName() + " died: " + cause + (by == null ? "" : ", " + (name == null ? by.getType().name().toLowerCase(Locale.ROOT) : name)));
     }
 
     // ---------------------------------------------------------------- notes

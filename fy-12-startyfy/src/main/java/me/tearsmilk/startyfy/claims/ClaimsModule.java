@@ -147,6 +147,11 @@ public final class ClaimsModule extends Module implements Lands {
                 ClaimsModule.this.of(owner, true).forEach(c -> out.add(info(c)));
                 return out;
             }
+
+            @Override
+            public boolean touched(String world, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+                return index.anyIn(world, new Box(minX, minY, minZ, maxX, maxY, maxZ));
+            }
         });
         plugin.placeholders().add("claim", this::placeholder);
     }

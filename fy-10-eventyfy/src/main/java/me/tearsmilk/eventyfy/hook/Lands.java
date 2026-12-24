@@ -36,6 +36,7 @@ public final class Lands {
         others.put("Lands", this::lands);
         others.put("Residence", Lands::residence);
         others.put("PlotSquared", Lands::plotSquared);
+        others.put("StartyFy", Lands::startyFy);
     }
 
     /** Any thread that owns the box, or the global one. @return the name of the plugin whose land it is, or null. A plugin that cannot be asked counts as owner. */
@@ -130,6 +131,35 @@ public final class Lands {
             for (int z = minZ; z <= maxZ; z = z < maxZ ? Math.min(maxZ, z + 4) : maxZ + 1) {
                 for (int y = minY; y <= maxY; y = step(y, maxY)) {
                     if (by.invoke(manager, new Location(world, x, y, z)) != null) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean startyFy(World world, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) throws ReflectiveOperationException {
+        Class<?> api = Class.forName("me.tearsmilk.startyfy.api.ClaimsApi");
+        Method box;
+        try {
+            box = api.getMethod("isClaimed", String.class, int.class, int.class, int.class, int.class, int.class, int.class);
+        } catch (NoSuchMethodException e) {
+            return startyFyPoints(api.getMethod("getClaim", Location.class), world, minX, minY, minZ, maxX, maxY, maxZ);
+        }
+        return (Boolean) box.invoke(null, world.getName(), minX, minY, minZ, maxX, maxY, maxZ);
+    }
+
+    /**
+     * The first versions answer for single places only. Their smallest private block guards 11 x 21 x 11 blocks, the points are closer to
+     * each other than that; what somebody has marked out by hand may be smaller and slip through.
+     */
+    private static boolean startyFyPoints(Method claim, World world, int minX, int minY, int minZ, int maxX, int maxY, int maxZ)
+            throws ReflectiveOperationException {
+        for (int x = minX; x <= maxX; x = x < maxX ? Math.min(maxX, x + 10) : maxX + 1) {
+            for (int z = minZ; z <= maxZ; z = z < maxZ ? Math.min(maxZ, z + 10) : maxZ + 1) {
+                for (int y = minY; y <= maxY; y = y < maxY ? Math.min(maxY, y + 16) : maxY + 1) {
+                    if (claim.invoke(null, new Location(world, x, y, z)) != null) {
                         return true;
                     }
                 }

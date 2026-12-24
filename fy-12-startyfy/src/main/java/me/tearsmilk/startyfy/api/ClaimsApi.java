@@ -20,6 +20,10 @@ public final class ClaimsApi {
         boolean may(Player player, Location at, String flag);
 
         Collection<ClaimInfo> of(UUID owner);
+
+        default boolean touched(String world, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+            return false;
+        }
     }
 
     private static volatile Source source;
@@ -50,5 +54,11 @@ public final class ClaimsApi {
     public static Collection<ClaimInfo> getClaimsOf(UUID owner) {
         Source s = source;
         return s == null ? Collections.emptyList() : s.of(owner);
+    }
+
+    /** Whether any claim touches this box, both corners included. The default claim of the world does not count. Any thread. */
+    public static boolean isClaimed(String world, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+        Source s = source;
+        return s != null && world != null && s.touched(world, minX, minY, minZ, maxX, maxY, maxZ);
     }
 }
