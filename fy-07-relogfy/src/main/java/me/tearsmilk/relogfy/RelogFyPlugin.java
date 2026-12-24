@@ -202,7 +202,7 @@ public final class RelogFyPlugin extends JavaPlugin {
     private void upgradeConfig() {
         File file = new File(getDataFolder(), "config.yml");
         try {
-            String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+            String text = YamlFiles.text(Files.readAllBytes(file.toPath()));
             String next = ConfigUpgrade.upgrade(text);
             if (next != null && YamlFiles.save(next, file, getLogger())) {
                 getLogger().info("config.yml was updated to version 2: ender pearls and elytra are free in combat,"

@@ -1,53 +1,57 @@
 package me.tearsmilk.bossfy.service;
 
-import me.tearsmilk.bossfy.BossFyPlugin;
 import me.tearsmilk.bossfy.util.ItemCodec;
-import me.tearsmilk.bossfy.util.SafeFile;
+import me.tearsmilk.bossfy.util.OwnedYaml;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.Set;
 import java.util.TreeSet;
 
 /** Items an admin has saved from his hand, for "item: saved:NAME". In items.yml. */
 public final class SavedItems {
 
-    private final BossFyPlugin plugin;
-    private YamlConfiguration yaml = new YamlConfiguration();
+    private final OwnedYaml file;
 
-    SavedItems(BossFyPlugin plugin) {
-        this.plugin = plugin;
+    SavedItems(OwnedYaml file) {
+        this.file = file;
     }
 
-    synchronized void load() {
-        if (new File(plugin.getDataFolder(), "items.yml").exists()) {
-            yaml = plugin.read("items.yml");
-        }
+    void load() {
+        file.load();
     }
 
-    public synchronized ItemStack get(String name) {
-        String s = yaml.getString("items." + name);
+    public ItemStack get(String name) {
+        String s = file.get(yaml -> yaml.getString("items." + name));
         return s == null ? null : ItemCodec.read(s);
     }
 
-    synchronized Set<String> names() {
-        ConfigurationSection s = yaml.getConfigurationSection("items");
-        return s == null ? new TreeSet<>() : new TreeSet<>(s.getKeys(false));
+    public Set<String> names() {
+        return file.get(yaml -> {
+            ConfigurationSection s = yaml.getConfigurationSection("items");
+            return s == null ? new TreeSet<>() : new TreeSet<>(s.getKeys(false));
+        });
     }
 
     /** @param item null removes it */
-    synchronized void set(String name, ItemStack item) {
-        yaml.set("items." + name, item == null ? null : ItemCodec.write(item));
-        String text = yaml.saveToString();
-        plugin.io(() -> {
-            try {
-                SafeFile.write(new File(plugin.getDataFolder(), "items.yml"), text);
-            } catch (IOException e) {
-                plugin.trouble("Writing items.yml", e);
+    public void set(String name, ItemStack item) {
+        put(name, item == null ? null : ItemCodec.write(item));
+    }
+
+    /** Write what could not be written before. */
+    void flush() {
+        file.flush();
+    }
+
+    void put(String name, String text) {
+        file.change(yaml -> {
+            Object items = yaml.get("items");
+            if (items != null && !(items instanceof ConfigurationSection)) {
+                yaml.set("not-read", items); // no list of items, but the owner wrote it
+                yaml.set("items", null);
             }
+            yaml.set("items." + name, text);
+            return true;
         });
     }
 }

@@ -18,7 +18,7 @@ import java.util.function.BooleanSupplier;
 /** Ordered rains, first come first served. Safe from any thread; every change is written to disk at once. */
 public final class RainQueue {
 
-    public enum Result { ACCEPTED, FULL, NOT_PAID }
+    public enum Result { ACCEPTED, FULL, NOT_PAID, NOT_SAVED }
 
     private final RainFyPlugin plugin;
     private final File file;
@@ -57,9 +57,10 @@ public final class RainQueue {
     /**
      * Take a place in the queue and only then charge for it.
      *
-     * @param pay called once when there is a place; false means the money was not taken and nothing is added
+     * @param pay    called once when there is a place; false means the money was not taken and nothing is added
+     * @param refund gives the money back when the paid order could not be written to the disk
      */
-    public synchronized Result offer(QueuedRain order, BooleanSupplier pay) {
+    public synchronized Result offer(QueuedRain order, BooleanSupplier pay, Runnable refund) {
         if (full()) {
             return Result.FULL;
         }
@@ -67,7 +68,11 @@ public final class RainQueue {
             return Result.NOT_PAID;
         }
         list.add(order);
-        save();
+        if (!save() && order.price > 0) {
+            list.remove(order);
+            refund.run();
+            return Result.NOT_SAVED;
+        }
         return Result.ACCEPTED;
     }
 
@@ -121,7 +126,8 @@ public final class RainQueue {
         save();
     }
 
-    private void save() {
+    /** @return whether it is on the disk */
+    private boolean save() {
         // Orders that are falling now are written too, first: after a crash they are not lost.
         List<QueuedRain> all = new ArrayList<>();
         for (ActiveRain r : plugin.service().active()) {
@@ -139,8 +145,10 @@ public final class RainQueue {
         try {
             yaml.save(tmp);
             Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            return true;
         } catch (IOException e) {
             plugin.getLogger().warning("Could not save queue.yml: " + e.getMessage());
+            return false;
         }
     }
 

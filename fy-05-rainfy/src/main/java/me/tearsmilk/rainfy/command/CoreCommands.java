@@ -130,7 +130,7 @@ public final class CoreCommands {
                 } else if (zone != null && plugin.zones().resolve(zone) == null) {
                     plugin.messages().send(s, "start.unknown-zone", "zone", zone);
                 } else {
-                    RainQueue.Result result = plugin.queue().offer(new QueuedRain(rain.id, zone, null, null, 0, null), () -> true);
+                    RainQueue.Result result = plugin.queue().offer(new QueuedRain(rain.id, zone, null, null, 0, null), () -> true, () -> { });
                     plugin.messages().send(s, result == RainQueue.Result.ACCEPTED ? "queue.added" : "queue.full",
                             "rain", Rains.name(rain), "place", String.valueOf(plugin.queue().size()));
                 }

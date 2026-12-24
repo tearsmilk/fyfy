@@ -1,10 +1,12 @@
 package me.tearsmilk.rainfy.zone;
 
 import me.tearsmilk.rainfy.RainFyPlugin;
+import me.tearsmilk.rainfy.util.SafeFile;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -43,8 +45,14 @@ public final class Zones {
 
     public synchronized void load() {
         disabled = new HashSet<>(lower(plugin.getConfig().getStringList("disabled-worlds")));
-        yaml = plugin.readYaml("zones.yml");
-        broken = yaml.getKeys(false).isEmpty() && file.length() > 0;
+        yaml = new YamlConfiguration();
+        broken = false;
+        try {
+            yaml = SafeFile.parse(SafeFile.read(file));
+        } catch (IOException | InvalidConfigurationException e) {
+            broken = true;
+            plugin.getLogger().severe("zones.yml has an error, there are no own zones until it is fixed: " + e.getMessage());
+        }
         saved.clear();
         ConfigurationSection all = yaml.getConfigurationSection("zones");
         if (all != null) {

@@ -10,8 +10,10 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
@@ -29,12 +31,16 @@ public final class BuiltInEconomy implements Economy {
     private final Map<UUID, Double> balances = new HashMap<>();
     /** Purchases whose slots may not be on the disk yet: owner, number, price. */
     private final Map<UUID, TreeMap<Long, Double>> open = new HashMap<>();
+    /** Entries whose id is not one of a player. They are written back as they were. */
+    private final Map<String, Object> unread = new LinkedHashMap<>();
     private long lastPayment;
     private double startBalance;
     private boolean dirty;
     /** False when balances.yml is damaged: nothing is paid or written then, so nothing gets lost. */
     private final boolean readable;
     private final Object writing = new Object();
+    /** The file as it was read or written last. Guarded by writing. */
+    private byte[] known;
 
     public BuiltInEconomy(File folder, Logger logger) {
         this.file = new File(folder, "balances.yml");
@@ -42,11 +48,10 @@ public final class BuiltInEconomy implements Economy {
         YamlConfiguration yaml = new YamlConfiguration();
         boolean ok = true;
         try {
-            if (file.exists()) {
-                yaml.load(file);
-                check(yaml.getConfigurationSection("balances"));
-                readOpen(yaml.getConfigurationSection("open"));
-            }
+            known = Disk.read(file);
+            yaml = Disk.parse(known);
+            check(section(yaml, "balances"));
+            readOpen(section(yaml, "open"));
         } catch (IOException | InvalidConfigurationException | RuntimeException e) {
             ok = false;
             logger.severe("balances.yml cannot be read: " + e.getMessage() + ". The file is not touched and the"
@@ -59,10 +64,19 @@ public final class BuiltInEconomy implements Economy {
                 try {
                     balances.put(UUID.fromString(key), saved.getDouble(key));
                 } catch (IllegalArgumentException e) {
-                    logger.warning("balances.yml: skipped a bad id " + key);
+                    unread.put(key, saved.get(key));
+                    logger.warning("balances.yml: \"" + key + ": " + saved.get(key) + "\" is not the id of a player. The entry stays in the file as it is."
+                            + " Stop the server to correct it");
                 }
             }
         }
+    }
+
+    private static ConfigurationSection section(YamlConfiguration yaml, String key) throws InvalidConfigurationException {
+        if (yaml.get(key) != null && !yaml.isConfigurationSection(key)) {
+            throw new InvalidConfigurationException("\"" + key + "\" is not a list of players");
+        }
+        return yaml.getConfigurationSection(key);
     }
 
     /** Edited by hand and "1000,5" is a text now: read as 0 and saved again, the money would be gone. */
@@ -181,14 +195,70 @@ public final class BuiltInEconomy implements Economy {
         return true;
     }
 
+    /** For the reload command: tell the admin at once when his edit of the file is not used. */
+    public void reload() {
+        synchronized (writing) {
+            try {
+                if (readable && keepEdit()) {
+                    synchronized (this) {
+                        dirty = true;
+                    }
+                }
+            } catch (IOException e) {
+                logger.severe("Could not read balances.yml: " + e);
+            }
+        }
+        save();
+    }
+
+    /**
+     * The balances in memory are newer than the file. When somebody has edited it by hand, his version is kept beside it and he is told.
+     *
+     * @return whether the file has been edited
+     */
+    private boolean keepEdit() throws IOException {
+        byte[] now = Disk.read(file);
+        if (now == null || Arrays.equals(now, known)) {
+            return false;
+        }
+        String what = "was edited by hand while the server runs";
+        try {
+            if (values(now).equals(values(known))) {
+                return false; // only a comment or the order
+            }
+        } catch (InvalidConfigurationException e) {
+            what = "was edited by hand and has an error: " + e.getMessage();
+        }
+        File copy = Disk.copy(file, now, "edited");
+        known = now;
+        logger.warning("balances.yml " + what + ". The balances of the running server are newer and replace the edit, a copy of it is " + copy.getName()
+                + ". To change a balance use /cfy eco set");
+        return true;
+    }
+
+    private static Map<String, Object> values(byte[] content) throws InvalidConfigurationException {
+        Map<String, Object> all = Disk.parse(content).getValues(true);
+        all.values().removeIf(v -> v instanceof ConfigurationSection);
+        return all;
+    }
+
     /** From any thread. */
     public void save() {
         synchronized (writing) { // the copy is made inside, so a later save never writes older numbers
             YamlConfiguration yaml = new YamlConfiguration();
             synchronized (this) {
-                if (!dirty) {
+                if (!dirty || !readable) {
                     return;
                 }
+            }
+            try {
+                keepEdit();
+            } catch (IOException e) {
+                logger.severe("Could not read balances.yml. It is not written over, the balances are saved later: " + e);
+                return;
+            }
+            synchronized (this) {
+                unread.forEach((id, value) -> yaml.set("balances." + id, value));
                 for (Map.Entry<UUID, Double> e : balances.entrySet()) {
                     yaml.set("balances." + e.getKey(), e.getValue());
                 }
@@ -200,7 +270,9 @@ public final class BuiltInEconomy implements Economy {
                 dirty = false;
             }
             try {
-                Disk.replace(file.toPath(), yaml.saveToString().getBytes(StandardCharsets.UTF_8));
+                byte[] bytes = yaml.saveToString().getBytes(StandardCharsets.UTF_8);
+                Disk.replace(file.toPath(), bytes);
+                known = bytes;
             } catch (IOException e) {
                 synchronized (this) {
                     dirty = true;

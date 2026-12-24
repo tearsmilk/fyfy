@@ -9,10 +9,13 @@ import me.tearsmilk.bossfy.gui.MenuListener;
 import me.tearsmilk.bossfy.gui.Menus;
 import me.tearsmilk.bossfy.hook.PapiExpansion;
 import me.tearsmilk.bossfy.module.Module;
+import me.tearsmilk.bossfy.util.OwnedYaml;
 import me.tearsmilk.bossfy.util.Problems;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
+
+import java.io.File;
 
 
 /**
@@ -38,7 +41,7 @@ public final class ServiceModule implements Module, FightObserver {
     public ServiceModule(BossFyPlugin plugin) {
         this.plugin = plugin;
         claims = new Claims(plugin);
-        saved = new SavedItems(plugin);
+        saved = new SavedItems(new OwnedYaml(new File(plugin.getDataFolder(), "items.yml"), plugin.getLogger(), plugin::io, null));
         cores = new Cores(plugin, claims);
         shop = new Shop(plugin, claims, cores);
         rewards = new Rewards(plugin, claims, cores, shop, saved);
@@ -53,7 +56,6 @@ public final class ServiceModule implements Module, FightObserver {
     @Override
     public void enable() {
         claims.load();
-        saved.load();
         stats.load();
         places.load();
         PlaceListener clicks = new PlaceListener(plugin, this);
@@ -83,6 +85,7 @@ public final class ServiceModule implements Module, FightObserver {
     public void reload(Problems problems) {
         plugin.saveMissing("menus.yml");
         icons.load(plugin.read("menus.yml"));
+        saved.load();
         cores.reload(problems);
         rewards.reload(problems);
         menuListener.closeAll(false);
@@ -99,6 +102,7 @@ public final class ServiceModule implements Module, FightObserver {
         if (started) {
             menuListener.closeAll(true);
             places.disable();
+            saved.flush();
         }
     }
 

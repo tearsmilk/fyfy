@@ -89,4 +89,9 @@ public class ConfigUpgradeTest {
         assertEquals(0, y.getInt("combat.cooldowns.pearl.seconds", -5));
         assertFalse(y.getBoolean("combat.movement.riptide", true));
     }
+
+    @Test(expected = org.bukkit.configuration.InvalidConfigurationException.class)
+    public void aConfigInAnotherEncodingIsNotRewritten() throws Exception {
+        YamlFiles.text("# \u041f\u0440\u0438\u0432\u0435\u0442\n".getBytes("windows-1251"));
+    }
 }

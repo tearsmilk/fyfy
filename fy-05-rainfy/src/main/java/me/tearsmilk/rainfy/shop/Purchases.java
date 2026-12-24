@@ -179,6 +179,11 @@ public final class Purchases {
                 return false;
             }
             return price <= 0 || economy.withdraw(player, price);
+        }, () -> {
+            if (!economy.deposit(player, price)) {
+                plugin.queue().owe(order);
+                plugin.getLogger().warning("Could not return " + describe(order) + " now, trying again every minute");
+            }
         });
         if (result != RainQueue.Result.ACCEPTED) {
             refuse(player, rain, result == RainQueue.Result.FULL ? "shop.queue-full" : reason[0]);

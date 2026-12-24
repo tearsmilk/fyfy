@@ -1,8 +1,14 @@
 package me.tearsmilk.chestfy.util;
 
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.io.File;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,6 +43,41 @@ public final class Disk {
         } catch (IOException ignored) {
             // the content itself is safe already
         }
+    }
+
+    /** Keep this content of the file beside it as NAME-WORD-TIME.yml. */
+    public static File copy(File file, byte[] content, String word) throws IOException {
+        String start = file.getName().replace(".yml", "") + "-" + word + "-";
+        long time = System.currentTimeMillis();
+        File copy = new File(file.getParentFile(), start + time + ".yml");
+        while (copy.exists()) {
+            copy = new File(file.getParentFile(), start + ++time + ".yml");
+        }
+        Files.write(copy.toPath(), content);
+        return copy;
+    }
+
+    /** Null when there is no such file. */
+    public static byte[] read(File file) throws IOException {
+        return file.exists() ? Files.readAllBytes(file.toPath()) : null;
+    }
+
+    /** @throws InvalidConfigurationException when it is not UTF-8: letters would be lost for ever when the file is written again */
+    public static String text(byte[] content) throws InvalidConfigurationException {
+        try {
+            return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(content)).toString();
+        } catch (CharacterCodingException e) {
+            throw new InvalidConfigurationException("it is not saved as UTF-8, save it as UTF-8 in your text editor");
+        }
+    }
+
+    /** Empty when there is no content. */
+    public static YamlConfiguration parse(byte[] content) throws InvalidConfigurationException {
+        YamlConfiguration yaml = new YamlConfiguration();
+        if (content != null) {
+            yaml.loadFromString(text(content));
+        }
+        return yaml;
     }
 
     /** Files.createDirectories fails on a link to a folder on older Java, and hosts like to link data folders. */

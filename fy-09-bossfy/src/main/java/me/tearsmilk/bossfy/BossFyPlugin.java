@@ -156,6 +156,7 @@ public final class BossFyPlugin extends JavaPlugin {
     /** Fights that go on keep their boss as it was; everything else changes at once. @return mistakes in the files */
     public List<String> reloadAll() {
         reloadConfig();
+        economy.builtIn().reload();
         Problems problems = loadFiles();
         cycle.reload();
         return report(problems);
@@ -196,7 +197,7 @@ public final class BossFyPlugin extends JavaPlugin {
     private void upgradeConfig() {
         File file = new File(getDataFolder(), "config.yml");
         try {
-            String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+            String text = SafeFile.text(Files.readAllBytes(file.toPath()));
             String next = ConfigUpgrade.upgrade(text);
             if (next == null) {
                 return;

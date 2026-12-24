@@ -139,6 +139,7 @@ public final class ChestFyPlugin extends JavaPlugin {
      * @return the files with an error
      */
     public List<String> reloadAll() {
+        economy.builtIn().reload();
         saveDefaultConfig();
         List<String> broken = new ArrayList<>();
         String[] files = getDataFolder().list((folder, name) -> name.matches("config\\.yml|menus\\.yml|messages_.*\\.yml"));

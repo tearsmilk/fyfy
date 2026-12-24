@@ -94,9 +94,9 @@ public final class Places {
         if (!file.exists()) {
             return;
         }
-        YamlConfiguration y = new YamlConfiguration();
+        YamlConfiguration y;
         try {
-            y.load(file);
+            y = SafeFile.parse(SafeFile.read(file));
         } catch (IOException | InvalidConfigurationException e) {
             broken = true;
             plugin.getLogger().severe("places.yml has an error, altars and NPCs do not work until it is fixed and the server is restarted: " + e.getMessage());
