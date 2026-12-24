@@ -20,6 +20,7 @@ import me.tearsmilk.eventyfy.stats.Stats;
 import me.tearsmilk.eventyfy.terrain.Mountains;
 import me.tearsmilk.eventyfy.tree.Presents;
 import me.tearsmilk.eventyfy.util.ChunkLoader;
+import me.tearsmilk.eventyfy.util.IdentityMoves;
 import me.tearsmilk.eventyfy.util.Messages;
 import me.tearsmilk.eventyfy.util.OwnedYaml;
 import me.tearsmilk.eventyfy.util.SafeFile;
@@ -41,6 +42,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
@@ -101,6 +104,7 @@ public final class EventyFyPlugin extends JavaPlugin {
         }
         Problems problems = loadFiles();
         points.load();
+        IdentityMoves.start(this, this::newId);
         getServer().getPluginManager().registerEvents(combat, this);
         getServer().getPluginManager().registerEvents(teleports, this);
         getServer().getPluginManager().registerEvents(volcanoes.guide(), this);
@@ -116,6 +120,24 @@ public final class EventyFyPlugin extends JavaPlugin {
         sched.globalTimer(() -> economy.builtIn().save(), 20L * 60);
         getLogger().info("EventyFy " + getDescription().getVersion() + ": " + kinds.all(EventType.VOLCANO).size() + " volcanoes, " + kinds.all(EventType.TREE).size() + " trees"
                 + (sched.isFolia() ? ", Folia mode" : ""));
+    }
+
+    /** The player has a new id. Every part is complete by itself and may be repeated, so a crash in between does no harm. */
+    private CompletableFuture<String> newId(UUID from, UUID to) {
+        CompletableFuture<String> all = new CompletableFuture<>();
+        loot.claims().calm(from, to, () -> {
+            try {
+                boolean rewards = loot.claims().move(from, to);
+                if (rewards) {
+                    loot.claims().moved(to);
+                }
+                boolean money = economy.builtIn().move(from, to);
+                all.complete(IdentityMoves.what("money", money, "statistics", stats.move(from, to), "rewards", rewards));
+            } catch (IOException | RuntimeException | LinkageError e) {
+                all.completeExceptionally(e);
+            }
+        });
+        return all;
     }
 
     /** EventyFy is VolcanoFy under a new name: both at once would build two events over each other. */

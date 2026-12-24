@@ -82,8 +82,12 @@ public final class Stats implements Module {
     private boolean dirty;
 
     public Stats(EventyFyPlugin plugin) {
+        this(plugin, new File(plugin.getDataFolder(), "stats.yml"));
+    }
+
+    Stats(EventyFyPlugin plugin, File file) {
         this.plugin = plugin;
-        this.file = new File(plugin.getDataFolder(), "stats.yml");
+        this.file = file;
     }
 
     @Override
@@ -92,7 +96,7 @@ public final class Stats implements Module {
         plugin.sched().globalTimer(this::saveSoon, SAVE_EVERY_TICKS);
     }
 
-    private synchronized void read() {
+    synchronized void read() {
         if (!file.exists()) {
             return;
         }
@@ -202,6 +206,23 @@ public final class Stats implements Module {
             }
         }
         return 0;
+    }
+
+    /** The player has a new id: what he has under both is added up. On the disk when this returns, so not on a thread of the server. */
+    public boolean move(UUID from, UUID to) {
+        synchronized (this) {
+            Counters old = from.equals(to) ? null : players.remove(from);
+            if (old == null) {
+                return false;
+            }
+            Counters now = players.computeIfAbsent(to, k -> new Counters());
+            now.name = now.name == null ? old.name : now.name;
+            old.values.forEach((s, v) -> now.values.merge(s, v, (a, b) -> Math.round((a + b) * 100) / 100D));
+            tops.clear();
+            dirty = true;
+        }
+        write();
+        return true;
     }
 
     /** Somebody who has a counter here, by name in any case; null when unknown. */

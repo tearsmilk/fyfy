@@ -6,7 +6,7 @@ folia-supported: true
 author: tearsmilk
 description: PvP events - a volcano or a snowy mountain with a Christmas tree grows out of the ground, gives loot, then the land comes back.
 website: https://github.com/tearsmilk/fyfy
-softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, WorldGuard, GriefPrevention, Towny, Lands, Residence, PlotSquared, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, Multiverse-Core]
+softdepend: [StartyFy, Vault, PlayerPoints, CMI, PlaceholderAPI, WorldGuard, GriefPrevention, Towny, Lands, Residence, PlotSquared, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, Multiverse-Core]
 
 commands:
   event:

@@ -19,6 +19,7 @@ import org.bukkit.potion.PotionEffectType;
 
 import java.lang.reflect.Method;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 
 /** Names and methods that changed between 1.16.5 and current versions. */
 public final class Compat {
@@ -131,16 +132,17 @@ public final class Compat {
         }
     }
 
-    public static void teleport(Entity entity, Location to) {
+    /** @return whether it has worked; on any thread */
+    @SuppressWarnings("unchecked")
+    public static CompletableFuture<Boolean> teleport(Entity entity, Location to) {
         if (teleportAsync != null) {
             try {
-                teleportAsync.invoke(entity, to);
-                return;
+                return (CompletableFuture<Boolean>) teleportAsync.invoke(entity, to);
             } catch (ReflectiveOperationException ignored) {
                 // fall through to the plain teleport
             }
         }
-        entity.teleport(to);
+        return CompletableFuture.completedFuture(entity.teleport(to));
     }
 
     public static void itemModel(ItemMeta meta, String key) {

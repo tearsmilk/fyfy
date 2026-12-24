@@ -2,6 +2,7 @@ package me.tearsmilk.eventyfy.event;
 
 import me.tearsmilk.eventyfy.EventyFyPlugin;
 import me.tearsmilk.eventyfy.util.Compat;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -79,11 +80,28 @@ public final class Teleports implements Listener {
                     } else {
                         p.leaveVehicle();
                         p.setFallDistance(0);
-                        Compat.teleport(p, to);
+                        Location before = p.getLocation();
+                        Compat.teleport(p, to).thenAccept(done -> {
+                            if (Boolean.TRUE.equals(done)) {
+                                rememberBack(p, before);
+                            }
+                        });
                         plugin.messages().send(p, v.kind.event, "teleport.done", plugin.volcanoes().values(v));
                     }
                 });
             }, 1L);
+        }
+    }
+
+    /** /back of StartyFy leads there. On Folia it does not notice teleports of other plugins by itself. Any thread. */
+    private static void rememberBack(Player p, Location from) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("StartyFy")) {
+            return;
+        }
+        try {
+            Class.forName("me.tearsmilk.startyfy.api.StartyApi").getMethod("rememberBack", Player.class, Location.class).invoke(null, p, from);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            // an older one without this
         }
     }
 

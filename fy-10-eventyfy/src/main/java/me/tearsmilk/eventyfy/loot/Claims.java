@@ -1,11 +1,13 @@
 package me.tearsmilk.eventyfy.loot;
 
 import me.tearsmilk.eventyfy.EventyFyPlugin;
+import me.tearsmilk.eventyfy.economy.BuiltInEconomy;
 import me.tearsmilk.eventyfy.economy.Economy;
 import me.tearsmilk.eventyfy.util.ItemCodec;
 import me.tearsmilk.eventyfy.util.Mark;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -17,13 +19,10 @@ import org.bukkit.persistence.PersistentDataType;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Deque;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -32,6 +31,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.logging.Logger;
 
 /**
  * Everything the plugin owes to players, in rewards.log. Each thing is handed over exactly once, also
@@ -48,7 +50,7 @@ public final class Claims implements Listener {
     /** A seed that was used. */
     private static final class Deposit {
         String id;
-        UUID player;
+        volatile UUID player;
         String item;
         String source;
         /** It has really left the inventory. */
@@ -93,18 +95,31 @@ public final class Claims implements Listener {
     /** Only while the file is read: commands that were started and not known to have finished. */
     private final Map<String, String> running = new LinkedHashMap<>();
     private final Set<UUID> buying = ConcurrentHashMap.newKeySet();
-    /** Money of one player moves one step at a time, otherwise his balance could not tell after a crash which step was made. */
-    private final Map<UUID, Deque<Runnable>> moving = new HashMap<>();
+    private final Turns turns;
+    private final Logger logger;
+    /** Replaced in tests. */
+    Function<UUID, OfflinePlayer> players = Bukkit::getOfflinePlayer;
+    Function<String, Economy> economies = currency -> plugin().economy().resolve(currency);
     /** Only for the writing thread: lines the disk did not take. */
     private final List<String> unwritten = new ArrayList<>();
     private int written;
 
     Claims(EventyFyPlugin plugin) {
+        this(plugin, new File(plugin.getDataFolder(), "rewards.log"), new Mark(plugin, "received"), new Mark(plugin, "given"), plugin.getLogger());
+    }
+
+    Claims(EventyFyPlugin plugin, File file, Mark received, Mark given, Logger logger) {
+        this.logger = logger;
         this.plugin = plugin;
-        this.file = new File(plugin.getDataFolder(), "rewards.log");
+        this.file = file;
         this.journal = new Journal(file);
-        this.received = new Mark(plugin, "received");
-        this.given = new Mark(plugin, "given");
+        this.received = received;
+        this.given = given;
+        this.turns = new Turns(step -> plugin.sched().global(step), () -> plugin.isEnabled());
+    }
+
+    private EventyFyPlugin plugin() {
+        return plugin;
     }
 
     static String newId() {
@@ -199,9 +214,83 @@ public final class Claims implements Listener {
                 purchases.put(id, p);
                 break;
             }
+            case "P":
+                rename(UUID.fromString(f[1]), UUID.fromString(f[2]));
+                break;
             default:
                 throw new IllegalArgumentException(f[0]);
         }
+    }
+
+    // ---------------------------------------------------------------- a player with a new id
+
+    /**
+     * What waits for him gets the new id. Money that was on its way when the server died keeps the old one: only the old
+     * balance tells whether it arrived. Once {@link #settle} knows, the next join of the player brings that along too.
+     *
+     * @return whether something belonged to the old id
+     */
+    private boolean rename(UUID from, UUID to) {
+        boolean found = false;
+        for (Claim c : claims.values()) {
+            if (c.player.equals(from) && c.state != Claim.State.UNSURE) {
+                c.player = to;
+                found = true;
+            }
+        }
+        for (Deposit d : deposits.values()) {
+            if (d.player.equals(from)) {
+                d.player = to;
+                found = true;
+            }
+        }
+        return found;
+    }
+
+    /**
+     * For the writing thread, inside of {@link #calm}. One line stands for everything: whatever was written before it
+     * belongs to the new id from then on, so the file and the memory agree.
+     *
+     * @return whether something was moved; it is on the disk then
+     */
+    public boolean move(UUID from, UUID to) throws IOException {
+        String line = Journal.line("P", from, to);
+        boolean found = rename(from, to);
+        if (found) {
+            unwritten.add(line);
+        }
+        found |= unwritten.contains(line);
+        if (!unwritten.isEmpty()) { // also what the disk did not take the last time, it may be this very line
+            append();
+        }
+        return found;
+    }
+
+    /** Runs the work on the writing thread while no money of these two players is on its way, also none from before a crash. */
+    public void calm(UUID a, UUID b, Runnable work) {
+        turns.both(a, b, () -> plugin.io(() -> {
+            try {
+                decide(a, b);
+                work.run();
+            } finally {
+                turns.done(a);
+                turns.done(b);
+            }
+        }));
+    }
+
+    /** He may have joined before his things had the new id. Any thread. */
+    public void moved(UUID player) {
+        Player p = plugin.isEnabled() ? Bukkit.getPlayer(player) : null;
+        if (p != null) {
+            plugin.sched().entity(p, () -> tidy(p));
+        }
+    }
+
+    private void append() throws IOException {
+        journal.append(unwritten);
+        written += unwritten.size();
+        unwritten.clear();
     }
 
     /** Lines that lead to the present state. */
@@ -232,9 +321,7 @@ public final class Claims implements Listener {
             boolean ok = true;
             try {
                 unwritten.addAll(lines);
-                journal.append(unwritten);
-                written += unwritten.size();
-                unwritten.clear();
+                append();
             } catch (IOException e) {
                 ok = false;
                 plugin.trouble("rewards.log could not be written, is the disk full?", e);
@@ -390,38 +477,18 @@ public final class Claims implements Listener {
         return left <= 0;
     }
 
-    /** Run on the global thread once every earlier step of this player has called {@link #moved}. */
-    private void move(UUID player, Runnable step) {
-        synchronized (moving) {
-            Deque<Runnable> queue = moving.get(player);
-            if (queue != null) {
-                queue.add(step);
-                return;
-            }
-            moving.put(player, new ArrayDeque<>());
-        }
-        plugin.sched().global(step);
-    }
-
-    private void moved(UUID player) {
-        Runnable next;
-        synchronized (moving) {
-            Deque<Runnable> queue = moving.get(player);
-            next = queue == null || !plugin.isEnabled() ? null : queue.poll();
-            if (next == null) {
-                moving.remove(player);
-                return;
-            }
-        }
-        plugin.sched().global(next);
-    }
-
     private void pay(Player p, Claim c) {
-        move(c.player, () -> {
+        UUID id = p.getUniqueId();
+        turns.take(id, () -> {
+            if (!c.player.equals(id)) { // he has a new id since the click and takes it with that one
+                c.state = Claim.State.READY;
+                turns.done(id);
+                return;
+            }
             Economy e = plugin.economy().resolve(c.currency);
             if (e == null) {
                 c.state = Claim.State.READY;
-                moved(c.player);
+                turns.done(id);
                 plugin.messages().send(p, "rewards.no-economy", "currency", c.currency);
                 return;
             }
@@ -430,18 +497,18 @@ public final class Claims implements Listener {
                 if (!ok || !plugin.isEnabled()) {
                     c.state = Claim.State.READY;
                     write(null, Journal.line("U", c.id)); // the line above may still reach the disk later
-                    moved(c.player);
+                    turns.done(id);
                     return;
                 }
                 plugin.sched().global(() -> {
                     if (e.deposit(p, c.amount())) {
                         finishMoney(e, Collections.singletonList(Journal.line("-", c.id)), () -> {
                             claims.remove(c.id);
-                            moved(c.player);
+                            turns.done(id);
                         });
                     } else {
                         c.state = Claim.State.READY;
-                        write(ok2 -> moved(c.player), Journal.line("U", c.id));
+                        write(ok2 -> turns.done(id), Journal.line("U", c.id));
                         plugin.messages().send(p, "rewards.no-economy", "currency", e.id());
                     }
                 });
@@ -499,14 +566,14 @@ public final class Claims implements Listener {
         buy.goods = new Claim(newId(), p.getUniqueId(), Claim.Kind.ITEM, ItemCodec.write(item), e.id(), source, System.currentTimeMillis(), "");
         Consumer<String> end = problem -> {
             buying.remove(p.getUniqueId());
-            moved(p.getUniqueId());
+            turns.done(p.getUniqueId());
             if (plugin.isEnabled()) {
                 plugin.sched().entity(p, () -> done.accept(problem));
             }
         };
-        move(p.getUniqueId(), () -> {
+        turns.take(p.getUniqueId(), () -> {
             buy.before = e.balance(p);
-            if (buy.before < price) {
+            if (buy.before < price || !p.isOnline()) { // he may have left for a new id, and his money with him
                 end.accept("no-money");
                 return;
             }
@@ -516,7 +583,7 @@ public final class Claims implements Listener {
                     purchases.remove(buy.goods.id);
                     write(null, Journal.line("-", buy.goods.id));
                     buying.remove(p.getUniqueId());
-                    moved(p.getUniqueId());
+                    turns.done(p.getUniqueId());
                     return;
                 }
                 plugin.sched().global(() -> {
@@ -544,36 +611,53 @@ public final class Claims implements Listener {
 
     /** Money that was on its way when the server died. Global thread, repeated until every economy has answered. */
     void settle() {
+        List<String> lines = settle(id -> true, false);
+        if (!lines.isEmpty()) {
+            write(lines, null, null);
+        }
+    }
+
+    /**
+     * On the writing thread, before the own money of these two changes in any other way than by a payment: afterwards the
+     * balance would tell nothing. The next {@link #move} writes it down first.
+     */
+    void decide(UUID a, UUID b) {
+        unwritten.addAll(settle(id -> id.equals(a) || id.equals(b), true));
+    }
+
+    /** One at a time, so that nothing is decided twice. @return the lines that say what was found out */
+    private synchronized List<String> settle(Predicate<UUID> whose, boolean own) {
+        List<String> lines = new ArrayList<>();
         for (Claim c : claims.values()) {
-            Economy e = c.state == Claim.State.UNSURE ? plugin.economy().resolve(c.currency) : null;
-            if (e != null) {
-                boolean paid = e.balance(Bukkit.getOfflinePlayer(c.player)) >= c.before + rounded(e, c.amount()) - 0.005;
-                plugin.getLogger().info("Reward of " + c.data + " (" + e.id() + ") for " + c.player + " was being paid when the server died: "
+            Economy e = c.state == Claim.State.UNSURE && whose.test(c.player) ? economies.apply(c.currency) : null;
+            if (e != null && (!own || e instanceof BuiltInEconomy)) {
+                boolean paid = e.balance(players.apply(c.player)) >= c.before + rounded(e, c.amount()) - 0.005;
+                logger.info("Reward of " + c.data + " (" + e.id() + ") for " + c.player + " was being paid when the server died: "
                         + (paid ? "it had arrived" : "it had not arrived and can be taken again"));
                 if (paid) {
                     claims.remove(c.id);
-                    write(null, Journal.line("-", c.id));
+                    lines.add(Journal.line("-", c.id));
                 } else {
                     c.state = Claim.State.READY;
-                    write(null, Journal.line("U", c.id));
+                    lines.add(Journal.line("U", c.id));
                 }
             }
         }
         for (Purchase b : purchases.values()) {
-            Economy e = b.old ? plugin.economy().resolve(b.goods.currency) : null;
-            if (e != null) {
-                boolean taken = b.price > 0 && e.balance(Bukkit.getOfflinePlayer(b.goods.player)) <= b.before - b.price + 0.005;
-                plugin.getLogger().info("A purchase of " + b.goods.player + " was going on when the server died: "
-                        + (taken ? "it was paid, the item waits in /volcano rewards" : "no money had been taken"));
+            Economy e = b.old && whose.test(b.goods.player) ? economies.apply(b.goods.currency) : null;
+            if (e != null && (!own || e instanceof BuiltInEconomy)) {
+                boolean taken = b.price > 0 && e.balance(players.apply(b.goods.player)) <= b.before - b.price + 0.005;
+                logger.info("A purchase of " + b.goods.player + " was going on when the server died: "
+                        + (taken ? "it was paid, the item waits in /event rewards" : "no money had been taken"));
                 purchases.remove(b.goods.id);
+                lines.add(Journal.line("-", b.goods.id));
                 if (taken) {
                     claims.put(b.goods.id, b.goods);
-                    write(null, Journal.line("-", b.goods.id), b.goods.line());
-                } else {
-                    write(null, Journal.line("-", b.goods.id));
+                    lines.add(b.goods.line());
                 }
             }
         }
+        return lines;
     }
 
     private static double rounded(Economy e, double amount) {
@@ -650,8 +734,19 @@ public final class Claims implements Listener {
         if (d == null) {
             return;
         }
-        Claim c = back(d);
-        write(ok -> {
+        List<String> lines = new ArrayList<>();
+        Claim[] made = new Claim[1];
+        write(lines, () -> { // his id may have changed until now
+            if (deposits.get(id) == d) {
+                made[0] = back(d);
+                lines.add(Journal.line("-", id));
+                lines.add(made[0].line());
+            }
+        }, ok -> {
+            Claim c = made[0];
+            if (c == null) {
+                return; // it is back already
+            }
             deposits.remove(id);
             claims.put(c.id, c);
             if (ok) {
@@ -666,7 +761,7 @@ public final class Claims implements Listener {
                     }
                 });
             }
-        }, Journal.line("-", id), c.line());
+        });
     }
 
     // ---------------------------------------------------------------- marks in the data of a player
@@ -710,6 +805,16 @@ public final class Claims implements Listener {
 
     /** Compare the marks with the file, on the thread of the player. */
     void welcome(Player p) {
+        tidy(p);
+        plugin.sched().entityLater(p, () -> {
+            int n = count(p.getUniqueId());
+            if (n > 0) {
+                plugin.messages().send(p, "rewards.waiting", "count", String.valueOf(n));
+            }
+        }, 60);
+    }
+
+    private void tidy(Player p) {
         Set<String> gave = marks(p, given);
         for (Deposit d : new ArrayList<>(deposits.values())) {
             if (d.player.equals(p.getUniqueId()) && !d.taken) {
@@ -738,12 +843,6 @@ public final class Claims implements Listener {
             marks(p, received, got);
         }
         collect(p, old);
-        plugin.sched().entityLater(p, () -> {
-            int n = count(p.getUniqueId());
-            if (n > 0) {
-                plugin.messages().send(p, "rewards.waiting", "count", String.valueOf(n));
-            }
-        }, 60);
     }
 
     Map<String, Integer> sizes() {

@@ -20,7 +20,8 @@ public final class Claim {
     }
 
     public final String id;
-    public final UUID player;
+    /** Changes when he gets a new id: {@link Claims#move}. */
+    public volatile UUID player;
     public final Kind kind;
     /** The item as text, the amount, or the command. */
     public final String data;
