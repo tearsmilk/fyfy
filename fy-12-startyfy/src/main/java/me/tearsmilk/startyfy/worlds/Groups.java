@@ -134,6 +134,11 @@ final class Groups implements Listener {
 
     /** Another UUID for the same player. */
     void move(UUID from, UUID to) throws IOException {
+        move(folder, from, to);
+    }
+
+    /** Can be done again after a crash. What the new UUID had stays beside it as .before. */
+    static void move(File folder, UUID from, UUID to) throws IOException {
         File a = new File(folder, from.toString());
         File b = new File(folder, to.toString());
         File[] files = a.listFiles();

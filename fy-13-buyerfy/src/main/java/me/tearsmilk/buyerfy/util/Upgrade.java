@@ -7,7 +7,9 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -37,9 +39,10 @@ public final class Upgrade {
      * @param before    the original of the version he had
      * @param now       the file of this version
      * @param deletions a setting he has taken out is left out again
+     * @param lost      gets the names of changes that found no place
      * @return his changes in the new file
      */
-    public static String merge(String own, String before, String now, boolean deletions) throws InvalidConfigurationException {
+    public static String merge(String own, String before, String now, boolean deletions, List<String> lost) throws InvalidConfigurationException {
         Map<String, Object> mine = values(own);
         Map<String, Object> old = values(before);
         Map<String, Object> next = values(now);
@@ -47,20 +50,39 @@ public final class Upgrade {
         for (Map.Entry<String, Object> e : mine.entrySet()) {
             boolean gone = old.containsKey(e.getKey()) && !next.containsKey(e.getKey()); // the new version has no use for it
             if (!e.getKey().endsWith("-version") && !gone && !e.getValue().equals(old.get(e.getKey()))) {
-                out = set(out, e.getKey(), e.getValue());
+                out = set(out, e.getKey(), e.getValue(), lost);
             }
         }
         if (deletions) {
             for (String key : old.keySet()) {
                 if (!mine.containsKey(key) && next.containsKey(key)) {
-                    out = set(out, key, null);
+                    out = set(out, key, null, lost);
+                }
+            }
+            for (String section : empty(own)) { // "multipliers: {}" and not a name without anything behind it
+                if (!empty(before).contains(section) && !values(out).containsKey(section)) {
+                    out = set(out, section, new LinkedHashMap<String, Object>(), lost);
                 }
             }
         }
         return out;
     }
 
-    private static String set(String text, String path, Object value) throws InvalidConfigurationException {
+    /** Sections with nothing in them. */
+    private static List<String> empty(String text) throws InvalidConfigurationException {
+        YamlConfiguration y = new YamlConfiguration();
+        y.options().pathSeparator('\n');
+        y.loadFromString(text);
+        List<String> out = new ArrayList<>();
+        y.getValues(true).forEach((k, v) -> {
+            if (v instanceof ConfigurationSection && ((ConfigurationSection) v).getKeys(false).isEmpty()) {
+                out.add(k);
+            }
+        });
+        return out;
+    }
+
+    private static String set(String text, String path, Object value, List<String> lost) throws InvalidConfigurationException {
         String[] keys = path.split("\n");
         String done = YamlText.set(text, value == null ? null : Edits.flow(value), keys);
         for (int depth = keys.length - 1; done == null && depth > 0; depth--) { // it stands inside of braces: that whole line is written again
@@ -72,6 +94,9 @@ public final class Upgrade {
             Object all = y.get(String.join("\n", outer));
             done = all == null ? null : YamlText.set(text, Edits.flow(all), outer);
         }
+        if (done == null) {
+            lost.add(path.replace('\n', '.'));
+        }
         return done == null ? text : done;
     }
 
@@ -79,7 +104,7 @@ public final class Upgrade {
      * @param key  where the file says its version; without it the file is of version 1
      * @return the copy of the old file, or null when there was nothing to do
      */
-    public static File file(File file, String key, String before, String now, boolean deletions) throws IOException, InvalidConfigurationException {
+    public static File file(File file, String key, String before, String now, boolean deletions, List<String> lost) throws IOException, InvalidConfigurationException {
         byte[] content = SafeFile.read(file);
         if (content == null || before == null) {
             return null;
@@ -90,7 +115,7 @@ public final class Upgrade {
         if (SafeFile.parse(content).getInt(key, 1) >= y.getInt(key, 1)) {
             return null;
         }
-        String next = merge(own, before, now, deletions);
+        String next = merge(own, before, now, deletions, lost);
         SafeFile.parse(next.getBytes(StandardCharsets.UTF_8));
         File copy = SafeFile.copy(file, content, "before-update");
         SafeFile.write(file, next);

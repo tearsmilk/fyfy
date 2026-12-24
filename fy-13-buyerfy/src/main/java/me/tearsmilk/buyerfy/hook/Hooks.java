@@ -12,6 +12,8 @@ import java.util.regex.Pattern;
 /** Custom items and glyphs from Nexo, Oraxen and ItemsAdder; PlaceholderAPI text. */
 public final class Hooks {
 
+    /** "100%" is none. */
+    private static final Pattern WORD = Pattern.compile("%[^%\\s]+%");
     private static final Pattern GLYPH = Pattern.compile("\\{glyph:([^}]+)}");
 
     private Hooks() {}
@@ -129,7 +131,7 @@ public final class Hooks {
     private static Method setPlaceholders;
 
     public static String placeholders(OfflinePlayer player, String text) {
-        if (text == null || text.indexOf('%') < 0 || !on("PlaceholderAPI")) {
+        if (text == null || text.indexOf('%') < 0 || !WORD.matcher(text).find() || !on("PlaceholderAPI")) {
             return text;
         }
         try {

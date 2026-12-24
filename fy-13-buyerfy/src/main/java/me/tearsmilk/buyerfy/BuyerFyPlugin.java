@@ -433,10 +433,14 @@ public final class BuyerFyPlugin extends JavaPlugin {
     private void upgrade() {
         for (String name : new String[] {"config.yml", "menus.yml", "messages_ru_ru.yml", "messages_en_en.yml"}) {
             boolean texts = name.startsWith("messages");
+            List<String> lost = new ArrayList<>();
             try {
-                File copy = Upgrade.file(new File(getDataFolder(), name), texts ? "texts-version" : "file-version", text("old/1/" + name), text(name), !texts);
+                File copy = Upgrade.file(new File(getDataFolder(), name), texts ? "texts-version" : "file-version", text("old/1/" + name), text(name), !texts, lost);
                 if (copy != null) {
                     getLogger().info(name + " is brought up to date, your own changes are in it. The old file is " + copy.getName());
+                    if (!lost.isEmpty()) {
+                        getLogger().warning(name + ": these changes of yours found no place in the new file, please set them again: " + String.join(", ", lost));
+                    }
                     if (name.equals("config.yml")) {
                         reloadConfig();
                     }

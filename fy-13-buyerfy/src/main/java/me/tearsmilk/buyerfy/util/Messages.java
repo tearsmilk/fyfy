@@ -11,6 +11,9 @@ import java.util.List;
 /** Texts of the selected language. Keys missing in the user's file come from the bundled one. */
 public final class Messages {
 
+    /** Open menus say the same again every second, and a colour run is work for every letter. */
+    private static final Recent<String, String> PARSED = new Recent<>(4000);
+
     private final YamlConfiguration yaml;
 
     public Messages(YamlConfiguration yaml) {
@@ -39,7 +42,17 @@ public final class Messages {
         for (int i = 0; i + 1 < values.length; i += 2) {
             text = text.replace("{" + values[i] + "}", values[i + 1]);
         }
-        return Colors.parse(Hooks.glyphs(Hooks.placeholders(player, Palette.apply(text))));
+        // everything that differs between players and palettes is in the text before it is looked up
+        String now = Palette.apply(Hooks.placeholders(player, text));
+        if (now.contains("{glyph:")) { // the plugin with the glyphs may come later
+            return Colors.parse(Hooks.glyphs(now));
+        }
+        String done = PARSED.get(now);
+        if (done == null) {
+            done = Colors.parse(now);
+            PARSED.put(now, done);
+        }
+        return done;
     }
 
     /** Send a prefixed line; an empty text in the file switches the message off. */

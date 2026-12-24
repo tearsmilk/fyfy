@@ -21,6 +21,8 @@ public class UpgradeTest {
     @Rule
     public final TemporaryFolder dir = new TemporaryFolder();
 
+    private final java.util.List<String> lost = new java.util.ArrayList<>();
+
     private static String jar(String name) throws Exception {
         return new String(Files.readAllBytes(new File("src/main/resources/" + name).toPath()), StandardCharsets.UTF_8);
     }
@@ -36,7 +38,7 @@ public class UpgradeTest {
     }
 
     private File upgrade(File f) throws Exception {
-        return Upgrade.file(f, key(f.getName()), jar("old/1/" + f.getName()), jar(f.getName()), !f.getName().startsWith("messages"));
+        return Upgrade.file(f, key(f.getName()), jar("old/1/" + f.getName()), jar(f.getName()), !f.getName().startsWith("messages"), lost);
     }
 
     @Test
@@ -67,6 +69,34 @@ public class UpgradeTest {
         assertEquals("vault", y.getString("economy.provider"));
         assertEquals("#7CC7FF", y.getString("style.palette.accent"));
         assertEquals("the comments are the new ones, none is lost", jar("config.yml").split("#").length, now.split("#").length);
+    }
+
+    @Test
+    public void anEmptiedSectionStaysEmpty() throws Exception {
+        String old = jar("old/1/config.yml");
+        String own = old.replaceFirst("multipliers:\n(  \\w+: [\\d.]+\n)+", "multipliers: {}\n");
+        assertTrue(!own.equals(old));
+        File f = file("config.yml", own);
+        upgrade(f);
+        String now = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+        assertTrue(now.contains("multipliers: {}"));
+        assertEquals("nothing else is different", jar("config.yml").replaceFirst("multipliers:\n(  \\w+: [\\d.]+\n)+", "multipliers: {}\n"), now);
+        YamlConfiguration y = SafeFile.parse(Files.readAllBytes(f.toPath()));
+        YamlConfiguration jar = new YamlConfiguration();
+        jar.loadFromString(jar("config.yml"));
+        y.setDefaults(jar);
+        assertEquals("the ranks of the jar do not come back", "[]", y.getConfigurationSection("multipliers").getKeys(false).toString());
+        assertEquals("[]", lost.toString());
+    }
+
+    @Test
+    public void whatFindsNoPlaceIsNamed() throws Exception {
+        assertEquals("a: 5\n", Upgrade.merge("a:\n  b: 2\n", "a:\n  b: 1\n", "a: 5\n", true, lost).trim() + "\n");
+        assertEquals("a value where he has a section, and that key is gone: nothing to say", "[]", lost.toString());
+        assertEquals("his section wins over a new value", "a: 5\nmine: {x: 1}\n", Upgrade.merge("a: 5\nmine:\n  x: 1\n", "a: 5\n", "a: 5\nmine: 7\n", true, lost));
+        assertEquals("[]", lost.toString());
+        assertEquals("{a: 5}\n", Upgrade.merge("a: 6\n", "a: 5\n", "{a: 5}\n", true, lost));
+        assertEquals("[a]", lost.toString());
     }
 
     @Test

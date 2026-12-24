@@ -140,6 +140,25 @@ public class WorldLogicTest {
     }
 
     @Test
+    public void thingsFollowTheLicence() throws IOException {
+        java.util.UUID a = new java.util.UUID(1, 1);
+        java.util.UUID b = new java.util.UUID(2, 2);
+        put(a + "/main.yml", "mine");
+        put(a + "/build.yml", "mine too");
+        put(b + "/main.yml", "of the licence before");
+        Groups.move(dir.getRoot(), a, b);
+        Groups.move(dir.getRoot(), a, b);
+        assertEquals("mine", text(b + "/main.yml"));
+        assertEquals("mine too", text(b + "/build.yml"));
+        assertEquals("of the licence before", text(b + "/main.yml.before"));
+        assertFalse(new File(dir.getRoot(), a.toString()).exists());
+        Groups.move(dir.getRoot(), b, a);
+        assertEquals("back after the unlink", "mine", text(a + "/main.yml"));
+        assertEquals("build", Setting.GROUP.parse("Build"));
+        assertNull(Setting.GROUP.parse("../x"));
+    }
+
+    @Test
     public void aLinkIsRemovedNotFollowed() throws IOException {
         put("keep/precious.txt", "x");
         put("w/region/r.mca", "x");

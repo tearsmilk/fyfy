@@ -5,6 +5,7 @@ import me.tearsmilk.buyerfy.core.Goods;
 import me.tearsmilk.buyerfy.hook.Hooks;
 import me.tearsmilk.buyerfy.util.Compat;
 import me.tearsmilk.buyerfy.util.Messages;
+import me.tearsmilk.buyerfy.util.Recent;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
@@ -16,11 +17,14 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 /** Builds menu items. Looks come from menus.yml, texts from the language file (gui.MENU.BUTTON). */
 public final class Icons {
+
+    private static final Recent<List<Object>, ItemStack> DONE = new Recent<>(2000);
 
     private final BuyerFyPlugin plugin;
     private volatile YamlConfiguration yaml = new YamlConfiguration();
@@ -120,11 +124,7 @@ public final class Icons {
 
     /** A line that is nothing but {word} disappears when there is nothing to say; one with several lines in it becomes several. */
     private static ItemStack text(ItemStack item, Player player, String name, List<String> lore, String... values) {
-        ItemMeta meta = item.getItemMeta();
-        if (meta == null) {
-            return item;
-        }
-        meta.setDisplayName(Messages.format(player, name, values));
+        String title = Messages.format(player, name, values);
         List<String> out = new ArrayList<>();
         for (String line : lore) {
             String word = line.matches("\\{[a-z-]+}") ? line.substring(1, line.length() - 1) : null;
@@ -140,10 +140,22 @@ public final class Icons {
                 }
             }
         }
-        meta.setLore(out);
-        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
-        item.setItemMeta(meta);
-        return item;
+        // most icons look as they did a second ago, and writing texts into an item is the most expensive part
+        List<Object> key = Arrays.asList(item, title, out);
+        ItemStack known = DONE.get(key);
+        if (known == null) {
+            known = item.clone();
+            ItemMeta meta = known.getItemMeta();
+            if (meta == null) {
+                return item;
+            }
+            meta.setDisplayName(title);
+            meta.setLore(out);
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+            known.setItemMeta(meta);
+            DONE.put(key, known);
+        }
+        return known.clone();
     }
 
     /** A button: MENU.BUTTON in menus.yml, gui.MENU.BUTTON in the texts; both fall back to "common". */
