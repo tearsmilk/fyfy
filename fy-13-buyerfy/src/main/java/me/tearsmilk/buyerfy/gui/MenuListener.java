@@ -105,8 +105,9 @@ public final class MenuListener implements Listener {
             }
             return;
         }
-        // DOUBLE_CLICK comes on top of two normal clicks
-        Menu.Click click = type == ClickType.DOUBLE_CLICK ? null : menu.clicks.get(event.getSlot());
+        // a number key or a throw is not meant as a button, and DOUBLE_CLICK comes on top of two normal clicks
+        boolean button = type == ClickType.LEFT || type == ClickType.RIGHT || type.isShiftClick();
+        Menu.Click click = button ? menu.clicks.get(event.getSlot()) : null;
         if (click != null) {
             later(player, menu, () -> click.on(player, type));
         }

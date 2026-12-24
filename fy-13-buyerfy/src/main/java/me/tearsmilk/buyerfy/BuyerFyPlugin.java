@@ -8,6 +8,7 @@ import me.tearsmilk.buyerfy.core.Clock;
 import me.tearsmilk.buyerfy.core.Goods;
 import me.tearsmilk.buyerfy.core.Market;
 import me.tearsmilk.buyerfy.core.SaleLog;
+import me.tearsmilk.buyerfy.economy.BuiltInEconomy;
 import me.tearsmilk.buyerfy.economy.Economy;
 import me.tearsmilk.buyerfy.economy.EconomyService;
 import me.tearsmilk.buyerfy.gui.AdminMenu;
@@ -32,6 +33,7 @@ import me.tearsmilk.buyerfy.util.SavedItems;
 import me.tearsmilk.buyerfy.util.Sched;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
@@ -49,6 +51,7 @@ import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -86,7 +89,11 @@ public final class BuyerFyPlugin extends JavaPlugin {
     private long lastSave;
     private volatile String position = "";
     private boolean ready;
+    private volatile List<Map.Entry<String, Double>> top = new ArrayList<>();
+    private volatile long topTime;
+    private volatile String topOf = "-";
     /** The last ones without a mistake. */
+    private volatile FileConfiguration settings;
     private YamlConfiguration lastItems;
     private YamlConfiguration lastSeason;
 
@@ -143,6 +150,7 @@ public final class BuyerFyPlugin extends JavaPlugin {
         for (Player p : Bukkit.getOnlinePlayers()) { // the plugin was loaded while the server runs
             sched.entity(p, () -> settler.check(p));
         }
+        settler.settle(BuiltInEconomy.class); // nobody has earned anything else yet; other economies may still be loading
         sched.globalLater(settler::settle, 60L);
         sched.globalTimer(this::second, 20L);
         getLogger().info("BuyerFy " + getDescription().getVersion() + ": " + catalog.goods.size() + " goods in " + catalog.categories.size() + " categories, "
@@ -264,6 +272,7 @@ public final class BuyerFyPlugin extends JavaPlugin {
     private void restore() {
         File file = new File(getDataFolder(), "data.yml");
         String from = "";
+        boolean balances = file.exists(); // without a snapshot balances.yml is the only one that knows
         try {
             YamlConfiguration y = SafeFile.parse(SafeFile.read(file));
             List<String> bad = market.load(y);
@@ -283,7 +292,6 @@ public final class BuyerFyPlugin extends JavaPlugin {
             }
         }
         int[] n = new int[2];
-        boolean balances = !from.isEmpty(); // without a snapshot balances.yml is the only one that knows
         try {
             log.replay(from, f -> {
                 try {
@@ -337,7 +345,10 @@ public final class BuyerFyPlugin extends JavaPlugin {
             market.unsaved();
             return;
         }
-        economy.builtIn().save(); // before data.yml: from then on the older lines are not read any more
+        if (!economy.builtIn().save()) { // before data.yml: from then on the older lines, with the balances in them, are not read any more
+            market.unsaved();
+            return;
+        }
         try {
             SafeFile.write(new File(getDataFolder(), "data.yml"), y.saveToString());
             position = y.getString("log");
@@ -422,6 +433,30 @@ public final class BuyerFyPlugin extends JavaPlugin {
         catalog = next;
     }
 
+    /** With a mistake in it the settings from before go on; Bukkit alone would fall back to the bundled ones without a word. */
+    @Override
+    public void reloadConfig() {
+        YamlConfiguration now = read("config.yml");
+        if (now == null) {
+            if (settings != null) {
+                getLogger().severe("config.yml: the settings from before the mistake go on.");
+                return;
+            }
+            getLogger().severe("config.yml: the settings of the jar are used until the file is correct, also the economy, limits and language of the jar.");
+            now = new YamlConfiguration();
+        }
+        now.setDefaults(bundled("config.yml"));
+        settings = now;
+    }
+
+    @Override
+    public FileConfiguration getConfig() {
+        if (settings == null) {
+            reloadConfig();
+        }
+        return settings;
+    }
+
     /** Null when the file has a mistake; it is reported and never written over. */
     private YamlConfiguration read(String name) {
         try {
@@ -440,13 +475,25 @@ public final class BuyerFyPlugin extends JavaPlugin {
         }
     }
 
+    /** The best sellers of the usual currency. Holograms ask for every place alone and all the time, so it is a few seconds old. */
+    public List<Map.Entry<String, Double>> top() {
+        Economy e = economy.resolve("");
+        String id = e == null ? "" : e.id();
+        if (!id.equals(topOf) || System.nanoTime() - topTime > 5_000_000_000L) {
+            top = market.top(id, 100);
+            topTime = System.nanoTime();
+            topOf = id;
+        }
+        return top;
+    }
+
     // ---------------------------------------------------------------- texts everybody needs
 
-    /** 1234.5 -> 1 234.5 */
+    /** 1234.5 -> 1 234.5; below one there are four digits, a piece of sand may cost that little. */
     public static String number(double n) {
         DecimalFormatSymbols s = new DecimalFormatSymbols(Locale.ROOT);
         s.setGroupingSeparator(' ');
-        return new DecimalFormat("#,##0.##", s).format(n);
+        return new DecimalFormat(Math.abs(n) < 1 ? "0.####" : "#,##0.##", s).format(n);
     }
 
     public String money(Economy e, double sum) {

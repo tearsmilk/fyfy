@@ -62,18 +62,30 @@ public final class SaleLog {
         }
         if (out == null) {
             Files.createDirectories(folder.toPath());
-            boolean half = false; // the server may have died in the middle of a line: that one is skipped by every reader
-            if (file.length() > 0) {
-                try (RandomAccessFile r = new RandomAccessFile(file, "r")) {
-                    r.seek(file.length() - 1);
-                    half = r.read() != '\n';
+            long whole = whole(file);
+            if (whole < file.length()) { // the machine may have died in the middle of a line, and half a number is a number too
+                try (RandomAccessFile r = new RandomAccessFile(file, "rw")) {
+                    r.setLength(whole);
                 }
             }
             out = new FileOutputStream(file, true);
-            if (half) {
-                out.write('\n');
+        }
+    }
+
+    /** Bytes up to the end of the last whole line. */
+    private static long whole(File file) throws IOException {
+        if (!file.exists()) {
+            return 0;
+        }
+        try (RandomAccessFile r = new RandomAccessFile(file, "r")) {
+            for (long at = r.length() - 1; at >= 0; at--) {
+                r.seek(at);
+                if (r.read() == '\n') {
+                    return at + 1;
+                }
             }
         }
+        return 0;
     }
 
     public synchronized void append(String line, long now) throws IOException {
@@ -85,7 +97,7 @@ public final class SaleLog {
             try { // the disk is full: what got there of the line must not count
                 out.getChannel().truncate(before);
             } catch (IOException ignored) {
-                // then the half line is skipped by every reader
+                // then the next start cuts it off
             }
             close();
             throw e;
@@ -131,11 +143,14 @@ public final class SaleLog {
         }
     }
 
+    /** A last line without its end was cut off and does not count. */
     public static void read(File f, long skip, Consumer<String[]> line) throws IOException {
+        long left = whole(f) - skip;
         try (FileInputStream in = new FileInputStream(f)) {
             in.getChannel().position(Math.min(skip, f.length()));
             BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-            for (String s = r.readLine(); s != null; s = r.readLine()) {
+            for (String s = left <= 0 ? null : r.readLine(); s != null && left > 0; s = r.readLine()) {
+                left -= s.getBytes(StandardCharsets.UTF_8).length + 1;
                 if (!s.isEmpty()) {
                     line.accept(s.split("\t", -1));
                 }
@@ -146,8 +161,9 @@ public final class SaleLog {
     /** Delete days older than so many, but never what a snapshot still needs. */
     public synchronized void forget(int days, long now, String position) {
         String oldest = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate().minusDays(days) + ".log";
+        String needed = position.substring(0, Math.max(0, position.lastIndexOf(':')));
         for (File f : files()) {
-            if (f.getName().compareTo(oldest) < 0 && f.getName().compareTo(position) < 0 && !f.equals(file)) {
+            if (f.getName().compareTo(oldest) < 0 && f.getName().compareTo(needed) < 0 && !f.equals(file)) {
                 f.delete();
             }
         }

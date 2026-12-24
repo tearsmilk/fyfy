@@ -10,6 +10,7 @@ import me.tearsmilk.buyerfy.core.Sale;
 import me.tearsmilk.buyerfy.core.Want;
 import me.tearsmilk.buyerfy.economy.Economy;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -94,6 +95,8 @@ public final class Seller {
     /** Whoever is in the middle of a sale: a listener of the event may try to sell again. */
     private final Set<UUID> selling = ConcurrentHashMap.newKeySet();
 
+    private final Map<UUID, Long> lastSale = new ConcurrentHashMap<>();
+
     public Seller(BuyerFyPlugin plugin) {
         this.plugin = plugin;
     }
@@ -119,9 +122,18 @@ public final class Seller {
             plugin.messages().send(p, no);
             return false;
         }
-        if (p.isDead() || ask.amount <= 0 || !selling.add(p.getUniqueId())) {
+        if (p.getGameMode() == GameMode.CREATIVE && !plugin.getConfig().getBoolean("sell.in-creative", false)) {
+            plugin.messages().send(p, "sell.creative");
             return false;
         }
+        // every sale saves the player: an autoclicker shall not do that twenty times a second
+        long now = System.nanoTime();
+        Long last = lastSale.get(p.getUniqueId());
+        if (p.isDead() || ask.amount <= 0 || last != null && now - last < plugin.getConfig().getLong("sell.cooldown-millis", 100) * 1_000_000L
+                || !selling.add(p.getUniqueId())) {
+            return false;
+        }
+        lastSale.put(p.getUniqueId(), now);
         try {
             if (plugin.settler().marked(p)) {
                 plugin.settler().check(p);
@@ -222,6 +234,7 @@ public final class Seller {
             return "sell." + deal.no.name().toLowerCase(Locale.ROOT).replace('_', '-');
         }
         boolean done = false;
+        Sale sale = null;
         try {
             BuyerSellEvent event = new BuyerSellEvent(p, names(deal, false), names(deal, true), deal.total, economy.id());
             Bukkit.getPluginManager().callEvent(event);
@@ -232,7 +245,7 @@ public final class Seller {
             if (taken == null) {
                 return "sell.moved";
             }
-            Sale sale = market.sale(deal, UUID.randomUUID().toString().replace("-", "").substring(0, 16), p.getName(), economy.id(), Clock.now());
+            sale = market.sale(deal, UUID.randomUUID().toString().replace("-", "").substring(0, 16), p.getName(), economy.id(), Clock.now());
             // a listener may have paid or taken money for something else
             sale.before = Payer.balance(economy, p);
             if (Double.isNaN(sale.before)) {
@@ -258,19 +271,25 @@ public final class Seller {
                     tell(p, deal, economy);
                     return null;
                 case REFUSED:
+                    market.returning(sale);
                     taken.back(p);
-                    plugin.settler().unmark(p);
+                    plugin.settler().markReturned(p, sale);
                     p.saveData();
                     market.refused(deal, sale);
+                    plugin.settler().unmark(p);
                     return "sell.failed";
                 default:
-                    market.unclear(deal, sale);
                     plugin.settler().unmark(p);
                     plugin.getLogger().warning("The economy " + economy.id() + " did not say whether it paid " + sale.sum + " to " + p.getName() + ". The balance is compared again soon.");
                     return "sell.unfinished";
             }
+        } catch (IOException e) { // the line about giving back: the balance decides later, like after any unclear answer
+            plugin.settler().unmark(p);
+            return "sell.unfinished";
         } finally {
-            if (!done) {
+            if (done) {
+                market.unclear(deal, sale); // does nothing when the sale has come to its end
+            } else {
                 market.cancel(deal);
             }
         }

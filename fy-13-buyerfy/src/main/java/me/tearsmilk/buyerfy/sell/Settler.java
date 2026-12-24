@@ -22,6 +22,8 @@ import java.util.UUID;
  */
 public final class Settler implements Listener {
 
+    private static final String RETURNED = "back ";
+
     private final BuyerFyPlugin plugin;
     /** The line of the sale in the data of the player, saved by the game together with the inventory. */
     private final NamespacedKey mark;
@@ -35,8 +37,18 @@ public final class Settler implements Listener {
         p.getPersistentDataContainer().set(mark, PersistentDataType.STRING, s.line());
     }
 
+    /** Saved together with the items that are back. */
+    void markReturned(Player p, Sale s) {
+        p.getPersistentDataContainer().set(mark, PersistentDataType.STRING, RETURNED + s.line());
+    }
+
     void unmark(Player p) {
         p.getPersistentDataContainer().remove(mark);
+    }
+
+    /** Only what this kind of economy has to answer. */
+    public void settle(Class<? extends Economy> kind) {
+        plugin.market().unsure().stream().filter(s -> kind.isInstance(plugin.economy().resolve(s.economy))).forEach(this::settle);
     }
 
     /** Everybody's. Any thread, again and again: an economy may come later than this plugin. */
@@ -84,6 +96,19 @@ public final class Settler implements Listener {
     /** On the thread of the player. */
     public void check(Player p) {
         String line = p.getPersistentDataContainer().get(mark, PersistentDataType.STRING);
+        try {
+            for (Sale s : plugin.market().returning(p.getUniqueId())) {
+                // the mark of the sale itself: the items never got back into his data
+                plugin.market().returned(s, line == null || line.startsWith(RETURNED) || !line.contains(s.id));
+            }
+        } catch (IOException e) {
+            return; // the mark stays, the next join tries again
+        }
+        settle(p.getUniqueId()); // before other plugins give or take money
+        if (line != null && line.startsWith(RETURNED)) {
+            unmark(p);
+            return;
+        }
         if (line == null) {
             return;
         }

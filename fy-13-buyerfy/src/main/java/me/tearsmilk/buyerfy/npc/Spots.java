@@ -22,6 +22,7 @@ import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.EntityTransformEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -214,6 +215,14 @@ public final class Spots implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onDamage(EntityDamageEvent event) {
+        if (ours(event.getEntity())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** Lightning makes a witch of a villager, a zombie one of its own. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onChange(EntityTransformEvent event) {
         if (ours(event.getEntity())) {
             event.setCancelled(true);
         }

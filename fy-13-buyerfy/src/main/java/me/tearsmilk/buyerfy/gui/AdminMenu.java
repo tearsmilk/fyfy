@@ -38,7 +38,7 @@ public final class AdminMenu {
     }
 
     private String yes(boolean on) {
-        return plugin.messages().raw(on ? "gui.admin.on" : "gui.admin.off", String.valueOf(on));
+        return plugin.messages().raw(on ? "gui.admin.state-on" : "gui.admin.state-off", String.valueOf(on));
     }
 
     public void open(Player p) {

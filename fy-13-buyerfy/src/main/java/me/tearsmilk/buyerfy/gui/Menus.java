@@ -120,7 +120,10 @@ public final class Menus {
                 "earned", plugin.money(e, e == null ? 0 : market.earned(p.getUniqueId(), e.id())), "sold", BuyerFyPlugin.number(market.sold(p.getUniqueId(), false))), null);
         StringBuilder top = new StringBuilder();
         int n = 0;
-        for (Map.Entry<String, Double> one : e == null ? new ArrayList<Map.Entry<String, Double>>() : market.top(e.id(), 5)) {
+        for (Map.Entry<String, Double> one : plugin.top()) {
+            if (e == null || n == 5) {
+                break;
+            }
             top.append(plugin.messages().raw("top.line", "{place}. {player} {sum}").replace("{place}", String.valueOf(++n)).replace("{player}", one.getKey())
                     .replace("{sum}", plugin.money(e, one.getValue()))).append('\n');
         }

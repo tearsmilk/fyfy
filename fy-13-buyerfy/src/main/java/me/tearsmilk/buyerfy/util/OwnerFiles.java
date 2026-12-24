@@ -87,7 +87,7 @@ public final class OwnerFiles {
         }
     }
 
-    /** Its name does not end in .yml: every .yml in these folders is a mine or a type. */
+    /** Its name does not end in .yml: every .yml in these folders is read. */
     private static String copy(File file, byte[] content) throws IOException {
         String word = ".edited-";
         try {

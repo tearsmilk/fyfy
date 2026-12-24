@@ -28,6 +28,7 @@ sell:
   limit: "&eYou have reached the limit for this item."
   changed: "&eThe season has changed, look at the new goods."
   too-little: "&eThis is not worth the smallest coin, bring more."
+  creative: "&cYou cannot sell in creative mode."
   cancelled: "&cThe sale was cancelled."
   moved: "&cYour items changed during the sale, try again."
   failed: "&cThe payment did not work, you keep your items."
@@ -199,8 +200,8 @@ gui:
     all: {name: "&aSell all seasonal goods"}
   admin:
     title: "&lBuyer settings"
-    on: "&aon"
-    off: "&coff"
+    state-on: "&aon"
+    state-off: "&coff"
     usual: "the usual one"
     goods: {name: "&eGoods and prices", lore: ["&7In all: &f{count}"]}
     season: {name: "&eSeasonal goods", lore: ["&7In the list: &f{count}"]}

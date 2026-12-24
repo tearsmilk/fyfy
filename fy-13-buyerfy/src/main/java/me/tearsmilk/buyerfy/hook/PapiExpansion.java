@@ -88,7 +88,7 @@ public final class PapiExpansion extends PlaceholderExpansion {
         if (p.startsWith("top_name_") || p.startsWith("top_earned_")) {
             try {
                 int place = Integer.parseInt(p.substring(p.lastIndexOf('_') + 1));
-                List<Map.Entry<String, Double>> top = e == null || place < 1 || place > 100 ? null : market.top(e.id(), place);
+                List<Map.Entry<String, Double>> top = e == null || place < 1 ? null : plugin.top();
                 return top == null || top.size() < place ? "-" : p.startsWith("top_name_") ? top.get(place - 1).getKey() : plugin.money(e, top.get(place - 1).getValue());
             } catch (NumberFormatException x) {
                 return null;

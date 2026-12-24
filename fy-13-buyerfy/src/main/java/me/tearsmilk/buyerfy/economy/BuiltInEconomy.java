@@ -277,16 +277,16 @@ public final class BuiltInEconomy implements Economy {
         dirty = true;
     }
 
-    /** On the disk when this returns; a crash cannot leave half a file. */
-    public synchronized void save() {
+    /** A crash cannot leave half a file. @return whether the file has every change now */
+    public synchronized boolean save() {
         if (!dirty || broken) {
-            return;
+            return !dirty;
         }
         try {
             keepEdit();
         } catch (IOException e) {
             logger.severe("Could not read balances.yml. It is not written over, the balances are saved later: " + e);
-            return;
+            return false;
         }
         takeCorrections(); // the admin may be correcting the file right now
         YamlConfiguration yaml = new YamlConfiguration();
@@ -303,5 +303,6 @@ public final class BuiltInEconomy implements Economy {
         } catch (IOException e) {
             logger.warning("Could not save balances.yml: " + e.getMessage());
         }
+        return !dirty;
     }
 }

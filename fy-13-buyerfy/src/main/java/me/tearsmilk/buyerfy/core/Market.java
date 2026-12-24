@@ -110,6 +110,8 @@ public final class Market {
     private final Map<UUID, Account> accounts = new HashMap<>();
     /** The items are gone, and nobody knows whether the money arrived: the server died. */
     private final Map<String, Sale> unsure = new LinkedHashMap<>();
+    /** Refused by the economy: the items are going back, or have just been. The data of the player tells. */
+    private final Map<String, Sale> returning = new LinkedHashMap<>();
 
     private final Set<Change> changes = new LinkedHashSet<>();
     /** Sales between {@link #reserve} and their end. */
@@ -185,8 +187,8 @@ public final class Market {
     /** Called before anything is looked at, so nobody ever sells at the prices of a time that is over. */
     private void advance(long now) {
         String today = Instant.ofEpochMilli(now).atZone(rules.zone).toLocalDate().toString();
-        if (today.compareTo(day) > 0) {
-            day = today;
+        if (today.compareTo(day) > 0 || !day.isEmpty() && LocalDate.parse(today).plusDays(7).toString().compareTo(day) < 0) {
+            day = today; // far ahead: the server was started once with a wrong clock
             usedDay.clear();
             dirty = true;
         }
@@ -209,7 +211,8 @@ public final class Market {
         }
         if (rules.season) {
             LocalDate begun = rules.week.week(now);
-            if (begun.toString().compareTo(week) > 0) {
+            // a week that is over never comes back, but one far ahead comes from a clock that was wrong once
+            if (begun.toString().compareTo(week) > 0 || begun.plusWeeks(1).toString().compareTo(week) < 0) {
                 week = begun.toString();
                 roll = 0;
                 season(new SeasonPick(pool(), rules).week(WeekClock.number(begun)));
@@ -656,7 +659,12 @@ public final class Market {
         end(deal);
     }
 
-    /** The economy did not take the money, the items are back. */
+    /** The economy did not take the money, the items go back next. From now on nobody pays this sale by itself. */
+    public synchronized void returning(Sale s) throws IOException {
+        log.line(SaleLog.line("Q", s.id, s.time));
+    }
+
+    /** The items are back. */
     public synchronized void refused(Deal deal, Sale s) {
         write("X", s.id, s.time);
         cancel(deal);
@@ -664,8 +672,10 @@ public final class Market {
 
     /** Nobody can tell whether the money arrived: {@link #unsure} until somebody finds out. */
     public synchronized void unclear(Deal deal, Sale s) {
-        unsure.put(s.id, s);
-        end(deal);
+        if (deal.open) {
+            unsure.put(s.id, s);
+            end(deal);
+        }
     }
 
     private void count(Sale s) {
@@ -695,6 +705,32 @@ public final class Market {
     /** Whether a sale from the data of a player never got into the log: the server died between the two. */
     public synchronized boolean missing(Sale s) {
         return s.time > account(s.player).lastTime;
+    }
+
+    /** Sales of him that were cut off while the items went back. */
+    public synchronized List<Sale> returning(UUID player) {
+        List<Sale> out = new ArrayList<>(returning.values());
+        out.removeIf(s -> !s.player.equals(player));
+        return out;
+    }
+
+    /** @param items whether he has them back; otherwise he gets the money after all. @throws IOException nothing has changed */
+    public synchronized void returned(Sale s, boolean items) throws IOException {
+        if (!returning.containsKey(s.id)) {
+            return;
+        }
+        log.line(SaleLog.line(items ? "X" : "N", s.id, s.time));
+        returning.remove(s.id);
+        if (items) {
+            undo(s);
+        } else {
+            unsure.put(s.id, s);
+        }
+        dirty = true;
+    }
+
+    private void undo(Sale s) {
+        s.parts.forEach(p -> giveBack(s.player, p.key, p.season, p.amount, s.rotation, s.day, s.week));
     }
 
     /** Write it down now; it is unsure like the others then. */
@@ -756,25 +792,43 @@ public final class Market {
                     unsure.put(s.id, s);
                     break;
                 }
-                case "D": {
+                case "Q": {
                     Sale s = unsure.remove(f[1]);
+                    if (s != null) {
+                        returning.put(s.id, s);
+                    }
+                    break;
+                }
+                case "N": {
+                    Sale s = returning.remove(f[1]);
+                    if (s != null) {
+                        unsure.put(s.id, s);
+                    }
+                    break;
+                }
+                case "D": {
+                    Sale s = open(f[1]);
                     if (s != null) {
                         count(s);
                     }
                     break;
                 }
                 case "X": {
-                    Sale s = unsure.remove(f[1]);
+                    Sale s = open(f[1]);
                     if (s != null) {
-                        s.parts.forEach(p -> giveBack(s.player, p.key, p.season, p.amount, s.rotation, s.day, s.week));
+                        undo(s);
                     }
                     break;
                 }
-                case "R":
-                    if (unsure.containsKey(f[1])) {
-                        unsure.get(f[1]).before = Double.parseDouble(f[3]);
+                case "R": {
+                    double before = Double.parseDouble(f[3]);
+                    Sale s = open(f[1]);
+                    if (s != null) {
+                        s.before = before;
+                        unsure.put(s.id, s);
                     }
                     break;
+                }
                 case "T": {
                     long id = Long.parseLong(f[1]);
                     long until = Long.parseLong(f[2]);
@@ -817,6 +871,12 @@ public final class Market {
         } finally {
             replaying = false;
         }
+    }
+
+    /** Taken out of wherever it waits. */
+    private Sale open(String id) {
+        Sale s = unsure.remove(id);
+        return s != null ? s : returning.remove(id);
     }
 
     private void replayWeek(String[] f) {
@@ -952,7 +1012,9 @@ public final class Market {
             now.lastTime = Math.max(now.lastTime, old.lastTime);
             found = true;
         }
-        for (Sale s : unsure.values()) {
+        List<Sale> waiting = new ArrayList<>(unsure.values());
+        waiting.addAll(returning.values());
+        for (Sale s : waiting) {
             if (s.player.equals(from)) {
                 s.player = to;
                 found = true;
@@ -1011,6 +1073,9 @@ public final class Market {
         List<String> rest = new ArrayList<>();
         unsure.values().forEach(s -> rest.add(s.line()));
         y.set("unsettled", rest);
+        List<String> back = new ArrayList<>();
+        returning.values().forEach(s -> back.add(s.line()));
+        y.set("returning", back);
         dirty = false;
         return y;
     }
@@ -1068,11 +1133,13 @@ public final class Market {
             a.earned.putAll(numbers(f[4]));
             accounts.put(id, a);
         });
-        for (String line : y.getStringList("unsettled")) {
-            part(bad, "unsettled: " + line, () -> {
-                Sale s = Sale.read(line.split("\t", -1));
-                unsure.put(s.id, s);
-            });
+        for (String kind : new String[] {"unsettled", "returning"}) {
+            for (String line : y.getStringList(kind)) {
+                part(bad, kind + ": " + line, () -> {
+                    Sale s = Sale.read(line.split("\t", -1));
+                    (kind.equals("unsettled") ? unsure : returning).put(s.id, s);
+                });
+            }
         }
         return bad;
     }

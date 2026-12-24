@@ -32,7 +32,9 @@ public final class Pricing {
         return whole ? Math.floor(sum + 1e-6) : Math.floor(sum * 100D + 1e-6) / 100D;
     }
 
+    /** A price of one piece: two digits, cheap goods have four. */
     public static double cents(double price) {
-        return Math.round(price * 100D) / 100D;
+        double digits = Math.abs(price) < 1 ? 10000D : 100D;
+        return Math.round(price * digits) / digits;
     }
 }

@@ -1,6 +1,6 @@
 package me.tearsmilk.buyerfy.command;
 
-import me.tearsmilk.buyerfy.ChestFyPlugin;
+import me.tearsmilk.buyerfy.BuyerFyPlugin;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandMap;
@@ -18,13 +18,13 @@ import java.util.Map;
 /** Other names of /buyerfy from the config (aliases). A name another plugin already has is left to it. */
 public final class Aliases {
 
-    private final ChestFyPlugin plugin;
+    private final BuyerFyPlugin plugin;
     private final PluginCommand target;
     private final Map<String, Command> mine = new HashMap<>();
     /** The names of the last {@link #apply}. */
     private List<String> applied = new ArrayList<>();
 
-    public Aliases(ChestFyPlugin plugin, PluginCommand target) {
+    public Aliases(BuyerFyPlugin plugin, PluginCommand target) {
         this.plugin = plugin;
         this.target = target;
     }

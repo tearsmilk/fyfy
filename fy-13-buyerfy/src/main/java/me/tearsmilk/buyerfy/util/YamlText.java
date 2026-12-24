@@ -1,5 +1,6 @@
 package me.tearsmilk.buyerfy.util;
 
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -160,7 +161,8 @@ public final class YamlText {
             YamlConfiguration is = parse(after);
             String at = String.join("\n", path);
             Object now = is.get(at);
-            want.set(at, value == null ? null : parse("v: " + value).get("v"));
+            want.set(at, null);
+            put(want, at, value == null ? null : parse("v: " + value).get("v"));
             if (value == null ? now != null : now == null) {
                 return null;
             }
@@ -177,11 +179,20 @@ public final class YamlText {
         return y;
     }
 
+    private static void put(YamlConfiguration into, String at, Object value) {
+        if (value instanceof ConfigurationSection) {
+            into.createSection(at);
+            ((ConfigurationSection) value).getValues(false).forEach((k, v) -> put(into, at + "\n" + k, v));
+        } else {
+            into.set(at, value);
+        }
+    }
+
     /** Everything in it, without the order. */
     private static String plain(YamlConfiguration y) {
         List<String> out = new ArrayList<>();
         y.getValues(true).forEach((k, v) -> {
-            if (!(v instanceof org.bukkit.configuration.ConfigurationSection)) {
+            if (!(v instanceof ConfigurationSection)) {
                 out.add(k + "=" + v);
             }
         });

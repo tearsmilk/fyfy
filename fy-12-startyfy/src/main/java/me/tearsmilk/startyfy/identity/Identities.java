@@ -30,9 +30,11 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -86,7 +88,9 @@ public final class Identities implements Listener {
     /** Turned away in the join itself: until the kick they can do nothing. */
     private final Set<UUID> doomed = ConcurrentHashMap.newKeySet();
     /** Names that are past the login and not in the world yet. */
-    private final Map<String, Long> coming = new ConcurrentHashMap<>();
+    private final Map<String, Queue<Long>> coming = new ConcurrentHashMap<>();
+    /** Names whose player has just quit: the closed connection that follows is his, not a login. */
+    private final Set<String> quitting = ConcurrentHashMap.newKeySet();
     private volatile Bonding bonding;
     private volatile boolean ready;
     private final AtomicInteger running = new AtomicInteger();
@@ -385,8 +389,9 @@ public final class Identities implements Listener {
     }
 
     private boolean coming(String name) {
-        Long since = coming.get(MoveLog.key(name));
-        return since != null && fresh(since, System.currentTimeMillis(), closes ? 60_000 : 5_000);
+        Queue<Long> all = coming.get(MoveLog.key(name));
+        long now = System.currentTimeMillis();
+        return all != null && all.stream().anyMatch(t -> fresh(t, now, closes ? 40_000 : 5_000)); // the server cuts a login after 30 s
     }
 
     private void run(Move m) throws IOException {
@@ -501,7 +506,13 @@ public final class Identities implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPassed(AsyncPlayerPreLoginEvent event) {
         if (event.getLoginResult() == AsyncPlayerPreLoginEvent.Result.ALLOWED) {
-            coming.put(MoveLog.key(event.getName()), System.currentTimeMillis());
+            long now = System.currentTimeMillis();
+            coming.compute(MoveLog.key(event.getName()), (k, all) -> {
+                Queue<Long> q = all == null ? new ConcurrentLinkedQueue<>() : all;
+                q.removeIf(t -> !fresh(t, now, 40_000));
+                q.add(now);
+                return q;
+            });
         }
     }
 
@@ -515,7 +526,10 @@ public final class Identities implements Listener {
             Bukkit.getPluginManager().registerEvent(type, this, EventPriority.MONITOR, (l, e) -> {
                 try {
                     if (type.isInstance(e)) {
-                        coming.remove(MoveLog.key((String) name.invoke(e)));
+                        String key = MoveLog.key((String) name.invoke(e));
+                        if (!quitting.remove(key)) {
+                            arrived(key);
+                        }
                     }
                 } catch (ReflectiveOperationException x) {
                     throw new org.bukkit.event.EventException(x);
@@ -525,6 +539,14 @@ public final class Identities implements Listener {
         } catch (ReflectiveOperationException | LinkageError e) {
             closes = false; // Spigot
         }
+    }
+
+    /** One login under this name is over, in the world or cut off. */
+    private void arrived(String key) {
+        coming.computeIfPresent(key, (k, all) -> {
+            all.poll();
+            return all.isEmpty() ? null : all;
+        });
     }
 
     private String wrong(String name, UUID id) {
@@ -545,7 +567,7 @@ public final class Identities implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(PlayerJoinEvent event) {
         followSoon(event.getPlayer().getName());
-        coming.remove(MoveLog.key(event.getPlayer().getName()));
+        arrived(MoveLog.key(event.getPlayer().getName()));
         String no = wrong(event.getPlayer().getName(), event.getPlayer().getUniqueId());
         if (no != null) { // the move began while he was on his way in
             event.setJoinMessage(null);
@@ -560,10 +582,12 @@ public final class Identities implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         left.put(event.getPlayer().getUniqueId(), System.currentTimeMillis());
         doomed.remove(event.getPlayer().getUniqueId());
+        if (closes) {
+            quitting.add(MoveLog.key(event.getPlayer().getName()));
+        }
         if (left.size() > 5000) {
             long old = System.currentTimeMillis() - 60_000;
             left.values().removeIf(t -> t < old);
-            coming.values().removeIf(t -> t < old);
         }
     }
 

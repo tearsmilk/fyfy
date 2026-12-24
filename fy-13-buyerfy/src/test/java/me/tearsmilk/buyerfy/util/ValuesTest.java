@@ -78,19 +78,4 @@ public class ValuesTest {
         assertTrue(v.shares("types").isEmpty());
         says(v, "types");
     }
-
-    /** The files that come with the plugin give no warning. */
-    @Test
-    public void thePresetsAreClean() throws Exception {
-        File[] all = new File("src/main/resources/types").listFiles();
-        assertTrue(all.length > 20);
-        for (File f : all) {
-            Values v = new Values(SafeFile.parse(Files.readAllBytes(f.toPath())));
-            v.range("height", 4, 7);
-            v.number("price", -1);
-            v.number("density", 70);
-            v.whole("spacing", 3);
-            assertTrue(f.getName(), !v.shares("blocks").isEmpty() && v.problems().isEmpty());
-        }
-    }
 }
