@@ -26,6 +26,7 @@
 | Версия | Плагин | Папка |
 |--------|--------|-------|
 | `fy-11` | SkillsFy | [`fy-11-skillsfy/`](fy-11-skillsfy/) |
+| `fy-13` | BuyerFy | [`fy-13-buyerfy/`](fy-13-buyerfy/) |
 
 ## В планах
 
