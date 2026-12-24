@@ -291,7 +291,7 @@ public final class Builder implements Listener {
             jobs.put(id, job);
         }
         plugin.io(() -> { // more than a hundred thousand blocks: not on the thread of the player
-            plan(job, style, at.getBlockX(), at.getBlockY(), at.getBlockZ(), m -> Compat.material(m).createBlockData().getAsString());
+            plan(job, style, at.getBlockX(), at.getBlockY(), at.getBlockZ(), Compat.minHeight(w), w.getMaxHeight() - 1, m -> Compat.material(m).createBlockData().getAsString());
             capture(job, w, box, new ArrayList<>(job.chunks.keySet()), 0, problem -> {
                 if (problem != null) {
                     jobs.remove(id);
@@ -317,13 +317,13 @@ public final class Builder implements Listener {
         });
     }
 
-    static void plan(Job job, Style style, int x, int y, int z, Function<String, String> text) {
+    static void plan(Job job, Style style, int x, int y, int z, int lowest, int highest, Function<String, String> text) {
         Map<String, String> data = new HashMap<>();
         int far = RADIUS + CROWN;
-        for (int dy = -DEPTH; dy <= HEIGHT + CROWN; dy++) {
+        for (int dy = Math.max(-DEPTH - CROWN, lowest - y); dy <= Math.min(HEIGHT + CROWN, highest - y); dy++) {
             for (int dx = -far; dx <= far; dx++) {
                 for (int dz = -far; dz <= far; dz++) {
-                    String m = dy > HEIGHT ? null : look(style, dx, dy, dz);
+                    String m = dy > HEIGHT || dy < -DEPTH ? null : look(style, dx, dy, dz);
                     if (m != null) {
                         job.add(new Cell(x + dx, y + dy, z + dz, data.computeIfAbsent(m, text)));
                     } else if (dx * dx + dz * dz <= far * far) {
@@ -539,7 +539,71 @@ public final class Builder implements Listener {
 
     /** @param check the work was finished before: only chunks that went back in time are written again */
     private void run(Job job, boolean check, Runnable done) {
-        chunk(job, job.arena, check, new ArrayList<>(job.chunks.keySet()), 0, done);
+        boolean arena = job.arena;
+        chunk(job, arena, check, new ArrayList<>(job.chunks.keySet()), 0, () -> {
+            if (arena) {
+                finish(job, true, done);
+            } else {
+                leaves(job, new ArrayList<>(job.chunks.keySet()), 0, () -> finish(job, false, done));
+            }
+        });
+    }
+
+    /** While a part of the trunks was missing, the game may have changed the leaves that were back already. */
+    private void leaves(Job job, List<Long> todo, int n, Runnable done) {
+        World w = Bukkit.getWorld(job.world);
+        if (!plugin.isEnabled() || job.arena || w == null) {
+            return; // the whole work goes on at the next start
+        }
+        if (n >= todo.size()) {
+            done.run();
+            return;
+        }
+        List<Cell> cells = new ArrayList<>(job.chunks.get(todo.get(n)));
+        cells.removeIf(c -> !c.original.contains("_leaves["));
+        if (cells.isEmpty()) {
+            leaves(job, todo, n + 1, done);
+            return;
+        }
+        int cx = (int) (todo.get(n) >> 32);
+        int cz = (int) (long) todo.get(n);
+        plugin.chunks().load(w, cx, cz, true, ok -> {
+            Location at = new Location(w, (cx << 4) + 8, 64, (cz << 4) + 8);
+            Runnable on = () -> next(at, () -> leaves(job, todo, n + 1, done));
+            if (!ok) {
+                on.run();
+                return;
+            }
+            for (Cell c : cells) {
+                Block b = w.getBlockAt(c.x, c.y, c.z);
+                String now = b.getBlockData().getAsString();
+                if (!now.equals(c.original) && kind(now).equals(kind(c.original))) {
+                    b.setBlockData(Bukkit.createBlockData(c.original), false);
+                }
+            }
+            plugin.chunks().release(w, cx, cz);
+            on.run();
+        });
+    }
+
+    private void finish(Job job, boolean arena, Runnable done) {
+        World w = Bukkit.getWorld(job.world);
+        if (!plugin.isEnabled() || job.arena != arena || w == null) {
+            return;
+        }
+        job.doneAt = System.currentTimeMillis();
+        Arena a = plugin.arenas().get(job.id);
+        if (a != null && arena) {
+            a.working = false;
+        }
+        sweep(job, w);
+        plugin.io(() -> {
+            save(job);
+            if (!arena) {
+                remember(job);
+            }
+        });
+        done.run();
     }
 
     private void chunk(Job job, boolean arena, boolean check, List<Long> todo, int n, Runnable done) {
@@ -548,18 +612,6 @@ public final class Builder implements Listener {
             return; // goes on at the next start
         }
         if (n >= todo.size()) {
-            job.doneAt = System.currentTimeMillis();
-            Arena a = plugin.arenas().get(job.id);
-            if (a != null && arena) {
-                a.working = false;
-            }
-            sweep(job, w);
-            plugin.io(() -> {
-                save(job);
-                if (!arena) {
-                    remember(job);
-                }
-            });
             done.run();
             return;
         }

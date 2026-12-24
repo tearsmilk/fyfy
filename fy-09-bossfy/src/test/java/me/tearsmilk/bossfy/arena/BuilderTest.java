@@ -149,9 +149,10 @@ public class BuilderTest {
     @Test
     public void theTerrainComesBackFromItsFile() throws Exception {
         Builder.Job job = new Builder.Job("main", "world");
-        Builder.plan(job, Style.ABYSS, -1003, 70, 517, m -> "minecraft:" + m.toLowerCase() + "[a=b,c=d]");
+        Builder.plan(job, Style.ABYSS, -1003, 70, 517, 0, 98, m -> "minecraft:" + m.toLowerCase() + "[a=b,c=d]");
         job.chunks.values().forEach(l -> l.removeIf(c -> !c.found(c.y < 75 + (c.x + c.z & 7) ? "minecraft:dirt"
                 : c.y % 9 == 0 ? "minecraft:oak_leaves[distance=1,persistent=false]" : "minecraft:air")));
+        assertTrue(job.chunks.values().stream().allMatch(l -> l.stream().allMatch(c -> c.y >= 60 && c.y <= 98)));
         job.chunks.values().iterator().next().removeIf(c -> c.y == 80); // given to another arena
         YamlConfiguration yaml = new YamlConfiguration();
         Map<String, Integer> palette = new LinkedHashMap<>();
