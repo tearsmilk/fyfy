@@ -138,7 +138,7 @@ final class AuthCommands {
             say(p, "auth.registered-already");
             return;
         }
-        if (a != null && !a.resetFor(v.ip) || plugin.licences().bound(v.name)) {
+        if (a != null && !a.resetFor(v.ip) || plugin.licences().bound(v.name) || a == null && plugin.identities().unguarded(v.name, p.getUniqueId())) {
             say(p, "auth.no-reset");
             return;
         }
@@ -280,6 +280,17 @@ final class AuthCommands {
             return;
         }
         Account a = auth.accounts().get(args[1]);
+        if (a == null && word.equals("reset")) {
+            plugin.work(() -> {
+                try {
+                    say(s, plugin.identities().free(args[1]) ? "auth.admin.freed" : "auth.admin.unknown", "name", Messages.literal(args[1]));
+                } catch (IOException e) {
+                    plugin.trouble("data/premium.txt", e);
+                    say(s, "command.error");
+                }
+            });
+            return;
+        }
         if (a == null) {
             say(s, "auth.admin.unknown", "name", Messages.literal(args[1]));
             return;

@@ -35,6 +35,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CompletionException;
 
 /** ChestFy (fy-06) by tearsmilk. */
 public final class ChestFyPlugin extends JavaPlugin {
@@ -87,8 +88,13 @@ public final class ChestFyPlugin extends JavaPlugin {
         chestMenu.lockedAction(purchases::clickLocked);
         chestMenu.action("buy", purchases::clickButton);
 
-        IdentityMoves.start(this, (from, to) -> storages.move(from, to)
-                .thenApply(moved -> IdentityMoves.what("ender chest", moved, "money", economy.builtIn().move(from, to))));
+        IdentityMoves.start(this, (from, to) -> storages.move(from, to).handle((moved, error) -> {
+            boolean money = economy.builtIn().move(from, to); // after the chest: its open payments may bring money back
+            if (error != null) {
+                throw new CompletionException("the ender chest stays" + (money ? ", the money has moved" : ""), error);
+            }
+            return IdentityMoves.what("ender chest", moved, "money", money);
+        }));
         getServer().getPluginManager().registerEvents(new ChestListener(this), this);
         getServer().getPluginManager().registerEvents(new DeathDrop(this), this);
         getServer().getPluginManager().registerEvents(menuListener, this);

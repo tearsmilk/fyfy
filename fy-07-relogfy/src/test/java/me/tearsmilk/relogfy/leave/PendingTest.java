@@ -60,4 +60,24 @@ public class PendingTest {
         org.junit.Assert.assertEquals(Pending.Kind.KILL, p.get(now));
         org.junit.Assert.assertNull(p.get(old));
     }
+
+    @Test
+    public void aPenaltyThatCannotBeWrittenStillFollows() throws Exception {
+        java.io.File folder = java.nio.file.Files.createTempDirectory("pending").toFile();
+        java.util.UUID old = new java.util.UUID(1, 1);
+        java.util.UUID now = new java.util.UUID(2, 2);
+        java.util.logging.Logger log = java.util.logging.Logger.getAnonymousLogger();
+        log.setLevel(java.util.logging.Level.OFF);
+        Pending p = new Pending(folder, log);
+        org.junit.Assert.assertTrue(p.put(old, Pending.Kind.LOST_ITEMS));
+        java.io.File tmp = new java.io.File(folder, "pending.yml.tmp");
+        org.junit.Assert.assertTrue(tmp.mkdir()); // the write fails
+        org.junit.Assert.assertTrue(p.move(old, now));
+        org.junit.Assert.assertEquals(Pending.Kind.LOST_ITEMS, p.get(now));
+        org.junit.Assert.assertEquals("the write has failed", Pending.Kind.LOST_ITEMS, new Pending(folder, log).get(old));
+        org.junit.Assert.assertTrue(tmp.delete());
+        p.retry();
+        org.junit.Assert.assertEquals(Pending.Kind.LOST_ITEMS, new Pending(folder, log).get(now));
+        org.junit.Assert.assertNull(new Pending(folder, log).get(old));
+    }
 }

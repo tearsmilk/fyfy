@@ -2,6 +2,7 @@ package me.tearsmilk.startyfy.identity;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
 import me.tearsmilk.startyfy.api.PlayerIdentityMoveEvent;
+import me.tearsmilk.startyfy.util.LineStore;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -32,6 +33,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -67,6 +69,7 @@ public final class Identities implements Listener {
     }
 
     private static final int HANDLER_SECONDS = 8;
+    private static final String[] LISTS = {"premium.txt", "licences.txt"};
 
     private final StartyFyPlugin plugin;
     private final MoveLog log;
@@ -84,12 +87,51 @@ public final class Identities implements Listener {
     private volatile boolean ready;
     private final AtomicInteger running = new AtomicInteger();
     private Pets pets;
+    private final AtomicBoolean following = new AtomicBoolean();
+    private volatile long tried;
+    /** Names whose move has failed half way, with the reason. */
+    private final Map<String, String> stuck = new ConcurrentHashMap<>();
+    /** Names of the list of licences, for the time when nobody looks after it. */
+    private volatile Set<String> listed = Collections.emptySet();
 
     public Identities(StartyFyPlugin plugin) throws IOException {
         this.plugin = plugin;
         log = new MoveLog(new File(plugin.getDataFolder(), "data/identity.txt"));
         foreign = new Foreign(plugin, log);
+        listed = listed();
         Bukkit.getOnlinePlayers().forEach(p -> here.put(p.getUniqueId(), MoveLog.key(p.getName())));
+    }
+
+    private Set<String> listed() {
+        Set<String> out = ConcurrentHashMap.newKeySet();
+        for (String file : LISTS) {
+            try {
+                out.addAll(new LineStore(new File(plugin.getDataFolder(), "data/" + file)).load().keySet());
+            } catch (IOException e) {
+                plugin.trouble("data/" + file, e);
+            }
+        }
+        return out;
+    }
+
+    /** For the login: a bound name that nobody checks now, because the module premium is off or cannot run. */
+    public boolean unguarded(String name, UUID id) {
+        return bonding == null && listed.contains(MoveLog.key(name)) && id.equals(offline(name));
+    }
+
+    /** The admin gives the name free while the module premium is off. @return false when it is not in the list or has things under the UUID of the licence */
+    public boolean free(String name) throws IOException {
+        if (bonding != null || !listed.contains(MoveLog.key(name)) || log.linked(name) != null || moving(name)) {
+            return false;
+        }
+        for (String file : LISTS) {
+            LineStore store = new LineStore(new File(plugin.getDataFolder(), "data/" + file));
+            if (store.load().containsKey(MoveLog.key(name))) {
+                store.remove(MoveLog.key(name));
+            }
+        }
+        listed.remove(MoveLog.key(name));
+        return true;
     }
 
     /** What a server with online-mode=false gives to a name. */
@@ -151,6 +193,9 @@ public final class Identities implements Listener {
     /** The module of the licences is there, or gone (null). */
     public void bonding(Bonding b) {
         bonding = b;
+        if (b == null) {
+            listed = listed();
+        }
         if (b != null && ready) {
             finish();
         }
@@ -159,17 +204,55 @@ public final class Identities implements Listener {
     /** All plugins have started: goes on with what a crash has cut off. */
     public void start() {
         ready = true;
+        followSoon(null);
         pets = new Pets(plugin, this);
         finish();
         plugin.sched().globalTimer(() -> { // a full disk or the like: try again without a restart
-            if (bonding != null && !log.open().isEmpty() && running.get() == 0) {
-                finish();
-            }
+            again(0);
+            followSoon(null);
         }, 20L * 60);
         log.links().forEach(foreign::teach); // before anybody asks for them: the list of the server may name the old UUID
     }
 
+    /** After a trouble: the next try, if the last one is that long ago. */
+    public void again(long millis) {
+        if (ready && bonding != null && !log.open().isEmpty() && running.get() == 0 && System.currentTimeMillis() - tried > millis) {
+            finish();
+        }
+    }
+
+    /** What is left to do in the server and in other plugins; the player may play meanwhile. @param name only his, or null */
+    private synchronized void follow(String name) {
+        for (Move m : log.later()) {
+            if (m.done && (name == null || MoveLog.key(name).equals(MoveLog.key(m.name)))) {
+                try {
+                    foreign.move(m, files().played(m));
+                    if (log.later(m).isEmpty()) {
+                        say(m, "the rest in the server and in other plugins is done");
+                    }
+                } catch (IOException e) {
+                    plugin.trouble("data/identity.txt", e);
+                }
+            }
+        }
+    }
+
+    private void followSoon(String name) {
+        if (log.later().stream().anyMatch(m -> m.done) && following.compareAndSet(false, true)) {
+            Thread t = new Thread(() -> {
+                try {
+                    follow(name);
+                } finally {
+                    following.set(false);
+                }
+            }, "StartyFy identity");
+            t.setDaemon(true);
+            t.start();
+        }
+    }
+
     private void finish() {
+        tried = System.currentTimeMillis();
         for (Move m : new ArrayList<>(log.open())) {
             if (bonding == null) {
                 plugin.getLogger().severe("The things of " + m.name + " are half way to another UUID and the module premium is off: nobody gets in as "
@@ -204,6 +287,18 @@ public final class Identities implements Listener {
         }
         Move begun = log.open(name);
         if (begun == null) {
+            if (!plugin.economy().builtIn().available()) { // it could not be finished: rather not begin
+                plugin.getLogger().severe(name + " could not be bound or unbound: data/balances.yml has an error. Correct it, then /starty reload.");
+                throw new Refused("identity.broken");
+            }
+            if (!log.inTheWay(name, from, to).isEmpty()) {
+                follow(null);
+            }
+            List<Move> before = log.inTheWay(name, from, to);
+            if (!before.isEmpty()) {
+                plugin.getLogger().warning(name + " cannot be bound or unbound yet: move " + before.get(0).number + " of " + before.get(0).name + " is not complete.");
+                throw new Refused("identity.not-yet");
+            }
             closing.add(MoveLog.key(name));
             try {
                 settle(name, from, to);
@@ -227,6 +322,7 @@ public final class Identities implements Listener {
         }
         while (coming(name) || here.containsKey(from) || here.containsKey(to) || here.containsValue(MoveLog.key(name)) || !saved(from) || !saved(to)) {
             if (System.currentTimeMillis() > end) {
+                plugin.getLogger().warning("The things of " + name + " do not move yet: he or somebody under his name is still here, or the server has not written his file since he left. Nothing has changed.");
                 throw new Refused("identity.still-here");
             }
             try {
@@ -261,13 +357,18 @@ public final class Identities implements Listener {
             return true;
         }
         long passed = System.currentTimeMillis() - quit;
-        return passed > 6_000 || passed > 700 && files().data(id).lastModified() >= quit / 1000 * 1000;
+        long written = files().data(id).lastModified();
+        return passed > 700 && written >= (written % 1000 == 0 ? quit / 1000 * 1000 : quit) // some disks and Java 8 only know seconds
+                || Bukkit.spigot().getConfig().getBoolean("players.disable-saving");
     }
 
     private void run(Move m) throws IOException {
         running.incrementAndGet();
         try {
             steps(m);
+        } catch (IOException | RuntimeException | LinkageError e) {
+            stuck.put(MoveLog.key(m.name), String.valueOf(e.getMessage()));
+            throw e;
         } finally {
             running.decrementAndGet();
         }
@@ -292,13 +393,14 @@ public final class Identities implements Listener {
                 try {
                     p.getValue().move(m.from, m.to);
                 } catch (IOException | RuntimeException | LinkageError e) {
-                    throw new IOException("the part " + p.getKey(), e);
+                    throw new IOException("the part " + p.getKey() + ": " + e.getMessage(), e);
                 }
             }
             followed = new ArrayList<>(parts.keySet());
         }
         say(m, "data of StartyFy moved: " + followed);
-        foreign.move(m);
+        log.later(m, Foreign.STEPS);
+        foreign.move(m, files.played(m));
         long told = System.currentTimeMillis();
         tell(m);
         say(m, "other plugins were told, " + PlayerIdentityMoveEvent.getHandlerList().getRegisteredListeners().length + " listen, " + (System.currentTimeMillis() - told) + " ms");
@@ -308,10 +410,19 @@ public final class Identities implements Listener {
         }
         b.complete(m);
         plugin.names().moved(m.name, m.to);
-        if (log.open().size() == 1) {
-            log.mark(followed, m.number);
+        synchronized (parts) {
+            for (Map.Entry<String, Part> p : parts.entrySet()) {
+                if (!followed.contains(p.getKey())) { // its module was switched on in between
+                    p.getValue().move(m.from, m.to);
+                    followed.add(p.getKey());
+                }
+            }
+            if (log.open().size() == 1) {
+                log.mark(followed, m.number);
+            }
+            log.done(m);
         }
-        log.done(m);
+        stuck.remove(MoveLog.key(m.name));
         pets.loaded();
         left.remove(m.from);
         plugin.getLogger().info(m.name + (m.unlink ? " has the UUID of an offline server again: " : " plays under the UUID of his licence now: ") + m.to
@@ -352,6 +463,9 @@ public final class Identities implements Listener {
     @EventHandler(priority = EventPriority.LOW)
     public void onPreLogin(AsyncPlayerPreLoginEvent event) {
         String no = wrong(event.getName(), event.getUniqueId());
+        if (no != null && moving(event.getName())) {
+            again(15_000); // an empty server may pause, then no timer does it
+        }
         if (no != null) {
             event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, no);
         }
@@ -366,7 +480,9 @@ public final class Identities implements Listener {
 
     private String wrong(String name, UUID id) {
         if (moving(name) || closing.contains(MoveLog.key(name))) {
-            return plugin.messages().get("identity.moving", "name", name);
+            String why = stuck.get(MoveLog.key(name));
+            return why == null ? plugin.messages().get("identity.moving", "name", name)
+                    : plugin.messages().get("identity.stuck", "name", name, "error", me.tearsmilk.startyfy.util.Messages.literal(why));
         }
         UUID must = log.linked(name);
         if (must == null || must.equals(id)) { // the UUID itself may have been left behind while he was between login and join
@@ -380,6 +496,7 @@ public final class Identities implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(PlayerJoinEvent event) {
         here.put(event.getPlayer().getUniqueId(), MoveLog.key(event.getPlayer().getName()));
+        followSoon(event.getPlayer().getName());
         coming.remove(MoveLog.key(event.getPlayer().getName()));
         String no = wrong(event.getPlayer().getName(), event.getPlayer().getUniqueId());
         if (no != null) { // the move began while he was on his way in

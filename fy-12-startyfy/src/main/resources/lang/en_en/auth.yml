@@ -38,6 +38,7 @@ auth:
   captcha-kick: "&cWrong number. &7Join again."
   unable-online: "the server is in online mode, everybody joins by licence there"
   admin:
+    freed: "&aThe name &f{name} &ais not bound to a licence any more, anybody can take it."
     unknown: "&cThe name &f{name} &cis not registered."
     info: "&f{name}&7: joins {how}\n&7Last time: &f{date} &7from &f{ip}\n&7Registered: &f{reg-date} &7from &f{reg-ip}\n&7Other names from this address: &f{others}"
     by-password: "by password"

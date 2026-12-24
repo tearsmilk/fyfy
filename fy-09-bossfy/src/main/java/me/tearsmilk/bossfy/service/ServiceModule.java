@@ -64,6 +64,10 @@ public final class ServiceModule implements Module, FightObserver {
             try {
                 String moved = IdentityMoves.what("rewards", claims.move(from, to), "money", plugin.economy().builtIn().move(from, to),
                         "statistics", stats.move(from, to));
+                Player here = moved.isEmpty() ? null : Bukkit.getPlayer(to);
+                if (here != null) { // his join was faster than this thread
+                    plugin.sched().entity(here, () -> claims.tidy(here));
+                }
                 plugin.io(() -> done.complete(moved)); // behind the file of the statistics
             } catch (IOException | RuntimeException e) {
                 done.completeExceptionally(e);

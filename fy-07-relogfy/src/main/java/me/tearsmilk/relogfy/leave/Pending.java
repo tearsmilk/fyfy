@@ -5,7 +5,6 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -29,6 +28,7 @@ public final class Pending {
     private final File file;
     private final Logger log;
     private final Map<UUID, Kind> all = new HashMap<>();
+    private boolean unsaved;
 
     public Pending(File folder, Logger log) {
         this.file = new File(folder, "pending.yml");
@@ -71,22 +71,21 @@ public final class Pending {
     }
 
     /** The player has a new id. His inventory comes from the old one, so what is written about that counts. */
-    synchronized boolean move(UUID from, UUID to) throws IOException {
+    synchronized boolean move(UUID from, UUID to) {
         Kind old = all.remove(from);
         if (old == null) {
             return false;
         }
-        Kind had = all.put(to, old);
-        if (save()) {
-            return true;
+        all.put(to, old);
+        unsaved = !save(); // it counts in any case: he may be coming in already
+        return true;
+    }
+
+    /** Try again what could not be written. */
+    public synchronized void retry() {
+        if (unsaved && save()) {
+            unsaved = false;
         }
-        all.put(from, old);
-        if (had == null) {
-            all.remove(to);
-        } else {
-            all.put(to, had);
-        }
-        throw new IOException("pending.yml could not be written");
     }
 
     private boolean save() {

@@ -327,7 +327,7 @@ public final class PremiumModule extends Module implements Listener, Licences {
                 plugin.getLogger().info("The name " + b.name + " was unbound from the licence " + b.licence + " by " + s.getName());
                 plugin.messages().send(s, "premium.unlinked", "name", b.name);
             } catch (Identities.Refused e) {
-                plugin.messages().send(s, e.key.equals("identity.banned") ? e.key : "premium.unlink-busy", "name", b.name);
+                plugin.messages().send(s, e.key.equals("identity.banned") || e.key.equals("identity.broken") || e.key.equals("identity.not-yet") ? e.key : "premium.unlink-busy", "name", b.name);
             } catch (IOException | RuntimeException e) {
                 plugin.trouble("Unbinding " + b.name, e);
                 plugin.messages().send(s, "command.error");

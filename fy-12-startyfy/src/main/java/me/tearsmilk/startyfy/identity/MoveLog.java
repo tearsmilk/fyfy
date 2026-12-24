@@ -5,11 +5,15 @@ import me.tearsmilk.startyfy.util.LineStore;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
@@ -29,8 +33,10 @@ final class MoveLog {
     /** The names with a move that is not complete. */
     private final Map<String, Move> open = new ConcurrentHashMap<>();
 
-    /** What the player had in the economy of another plugin when his move began. */
-    private final Map<String, Double> money = new ConcurrentHashMap<>();
+    /** Steps outside of our own files that wait for their turn, by the number of the move. */
+    private final Map<Long, Set<String>> later = new ConcurrentHashMap<>();
+    /** How far the money in other plugins is. */
+    private final Map<String, Purses.State> money = new ConcurrentHashMap<>();
 
     MoveLog(File file) throws IOException {
         store = new LineStore(file);
@@ -41,11 +47,13 @@ final class MoveLog {
                     for (String part : f) {
                         marks.put(part.substring(0, part.indexOf('=')), Long.parseLong(part.substring(part.indexOf('=') + 1)));
                     }
+                } else if (e.getKey().startsWith("later ")) {
+                    later.put(Long.parseLong(e.getKey().substring(6)), new TreeSet<>(Arrays.asList(f)));
                 } else if (!e.getKey().startsWith("money ")) {
                     Move m = new Move(Long.parseLong(e.getKey()), f[1], UUID.fromString(f[2]), UUID.fromString(f[3]), f[4].equals("unlink"), f[5], f[0].equals("done"));
                     moves.put(m.number, m);
                 } else {
-                    money.put(e.getKey(), Double.parseDouble(f[0]));
+                    money.put(e.getKey(), new Purses.State(Double.parseDouble(f[0]), f[1], Double.parseDouble(f[2])));
                 }
             } catch (RuntimeException x) { // rather no login than a player with the wrong things
                 throw new IOException(file.getName() + ": the record \"" + e.getKey() + "\" is damaged", x);
@@ -66,6 +74,7 @@ final class MoveLog {
         open.remove(key(m.name));
         next.put(m.from, m.to);
         next.remove(m.to);
+        before.values().removeIf(m.to::equals); // somebody who has left this UUID
         before.put(m.to, m.from);
         before.remove(m.from);
         if (m.unlink) {
@@ -163,23 +172,62 @@ final class MoveLog {
     }
 
     UUID previous(UUID id) {
-        return before.get(id);
+        UUID was = before.get(id);
+        return was != null && current(was).equals(id) ? was : null; // never one that is somebody else by now
     }
 
     UUID current(UUID id) {
-        return next.getOrDefault(id, id);
+        UUID now = id;
+        for (int i = 0; i < 10 && next.containsKey(now); i++) { // left again for another one
+            now = next.get(now);
+        }
+        return now;
     }
 
     boolean any() {
         return !next.isEmpty();
     }
 
-    Double money(Move m, String economy) {
+    Purses.State money(Move m, String economy) {
         return money.get("money " + economy + " " + m.number);
     }
 
-    synchronized void money(Move m, String economy, double had) throws IOException {
-        store.put("money " + economy + " " + m.number, String.valueOf(had));
-        money.put("money " + economy + " " + m.number, had);
+    synchronized void money(Move m, String economy, Purses.State s) throws IOException {
+        store.put("money " + economy + " " + m.number, String.valueOf(s.sum), s.stage, String.valueOf(s.before));
+        money.put("money " + economy + " " + m.number, s);
+    }
+
+    /** What of this move is still to be done in the server and in other plugins. */
+    Set<String> later(Move m) {
+        return new TreeSet<>(later.getOrDefault(m.number, Collections.emptySet()));
+    }
+
+    synchronized void later(Move m, Set<String> steps) throws IOException {
+        if (steps.isEmpty()) {
+            store.remove("later " + m.number);
+            later.remove(m.number);
+        } else {
+            store.put("later " + m.number, steps.toArray(new String[0]));
+            later.put(m.number, new TreeSet<>(steps));
+        }
+    }
+
+    /** Not complete in every step and about the same name or one of the same UUIDs: their rest would take what the next move brings. */
+    synchronized List<Move> inTheWay(String name, UUID from, UUID to) {
+        List<Move> all = later();
+        all.addAll(open.values());
+        all.removeIf(m -> !key(m.name).equals(key(name)) && !m.from.equals(from) && !m.from.equals(to) && !m.to.equals(from) && !m.to.equals(to));
+        return all;
+    }
+
+    /** The moves with such steps, the oldest first. */
+    synchronized List<Move> later() {
+        List<Move> out = new ArrayList<>();
+        for (Long n : new TreeSet<>(later.keySet())) {
+            if (moves.containsKey(n)) {
+                out.add(moves.get(n));
+            }
+        }
+        return out;
     }
 }

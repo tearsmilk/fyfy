@@ -551,4 +551,20 @@ public class StorageManagerTest {
         assertEquals(Storage.Import.PENDING, get(manager.acquire(NEW)).imported());
         assertEquals("the slots are those of the vanilla chest", 64, get(manager.readImport(NEW)).items.get(4).item.getAmount());
     }
+
+    /** balances.yml may still call it open when it could not be written: the slots are there, the money must not come back. */
+    @Test
+    public void aPurchaseThatHasMovedIsNotPaidBack() throws Exception {
+        Storage s = filled();
+        s.payment(50);
+        manager.release(s);
+        restart();
+        assertTrue(get(manager.move(ID, NEW)));
+        restart();
+        List<Long> known = new ArrayList<>();
+        manager.onDisk(storage -> known.add(storage.payment()), () -> { });
+        assertFalse(get(manager.move(ID, NEW)));
+        assertEquals(java.util.Collections.singletonList(50L), known);
+        assertEquals(50L, get(manager.acquire(ID)).payment());
+    }
 }

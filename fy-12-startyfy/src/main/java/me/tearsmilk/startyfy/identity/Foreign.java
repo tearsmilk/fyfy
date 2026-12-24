@@ -3,6 +3,7 @@ package me.tearsmilk.startyfy.identity;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import me.tearsmilk.startyfy.StartyFyPlugin;
+import me.tearsmilk.startyfy.economy.CmiEconomy;
 import me.tearsmilk.startyfy.economy.Economy;
 import me.tearsmilk.startyfy.economy.PointsEconomy;
 import me.tearsmilk.startyfy.economy.VaultEconomy;
@@ -21,57 +22,105 @@ import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * What the server and other plugins keep under a UUID: operator, whitelist, groups of LuckPerms, money of Vault and
- * PlayerPoints. Any trouble is logged with both UUIDs and does not stop the move.
+ * PlayerPoints. Trouble there does not stop the move, the step is done later.
  */
 final class Foreign {
 
     private final StartyFyPlugin plugin;
     private final MoveLog log;
+    /** When the trouble with a step was written into the log. */
+    private final Map<String, Long> told = new ConcurrentHashMap<>();
 
     Foreign(StartyFyPlugin plugin, MoveLog log) {
         this.plugin = plugin;
         this.log = log;
     }
 
-    void move(Move m) {
-        String about = " of " + m.name + " (" + m.from + " -> " + m.to + ")";
-        CompletableFuture<Void> end = new CompletableFuture<>();
-        plugin.sched().global(() -> {
+    /** All steps, in this order. */
+    static final Set<String> STEPS = Collections.unmodifiableSet(new TreeSet<>(Arrays.asList("groups", "money", "server")));
+
+    /**
+     * Does what is still to be done of this move; a step that fails or finds no time stays in the log for the next chance.
+     * @param played he had something under the old UUID; else his money is under the new one already
+     */
+    void move(Move m, boolean played) throws IOException {
+        Set<String> left = log.later(m);
+        for (String step : log.later(m)) {
             try {
-                teach(m.name, m.to);
-                server(m);
-            } catch (IOException | RuntimeException | LinkageError e) {
-                plugin.trouble("Operator or whitelist" + about, e);
-            }
-            try {
-                if (!ours()) {
-                    money(m, new VaultEconomy());
+                if (step.equals("server")) {
+                    main(() -> server(m));
+                } else if (step.equals("groups")) {
+                    groups(m);
+                } else if (played) {
+                    main(() -> money(m));
                 }
-                money(m, new PointsEconomy());
-            } catch (IOException | RuntimeException | LinkageError e) {
-                plugin.trouble("The money" + about, e);
+                left.remove(step);
+                log.later(m, left);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            } catch (Exception | LinkageError e) {
+                long now = System.currentTimeMillis();
+                Long last = told.get(step + m.number);
+                if (last != null && now - last < 10 * 60_000) {
+                    continue;
+                }
+                told.put(step + m.number, now);
+                plugin.trouble((step.equals("server") ? "Operator or whitelist" : step.equals("money") ? "The money in another plugin" : "The groups in LuckPerms") + " of " + m.name + " (" + m.from + " -> " + m.to
+                        + ") did not follow yet. It is tried again at his next login, at the next start and every minute", e);
             }
-            end.complete(null);
-        });
+        }
+    }
+
+    private interface Task {
+        void run() throws Exception;
+    }
+
+    /** On the main (Folia: global) thread, and waits for it. Also while an empty server pauses: then the scheduler of the plugins stands still. */
+    private void main(Task task) throws Exception {
+        CompletableFuture<Void> end = new CompletableFuture<>();
+        AtomicBoolean open = new AtomicBoolean(true);
+        Runnable run = () -> {
+            if (!open.getAndSet(false)) {
+                return; // too late, the next try does it
+            }
+            try {
+                task.run();
+                end.complete(null);
+            } catch (Exception | LinkageError e) {
+                end.completeExceptionally(e);
+            }
+        };
+        Object craft = Bukkit.getServer();
+        Object server = plugin.sched().isFolia() ? null : craft.getClass().getMethod("getServer").invoke(craft);
+        if (server instanceof Executor) {
+            ((Executor) server).execute(run);
+        } else {
+            plugin.sched().global(run);
+        }
         try {
-            end.get(10, TimeUnit.SECONDS);
-            Plugin perms = Bukkit.getPluginManager().getPlugin("LuckPerms");
-            if (perms != null && perms.isEnabled()) {
-                groups(m, perms);
-            }
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        } catch (Exception | LinkageError e) {
-            plugin.trouble("Operator, whitelist, money or groups" + about, e);
+            end.get(8, TimeUnit.SECONDS);
+        } catch (TimeoutException e) {
+            open.set(false);
+            throw new IOException("the server had no time for it", e);
         }
     }
 
@@ -201,49 +250,22 @@ final class Foreign {
         return false;
     }
 
-    /** What he had is written down first: when a crash makes us do it again, the sum is the same. */
-    private void money(Move m, Economy economy) throws IOException {
-        if (!economy.available()) {
-            return;
-        }
-        OfflinePlayer from = player(m.name, m.from);
-        OfflinePlayer to = player(m.name, m.to);
-        Double had = log.money(m, economy.id());
-        if (had == null) {
-            had = economy.balance(from);
-            if (had > 0 && Math.abs(had - economy.balance(to)) < 0.005 && shared(economy, from, to)) {
-                return; // this economy goes by the name: it is one account
+    private void money(Move m) throws IOException {
+        Economy vault = new VaultEconomy();
+        for (Economy economy : new Economy[] {vault.available() && !ours() ? vault : new CmiEconomy(), new PointsEconomy()}) { // two names for one purse do no harm: the second finds nothing
+            if (economy.available()) {
+                double sum = Purses.move(log, m, economy, player(m.name, m.from), player(m.name, m.to));
+                plugin.getLogger().info("Money of " + m.name + " in " + economy.id() + ": " + sum + " moved");
             }
-            log.money(m, economy.id(), had);
         }
-        plugin.getLogger().info("Money of " + m.name + " in " + economy.id() + ": " + had);
-        if (!set(economy, to, had) || !set(economy, from, 0)) {
-            plugin.getLogger().severe("The money of " + m.name + " (" + had + ", " + economy.id() + ") could not be moved from " + m.from + " to " + m.to + ". Do it by hand.");
-        }
-    }
-
-    private static boolean shared(Economy economy, OfflinePlayer from, OfflinePlayer to) {
-        double before = economy.balance(to);
-        if (!economy.withdraw(from, 1) && !economy.deposit(from, 1)) {
-            return false;
-        }
-        boolean one = Math.abs(economy.balance(to) - before) > 0.5;
-        double now = economy.balance(from);
-        if (now < before) {
-            economy.deposit(from, before - now);
-        } else {
-            economy.withdraw(from, now - before);
-        }
-        return one;
-    }
-
-    private static boolean set(Economy economy, OfflinePlayer p, double sum) {
-        double change = sum - economy.balance(p);
-        return Math.abs(change) < 0.005 || (change > 0 ? economy.deposit(p, change) : economy.withdraw(p, -change));
     }
 
     /** Groups and permissions; first the new user is saved, then the old one is emptied. */
-    private void groups(Move m, Plugin perms) throws Exception {
+    private void groups(Move m) throws Exception {
+        Plugin perms = Bukkit.getPluginManager().getPlugin("LuckPerms");
+        if (perms == null) {
+            return;
+        }
         Object api = null;
         ClassLoader loader = null;
         for (RegisteredServiceProvider<?> r : Bukkit.getServicesManager().getRegistrations(perms)) {
@@ -253,7 +275,7 @@ final class Foreign {
             }
         }
         if (api == null) {
-            return;
+            throw new IOException("LuckPerms is installed but does not work");
         }
         Class<?> manager = Class.forName("net.luckperms.api.model.user.UserManager", true, loader);
         Class<?> user = Class.forName("net.luckperms.api.model.user.User", true, loader);
@@ -272,7 +294,6 @@ final class Foreign {
         }
         Object to = wait(manager.getMethod("loadUser", UUID.class).invoke(users, m.to));
         Object data = user.getMethod("data").invoke(to);
-        map.getMethod("clear").invoke(data);
         for (Object n : nodes) {
             map.getMethod("add", node).invoke(data, n);
         }

@@ -749,6 +749,17 @@ public final class Claims implements Listener {
 
     /** Compare the marks with the file, on the thread of the player. */
     void welcome(Player p) {
+        tidy(p);
+        plugin.sched().entityLater(p, () -> {
+            int n = count(p.getUniqueId());
+            if (n > 0) {
+                plugin.messages().send(p, "rewards.waiting", "count", String.valueOf(n));
+            }
+        }, 60);
+    }
+
+    /** What a crash or a quit has left between the player and the file. */
+    void tidy(Player p) {
         Set<String> gave = marks(p, given);
         for (Deposit d : new ArrayList<>(deposits.values())) {
             if (d.player.equals(p.getUniqueId()) && !d.taken) {
@@ -777,12 +788,6 @@ public final class Claims implements Listener {
             marks(p, received, got);
         }
         collect(p, old);
-        plugin.sched().entityLater(p, () -> {
-            int n = count(p.getUniqueId());
-            if (n > 0) {
-                plugin.messages().send(p, "rewards.waiting", "count", String.valueOf(n));
-            }
-        }, 60);
     }
 
     Map<String, Integer> sizes() {

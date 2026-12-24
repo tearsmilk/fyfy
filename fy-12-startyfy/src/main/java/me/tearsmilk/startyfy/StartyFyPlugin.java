@@ -222,7 +222,9 @@ public final class StartyFyPlugin extends JavaPlugin {
         messages = new Messages(texts);
         icons.load(looks);
         economy.configure(getConfig().getString("economy.provider"), getConfig().getDouble("economy.builtin.start-balance"));
+        economy.builtIn().retry();
         modules.apply(problems);
+        identities.again(0);
         problems.list().forEach(p -> getLogger().warning(p));
         return problems.list();
     }

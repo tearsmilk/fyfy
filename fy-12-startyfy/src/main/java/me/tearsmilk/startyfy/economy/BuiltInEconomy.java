@@ -27,11 +27,22 @@ public final class BuiltInEconomy implements Economy {
     private double startBalance;
     private boolean dirty;
     /** The file could not be read: nothing is paid and nothing is written over it. */
-    private final boolean broken;
+    private volatile boolean broken;
 
     public BuiltInEconomy(File folder, Logger logger) {
         this.file = new File(folder, "balances.yml");
         this.logger = logger;
+        read();
+    }
+
+    /** After /starty reload: the owner may have corrected the file. */
+    public synchronized void retry() {
+        if (broken) {
+            read();
+        }
+    }
+
+    private void read() {
         YamlConfiguration yaml = new YamlConfiguration();
         boolean bad = false;
         try {
@@ -43,7 +54,7 @@ public final class BuiltInEconomy implements Economy {
             }
         } catch (IOException | InvalidConfigurationException e) {
             bad = true;
-            logger.severe("balances.yml has an error, the built-in economy is off until the file is fixed and the server restarted: " + e.getMessage());
+            logger.severe("balances.yml has an error, the built-in economy is off until the file is fixed, then /starty reload: " + e.getMessage());
         }
         broken = bad;
         ConfigurationSection saved = yaml.getConfigurationSection("balances");
@@ -129,18 +140,19 @@ public final class BuiltInEconomy implements Economy {
         }
         Object odd = unread.remove(from.toString());
         Double sum = balances.remove(from);
-        if (odd == null && sum == null) {
-            return;
+        if (odd != null || sum != null) {
+            if (odd != null) {
+                unread.put(to.toString(), odd);
+                balances.remove(to);
+            } else if (!unread.containsKey(to.toString())) {
+                balances.merge(to, sum, Double::sum); // both are his
+            } else {
+                balances.put(from, sum);
+                throw new IOException("the account " + to + " in balances.yml cannot be read, correct it");
+            }
+            dirty = true;
         }
-        unread.remove(to.toString());
-        balances.remove(to);
-        if (odd != null) {
-            unread.put(to.toString(), odd);
-        } else {
-            balances.put(to, sum);
-        }
-        dirty = true;
-        save();
+        save(); // also when an earlier try has only changed the memory
         if (dirty) {
             throw new IOException("balances.yml could not be written");
         }

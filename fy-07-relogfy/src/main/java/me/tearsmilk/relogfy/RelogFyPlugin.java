@@ -143,6 +143,7 @@ public final class RelogFyPlugin extends JavaPlugin {
         }
         bodies.removeAll();
         stats.save();
+        pending.retry();
         economy.builtIn().save();
     }
 
@@ -181,6 +182,7 @@ public final class RelogFyPlugin extends JavaPlugin {
             long time = Tag.now();
             throttles.values().removeIf(until -> until <= time);
             stats.save();
+            pending.retry();
             economy.builtIn().save();
         }
     }

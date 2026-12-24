@@ -78,10 +78,13 @@ gate:
 identity:
   moving: "&eThe things of &f{name} &eare moving to another UUID.\n&7It takes a few seconds. Wait a little and join again.\n&7If it takes longer than two minutes, tell the admin."
   wrong: "&cThe name &f{name} &cbelongs to a Minecraft licence.\n&7Join from the official launcher with that account."
-  off: "&cThe name &f{name} &cbelongs to a licence, and the licence check is switched off now.\n&7Your things are safe. Ask the admin to switch it on: &f/starty on premium"
+  off: "&cThe name &f{name} &cbelongs to a licence, and the licence check is switched off now.\n&7Your things are safe. Tell the admin: &f/starty on premium&7, the reason is in the console."
   banned: "&cThe name &f{name} &cis banned on this server.\n&7It cannot be bound or unbound until the ban is lifted."
+  broken: "&cThe name &f{name} &ccannot be bound or unbound now: the file &fdata/balances.yml &cis damaged.\n&7Nothing has changed, join as before. Admin: correct the file, then &f/starty reload"
+  stuck: "&cThe things of &f{name} &chave not moved completely: &7{error}\n&7They are safe, the server tries again every minute. Tell the admin, the error is in the console."
+  not-yet: "&eThe last change of &f{name} &eis not complete: money or groups of another plugin have not moved.\n&7Try again in a minute. If it does not help, tell the admin, the reason is in the console."
   not-now: "&eThe server is still starting.\n&7Wait half a minute and join again, nothing is lost."
-  still-here: "&eYour last visit has not ended yet.\n&7Wait half a minute and join again. The name is not bound yet, nothing is lost."
+  still-here: "&eYour last visit has not ended yet.\n&7Try again in a minute. The name is not bound yet, nothing is lost."
 export: # main menu for DeluxeMenus and ChestCommands
   title: "&#0369A1Server menu"
   spawn: {name: "&aSpawn", lore: ["&7Back to the spawn"]}

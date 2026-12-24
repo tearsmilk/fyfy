@@ -177,12 +177,16 @@ public class IdentityLogicTest {
         File f = new File(dir.getRoot(), "identity.txt");
         MoveLog log = new MoveLog(f);
         Move m = log.begin("Steve", OLD, LICENCE, false, "Steve");
-        log.money(m, "vault", 12.5);
+        log.money(m, "vault", new Purses.State(12.5, "taken", 3));
+        log.later(m, Foreign.STEPS);
         log = new MoveLog(f);
         assertNotNull("goes on after a crash", log.open("STEVE"));
         assertNull("not bound before the end", log.linked("Steve"));
         assertEquals(LICENCE, log.open("steve").to);
-        assertEquals(12.5, log.money(log.open("steve"), "vault"), 0);
+        assertEquals(12.5, log.money(log.open("steve"), "vault").sum, 0);
+        assertEquals("taken", log.money(log.open("steve"), "vault").stage);
+        assertEquals(Foreign.STEPS, log.later(log.open("steve")));
+        log.later(m, Collections.singleton("money"));
         assertNull(log.money(log.open("steve"), "points"));
         assertEquals("the same one goes on", m.number, log.begin("Steve", OLD, LICENCE, false, "Steve").number);
         try {
@@ -201,6 +205,10 @@ public class IdentityLogicTest {
         assertEquals(OLD, log.previous(LICENCE));
         assertNull(log.previous(OLD));
         assertEquals(Collections.singletonMap("Steve", LICENCE), log.links());
+
+        assertEquals("what was not done is not forgotten with the end of the move", Collections.singleton("money"), log.later(log.later().get(0)));
+        log.later(log.later().get(0), Collections.emptySet());
+        assertTrue(new MoveLog(f).later().isEmpty());
 
         log.done(log.begin("Steve", LICENCE, OLD, true, "Steve"));
         log = new MoveLog(f);
@@ -264,17 +272,275 @@ public class IdentityLogicTest {
         }
     }
 
-    /** The start balance of a new account is not added, and a second time changes nothing. */
+    private me.tearsmilk.startyfy.economy.BuiltInEconomy economy() {
+        return new me.tearsmilk.startyfy.economy.BuiltInEconomy(dir.getRoot(), java.util.logging.Logger.getAnonymousLogger());
+    }
+
+    /** A second time changes nothing, and nothing is written over what is there. */
     @Test
-    public void money() throws IOException {
+    public void ownMoney() throws IOException {
         File f = new File(dir.getRoot(), "balances.yml");
         Files.write(f.toPath(), ("balances:\n  " + OLD + ": 250.5\n  " + LICENCE + ": 100.0\n").getBytes(StandardCharsets.UTF_8));
-        me.tearsmilk.startyfy.economy.BuiltInEconomy e = new me.tearsmilk.startyfy.economy.BuiltInEconomy(dir.getRoot(), java.util.logging.Logger.getAnonymousLogger());
+        me.tearsmilk.startyfy.economy.BuiltInEconomy e = economy();
         e.move(OLD, LICENCE);
-        assertEquals("balances:\n  " + LICENCE + ": 250.5\n", text(f));
+        assertEquals("balances:\n  " + LICENCE + ": 350.5\n", text(f));
         e.move(OLD, LICENCE);
-        assertEquals("balances:\n  " + LICENCE + ": 250.5\n", text(f));
+        assertEquals("balances:\n  " + LICENCE + ": 350.5\n", text(f));
         e.move(LICENCE, OLD);
-        assertEquals("balances:\n  " + OLD + ": 250.5\n", text(f));
+        assertEquals("balances:\n  " + OLD + ": 350.5\n", text(f));
+    }
+
+    /** The first try could not write: the second one must not take "nothing left to move" for done. */
+    @Test
+    public void ownMoneyOnAFullDisk() throws IOException {
+        File f = new File(dir.getRoot(), "balances.yml");
+        Files.write(f.toPath(), ("balances:\n  " + OLD + ": 7.0\n").getBytes(StandardCharsets.UTF_8));
+        me.tearsmilk.startyfy.economy.BuiltInEconomy e = economy();
+        File block = new File(dir.getRoot(), "balances.yml.tmp");
+        assertTrue(new File(block, "x").mkdirs());
+        for (int i = 0; i < 2; i++) {
+            boolean failed = false;
+            try {
+                e.move(OLD, LICENCE);
+            } catch (IOException x) {
+                failed = true;
+            }
+            assertTrue("try " + i, failed);
+            assertTrue(text(f).contains(OLD.toString()));
+        }
+        assertTrue(new File(block, "x").delete() && block.delete());
+        e.move(OLD, LICENCE);
+        assertEquals("balances:\n  " + LICENCE + ": 7.0\n", text(f));
+    }
+
+    @Test
+    public void aCorrectedFileIsReadAgain() throws IOException {
+        File f = new File(dir.getRoot(), "balances.yml");
+        Files.write(f.toPath(), "balances: [".getBytes(StandardCharsets.UTF_8));
+        me.tearsmilk.startyfy.economy.BuiltInEconomy e = economy();
+        assertFalse(e.available());
+        Files.write(f.toPath(), ("balances:\n  " + OLD + ": 7.0\n").getBytes(StandardCharsets.UTF_8));
+        e.retry();
+        assertTrue(e.available());
+        e.move(OLD, LICENCE);
+        assertEquals("balances:\n  " + LICENCE + ": 7.0\n", text(f));
+    }
+
+    /** An economy of another plugin that can die before or after every change. */
+    private static final class Bank implements me.tearsmilk.startyfy.economy.Economy {
+        final java.util.Map<UUID, Double> all = new java.util.HashMap<>();
+        final String id;
+        boolean byName;
+        int kill = -1;
+        boolean refuses;
+
+        Bank(String id) {
+            this.id = id;
+        }
+
+        private UUID key(org.bukkit.OfflinePlayer p) {
+            return byName ? OLD : p.getUniqueId();
+        }
+
+        private void change(org.bukkit.OfflinePlayer p, double by) {
+            if (kill-- == 0) {
+                throw new Kill();
+            }
+            all.merge(key(p), by, Double::sum);
+            if (kill-- == 0) {
+                throw new Kill();
+            }
+        }
+
+        @Override
+        public String id() {
+            return id;
+        }
+
+        @Override
+        public boolean available() {
+            return true;
+        }
+
+        @Override
+        public double balance(org.bukkit.OfflinePlayer p) {
+            return all.getOrDefault(key(p), 0D);
+        }
+
+        @Override
+        public boolean withdraw(org.bukkit.OfflinePlayer p, double amount) {
+            if (balance(p) < amount) {
+                return false;
+            }
+            change(p, -amount);
+            return true;
+        }
+
+        @Override
+        public boolean deposit(org.bukkit.OfflinePlayer p, double amount) {
+            if (refuses) {
+                return false;
+            }
+            change(p, amount);
+            return true;
+        }
+    }
+
+    private static org.bukkit.OfflinePlayer owner(UUID id) {
+        return (org.bukkit.OfflinePlayer) java.lang.reflect.Proxy.newProxyInstance(IdentityLogicTest.class.getClassLoader(), new Class<?>[] {org.bukkit.OfflinePlayer.class}, (p, m, a) -> id);
+    }
+
+    /** Killed before and after every payment, the new account had something or not: the sum is always the same. */
+    @Test
+    public void moneyOfAnotherPlugin() throws IOException {
+        for (double other : new double[] {0, 40}) {
+            for (int kill = -1; kill < 4; kill++) {
+                File f = new File(dir.getRoot(), "money" + other + kill + ".txt");
+                MoveLog log = new MoveLog(f);
+                Move m = log.begin("Steve", OLD, LICENCE, false, "Steve");
+                Bank bank = new Bank("vault");
+                bank.all.put(OLD, 250.5);
+                bank.all.put(LICENCE, other);
+                bank.kill = kill;
+                boolean killed = false;
+                try {
+                    Purses.move(log, m, bank, owner(OLD), owner(LICENCE));
+                } catch (Kill e) {
+                    killed = true;
+                }
+                assertEquals(kill >= 0, killed);
+                bank.kill = -1;
+                for (int i = 0; i < 2; i++) {
+                    Purses.move(new MoveLog(f), m, bank, owner(OLD), owner(LICENCE));
+                    assertEquals("kill " + kill, 0, bank.all.get(OLD), 0.001);
+                    assertEquals("kill " + kill, 250.5 + other, bank.all.get(LICENCE), 0.001);
+                }
+            }
+        }
+    }
+
+    /** The payment was refused, he plays on and earns as much himself: that is not the payment. */
+    @Test
+    public void aRefusedPaymentIsStillOwed() throws IOException {
+        File f = new File(dir.getRoot(), "owed.txt");
+        MoveLog log = new MoveLog(f);
+        Move m = log.begin("Steve", OLD, LICENCE, false, "Steve");
+        Bank bank = new Bank("vault");
+        bank.all.put(OLD, 500D);
+        bank.all.put(LICENCE, 100D);
+        bank.refuses = true;
+        for (int i = 0; i < 2; i++) {
+            try {
+                Purses.move(new MoveLog(f), m, bank, owner(OLD), owner(LICENCE));
+                fail("paid");
+            } catch (IOException e) {
+                bank.all.merge(LICENCE, 500D, Double::sum);
+            }
+        }
+        bank.refuses = false;
+        for (int i = 0; i < 2; i++) {
+            Purses.move(new MoveLog(f), m, bank, owner(OLD), owner(LICENCE));
+            assertEquals(1600, bank.all.get(LICENCE), 0);
+            assertEquals(0, bank.all.get(OLD), 0);
+        }
+    }
+
+    /** PlayerPoints that is also the economy of Vault, and one that goes by the name: nothing is wiped, nothing doubled. */
+    @Test
+    public void onePurseTwoNames() throws IOException {
+        MoveLog log = new MoveLog(new File(dir.getRoot(), "one.txt"));
+        Move m = log.begin("Steve", OLD, LICENCE, false, "Steve");
+        Bank vault = new Bank("vault");
+        Bank points = new Bank("points");
+        vault.all.put(OLD, 30D);
+        Purses.move(log, m, vault, owner(OLD), owner(LICENCE));
+        points.all.putAll(vault.all);
+        Purses.move(log, m, points, owner(OLD), owner(LICENCE));
+        assertEquals(30, points.all.get(LICENCE), 0);
+        Bank named = new Bank("cmi");
+        named.byName = true;
+        named.all.put(OLD, 12D);
+        Purses.move(log, m, named, owner(OLD), owner(LICENCE));
+        assertEquals(12, named.all.get(OLD), 0);
+    }
+
+    /** One licence after another, one player after another: everybody finds only himself. */
+    @Test
+    public void theLicenceGoesToAnother() throws IOException {
+        MoveLog log = new MoveLog(new File(dir.getRoot(), "identity.txt"));
+        UUID bob = Identities.offline("Bob");
+        UUID second = new UUID(5, 5);
+        log.done(log.begin("Steve", OLD, LICENCE, false, "Steve"));
+        log.done(log.begin("Steve", LICENCE, OLD, true, "Steve"));
+        log.done(log.begin("Steve", OLD, second, false, "Steve"));
+        assertEquals("what lies under the first licence is his", second, log.current(LICENCE));
+        log.done(log.begin("Steve", second, OLD, true, "Steve"));
+        assertEquals(second, log.previous(OLD));
+        log.done(log.begin("Bob", bob, second, false, "Bob"));
+        assertEquals(second, log.current(bob));
+        assertEquals(second, log.current(second));
+        assertEquals(OLD, log.current(OLD));
+        assertEquals(bob, log.previous(second));
+        assertNull("this one is Bob now", log.previous(OLD));
+    }
+
+    /** Every plugin asks previous() at each join and moves what it finds there: it must never name what is somebody else's. */
+    @Test
+    public void steveNeverGetsWhatIsBobs() throws IOException {
+        File f = new File(dir.getRoot(), "identity.txt");
+        MoveLog log = new MoveLog(f);
+        UUID bob = Identities.offline("Bob");
+        log.done(log.begin("Steve", OLD, LICENCE, false, "Steve"));
+        assertEquals(OLD, log.previous(LICENCE));
+        log.done(log.begin("Steve", LICENCE, OLD, true, "Steve"));
+        assertEquals("nobody else has it", LICENCE, log.previous(OLD));
+        log.done(log.begin("Bob", bob, LICENCE, false, "Bob"));
+        for (MoveLog l : new MoveLog[] {log, new MoveLog(f)}) {
+            assertNull("Steve joins", l.previous(OLD));
+            assertEquals(OLD, l.current(OLD));
+            assertEquals("Bob joins", bob, l.previous(LICENCE));
+        }
+        log.done(log.begin("Bob", LICENCE, bob, true, "Bob"));
+        for (MoveLog l : new MoveLog[] {log, new MoveLog(f)}) {
+            assertNull("it was Bob's since", l.previous(OLD));
+            assertEquals(LICENCE, l.previous(bob));
+        }
+    }
+
+    /** Steve's groups are still under the licence when it goes to Bob: Bob has to wait, or Steve gets his. */
+    @Test
+    public void aRestInTheWay() throws IOException {
+        MoveLog log = new MoveLog(new File(dir.getRoot(), "identity.txt"));
+        UUID bob = Identities.offline("Bob");
+        UUID other = new UUID(7, 7);
+        Move back = log.begin("Steve", LICENCE, OLD, true, "Steve");
+        log.later(back, Collections.singleton("groups"));
+        assertEquals("open under another name", 1, log.inTheWay("Bob", bob, LICENCE).size() > 0 ? 1 : 0);
+        log.done(back);
+        assertEquals(back.number, log.inTheWay("Bob", bob, LICENCE).get(0).number);
+        assertEquals(1, log.inTheWay("Steve", OLD, other).size());
+        assertEquals("nothing to do with it", 0, log.inTheWay("Bob", bob, other).size());
+        log.later(back, Collections.emptySet());
+        assertEquals(0, log.inTheWay("Bob", bob, LICENCE).size());
+    }
+
+    @Test
+    public void onePlayerThereAndBackAndThere() throws IOException {
+        File f = new File(dir.getRoot(), "identity.txt");
+        MoveLog log = new MoveLog(f);
+        for (int i = 0; i < 2; i++) {
+            log.done(log.begin("Steve", OLD, LICENCE, false, "Steve"));
+            for (MoveLog l : new MoveLog[] {log, new MoveLog(f)}) {
+                assertEquals(OLD, l.previous(LICENCE));
+                assertNull(l.previous(OLD));
+                assertEquals(LICENCE, l.current(OLD));
+            }
+            log.done(log.begin("Steve", LICENCE, OLD, true, "Steve"));
+            for (MoveLog l : new MoveLog[] {log, new MoveLog(f)}) {
+                assertEquals(LICENCE, l.previous(OLD));
+                assertNull(l.previous(LICENCE));
+                assertEquals(OLD, l.current(LICENCE));
+            }
+        }
     }
 }

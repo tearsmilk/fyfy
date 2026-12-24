@@ -38,6 +38,7 @@ public final class IdentityMoves implements Listener {
     private final Move move;
     private Class<?> event;
     private volatile Method previous;
+    private volatile Method current;
 
     private IdentityMoves(Plugin plugin, Move move) {
         this.plugin = plugin;
@@ -76,7 +77,9 @@ public final class IdentityMoves implements Listener {
             Method name = type.getMethod("getName");
             Method from = type.getMethod("getFrom");
             Method to = type.getMethod("getTo");
-            Method before = Class.forName(API + "StartyApi", true, loader).getMethod("previous", UUID.class);
+            Class<?> api = Class.forName(API + "StartyApi", true, loader);
+            Method before = api.getMethod("previous", UUID.class);
+            Method now = api.getMethod("current", UUID.class);
             Bukkit.getPluginManager().registerEvent(type.asSubclass(Event.class), this, EventPriority.NORMAL, (listener, e) -> {
                 if (type.isInstance(e)) {
                     try {
@@ -86,6 +89,7 @@ public final class IdentityMoves implements Listener {
                     }
                 }
             }, plugin);
+            current = now;
             previous = before;
             event = type;
         } catch (ReflectiveOperationException | LinkageError e) {
@@ -109,7 +113,10 @@ public final class IdentityMoves implements Listener {
         }
         UUID now = e.getPlayer().getUniqueId();
         try {
-            run(e.getPlayer().getName(), (UUID) ask.invoke(null, now), now, false);
+            UUID from = (UUID) ask.invoke(null, now);
+            if (from != null && now.equals(current.invoke(null, from))) { // a licence that was given back may belong to somebody else by now
+                run(e.getPlayer().getName(), from, now, false);
+            }
         } catch (InvocationTargetException x) {
             plugin.getLogger().log(Level.FINE, OWNER + " is switched off", x);
         } catch (IllegalAccessException x) {

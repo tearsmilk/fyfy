@@ -103,7 +103,10 @@ final class AuthListener implements Listener {
         }
         Account a = auth.accounts().get(name);
         String no = null;
-        if (a == null && !auth.goodName(name)) {
+        if (a == null && plugin.identities().unguarded(name, event.getUniqueId())) {
+            plugin.getLogger().warning(name + " was turned away: the name is bound to a licence, has no account here, and the module premium, which checks licences, does not run. /auth reset " + name + " gives the name free.");
+            no = text("identity.off", "name", name);
+        } else if (a == null && !auth.goodName(name)) {
             no = text("auth.bad-name");
         } else if (a != null && !a.name.equals(name)) {
             no = text("auth.name-case", "name", a.name);

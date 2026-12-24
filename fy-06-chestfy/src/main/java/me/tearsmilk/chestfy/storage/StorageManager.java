@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -291,7 +292,7 @@ public final class StorageManager {
                 bytes = Files.readAllBytes(file);
                 storage = Storage.of(StorageCodec.read(bytes, owner));
             } catch (NoSuchFileException e) {
-                storage = new Storage(owner);
+                storage = fresh(owner);
             }
         } catch (IOException | RuntimeException | Error e) {
             synchronized (this) {
@@ -431,7 +432,7 @@ public final class StorageManager {
             known = entries.containsKey(from);
         }
         if (!known && !Files.exists(file(from))) {
-            afterLoad.accept(new Storage(from)); // paid for the first slots right before a crash
+            afterLoad.accept(fresh(from)); // paid for the first slots right before a crash
             return false;
         }
         Storage old = hold(from);
@@ -472,7 +473,7 @@ public final class StorageManager {
                     StorageCodec.write(note, all);
                     unfinished.add(note);
                     now.become(all);
-                    old.become(new Storage(old.owner()).snapshot());
+                    old.become(empty(was.owner, was.payment));
                     now.failed = true; // until the note is worked off
                 }
             }
@@ -484,6 +485,28 @@ public final class StorageManager {
             old.game = Storage.NEW;
             return true;
         }
+    }
+
+    private static Storage.Snapshot empty(UUID owner, long payment) {
+        return new Storage.Snapshot(owner, "", 0, 0, 0, Storage.Import.NONE, payment, new TreeMap<>(), 0L, Storage.NEW);
+    }
+
+    /** No file. When his storage has gone to another id, the purchases it knew are still done and must not be paid back. */
+    private Storage fresh(UUID owner) throws IOException {
+        long payment = 0L;
+        Path moved = data.resolve("moved");
+        if (Files.isDirectory(moved)) {
+            try (DirectoryStream<Path> files = Files.newDirectoryStream(moved, owner + "-*.cfy")) {
+                for (Path file : files) {
+                    try {
+                        payment = Math.max(payment, StorageCodec.read(Files.readAllBytes(file), owner).payment);
+                    } catch (IOException | RuntimeException e) {
+                        logger.warning(file + " cannot be read: " + e.getMessage());
+                    }
+                }
+            }
+        }
+        return Storage.of(empty(owner, payment));
     }
 
     /** Like acquire, on the file thread: read now, not after everything that waits. */

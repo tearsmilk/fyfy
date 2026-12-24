@@ -28,7 +28,6 @@ import org.bukkit.event.server.ServerCommandEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -304,7 +303,7 @@ public final class LeaveService implements Listener {
     }
 
     /** The player has a new id and is about to come back with it: his body goes first, otherwise its items would be there twice. */
-    public boolean move(UUID from, UUID to) throws IOException {
+    public boolean move(UUID from, UUID to) {
         Double kept = healths.remove(from); // moved once already
         double health = kept != null ? kept : plugin.bodies().take(from);
         if (health >= 0D) {

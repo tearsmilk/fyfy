@@ -65,6 +65,11 @@ final class PlayerFiles {
         return b.length() == 0 ? "nothing" : b.toString();
     }
 
+    /** Whether he had anything under the old UUID, as the backup says. */
+    boolean played(Move m) {
+        return any(m.from, new File(backup(m), "from"));
+    }
+
     File backup(Move m) {
         return new File(backups, m.number + "-" + m.name.replaceAll("[^A-Za-z0-9_]", "_"));
     }
