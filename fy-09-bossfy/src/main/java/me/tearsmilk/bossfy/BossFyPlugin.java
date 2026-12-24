@@ -3,6 +3,7 @@ package me.tearsmilk.bossfy;
 import me.tearsmilk.bossfy.ability.AbilityRegistry;
 import me.tearsmilk.bossfy.arena.ArenaRegistry;
 import me.tearsmilk.bossfy.arena.Builder;
+import me.tearsmilk.bossfy.arena.Footing;
 import me.tearsmilk.bossfy.arena.TempBlocks;
 import me.tearsmilk.bossfy.boss.BossRegistry;
 import me.tearsmilk.bossfy.command.BaseCommands;
@@ -57,6 +58,7 @@ public final class BossFyPlugin extends JavaPlugin {
     private BossRegistry bosses;
     private ArenaRegistry arenas;
     private TempBlocks tempBlocks;
+    private Footing footing;
     private Builder builder;
     private FightManager fights;
     private Cycle cycle;
@@ -76,6 +78,7 @@ public final class BossFyPlugin extends JavaPlugin {
         abilities = new AbilityRegistry();
         bosses = new BossRegistry(abilities);
         arenas = new ArenaRegistry(getDataFolder(), getLogger());
+        footing = new Footing(this);
         tempBlocks = new TempBlocks(this);
         builder = new Builder(this);
         fights = new FightManager(this);
@@ -91,7 +94,7 @@ public final class BossFyPlugin extends JavaPlugin {
         arenas.load();
 
         BodyListener body = new BodyListener(this);
-        for (Listener l : new Listener[] {body, new DamageListener(this), new ProtectionListener(this), combat, wand, tempBlocks, builder}) {
+        for (Listener l : new Listener[] {body, new DamageListener(this), new ProtectionListener(this), combat, wand, tempBlocks, builder, footing}) {
             getServer().getPluginManager().registerEvents(l, this);
         }
         BaseCommands.register(this);
@@ -291,6 +294,10 @@ public final class BossFyPlugin extends JavaPlugin {
 
     public TempBlocks tempBlocks() {
         return tempBlocks;
+    }
+
+    public Footing footing() {
+        return footing;
     }
 
     public Builder builder() {

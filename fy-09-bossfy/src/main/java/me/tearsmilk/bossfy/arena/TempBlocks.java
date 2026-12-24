@@ -10,9 +10,11 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.TileState;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.WorldLoadEvent;
+import org.bukkit.util.BoundingBox;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -122,12 +124,35 @@ public final class TempBlocks implements Listener {
                 todo.keySet().forEach(c -> mine.remove(c.key(), c));
                 return;
             }
-            plugin.sched().regionLater(fight.arena.center(), () -> todo.forEach((c, data) -> {
-                if (mine.get(c.key()) == c && c.placed.equals(data.getAsString())) { // still wanted
-                    block(c).setBlockData(data, false);
-                }
-            }), 1L);
+            plugin.sched().regionLater(fight.arena.center(), () -> {
+                List<LivingEntity> bodies = plugin.footing().bodies(fight.arena.world(), area(todo.keySet()));
+                todo.forEach((c, data) -> {
+                    if (mine.get(c.key()) == c && c.placed.equals(data.getAsString()) // still wanted
+                            && !(data.getMaterial().isSolid() && inside(bodies, c))) { // somebody has walked in since the ability looked
+                        block(c).setBlockData(data, false);
+                    }
+                });
+            }, 1L);
         });
+    }
+
+    private static BoundingBox area(Collection<Cell> cells) {
+        BoundingBox all = null;
+        for (Cell c : cells) {
+            BoundingBox b = new BoundingBox(c.x, c.y, c.z, c.x + 1, c.y + 1, c.z + 1);
+            all = all == null ? b : all.union(b);
+        }
+        return all;
+    }
+
+    private static boolean inside(List<LivingEntity> bodies, Cell c) {
+        BoundingBox b = new BoundingBox(c.x, c.y, c.z, c.x + 1, c.y + 1, c.z + 1).expand(-0.02);
+        for (LivingEntity e : bodies) {
+            if (e.getBoundingBox().overlaps(b)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Block block(Cell c) {
@@ -184,6 +209,9 @@ public final class TempBlocks implements Listener {
             log.append(c.removed());
         }
         plugin.io(() -> append(log.toString()));
+        if (plugin.isEnabled()) { // a floor that comes back closes around the feet of who stands in the hole
+            plugin.footing().free(Bukkit.getWorld(cells.get(0).world), area(cells), false);
+        }
     }
 
     private void put(Cell c) {
@@ -313,6 +341,7 @@ public final class TempBlocks implements Listener {
                     if (log.length() > 0) { // else the next start would undo what is built here from now on
                         plugin.io(() -> append(log.toString()));
                     }
+                    plugin.footing().free(world, area(list), false);
                     plugin.chunks().release(world, cx, cz);
                 }
                 if (restoring.decrementAndGet() == 0 && count.get() > 0) {

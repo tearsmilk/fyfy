@@ -16,9 +16,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.WorldLoadEvent;
+import org.bukkit.util.BoundingBox;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -40,6 +43,8 @@ public final class Builder implements Listener {
     private static final int DEPTH = 3;
     private static final int PER_TICK = 600;
     private static final long SETTLE = 20 * 60_000L;
+    /** So long after the last block nobody is hurt by a fall: the ground has just changed. */
+    private static final long QUIET = 8000;
 
     private static final class Cell {
         final int x;
@@ -72,7 +77,15 @@ public final class Builder implements Listener {
             this.world = world;
         }
 
+        /** Around all cells; null without any. */
+        volatile Cuboid box;
+
         void add(Cell c) {
+            Cuboid b = box;
+            if (b == null || !b.contains(c.x, c.y, c.z, 0)) {
+                box = b == null ? new Cuboid(c.x, c.y, c.z, c.x, c.y, c.z)
+                        : new Cuboid(Math.min(b.minX, c.x), Math.min(b.minY, c.y), Math.min(b.minZ, c.z), Math.max(b.maxX, c.x), Math.max(b.maxY, c.y), Math.max(b.maxZ, c.z));
+            }
             chunks.computeIfAbsent((long) (c.x >> 4) << 32 | (c.z >> 4) & 0xFFFFFFFFL, k -> new ArrayList<>()).add(c);
         }
     }
@@ -80,10 +93,14 @@ public final class Builder implements Listener {
     private final BossFyPlugin plugin;
     private final File folder;
     private final Map<String, Job> jobs = new ConcurrentHashMap<>();
+    /** "world x y z x y z" of removed arenas to the time when the terrain was back, for players who come back later. */
+    private final Map<String, Long> removed = new ConcurrentHashMap<>();
+    private final File removedFile;
 
     public Builder(BossFyPlugin plugin) {
         this.plugin = plugin;
         this.folder = new File(plugin.getDataFolder(), "built");
+        this.removedFile = new File(plugin.getDataFolder(), "removed-arenas.txt");
     }
 
     // ---------------------------------------------------------------- the plan
@@ -270,6 +287,95 @@ public final class Builder implements Listener {
         return job != null && job.doneAt == 0;
     }
 
+    // ---------------------------------------------------------------- people on the site
+
+    /** The blocks here are changing, or have changed a moment ago. Any thread. */
+    public boolean moving(Location at) {
+        for (Job job : jobs.values()) {
+            if (near(job, at) && (job.doneAt == 0 || System.currentTimeMillis() - job.doneAt < QUIET)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether the blocks here have changed since that time. Any thread. */
+    public boolean changed(Location at, long since) {
+        for (Job job : jobs.values()) {
+            if (near(job, at) && (job.doneAt == 0 || job.doneAt > since)) {
+                return true;
+            }
+        }
+        for (Map.Entry<String, Long> e : removed.entrySet()) {
+            String[] p = e.getKey().split(" ", 7);
+            if (e.getValue() > since && p[6].equals(at.getWorld().getName()) && box(p).contains(at, 2)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean near(Job job, Location at) {
+        return job.box != null && at.getWorld() != null && job.world.equals(at.getWorld().getName()) && job.box.contains(at, 2);
+    }
+
+    private static Cuboid box(String[] p) {
+        return new Cuboid(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]), Integer.parseInt(p[5]));
+    }
+
+    private void remember(Job job) {
+        Cuboid b = job.box;
+        if (b != null) {
+            removed.put(b.minX + " " + b.minY + " " + b.minZ + " " + b.maxX + " " + b.maxY + " " + b.maxZ + " " + job.world, job.doneAt);
+            StringBuilder text = new StringBuilder();
+            removed.forEach((k, t) -> text.append(t).append(' ').append(k).append('\n'));
+            try {
+                SafeFile.write(removedFile, text.toString());
+            } catch (IOException e) {
+                plugin.getLogger().warning("removed-arenas.txt cannot be written: " + e.getMessage());
+            }
+        }
+    }
+
+    private void recall() {
+        if (!removedFile.exists()) {
+            return;
+        }
+        try {
+            for (String line : new String(Files.readAllBytes(removedFile.toPath()), StandardCharsets.UTF_8).split("\n")) {
+                String[] p = line.split(" ", 2);
+                try {
+                    box(p[1].split(" ", 7));
+                    removed.put(p[1], Long.parseLong(p[0]));
+                } catch (RuntimeException ignored) {
+                    // not a line of ours
+                }
+            }
+        } catch (IOException e) {
+            plugin.getLogger().warning("removed-arenas.txt cannot be read: " + e.getMessage());
+        }
+    }
+
+    /** The part of the site in this chunk, with the shoulders of those beside it. */
+    private static BoundingBox area(Job job, int cx, int cz) {
+        return new BoundingBox(cx << 4, job.box.minY, cz << 4, (cx << 4) + 16, job.box.maxY + 1, (cz << 4) + 16);
+    }
+
+    /** Somebody may still have been on his way when the last block came. */
+    private void sweep(Job job, World w) {
+        for (long key : job.chunks.keySet()) {
+            int cx = (int) (key >> 32);
+            int cz = (int) key;
+            for (long delay : new long[] {2, 20, 60}) {
+                plugin.sched().regionLater(new Location(w, (cx << 4) + 8, 64, (cz << 4) + 8), () -> {
+                    if (w.isChunkLoaded(cx, cz)) {
+                        plugin.footing().free(w, area(job, cx, cz), true);
+                    }
+                }, delay);
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- the work
 
     private void run(Job job, Runnable done) {
@@ -292,7 +398,13 @@ public final class Builder implements Listener {
             if (a != null && arena) {
                 a.working = false;
             }
-            plugin.io(() -> save(job));
+            sweep(job, w);
+            plugin.io(() -> {
+                save(job);
+                if (!arena) {
+                    remember(job);
+                }
+            });
             done.run();
             return;
         }
@@ -311,7 +423,7 @@ public final class Builder implements Listener {
             } else if (!arena) {
                 out(job);
             }
-            some(w, cells, 0, arena, new Location(w, (cx << 4) + 8, 64, (cz << 4) + 8), () -> {
+            some(job, w, cells, 0, arena, new Location(w, (cx << 4) + 8, 64, (cz << 4) + 8), () -> {
                 plugin.chunks().release(w, cx, cz);
                 chunk(job, arena, check, todo, n + 1, done);
             });
@@ -353,7 +465,7 @@ public final class Builder implements Listener {
         }
     }
 
-    private void some(World w, List<Cell> cells, int from, boolean arena, Location at, Runnable done) {
+    private void some(Job job, World w, List<Cell> cells, int from, boolean arena, Location at, Runnable done) {
         int changed = 0;
         int i = from;
         for (; i < cells.size() && changed < PER_TICK; i++) {
@@ -369,9 +481,12 @@ public final class Builder implements Listener {
                 changed++;
             }
         }
+        if (changed > 0) {
+            plugin.footing().free(w, area(job, at.getBlockX() >> 4, at.getBlockZ() >> 4), true);
+        }
         int next = i;
         if (next < cells.size()) {
-            plugin.sched().regionLater(at, () -> some(w, cells, next, arena, at, done), 1L);
+            plugin.sched().regionLater(at, () -> some(job, w, cells, next, arena, at, done), 1L);
         } else {
             done.run();
         }
@@ -403,6 +518,7 @@ public final class Builder implements Listener {
 
     /** Read all files and go on with what is not finished or may have been lost in a crash. */
     public void start() {
+        recall();
         File[] files = folder.listFiles((d, name) -> name.endsWith(".yml"));
         for (File f : files == null ? new File[0] : files) {
             YamlConfiguration yaml = new YamlConfiguration();
