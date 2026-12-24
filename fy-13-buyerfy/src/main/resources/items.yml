@@ -1,0 +1,138 @@
+# Что покупает скупщик. Строку можно менять здесь или в игре: /buyerfy admin, комментарии останутся.
+# Новую цену плагин берёт случайно между двумя числами при каждой смене цен. Одно число - цена всегда одна.
+#
+#   price       - 1.5-2.5 или 2, за штуку
+#   category    - раздел меню, свои разделы ниже в categories
+#   limit       - сколько штук один игрок продаёт до следующей смены цен, 0 - без лимита. Без строки берётся из config.yml
+#   day-limit   - то же за день
+#   weight      - как часто товар попадает в смену, если в config.yml rotation.items не 0. По умолчанию 10
+#   always      - true: товар есть в каждой смене
+#   currency    - своя валюта товара: vault, cmi, playerpoints или builtin
+#   icon        - другой предмет в меню
+#   item        - что это за предмет, если имя строки не материал:
+#                   nexo:id, oraxen:id, itemsadder:namespace:id - предмет другого плагина
+#                   saved:имя - предмет со всеми свойствами, его кладёт сюда команда /buyerfy additem
+#   match       - для saved: exact - всё совпадает, name - материал и имя, material - только материал
+#
+# Предметы с именем, зачарованием или меткой другого плагина под обычный материал не подходят, их не купят по ошибке.
+# Материалы, которых нет в твоей версии игры, пропускаются.
+
+categories:
+  ores: {icon: IRON_PICKAXE}
+  stone: {icon: STONE}
+  wood: {icon: OAK_LOG}
+  farm: {icon: WHEAT}
+  animals: {icon: LEATHER}
+  mobs: {icon: BONE}
+  fish: {icon: COD}
+  far: {icon: NETHERRACK}
+
+items:
+
+  COAL: {price: 1.28-1.92, category: ores}
+  CHARCOAL: {price: 0.96-1.44, category: ores}
+  RAW_COPPER: {price: 0.8-1.2, category: ores}
+  COPPER_INGOT: {price: 1.04-1.56, category: ores}
+  RAW_IRON: {price: 2.8-4.2, category: ores}
+  IRON_INGOT: {price: 3.2-4.8, category: ores}
+  RAW_GOLD: {price: 4.8-7.2, category: ores}
+  GOLD_INGOT: {price: 5.6-8.4, category: ores}
+  REDSTONE: {price: 0.64-0.96, category: ores}
+  LAPIS_LAZULI: {price: 0.96-1.44, category: ores}
+  QUARTZ: {price: 1.6-2.4, category: ores}
+  AMETHYST_SHARD: {price: 1.6-2.4, category: ores}
+  DIAMOND: {price: 32-48, category: ores, limit: 320}
+  EMERALD: {price: 14.4-21.6, category: ores, limit: 640}
+
+  COBBLESTONE: {price: 0.2-0.3, category: stone}
+  STONE: {price: 0.32-0.48, category: stone}
+  COBBLED_DEEPSLATE: {price: 0.24-0.36, category: stone}
+  GRANITE: {price: 0.24-0.36, category: stone}
+  DIORITE: {price: 0.24-0.36, category: stone}
+  ANDESITE: {price: 0.24-0.36, category: stone}
+  TUFF: {price: 0.24-0.36, category: stone}
+  CALCITE: {price: 0.48-0.72, category: stone}
+  DIRT: {price: 0.08-0.12, category: stone}
+  SAND: {price: 0.32-0.48, category: stone}
+  RED_SAND: {price: 0.4-0.6, category: stone}
+  GRAVEL: {price: 0.32-0.48, category: stone}
+  FLINT: {price: 0.64-0.96, category: stone}
+  CLAY_BALL: {price: 0.4-0.6, category: stone}
+  OBSIDIAN: {price: 4-6, category: stone}
+  SNOWBALL: {price: 0.08-0.12, category: stone}
+
+  OAK_LOG: {price: 0.96-1.44, category: wood}
+  SPRUCE_LOG: {price: 0.96-1.44, category: wood}
+  BIRCH_LOG: {price: 0.96-1.44, category: wood}
+  JUNGLE_LOG: {price: 1.04-1.56, category: wood}
+  ACACIA_LOG: {price: 1.04-1.56, category: wood}
+  DARK_OAK_LOG: {price: 0.96-1.44, category: wood}
+  MANGROVE_LOG: {price: 1.12-1.68, category: wood}
+  CHERRY_LOG: {price: 1.12-1.68, category: wood}
+  STICK: {price: 0.08-0.12, category: wood}
+  APPLE: {price: 1.2-1.8, category: wood}
+
+  WHEAT: {price: 0.64-0.96, category: farm}
+  WHEAT_SEEDS: {price: 0.08-0.12, category: farm}
+  CARROT: {price: 0.48-0.72, category: farm}
+  POTATO: {price: 0.48-0.72, category: farm}
+  BEETROOT: {price: 0.64-0.96, category: farm}
+  MELON_SLICE: {price: 0.2-0.3, category: farm}
+  PUMPKIN: {price: 1.2-1.8, category: farm}
+  SUGAR_CANE: {price: 0.48-0.72, category: farm}
+  CACTUS: {price: 0.4-0.6, category: farm}
+  BAMBOO: {price: 0.08-0.12, category: farm}
+  COCOA_BEANS: {price: 0.56-0.84, category: farm}
+  SWEET_BERRIES: {price: 0.4-0.6, category: farm}
+  GLOW_BERRIES: {price: 0.64-0.96, category: farm}
+  RED_MUSHROOM: {price: 0.8-1.2, category: farm}
+  BROWN_MUSHROOM: {price: 0.8-1.2, category: farm}
+  HONEYCOMB: {price: 3.2-4.8, category: farm}
+
+  LEATHER: {price: 1.6-2.4, category: animals}
+  FEATHER: {price: 0.48-0.72, category: animals}
+  EGG: {price: 0.32-0.48, category: animals}
+  WHITE_WOOL: {price: 0.96-1.44, category: animals}
+  BEEF: {price: 0.96-1.44, category: animals}
+  PORKCHOP: {price: 0.96-1.44, category: animals}
+  CHICKEN: {price: 0.64-0.96, category: animals}
+  MUTTON: {price: 0.8-1.2, category: animals}
+  RABBIT: {price: 1.2-1.8, category: animals}
+  RABBIT_HIDE: {price: 0.8-1.2, category: animals}
+  RABBIT_FOOT: {price: 9.6-14.4, category: animals, limit: 320}
+
+  ROTTEN_FLESH: {price: 0.24-0.36, category: mobs}
+  BONE: {price: 0.64-0.96, category: mobs}
+  STRING: {price: 0.64-0.96, category: mobs}
+  SPIDER_EYE: {price: 0.8-1.2, category: mobs}
+  GUNPOWDER: {price: 1.2-1.8, category: mobs}
+  SLIME_BALL: {price: 1.6-2.4, category: mobs}
+  ENDER_PEARL: {price: 4.8-7.2, category: mobs, limit: 320}
+  PHANTOM_MEMBRANE: {price: 4.8-7.2, category: mobs, limit: 320}
+  ARROW: {price: 0.32-0.48, category: mobs}
+  INK_SAC: {price: 0.8-1.2, category: mobs}
+
+  COD: {price: 2-3, category: fish}
+  SALMON: {price: 2.4-3.6, category: fish}
+  TROPICAL_FISH: {price: 6.4-9.6, category: fish}
+  PUFFERFISH: {price: 4.8-7.2, category: fish}
+  KELP: {price: 0.16-0.24, category: fish}
+  LILY_PAD: {price: 1.2-1.8, category: fish}
+  PRISMARINE_SHARD: {price: 1.2-1.8, category: fish}
+  PRISMARINE_CRYSTALS: {price: 1.6-2.4, category: fish}
+  NAUTILUS_SHELL: {price: 20-30, category: fish, limit: 128}
+
+  NETHERRACK: {price: 0.08-0.12, category: far}
+  SOUL_SAND: {price: 0.48-0.72, category: far}
+  BASALT: {price: 0.24-0.36, category: far}
+  BLACKSTONE: {price: 0.32-0.48, category: far}
+  GLOWSTONE_DUST: {price: 0.8-1.2, category: far}
+  NETHER_WART: {price: 0.8-1.2, category: far}
+  MAGMA_CREAM: {price: 2.4-3.6, category: far}
+  BLAZE_ROD: {price: 4-6, category: far}
+  GHAST_TEAR: {price: 12-18, category: far, limit: 320}
+  CRIMSON_STEM: {price: 1.28-1.92, category: far}
+  WARPED_STEM: {price: 1.28-1.92, category: far}
+  END_STONE: {price: 0.32-0.48, category: far}
+  CHORUS_FRUIT: {price: 0.96-1.44, category: far}
+  SHULKER_SHELL: {price: 32-48, category: far, limit: 64}

@@ -1,0 +1,25 @@
+# Предметы-кнопки. item: материал, nexo:id, oraxen:id или itemsadder:namespace:id.
+# Можно добавить custom-model-data: 1 и item-model: namespace:id (1.21.4+).
+# Тексты и заголовки меню лежат в messages_<язык>.yml (gui.*), туда же вставляются глифы фона: {glyph:имя}.
+filler: {enabled: true, item: GRAY_STAINED_GLASS_PANE}
+common:
+  previous: {item: ARROW}
+  next: {item: ARROW}
+  back: {item: ARROW}
+buyer:
+  everything: {item: NETHER_STAR}
+  previous: {item: ARROW}
+  next: {item: ARROW}
+  clock: {item: CLOCK}
+  search: {item: COMPASS}
+  search-off: {item: BARRIER}
+  hand: {item: HOPPER}
+  all: {item: CHEST}
+  season: {item: SUNFLOWER}
+  me: {item: EMERALD}
+  top: {item: GOLD_INGOT}
+season:
+  info: {item: SUNFLOWER}
+  all: {item: CHEST}
+  back: {item: ARROW}
+  empty: {item: BARRIER}

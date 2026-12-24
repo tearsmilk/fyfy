@@ -1,0 +1,69 @@
+# Сезонные товары: отдельная страница меню. Набор меняется раз в неделю в одно и то же время.
+# Цена на неделю одна для всех: ни ранг, ни бустер, ни спрос её не меняют.
+# Набор зависит только от номера недели, поэтому перезапуск его не меняет.
+
+enabled: true
+# День и время смены: monday, tuesday, wednesday, thursday, friday, saturday, sunday
+day: monday
+time: "00:00"
+# Часовой пояс, например Europe/Moscow. Пусто = как time-zone в config.yml
+zone: ""
+
+# Сколько товаров на неделе.
+count: 7
+# На сколько цена выше обычной: 1.2 = +20%. У товара может быть свой factor.
+factor: 1.2
+# Лимит игрока на неделю для товаров без своего limit, 0 - без лимита.
+limit: 0
+# Не больше стольких товаров из одной группы. 0 - не важно.
+max-per-group: 2
+# Обязательно столько-то из группы, например {harvest: 2, rare: 1}
+groups: {}
+# Не повторять товары прошлой недели. Для этого в списке должно быть вдвое больше товаров, чем count.
+no-repeat: true
+# Серверы с одинаковым списком и одинаковым seed выбирают одинаковый набор.
+seed: ""
+
+# price - обычная цена за штуку, limit - сколько игрок продаст за неделю, group - группа,
+# weight - как часто попадает в набор (10), must: true - есть каждую неделю, factor - своя наценка.
+# Свои предметы пишутся как в items.yml: item: "saved:имя" или nexo:id. Команда: /buyerfy additem <имя> <цена> season
+items:
+  PUMPKIN: {price: 1.5, group: harvest, limit: 1152}
+  MELON_SLICE: {price: 0.25, group: harvest, limit: 4608}
+  SWEET_BERRIES: {price: 0.5, group: harvest, limit: 2304}
+  HONEY_BOTTLE: {price: 4, group: harvest, limit: 256}
+  HONEYCOMB: {price: 4, group: harvest, limit: 576}
+  GLOW_BERRIES: {price: 0.8, group: harvest, limit: 2304}
+
+  COOKIE: {price: 0.6, group: kitchen, limit: 1152}
+  CAKE: {price: 12, group: kitchen, limit: 32}
+  PUMPKIN_PIE: {price: 4, group: kitchen, limit: 576}
+  GOLDEN_CARROT: {price: 8, group: kitchen, limit: 576}
+  BREAD: {price: 2.4, group: kitchen, limit: 1152}
+  BAKED_POTATO: {price: 1, group: kitchen, limit: 1152}
+  COOKED_BEEF: {price: 1.8, group: kitchen, limit: 1152}
+
+  SNOW_BLOCK: {price: 0.4, group: winter, limit: 2304}
+  ICE: {price: 1, group: winter, limit: 1152}
+  BLUE_ICE: {price: 12, group: winter, limit: 256}
+  SPRUCE_SAPLING: {price: 1.5, group: winter, limit: 576}
+  LANTERN: {price: 3, group: winter, limit: 576}
+
+  RABBIT_FOOT: {price: 12, group: rare, limit: 64}
+  NAUTILUS_SHELL: {price: 25, group: rare, limit: 32}
+  GHAST_TEAR: {price: 15, group: rare, limit: 128}
+  PHANTOM_MEMBRANE: {price: 6, group: rare, limit: 256}
+  ENDER_PEARL: {price: 6, group: rare, limit: 256}
+  HEART_OF_THE_SEA: {price: 120, group: rare, limit: 8}
+
+  SUNFLOWER: {price: 1, group: flowers, limit: 576}
+  POPPY: {price: 0.6, group: flowers, limit: 1152}
+  CORNFLOWER: {price: 0.8, group: flowers, limit: 1152}
+  WITHER_ROSE: {price: 20, group: flowers, limit: 64}
+  LILY_OF_THE_VALLEY: {price: 0.8, group: flowers, limit: 1152}
+  PEONY: {price: 1, group: flowers, limit: 576}
+
+  FIREWORK_ROCKET: {price: 1, group: holiday, limit: 1152}
+  BOOK: {price: 4, group: holiday, limit: 576}
+  PAINTING: {price: 3, group: holiday, limit: 256}
+  CANDLE: {price: 3, group: holiday, limit: 576}

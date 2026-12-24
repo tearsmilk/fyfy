@@ -1,0 +1,31 @@
+name: BuyerFy
+version: '${project.version}'
+main: me.tearsmilk.buyerfy.BuyerFyPlugin
+api-version: '1.16'
+folia-supported: true
+author: tearsmilk
+description: A resource buyer with changing prices, demand, limits, rank multipliers and seasonal goods.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, LuckPerms, Nexo, Oraxen, ItemsAdder, WorldGuard, DeluxeMenus, ChestCommands, Multiverse-Core, StartyFy]
+
+commands:
+  buyerfy:
+    description: BuyerFy main command.
+    usage: /buyerfy help
+
+permissions:
+  buyerfy.use:
+    description: Open the buyer and the seasonal goods.
+    default: true
+  buyerfy.sell:
+    description: Sell to the buyer.
+    default: true
+  buyerfy.admin:
+    description: Prices, goods, rotation, boosters, history, buyers in the world, reload.
+    default: op
+  buyerfy.bypass.limit:
+    description: No limits on normal goods.
+    default: false
+  buyerfy.bypass.season:
+    description: No weekly limits on seasonal goods.
+    default: false

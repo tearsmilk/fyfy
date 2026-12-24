@@ -1,0 +1,370 @@
+# BuyerFy texts in English. A line "" is not sent. Change what you like, updates leave your lines alone.
+texts-version: 1
+prefix: "<gradient:#FFD166:#7BE495>Buyer</gradient> &7» "
+
+general:
+  no-permission: "&cYou have no permission."
+  unknown: "&cThere is no such command. &7List: &f/buyerfy help"
+  only-players: "&cThis command is for players."
+  no-player: "&cThis player has never been here."
+  not-here: "&cThe buyer does not work here."
+  buyer-block: "&cThis is a buyer. &7Remove it first: &f/buyerfy block remove"
+  balance: "&7Balance: &f{sum}&7, earned from the buyer: &f{earned}"
+  time: "&7New prices in &f{time}&7, new season in &f{season}"
+  booster: "&aYour sales are multiplied by {x}! &7Time left: &f{time}"
+
+# Short words for days, hours, minutes, seconds.
+time:
+  units: "d h min s"
+
+sell:
+  # {item} {amount} {price}
+  sold: "&aSold: &f{item} &7x{amount} &7for &a{price}"
+  # Several goods at once: {kinds} kinds, {amount} pieces.
+  sold-many: "&aSold &f{amount} &7items ({kinds} kinds) for &a{price}"
+  over: "&eNot sold because of the limit: &f{count}"
+  nothing: "&7You have nothing the buyer takes."
+  not-bought: "&7The buyer does not take this right now."
+  limit: "&eYou have reached the limit for this item."
+  changed: "&eThe season has changed, look at the new goods."
+  too-little: "&eThis is not worth the smallest coin, bring more."
+  cancelled: "&cThe sale was cancelled."
+  moved: "&cYour items changed during the sale, try again."
+  failed: "&cThe payment did not work, you keep your items."
+  no-economy: "&cThe economy does not work right now, you cannot sell."
+  unfinished: "&eYour last sale is still being checked, wait a minute."
+  unknown: "&cThe buyer does not know &f{key}&c."
+  usage: "&7Sell: &f/buyerfy sell <hand, all or item> [one, stack, all or number]"
+
+season:
+  off: "&7There are no seasonal goods right now."
+
+ask:
+  search: "&eType what you are looking for, for example &fdiamond"
+  price: "&eType the price of one piece: &f5 &eor from and to: &f4-6"
+  limit: "&eType the limit in pieces. &f0 &e- no limit, &f- &e- the usual one"
+  cancel: "&7Changed your mind? Type &fcancel"
+  cancelled: "&7Cancelled."
+
+announce:
+  # Every line is a line in the chat. [] - silent.
+  rotation: ["<gradient:#FFD166:#7BE495>Buyer</gradient> &7» &fNew prices! &7Limits start again: &e/buyerfy"]
+  hot: ["<gradient:#FFD166:#7BE495>Buyer</gradient> &7» &6Item of the hour: &f{item} &a+{bonus}%"]
+  season:
+    - "<gradient:#FFD166:#FF8FA3>&lNew seasonal goods!</gradient>"
+    - "&7Worth more all week: &f{items}"
+    - "&eHave a look: &f/buyerfy season"
+
+npc-name: "<gradient:#FFD166:#7BE495>&lBuyer</gradient>"
+
+npc:
+  created: "&aThe buyer stands here now."
+  removed: "&aThe buyer is gone."
+  none: "&7There is no buyer near you."
+  empty: "&7There are no buyers in the world."
+  list: "&7Buyers:"
+  usage: "&7Villager: &f/buyerfy npc <create, remove, list>"
+  usage-block: "&7Look at a block: &f/buyerfy block <add, remove>"
+  no-block: "&7Look at the block of the buyer from nearby."
+  block-added: "&aThis block opens the buyer now."
+  block-removed: "&aThis is a normal block again."
+
+top:
+  title: "&7Who earned the most:"
+  line: "&e{place}. &f{player} &7- &a{sum}"
+  empty: "&7Nobody has sold anything yet."
+
+history:
+  title: "&7Sales of &f{player}&7, page &f{page}"
+  empty: "&7No sales of &f{player} &7here."
+  time: "dd.MM HH:mm"
+  # {state} is empty when everything is fine.
+  line: "&7{time} &f{goods} &7= &a{sum} &7(x{x}){state}"
+  season-mark: "&6★ &f"
+  open: " &enot finished"
+  more: "&7More: &f/buyerfy history {player} {page}"
+
+help:
+  player:
+    - "&f/buyerfy &7- the menu"
+    - "&f/buyerfy season &7- seasonal goods"
+    - "&f/buyerfy sell <hand, all or item> [number] &7- sell"
+    - "&f/buyerfy top, balance, time &7- best sellers, balance, next prices"
+  admin:
+    - "&f/buyerfy admin &7- settings in a menu"
+    - "&f/buyerfy set <item> <from> [to] &7- price, &flimit <item> <pieces> &7- limit, &fremove <item>"
+    - "&f/buyerfy additem <name> <price> [exact, name, material] [season] &7- the item in your hand"
+    - "&f/buyerfy rotate, hot [item], season rotate, season set <item> <price>"
+    - "&f/buyerfy booster <player, all> <multiplier> <minutes> &7or &foff"
+    - "&f/buyerfy open <player> [category, season], history <player> [page], limits reset <player>"
+    - "&f/buyerfy npc <create, remove, list>, block <add, remove>"
+    - "&f/buyerfy eco <give, take, set, get> <player> [sum], export <deluxemenus, chestcommands>, info, reload"
+
+admin:
+  reloaded: "&aThe files are read."
+  not-saved: "&cIt was not saved, the console says why."
+  rotated: "&aThe prices have changed."
+  season-rotated: "&aThe seasonal goods have changed."
+  season-price: "&aSeasonal price of &f{key}&a: &f{price}"
+  hot: "&aItem of the hour: &f{item}"
+  price: "&aPrice of &f{key}&a: &f{price}"
+  limit: "&aLimit of &f{key}&a: &f{limit}"
+  added: "&aAdded: &f{key}&a, price &f{price}"
+  removed: "&aRemoved: &f{key}"
+  exists: "&cThere already is an item &f{key}&c."
+  unknown-item: "&cThere is no item &f{key}&c."
+  bad-price: "&cA price is a number above zero, for example &f5 &cor &f4-6"
+  bad-number: "&cA whole number is needed here."
+  empty-hand: "&cTake the item in your hand."
+  booster: "&aBooster x{x} for &f{player}&a, time: &f{time}"
+  booster-off: "&aThe booster of &f{player} &ais gone."
+  limits-reset: "&aThe limits of &f{player} &astart again."
+  eco: "&aBalance of &f{player}&a: &f{sum}"
+  eco-failed: "&cThat did not work. Balance of &f{player}&c: &f{sum}"
+  exported: "&aDone: &f{file}"
+  usage-set: "&7Price: &f/buyerfy set <item> <from> [to]"
+  usage-limit: "&7Limit: &f/buyerfy limit <item> <pieces>"
+  usage-limits: "&7Start limits again: &f/buyerfy limits reset <player>"
+  usage-additem: "&7Item in your hand: &f/buyerfy additem <name> <price> [exact, name, material] [season]"
+  usage-booster: "&7Booster: &f/buyerfy booster <player, all> <multiplier> <minutes> &7or &foff"
+  usage-history: "&7Sales: &f/buyerfy history <player> [page]"
+  usage-season: "&7Season: &f/buyerfy season rotate &7or &f/buyerfy season set <item> <price>"
+  usage-eco: "&7Own economy: &f/buyerfy eco <give, take, set, get> <player> [sum]"
+  usage-export: "&7A menu for another plugin: &f/buyerfy export <deluxemenus, chestcommands>"
+
+export:
+  price: "&7Price: &a{price}"
+  limit: "&7You can still sell: &f{limit}"
+
+gui:
+  common:
+    previous: {name: "&eBack", lore: ["&7Page {page} of {pages}"]}
+    next: {name: "&eNext", lore: ["&7Page {page} of {pages}"]}
+    back: {name: "&eBack"}
+    limit-line: "&7You can still sell: &f{left}&7/{limit}"
+    have-line: "&7You have: &f{have} &7= &a{sum}"
+  buyer:
+    title: "<gradient:#B8860B:#2E8B57>&lBuyer</gradient>"
+    previous: {name: "&eBack", lore: ["&7Page {page} of {pages}"]}
+    next: {name: "&eNext", lore: ["&7Page {page} of {pages}"]}
+    everything: {name: "&eAll goods", lore: ["&7We buy now: &f{count}"]}
+    category: {name: "{name}", lore: ["&7Goods: &f{count}"]}
+    goods:
+      name: "&f{name}"
+      # A line that is only one {word} disappears when there is nothing to say.
+      lore:
+        - "{hot}"
+        - "&7One piece: &a{price} {trend}"
+        - "&7{stack} pieces: &a{stack-price}"
+        - "{demand}"
+        - "{bonus}"
+        - "{limit}"
+        - "{have}"
+        - ""
+        - "&eLeft click &7a stack, &eright click &7one, &eShift + left &7all"
+    trend: {up: "&a▲ {percent}%", down: "&c▼ {percent}%", same: ""}
+    demand-line: "&7Demand: {color}{demand}%"
+    bonus-line: "&7Your multiplier: &6x{x} &7(already in the price)"
+    hot-goods: "&6&lItem of the hour &a+{bonus}%"
+    clock: {name: "&ePrices", lore: ["{next}", "{hot}"]}
+    next-line: "&7New prices in &f{time}"
+    hot-line: "&7Item of the hour: &f{item} &a+{bonus}% &7for {time}"
+    search: {name: "&eSearch", lore: ["&7Find goods by name"]}
+    search-off: {name: "&cClear the search", lore: ["&7Searching: &f{text}"]}
+    hand: {name: "&aSell what is in your hand"}
+    all: {name: "&aSell everything", lore: ["&7Everything in your inventory the buyer takes.", "&7Named and enchanted items stay."]}
+    season: {name: "<gradient:#FFD166:#FF8FA3>&lSeasonal goods</gradient>", lore: ["&7Goods of the week: &f{count}", "&7Above the usual price, the same for everybody", "&7Next change in &f{time}"]}
+    me:
+      name: "&aYour account"
+      lore: ["&7Balance: &f{balance}", "&7Earned from the buyer: &f{earned}", "&7Sold: &f{sold} &7items", "&7Multiplier: &6x{multiplier}", "{boosters}"]
+    booster-line: "&6Booster x{x} &7for {time}"
+    booster-all-line: "&6Booster for all x{x} &7for {time}"
+    top: {name: "&eBest sellers", lore: ["{top}", "{admin}"]}
+    admin-line: "&cShift + click: settings"
+  season:
+    title: "<gradient:#C2185B:#B8860B>&lSeasonal goods</gradient>"
+    info: {name: "&6Goods of the week", lore: ["&7One price for everybody:", "&7ranks and boosters do not change it.", "&7Next change in &f{time}"]}
+    goods:
+      name: "&f{name}"
+      lore:
+        - "&7One piece: &6{price}"
+        - "&7Usual price: &m{usual}"
+        - "&7{stack} pieces: &6{stack-price}"
+        - "{limit}"
+        - "{have}"
+        - ""
+        - "&eLeft click &7a stack, &eright click &7one, &eShift + left &7all"
+    empty: {name: "&7There is nothing this week"}
+    back: {name: "&eTo the normal goods"}
+    all: {name: "&aSell all seasonal goods"}
+  admin:
+    title: "&lBuyer settings"
+    on: "&aon"
+    off: "&coff"
+    usual: "the usual one"
+    goods: {name: "&eGoods and prices", lore: ["&7In all: &f{count}"]}
+    season: {name: "&eSeasonal goods", lore: ["&7In the list: &f{count}"]}
+    rotation: {name: "&ePrice change", lore: ["&7Every &f{minutes} min", "", "&eLeft &7+5 minutes, &eright &7-5 minutes", "&eShift + click &7change now"]}
+    amount: {name: "&eGoods per change", lore: ["&7Now: &f{items} &7(0 = all)", "", "&eLeft &7+5, &eright &7-5"]}
+    hot: {name: "&eItem of the hour", lore: ["{state}"]}
+    demand: {name: "&eDemand", lore: ["{state}", "&7The more is sold, the lower the price"]}
+    announce: {name: "&eMessage about new prices", lore: ["{state}"]}
+    language: {name: "&eLanguage", lore: ["&f{language}", "&7Texts: messages_{language}.yml"]}
+    npc: {name: "&eVillager", lore: ["&eLeft &7put one here", "&eRight &7remove the nearest"]}
+    season-rotate: {name: "&eChange the seasonal goods", lore: ["&7Weekly limits start again", "&eShift + click"]}
+    reload: {name: "&eRead the files again"}
+    one:
+      name: "&f{name}"
+      lore: ["&7Price: &a{min} - {max}", "&7Limit: &f{limit}", "&7Category: &f{category}", "&7Name in the file: &f{key}", "", "&eClick to change"]
+    one-look:
+      name: "&f{name}"
+      lore: ["&7Name in the file: &f{key}", "&7Recognised by: &f{match}"]
+    add: {name: "&aAdd an item", lore: ["&7Click an item in your own inventory.", "&7You keep it."]}
+    price: {name: "&ePrice", lore: ["&a{min} - {max}"]}
+    limit: {name: "&eLimit of a player", lore: ["&f{limit}"]}
+    day: {name: "&eLimit of a day", lore: ["&f{day}"]}
+    category: {name: "&eCategory", lore: ["&f{category}", "&7Click for the next one"]}
+    always: {name: "&eAlways bought", lore: ["{always}"]}
+    remove: {name: "&cRemove", lore: ["&eShift + click"]}
+  admin-goods: {title: "&lGoods and prices"}
+  admin-season: {title: "&lSeasonal goods"}
+  admin-edit: {title: "&l{key}"}
+
+# Categories of the menu.
+categories:
+  ores: "&#8AD8FFOres and ingots"
+  stone: "&#C9CED6Stone and earth"
+  wood: "&#D9A066Wood"
+  farm: "&#B6E36ACrops"
+  animals: "&#FFB3A7Livestock"
+  mobs: "&#C9A6FFMob drops"
+  fish: "&#6FD6E8Fishing and sea"
+  far: "&#FF8A70Nether and End"
+  other: "&fOther"
+
+# Names of the goods by their name in items.yml and season.yml. The search uses them too.
+items:
+  COAL: "Coal"
+  CHARCOAL: "Charcoal"
+  RAW_COPPER: "Raw copper"
+  COPPER_INGOT: "Copper ingot"
+  RAW_IRON: "Raw iron"
+  IRON_INGOT: "Iron ingot"
+  RAW_GOLD: "Raw gold"
+  GOLD_INGOT: "Gold ingot"
+  REDSTONE: "Redstone"
+  LAPIS_LAZULI: "Lapis lazuli"
+  QUARTZ: "Nether quartz"
+  AMETHYST_SHARD: "Amethyst shard"
+  DIAMOND: "Diamond"
+  EMERALD: "Emerald"
+  COBBLESTONE: "Cobblestone"
+  STONE: "Stone"
+  COBBLED_DEEPSLATE: "Cobbled deepslate"
+  GRANITE: "Granite"
+  DIORITE: "Diorite"
+  ANDESITE: "Andesite"
+  TUFF: "Tuff"
+  CALCITE: "Calcite"
+  DIRT: "Dirt"
+  SAND: "Sand"
+  RED_SAND: "Red sand"
+  GRAVEL: "Gravel"
+  FLINT: "Flint"
+  CLAY_BALL: "Clay ball"
+  OBSIDIAN: "Obsidian"
+  SNOWBALL: "Snowball"
+  OAK_LOG: "Oak log"
+  SPRUCE_LOG: "Spruce log"
+  BIRCH_LOG: "Birch log"
+  JUNGLE_LOG: "Jungle log"
+  ACACIA_LOG: "Acacia log"
+  DARK_OAK_LOG: "Dark oak log"
+  MANGROVE_LOG: "Mangrove log"
+  CHERRY_LOG: "Cherry log"
+  STICK: "Stick"
+  APPLE: "Apple"
+  WHEAT: "Wheat"
+  WHEAT_SEEDS: "Wheat seeds"
+  CARROT: "Carrot"
+  POTATO: "Potato"
+  BEETROOT: "Beetroot"
+  MELON_SLICE: "Melon slice"
+  PUMPKIN: "Pumpkin"
+  SUGAR_CANE: "Sugar cane"
+  CACTUS: "Cactus"
+  BAMBOO: "Bamboo"
+  COCOA_BEANS: "Cocoa beans"
+  SWEET_BERRIES: "Sweet berries"
+  GLOW_BERRIES: "Glow berries"
+  RED_MUSHROOM: "Red mushroom"
+  BROWN_MUSHROOM: "Brown mushroom"
+  HONEYCOMB: "Honeycomb"
+  LEATHER: "Leather"
+  FEATHER: "Feather"
+  EGG: "Egg"
+  WHITE_WOOL: "White wool"
+  BEEF: "Raw beef"
+  PORKCHOP: "Raw porkchop"
+  CHICKEN: "Raw chicken"
+  MUTTON: "Raw mutton"
+  RABBIT: "Raw rabbit"
+  RABBIT_HIDE: "Rabbit hide"
+  RABBIT_FOOT: "Rabbit's foot"
+  ROTTEN_FLESH: "Rotten flesh"
+  BONE: "Bone"
+  STRING: "String"
+  SPIDER_EYE: "Spider eye"
+  GUNPOWDER: "Gunpowder"
+  SLIME_BALL: "Slimeball"
+  ENDER_PEARL: "Ender pearl"
+  PHANTOM_MEMBRANE: "Phantom membrane"
+  ARROW: "Arrow"
+  INK_SAC: "Ink sac"
+  COD: "Raw cod"
+  SALMON: "Raw salmon"
+  TROPICAL_FISH: "Tropical fish"
+  PUFFERFISH: "Pufferfish"
+  KELP: "Kelp"
+  LILY_PAD: "Lily pad"
+  PRISMARINE_SHARD: "Prismarine shard"
+  PRISMARINE_CRYSTALS: "Prismarine crystals"
+  NAUTILUS_SHELL: "Nautilus shell"
+  NETHERRACK: "Netherrack"
+  SOUL_SAND: "Soul sand"
+  BASALT: "Basalt"
+  BLACKSTONE: "Blackstone"
+  GLOWSTONE_DUST: "Glowstone dust"
+  NETHER_WART: "Nether wart"
+  MAGMA_CREAM: "Magma cream"
+  BLAZE_ROD: "Blaze rod"
+  GHAST_TEAR: "Ghast tear"
+  CRIMSON_STEM: "Crimson stem"
+  WARPED_STEM: "Warped stem"
+  END_STONE: "End stone"
+  CHORUS_FRUIT: "Chorus fruit"
+  SHULKER_SHELL: "Shulker shell"
+  HONEY_BOTTLE: "Honey bottle"
+  COOKIE: "Cookie"
+  CAKE: "Cake"
+  PUMPKIN_PIE: "Pumpkin pie"
+  GOLDEN_CARROT: "Golden carrot"
+  BREAD: "Bread"
+  BAKED_POTATO: "Baked potato"
+  COOKED_BEEF: "Steak"
+  SNOW_BLOCK: "Snow block"
+  ICE: "Ice"
+  BLUE_ICE: "Blue ice"
+  SPRUCE_SAPLING: "Spruce sapling"
+  LANTERN: "Lantern"
+  SUNFLOWER: "Sunflower"
+  POPPY: "Poppy"
+  CORNFLOWER: "Cornflower"
+  WITHER_ROSE: "Wither rose"
+  LILY_OF_THE_VALLEY: "Lily of the valley"
+  PEONY: "Peony"
+  FIREWORK_ROCKET: "Firework rocket"
+  BOOK: "Book"
+  PAINTING: "Painting"
+  CANDLE: "Candle"
+  HEART_OF_THE_SEA: "Heart of the sea"

@@ -7,6 +7,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -22,6 +23,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -75,6 +77,9 @@ public final class Identities implements Listener {
     private final MoveLog log;
     private final Foreign foreign;
     private final Map<String, Part> parts = new LinkedHashMap<>();
+    private static final long QUIET = 700;
+    /** Whether the server tells us about cut off logins. */
+    private volatile boolean closes;
     private final Map<UUID, Long> left = new ConcurrentHashMap<>();
     /** Names whose move waits for the last visitor to be gone: no new ones. */
     private final Set<String> closing = ConcurrentHashMap.newKeySet();
@@ -82,7 +87,6 @@ public final class Identities implements Listener {
     private final Set<UUID> doomed = ConcurrentHashMap.newKeySet();
     /** Names that are past the login and not in the world yet. */
     private final Map<String, Long> coming = new ConcurrentHashMap<>();
-    private final Map<UUID, String> here = new ConcurrentHashMap<>();
     private volatile Bonding bonding;
     private volatile boolean ready;
     private final AtomicInteger running = new AtomicInteger();
@@ -99,7 +103,6 @@ public final class Identities implements Listener {
         log = new MoveLog(new File(plugin.getDataFolder(), "data/identity.txt"));
         foreign = new Foreign(plugin, log);
         listed = listed();
-        Bukkit.getOnlinePlayers().forEach(p -> here.put(p.getUniqueId(), MoveLog.key(p.getName())));
     }
 
     private Set<String> listed() {
@@ -320,9 +323,10 @@ public final class Identities implements Listener {
             String text = plugin.messages().get("identity.moving", "name", name);
             plugin.sched().entityLater(squatter, () -> squatter.kickPlayer(text), 1L);
         }
-        while (coming(name) || here.containsKey(from) || here.containsKey(to) || here.containsValue(MoveLog.key(name)) || !saved(from) || !saved(to)) {
+        long begun = System.currentTimeMillis();
+        for (String why; (why = waiting(name, from, to)) != null; ) {
             if (System.currentTimeMillis() > end) {
-                plugin.getLogger().warning("The things of " + name + " do not move yet: he or somebody under his name is still here, or the server has not written his file since he left. Nothing has changed.");
+                plugin.getLogger().warning("The things of " + name + " do not move yet: " + why + ". Nothing has changed. " + seen(from) + "; " + seen(to));
                 throw new Refused("identity.still-here");
             }
             try {
@@ -332,6 +336,41 @@ public final class Identities implements Listener {
                 throw new Refused("identity.not-now");
             }
         }
+        plugin.getLogger().info(name + " is gone and saved after " + (System.currentTimeMillis() - begun) + " ms of waiting. " + seen(from) + "; " + seen(to));
+    }
+
+    /**
+     * What the move has to wait for, null = nothing. The server calls the quit event, writes the files and takes the player from
+     * its list, one after another in one go (1.16.5 to 26.3, Folia too): who is not in the list any more is saved. The time of
+     * the file says nothing: the clock of the disk may be some milliseconds behind, then it looks older than the quit for ever.
+     */
+    private String waiting(String name, UUID from, UUID to) {
+        if (coming(name)) {
+            return "somebody is joining under this name right now";
+        }
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (p.getUniqueId().equals(from) || p.getUniqueId().equals(to) || MoveLog.key(p.getName()).equals(MoveLog.key(name))) {
+                return p.getName() + " (" + p.getUniqueId() + ") is on the server";
+            }
+        }
+        long now = System.currentTimeMillis();
+        return fresh(left.get(from), now) || fresh(left.get(to), now) ? "he has left only just now" : null;
+    }
+
+    /** Other parts and plugins write a moment after the quit. */
+    static boolean fresh(Long quit, long now) {
+        return fresh(quit, now, QUIET);
+    }
+
+    static boolean fresh(Long since, long now, long limit) {
+        return since != null && now - since >= 0 && now - since < limit;
+    }
+
+    /** For the log. */
+    private String seen(UUID id) {
+        File file = files().data(id);
+        Long quit = left.get(id);
+        return id + ": left " + (quit == null ? "before the start or never" : new java.sql.Timestamp(quit)) + ", file " + file + (file.isFile() ? " written " + new java.sql.Timestamp(file.lastModified()) : " is not there");
     }
 
     /** A ban is written with the UUID: another one would be free of it. */
@@ -347,19 +386,7 @@ public final class Identities implements Listener {
 
     private boolean coming(String name) {
         Long since = coming.get(MoveLog.key(name));
-        return since != null && System.currentTimeMillis() - since < 5_000;
-    }
-
-    /** The server writes the file after the quit event; Folia some ticks later. */
-    private boolean saved(UUID id) {
-        Long quit = left.get(id);
-        if (quit == null) {
-            return true;
-        }
-        long passed = System.currentTimeMillis() - quit;
-        long written = files().data(id).lastModified();
-        return passed > 700 && written >= (written % 1000 == 0 ? quit / 1000 * 1000 : quit) // some disks and Java 8 only know seconds
-                || Bukkit.spigot().getConfig().getBoolean("players.disable-saving");
+        return since != null && fresh(since, System.currentTimeMillis(), closes ? 60_000 : 5_000);
     }
 
     private void run(Move m) throws IOException {
@@ -478,6 +505,28 @@ public final class Identities implements Listener {
         }
     }
 
+    /** Paper and Folia tell when a login is cut off before the world; without that nobody would notice, so the wait for it is short. */
+    @SuppressWarnings("unchecked")
+    public void watchLogins() {
+        log.links().forEach(foreign::teach); // before anybody can ask for a name
+        try {
+            Class<? extends Event> type = (Class<? extends Event>) Class.forName("com.destroystokyo.paper.event.player.PlayerConnectionCloseEvent");
+            Method name = type.getMethod("getPlayerName");
+            Bukkit.getPluginManager().registerEvent(type, this, EventPriority.MONITOR, (l, e) -> {
+                try {
+                    if (type.isInstance(e)) {
+                        coming.remove(MoveLog.key((String) name.invoke(e)));
+                    }
+                } catch (ReflectiveOperationException x) {
+                    throw new org.bukkit.event.EventException(x);
+                }
+            }, plugin);
+            closes = true;
+        } catch (ReflectiveOperationException | LinkageError e) {
+            closes = false; // Spigot
+        }
+    }
+
     private String wrong(String name, UUID id) {
         if (moving(name) || closing.contains(MoveLog.key(name))) {
             String why = stuck.get(MoveLog.key(name));
@@ -495,13 +544,14 @@ public final class Identities implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(PlayerJoinEvent event) {
-        here.put(event.getPlayer().getUniqueId(), MoveLog.key(event.getPlayer().getName()));
         followSoon(event.getPlayer().getName());
         coming.remove(MoveLog.key(event.getPlayer().getName()));
         String no = wrong(event.getPlayer().getName(), event.getPlayer().getUniqueId());
         if (no != null) { // the move began while he was on his way in
             event.setJoinMessage(null);
             doomed.add(event.getPlayer().getUniqueId());
+            event.getPlayer().setPersistent(false); // not saved when he goes: his files are on the way or already gone, an old copy must not come back
+            plugin.getLogger().warning(event.getPlayer().getName() + " (" + event.getPlayer().getUniqueId() + ") was still joining when his things moved: he is turned away and not saved.");
             plugin.sched().entityLater(event.getPlayer(), () -> event.getPlayer().kickPlayer(no), 1L);
         }
     }
@@ -510,7 +560,6 @@ public final class Identities implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         left.put(event.getPlayer().getUniqueId(), System.currentTimeMillis());
         doomed.remove(event.getPlayer().getUniqueId());
-        here.remove(event.getPlayer().getUniqueId());
         if (left.size() > 5000) {
             long old = System.currentTimeMillis() - 60_000;
             left.values().removeIf(t -> t < old);

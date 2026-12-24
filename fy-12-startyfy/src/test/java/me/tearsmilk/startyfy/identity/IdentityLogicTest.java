@@ -507,6 +507,16 @@ public class IdentityLogicTest {
         }
     }
 
+    /** The wait after a quit has an end whatever the files say; a clock that was set back does not lock him out. */
+    @Test
+    public void theWaitEnds() {
+        assertTrue(Identities.fresh(1000L, 1000L));
+        assertTrue(Identities.fresh(1000L, 1699L));
+        assertFalse(Identities.fresh(1000L, 1700L));
+        assertFalse(Identities.fresh(1000L, 900L));
+        assertFalse(Identities.fresh(null, 900L));
+    }
+
     /** Steve's groups are still under the licence when it goes to Bob: Bob has to wait, or Steve gets his. */
     @Test
     public void aRestInTheWay() throws IOException {

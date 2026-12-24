@@ -149,6 +149,7 @@ public final class StartyFyPlugin extends JavaPlugin {
             throw new IllegalStateException("data/identity.txt: " + e.getMessage(), e);
         }
         getServer().getPluginManager().registerEvents(identities, this);
+        identities.watchLogins();
         identities.add("money", economy.builtIn()::move);
         getServer().getPluginManager().registerEvents(menus, this);
         modules = new Modules(this);

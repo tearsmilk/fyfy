@@ -1,0 +1,580 @@
+package me.tearsmilk.buyerfy;
+
+import me.tearsmilk.buyerfy.api.BuyerRotateEvent;
+import me.tearsmilk.buyerfy.api.BuyerSeasonRotateEvent;
+import me.tearsmilk.buyerfy.command.Aliases;
+import me.tearsmilk.buyerfy.command.BuyerCommand;
+import me.tearsmilk.buyerfy.core.Clock;
+import me.tearsmilk.buyerfy.core.Goods;
+import me.tearsmilk.buyerfy.core.Market;
+import me.tearsmilk.buyerfy.core.SaleLog;
+import me.tearsmilk.buyerfy.economy.Economy;
+import me.tearsmilk.buyerfy.economy.EconomyService;
+import me.tearsmilk.buyerfy.gui.AdminMenu;
+import me.tearsmilk.buyerfy.gui.Icons;
+import me.tearsmilk.buyerfy.gui.MenuListener;
+import me.tearsmilk.buyerfy.gui.Menus;
+import me.tearsmilk.buyerfy.hook.MenuExporter;
+import me.tearsmilk.buyerfy.hook.PapiExpansion;
+import me.tearsmilk.buyerfy.npc.Spots;
+import me.tearsmilk.buyerfy.sell.Catalog;
+import me.tearsmilk.buyerfy.sell.Matcher;
+import me.tearsmilk.buyerfy.sell.Places;
+import me.tearsmilk.buyerfy.sell.Seller;
+import me.tearsmilk.buyerfy.sell.Settler;
+import me.tearsmilk.buyerfy.util.Edits;
+import me.tearsmilk.buyerfy.util.FileUpdates;
+import me.tearsmilk.buyerfy.util.IdentityMoves;
+import me.tearsmilk.buyerfy.util.Messages;
+import me.tearsmilk.buyerfy.util.OwnerFiles;
+import me.tearsmilk.buyerfy.util.SafeFile;
+import me.tearsmilk.buyerfy.util.SavedItems;
+import me.tearsmilk.buyerfy.util.Sched;
+import org.bukkit.Bukkit;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Listener;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import java.util.stream.Collectors;
+
+/** BuyerFy (fy-13) by tearsmilk. */
+public final class BuyerFyPlugin extends JavaPlugin {
+
+    private Sched sched;
+    private volatile Messages messages;
+    private EconomyService economy;
+    private SaleLog log;
+    private Market market;
+    private volatile Catalog catalog;
+    private volatile Matcher matcher;
+    private volatile Matcher seasonMatcher;
+    private SavedItems saved;
+    private Places places;
+    private Seller seller;
+    private Settler settler;
+    private Spots spots;
+    private Icons icons;
+    private Menus menus;
+    private AdminMenu adminMenu;
+    private MenuListener menuListener;
+    private Aliases aliases;
+    private Edits edits;
+    private MenuExporter exporter;
+    /** Everything that waits for the disk. */
+    private ExecutorService writer;
+    private volatile boolean lines;
+    private long lastSave;
+    private volatile String position = "";
+    private boolean ready;
+    /** The last ones without a mistake. */
+    private YamlConfiguration lastItems;
+    private YamlConfiguration lastSeason;
+
+    @Override
+    public void onEnable() {
+        saveDefaultConfig();
+        writer = Executors.newSingleThreadExecutor(r -> new Thread(r, "BuyerFy files"));
+        sched = new Sched(this);
+        log = new SaleLog(new File(getDataFolder(), "sales"));
+        economy = new EconomyService(getDataFolder(), getLogger());
+        OwnerFiles files = new OwnerFiles(getLogger());
+        saved = new SavedItems(new File(getDataFolder(), "saved.yml"), files);
+        places = new Places(this);
+        seller = new Seller(this);
+        settler = new Settler(this);
+        spots = new Spots(this, files);
+        icons = new Icons(this);
+        menus = new Menus(this);
+        adminMenu = new AdminMenu(this);
+        menuListener = new MenuListener(this);
+        edits = new Edits(this);
+        exporter = new MenuExporter(this);
+        market = new Market(this::write, new Random());
+
+        loadFiles();
+        market.prepare(catalog.rules, catalog.goods);
+        restore();
+        economy.builtIn().log(this::balance);
+        market.configure(catalog.rules, catalog.goods, catalog.season, Clock.now());
+        index();
+        market.tick(Clock.now()).forEach(this::changed);
+        spots.load();
+        ready = true;
+        save();
+
+        IdentityMoves.start(this, (from, to) -> {
+            settler.settle(from); // only the balances as they are now can tell
+            settler.settle(to);
+            boolean sales = market.move(from, to);
+            boolean money = economy.builtIn().move(from, to);
+            return CompletableFuture.completedFuture(IdentityMoves.what("money", money, "sales and limits", sales));
+        });
+        for (Listener l : new Listener[] {settler, menuListener, spots}) {
+            getServer().getPluginManager().registerEvents(l, this);
+        }
+        BuyerCommand executor = new BuyerCommand(this);
+        getCommand("buyerfy").setExecutor(executor);
+        getCommand("buyerfy").setTabCompleter(executor);
+        aliases = new Aliases(this, getCommand("buyerfy"));
+        sched.globalLater(aliases::apply, 1L); // other plugins have theirs by then
+        if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            new PapiExpansion(this).register();
+        }
+        for (Player p : Bukkit.getOnlinePlayers()) { // the plugin was loaded while the server runs
+            sched.entity(p, () -> settler.check(p));
+        }
+        sched.globalLater(settler::settle, 60L);
+        sched.globalTimer(this::second, 20L);
+        getLogger().info("BuyerFy " + getDescription().getVersion() + ": " + catalog.goods.size() + " goods in " + catalog.categories.size() + " categories, "
+                + (catalog.season == null ? 0 : catalog.season.size()) + " seasonal" + (sched.isFolia() ? ", Folia mode" : ""));
+    }
+
+    @Override
+    public void onDisable() {
+        if (menuListener != null) {
+            menuListener.closeAll(true);
+        }
+        if (aliases != null) {
+            aliases.remove();
+        }
+        if (spots != null) {
+            spots.clear();
+        }
+        if (writer != null) {
+            writer.shutdown();
+            try {
+                if (!writer.awaitTermination(20, TimeUnit.SECONDS)) {
+                    getLogger().severe("The files were not written in time. Nothing is lost: the next start reads sales/*.log.");
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        if (ready) {
+            store();
+            log.close();
+        }
+    }
+
+    // ---------------------------------------------------------------- time
+
+    private void second() {
+        long now = Clock.now();
+        market.tick(now).forEach(this::changed);
+        spots.tick();
+        menuListener.refresh();
+        if (lines) {
+            lines = false;
+            writer.execute(() -> {
+                try {
+                    log.flush();
+                } catch (IOException e) {
+                    getLogger().log(Level.WARNING, "sales/*.log is not on the disk yet", e);
+                }
+            });
+        }
+        if (System.nanoTime() - lastSave > 60_000_000_000L) {
+            save();
+            settler.settle();
+            int days = getConfig().getInt("history.keep-days", 60);
+            if (days > 0) {
+                writer.execute(() -> log.forget(days, now, position));
+            }
+        }
+    }
+
+    private void changed(Market.Change change) {
+        if (ready) {
+            save();
+        }
+        if (change == Market.Change.ROTATION) {
+            Bukkit.getPluginManager().callEvent(new BuyerRotateEvent(market.prices(false)));
+            announce("rotation", "count", String.valueOf(market.prices(false).size()));
+        } else if (change == Market.Change.HOT) {
+            Goods g = market.goods(market.hot(), false);
+            announce("hot", "item", g == null ? "" : name(g, false), "bonus", number(catalog.rules.hotBonus));
+        } else {
+            index();
+            Bukkit.getPluginManager().callEvent(new BuyerSeasonRotateEvent(market.prices(true)));
+            announce("season", "items", market.prices(true).keySet().stream().map(k -> name(market.goods(k, true), true)).collect(Collectors.joining("&7, ")));
+        }
+    }
+
+    /** config.yml, announce.KIND: all, nearby (a buyer stands near) or none. */
+    private void announce(String kind, String... values) {
+        String who = getConfig().getString("announce." + kind, "all").toLowerCase(Locale.ROOT);
+        if (who.equals("none") || who.equals("false") || !ready) {
+            return;
+        }
+        double radius = getConfig().getDouble("announce.radius", 48);
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            sched.entity(p, () -> {
+                if (!who.equals("nearby") || spots.near(p.getLocation(), radius)) {
+                    messages.sendList(p, "announce." + kind, values);
+                }
+            });
+        }
+    }
+
+    // ---------------------------------------------------------------- the disk
+
+    /** One line of the journal. Called while the market or an account is locked. */
+    private void write(String line) throws IOException {
+        try {
+            log.append(line, Clock.now());
+            lines = true;
+        } catch (IOException e) {
+            getLogger().log(Level.SEVERE, "sales/*.log could not be written, is the disk full? Until it works nobody can sell anything", e);
+            throw e;
+        }
+    }
+
+    private void balance(String[] change) {
+        try {
+            String[] f = new String[change.length + 1];
+            f[0] = "B";
+            System.arraycopy(change, 0, f, 1, change.length);
+            write(SaleLog.line((Object[]) f));
+        } catch (IOException e) {
+            economy.builtIn().saveSoon(); // then the file itself has to know
+        }
+    }
+
+    /** The last snapshot, and whatever happened behind it. */
+    private void restore() {
+        File file = new File(getDataFolder(), "data.yml");
+        String from = "";
+        try {
+            YamlConfiguration y = SafeFile.parse(SafeFile.read(file));
+            List<String> bad = market.load(y);
+            from = y.getString("log", "");
+            if (!bad.isEmpty()) {
+                getLogger().severe("data.yml: could not read " + bad + ". The old file is kept as " + SafeFile.copy(file, SafeFile.read(file), "broken").getName());
+            }
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().severe("data.yml cannot be read, what is known is taken from sales/*.log instead: " + e.getMessage());
+            try {
+                byte[] old = SafeFile.read(file);
+                if (old != null) {
+                    getLogger().severe("The old file is kept as " + SafeFile.copy(file, old, "broken").getName());
+                }
+            } catch (IOException x) {
+                getLogger().severe("It could not be copied: " + x);
+            }
+        }
+        int[] n = new int[2];
+        boolean balances = !from.isEmpty(); // without a snapshot balances.yml is the only one that knows
+        try {
+            log.replay(from, f -> {
+                try {
+                    if (f[0].equals("B")) {
+                        if (balances) {
+                            economy.builtIn().restore(java.util.Arrays.copyOfRange(f, 1, f.length));
+                        }
+                    } else {
+                        market.replay(f);
+                    }
+                    n[0]++;
+                } catch (RuntimeException e) {
+                    n[1]++; // cut off by the crash
+                }
+            });
+        } catch (IOException | RuntimeException e) {
+            getLogger().log(Level.SEVERE, "sales/*.log could not be read", e);
+        }
+        if (n[0] + n[1] > 0) {
+            getLogger().info("The server was not stopped properly: " + n[0] + " lines of sales/*.log are taken over" + (n[1] > 0 ? ", " + n[1] + " were cut off" : "") + ".");
+        }
+    }
+
+    /** Soon and not on this thread. */
+    public void save() {
+        lastSave = System.nanoTime();
+        if (!writer.isShutdown()) {
+            writer.execute(this::store);
+        }
+    }
+
+    private synchronized void store() {
+        YamlConfiguration y = null;
+        for (int i = 0; i < 50 && y == null; i++) { // sales take a moment, there is a gap between two of them
+            y = market.snapshot(() -> {
+                try {
+                    return log.position(Clock.now());
+                } catch (IOException e) {
+                    return null;
+                }
+            });
+            if (y == null) {
+                try {
+                    Thread.sleep(2);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
+        if (y == null || y.getString("log") == null) {
+            market.unsaved();
+            return;
+        }
+        economy.builtIn().save(); // before data.yml: from then on the older lines are not read any more
+        try {
+            SafeFile.write(new File(getDataFolder(), "data.yml"), y.saveToString());
+            position = y.getString("log");
+        } catch (IOException e) {
+            market.unsaved();
+            getLogger().severe("data.yml could not be written, is the disk full? " + e);
+        }
+    }
+
+    public void io(Runnable task) {
+        writer.execute(task);
+    }
+
+    // ---------------------------------------------------------------- the files of the owner
+
+    public void reloadAll() {
+        menuListener.closeAll(false);
+        economy.builtIn().reload();
+        apply();
+        spots.load();
+        aliases.apply();
+    }
+
+    /** After a change of a file: prices that still fit stay, the week goes on. */
+    public void apply() {
+        reloadConfig();
+        loadFiles();
+        market.configure(catalog.rules, catalog.goods, catalog.season, Clock.now());
+        index();
+        save();
+    }
+
+    private void index() {
+        boolean onlyPlain = getConfig().getBoolean("sell.only-plain-items", true);
+        matcher = new Matcher(catalog.goods, onlyPlain, saved::get);
+        List<Goods> season = new ArrayList<>();
+        for (String key : market.prices(true).keySet()) {
+            season.add(market.goods(key, true));
+        }
+        seasonMatcher = new Matcher(season, onlyPlain, saved::get);
+    }
+
+    private void loadFiles() {
+        String language = getConfig().getString("language", "ru_ru").toLowerCase(Locale.ROOT);
+        for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml", "items.yml", "season.yml", "menus.yml"}) {
+            if (!new File(getDataFolder(), name).exists()) {
+                saveResource(name, false);
+            }
+        }
+        for (String name : new String[] {"messages_ru_ru", "messages_en_en"}) {
+            try {
+                if (FileUpdates.texts(new File(getDataFolder(), name + ".yml"), getResource("updates/" + name + ".txt"))) {
+                    getLogger().info(name + ".yml was brought up to date; lines you have changed yourself were kept");
+                }
+            } catch (IOException e) {
+                getLogger().warning("Could not update " + name + ".yml: " + e);
+            }
+        }
+        String file = "messages_" + language + ".yml";
+        if (!new File(getDataFolder(), file).exists()) {
+            getLogger().warning(file + " not found, using messages_ru_ru.yml");
+            file = "messages_ru_ru.yml";
+        }
+        YamlConfiguration texts = read(file);
+        texts = texts == null ? bundled(file) : texts;
+        texts.setDefaults(bundled(getResource(file) != null ? file : "messages_en_en.yml"));
+        messages = new Messages(texts);
+        economy.configure(getConfig().getString("economy.provider", "auto"), getConfig().getDouble("economy.builtin.start-balance", 0D));
+        saved.load();
+        YamlConfiguration items = read("items.yml");
+        YamlConfiguration look = read("menus.yml");
+        icons.load(look == null ? bundled("menus.yml") : look);
+        YamlConfiguration season = read("season.yml");
+        lastItems = items != null ? items : lastItems != null ? lastItems : bundled("items.yml");
+        lastSeason = season != null ? season : lastSeason != null ? lastSeason : bundled("season.yml");
+        Catalog next = new Catalog(getConfig(), lastItems, lastSeason, saved::get);
+        if (season == null) {
+            next.season = null; // the goods of this week go on, also over a restart
+            getLogger().severe("season.yml: the seasonal goods of this week stay as they are until the file is correct.");
+        }
+        next.problems.forEach(p -> getLogger().warning(p));
+        catalog = next;
+    }
+
+    /** Null when the file has a mistake; it is reported and never written over. */
+    private YamlConfiguration read(String name) {
+        try {
+            return SafeFile.parse(Files.readAllBytes(new File(getDataFolder(), name).toPath()));
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().severe(name + " has an error and was not loaded: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private YamlConfiguration bundled(String name) {
+        try (InputStream in = getResource(name)) {
+            return in == null ? new YamlConfiguration() : YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            return new YamlConfiguration();
+        }
+    }
+
+    // ---------------------------------------------------------------- texts everybody needs
+
+    /** 1234.5 -> 1 234.5 */
+    public static String number(double n) {
+        DecimalFormatSymbols s = new DecimalFormatSymbols(Locale.ROOT);
+        s.setGroupingSeparator(' ');
+        return new DecimalFormat("#,##0.##", s).format(n);
+    }
+
+    public String money(Economy e, double sum) {
+        return getConfig().getString("economy.format." + (e == null ? "builtin" : e.id()), "{amount}").replace("{amount}", number(sum));
+    }
+
+    /** A price in the currency of these goods. */
+    public String money(Goods g, double sum) {
+        return money(economy.resolve(g.currency), sum);
+    }
+
+    /** Raw, with colour codes. */
+    public String name(Goods g, boolean season) {
+        if (g == null) {
+            return "?";
+        }
+        String text = messages.raw("items." + g.key, null);
+        if (text != null) {
+            return text;
+        }
+        ItemStack item = icons.goods(g);
+        if (g.match != Goods.Match.PLAIN && item.hasItemMeta() && item.getItemMeta().hasDisplayName()) {
+            return item.getItemMeta().getDisplayName();
+        }
+        String id = (g.match == Goods.Match.PLAIN ? g.item : g.key).toLowerCase(Locale.ROOT).replace('_', ' ');
+        return Character.toUpperCase(id.charAt(0)) + id.substring(1);
+    }
+
+    /** "2 д 3 ч", "5 мин", "12 с" in the language of the server. */
+    public String time(long millis) {
+        long s = (millis + 999) / 1000;
+        String[] units = messages.raw("time.units", "d h min s").split(" ");
+        long[] n = {s / 86400, s / 3600 % 24, s / 60 % 60, s % 60};
+        StringBuilder out = new StringBuilder();
+        int shown = 0;
+        for (int i = 0; i < 4 && shown < 2; i++) {
+            if (n[i] > 0 || shown > 0 || i == 3) {
+                if (n[i] > 0 || shown == 0) {
+                    out.append(out.length() == 0 ? "" : " ").append(n[i]).append(' ').append(units[Math.min(i, units.length - 1)]);
+                }
+                shown++;
+            }
+        }
+        return out.toString();
+    }
+
+    public void sound(Player p, String what) {
+        String key = getConfig().getString("sounds." + what, "");
+        if (!key.isEmpty()) {
+            p.playSound(p.getLocation(), key, 0.7f, what.equals("refused") ? 0.8f : 1.2f);
+        }
+    }
+
+    // ---------------------------------------------------------------- parts
+
+    public Sched sched() {
+        return sched;
+    }
+
+    public Messages messages() {
+        return messages;
+    }
+
+    public EconomyService economy() {
+        return economy;
+    }
+
+    public Market market() {
+        return market;
+    }
+
+    public SaleLog log() {
+        return log;
+    }
+
+    public Catalog catalog() {
+        return catalog;
+    }
+
+    public Matcher matcher() {
+        return matcher;
+    }
+
+    public Matcher seasonMatcher() {
+        return seasonMatcher;
+    }
+
+    public SavedItems saved() {
+        return saved;
+    }
+
+    public Places places() {
+        return places;
+    }
+
+    public Seller seller() {
+        return seller;
+    }
+
+    public Settler settler() {
+        return settler;
+    }
+
+    public Spots spots() {
+        return spots;
+    }
+
+    public Icons icons() {
+        return icons;
+    }
+
+    public Menus menus() {
+        return menus;
+    }
+
+    public AdminMenu adminMenu() {
+        return adminMenu;
+    }
+
+    public MenuListener menuListener() {
+        return menuListener;
+    }
+
+    public Edits edits() {
+        return edits;
+    }
+
+    public MenuExporter exporter() {
+        return exporter;
+    }
+}
