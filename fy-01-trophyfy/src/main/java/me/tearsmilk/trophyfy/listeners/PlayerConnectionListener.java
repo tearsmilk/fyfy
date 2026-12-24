@@ -73,6 +73,9 @@ public final class PlayerConnectionListener implements Listener {
         } else {
             plugin.hunt().handleBearerQuit(id, name);
         }
+        if (itemMode) {
+            plugin.hunt().leaves(player);
+        }
         plugin.combat().clear(id);
     }
 

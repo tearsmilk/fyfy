@@ -59,8 +59,20 @@ public final class HuntManager {
     // Item mode. Only the trophies of the hunt that runs now are alive; every other one is a leftover and is removed.
     private final Set<String> live = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Lying> ground = new ConcurrentHashMap<>();
+    private final Map<String, Carried> carried = new ConcurrentHashMap<>();
+    private volatile int payout; // counts the income ticks
     private final Map<String, UUID> wonBy = new ConcurrentHashMap<>(); // trophy id -> who killed its bearer
     private volatile boolean refill; // a trophy was lost or taken away, a new one is due
+
+    /** When a trophy was last seen in the hands of a player. */
+    private static final class Carried {
+        final int payout;
+        final long at = System.currentTimeMillis();
+
+        Carried(int payout) {
+            this.payout = payout;
+        }
+    }
 
     /** A trophy lying in the world. */
     private static final class Lying {
@@ -266,6 +278,7 @@ public final class HuntManager {
 
     /** Item mode: this trophy went into the player's hands. */
     public void onTrophyTaken(Player player, String id) {
+        seen(id);
         UUID winner = wonBy.remove(id);
         if (running && winner != null && winner.equals(player.getUniqueId())) {
             payForKill(player, config.rewardOnSteal, "kill.steal-reward");
@@ -344,6 +357,10 @@ public final class HuntManager {
         if (roundEndMillis > 0 && System.currentTimeMillis() >= roundEndMillis) {
             endRound();
             return;
+        }
+        payout++;
+        if (itemMode()) {
+            scheduler.runGlobalLater(this::findHidden, 20L); // every player has been looked at by then
         }
         for (Player player : Bukkit.getOnlinePlayers()) {
             scheduler.runAtEntity(player, () -> {
@@ -582,6 +599,7 @@ public final class HuntManager {
     private void giveTrophyItem(Player player) {
         String id = UUID.randomUUID().toString();
         live.add(id);
+        seen(id);
         ItemStack item = trophyItems.create(id);
         scheduler.runAtEntity(player, () -> {
             for (ItemStack rest : player.getInventory().addItem(item).values()) {
@@ -611,6 +629,53 @@ public final class HuntManager {
     /** Takes every trophy that is not part of a running hunt out of the inventory. Runs on the player's own thread. */
     private void sweep(Player player) {
         take(player, stack -> !isLive(stack));
+        held(player).forEach(this::seen);
+    }
+
+    private List<String> held(Player player) {
+        List<String> ids = new ArrayList<>();
+        for (ItemStack stack : player.getInventory().getContents()) {
+            if (isLive(stack)) {
+                ids.add(trophyItems.id(stack));
+            }
+        }
+        if (isLive(player.getItemOnCursor())) {
+            ids.add(trophyItems.id(player.getItemOnCursor()));
+        }
+        return ids;
+    }
+
+    private void seen(String id) {
+        if (live.contains(id)) {
+            carried.put(id, new Carried(payout));
+        }
+    }
+
+    /** The player leaves and may keep his trophy: it is not hidden, however long he stays away. Runs on his own thread. */
+    public void leaves(Player player) {
+        if (config.logoutPolicy == TrophyConfig.LogoutPolicy.KEEP) {
+            held(player).forEach(id -> carried.put(id, new Carried(Integer.MAX_VALUE)));
+        }
+    }
+
+    /** A trophy that nobody carried at two payouts and that does not lie around is hidden: it counts as lost. */
+    private void findHidden() {
+        if (!running) {
+            return;
+        }
+        long before = System.currentTimeMillis() - config.respawnDelaySeconds * 1000L;
+        boolean lost = false;
+        for (Map.Entry<String, Carried> e : carried.entrySet()) {
+            Carried c = e.getValue();
+            if (c.payout < payout - 1 && c.at <= before && carried.remove(e.getKey(), c)) {
+                wonBy.remove(e.getKey());
+                lost |= live.remove(e.getKey());
+            }
+        }
+        if (lost) {
+            refill = true;
+            fillBearers(); // the delay is over already
+        }
     }
 
     /** Takes matching trophies out of the inventory and the cursor. @return what was taken */
@@ -640,6 +705,7 @@ public final class HuntManager {
     /** The hunt is over: trophies disappear from inventories and from the ground. */
     private void killTrophies() {
         live.clear();
+        carried.clear();
         wonBy.clear();
         refill = false;
         for (Lying l : ground.values()) {
@@ -670,6 +736,7 @@ public final class HuntManager {
     /** This trophy is gone for good (void, /kill, another plugin); a new one comes after the usual delay. */
     public void loseTrophy(String id) {
         wonBy.remove(id);
+        carried.remove(id);
         if (live.remove(id) && running) {
             refill = true;
             scheduleFill();
@@ -755,7 +822,9 @@ public final class HuntManager {
             return;
         }
         if (isLive(entity.getItemStack())) {
-            ground.put(entity.getUniqueId(), new Lying(trophyItems.id(entity.getItemStack()), entity));
+            String id = trophyItems.id(entity.getItemStack());
+            ground.put(entity.getUniqueId(), new Lying(id, entity));
+            carried.remove(id);
         }
         try {
             if (config.dropGlow) {
