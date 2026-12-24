@@ -34,6 +34,42 @@ public class BuiltInProviderTest {
         return new String(Files.readAllBytes(new File(dir.getRoot(), "balances.yml").toPath()), StandardCharsets.UTF_8);
     }
 
+    private File[] copies() {
+        return dir.getRoot().listFiles((d, n) -> n.startsWith("balances-edited-"));
+    }
+
+    private void edited(String edit, boolean reload, int copies) throws Exception {
+        for (File f : copies()) {
+            assertTrue(f.delete());
+        }
+        write("balances:\n  " + first + ": 10.0\n  " + second + ": 1.0\n");
+        BuiltInProvider e = open();
+        write(edit);
+        if (reload) {
+            e.reload();
+        }
+        e.deposit(second, 1);
+        e.save();
+        assertEquals(copies, copies().length);
+        if (copies > 0) {
+            assertEquals(edit, new String(Files.readAllBytes(copies()[0].toPath()), StandardCharsets.UTF_8));
+        }
+        assertTrue(text(), text().contains(first + ": 10.0") && text().contains(second + ": 2.0"));
+        e.deposit(second, 1);
+        e.save(); // the own writing is no edit
+        assertEquals(copies, copies().length);
+    }
+
+    @Test
+    public void anEditOfTheRunningServerIsKeptAsACopy() throws Exception {
+        String good = "balances:\n  " + first + ": 500.0\n  " + second + ": 1.0\n";
+        edited(good, false, 1);
+        edited(good, true, 1);
+        edited(good + "  : : bad [\n", false, 1);
+        edited(good + "  : : bad [\n", true, 1);
+        edited("# a note\n" + good.replace("500.0", "10.0"), false, 0);
+    }
+
     @Test
     public void moneySurvivesTheFile() {
         BuiltInProvider e = open();

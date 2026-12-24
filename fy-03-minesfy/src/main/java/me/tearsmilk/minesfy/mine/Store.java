@@ -1,9 +1,10 @@
 package me.tearsmilk.minesfy.mine;
 
 import me.tearsmilk.minesfy.MinesFyPlugin;
+import me.tearsmilk.minesfy.util.OwnerFiles;
+import me.tearsmilk.minesfy.util.Values;
 import me.tearsmilk.minesfy.util.YamlFiles;
 import org.bukkit.Location;
-import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -27,6 +28,8 @@ import java.util.jar.JarFile;
 public final class Store {
 
     private final MinesFyPlugin plugin;
+    /** types/*.yml and mines/*.yml */
+    private final OwnerFiles files;
     private volatile Map<String, Rarity> rarities = Collections.emptyMap();
     // Replaced as a whole on load, so other threads never see a half-read set.
     private volatile Map<String, MineType> types = new ConcurrentHashMap<>();
@@ -34,6 +37,17 @@ public final class Store {
 
     public Store(MinesFyPlugin plugin) {
         this.plugin = plugin;
+        this.files = new OwnerFiles(plugin.getLogger());
+    }
+
+    /** Names the values that were not understood. The file keeps a copy when it is saved from the game. */
+    private void report(File f, Values v) {
+        for (String problem : v.problems()) {
+            plugin.getLogger().warning(f.getParentFile().getName() + "/" + f.getName() + ", " + problem);
+        }
+        if (!v.problems().isEmpty()) {
+            files.keepCopy(f);
+        }
     }
 
     private File folder(String name) {
@@ -92,25 +106,19 @@ public final class Store {
         Map<String, MineType> loaded = new ConcurrentHashMap<>();
         for (File f : list(dir)) {
             String id = f.getName().substring(0, f.getName().length() - 4).toLowerCase(Locale.ROOT);
-            YamlConfiguration y = plugin.readFile(f);
+            YamlConfiguration y = files.load(f);
             if (y == null && types.containsKey(id)) {
                 loaded.put(id, types.get(id)); // a typo while editing: keep the last good version
             }
             if (y == null || !validId(id)) {
                 continue;
             }
-            Map<String, Double> blocks = new LinkedHashMap<>();
-            ConfigurationSection b = y.getConfigurationSection("blocks");
-            if (b != null) {
-                for (String key : b.getKeys(false)) {
-                    blocks.put(key, b.getDouble(key));
-                }
-            }
-            String[] height = y.getString("height", "4-7").split("-");
-            int low = number(height[0], 4);
+            Values v = new Values(y);
+            int[] height = v.range("height", 4, 7);
             MineType t = new MineType(id, y.getString("name", plugin.messages().raw("types." + id, id)), y.getString("rarity", "common"),
-                    y.getString("kind", "fill").equalsIgnoreCase("lumber"), y.getString("icon", ""), y.getDouble("price", -1),
-                    low, height.length > 1 ? number(height[1], low) : low, y.getInt("spacing", 3), y.getDouble("density", 70), blocks);
+                    v.constant(Kind.class, "kind", Kind.FILL) == Kind.LUMBER, y.getString("icon", ""), v.number("price", -1),
+                    height[0], height[1], v.whole("spacing", 3), v.number("density", 70), v.shares("blocks"));
+            report(f, v);
             if (!t.unknown().isEmpty()) {
                 plugin.getLogger().info("types/" + id + ".yml: blocks missing in this version are skipped: " + t.unknown());
             }
@@ -127,13 +135,7 @@ public final class Store {
         return new File(folder("types"), id + ".yml").exists();
     }
 
-    private static int number(String s, int def) {
-        try {
-            return Integer.parseInt(s.trim());
-        } catch (NumberFormatException e) {
-            return def;
-        }
-    }
+    private enum Kind { FILL, LUMBER }
 
     private static List<File> list(File dir) {
         File[] files = dir.listFiles((d, n) -> n.endsWith(".yml"));
@@ -163,7 +165,7 @@ public final class Store {
     public void saveType(MineType t) {
         types.put(t.id, t);
         File f = new File(folder("types"), t.id + ".yml");
-        YamlConfiguration y = f.exists() ? YamlConfiguration.loadConfiguration(f) : new YamlConfiguration();
+        YamlConfiguration y = files.current(f);
         if (y.contains("name") || !t.name.equals(plugin.messages().raw("types." + t.id, t.id))) {
             y.set("name", t.name);
         }
@@ -177,12 +179,12 @@ public final class Store {
         y.set("price", t.price >= 0 ? t.price : null);
         y.set("blocks", null);
         y.createSection("blocks", t.blocks);
-        write(y, f);
+        files.save(f, y);
     }
 
     public void deleteType(String id) {
         types.remove(id);
-        remove(new File(folder("types"), id + ".yml"));
+        files.delete(new File(folder("types"), id + ".yml"));
         for (Mine m : mines.values()) {
             if (m.types.containsKey(id)) {
                 Map<String, Double> next = new LinkedHashMap<>(m.types);
@@ -242,7 +244,7 @@ public final class Store {
         YamlConfiguration state = YamlFiles.load(folder("state.yml"), plugin.getLogger());
         for (File f : list(folder("mines"))) {
             String id = f.getName().substring(0, f.getName().length() - 4).toLowerCase(Locale.ROOT);
-            YamlConfiguration y = plugin.readFile(f);
+            YamlConfiguration y = files.load(f);
             if (y == null && before.containsKey(id)) {
                 loaded.put(id, before.get(id));
             }
@@ -253,8 +255,10 @@ public final class Store {
             List<Integer> b = y.getIntegerList("max");
             if (a.size() != 3 || b.size() != 3 || !y.isString("world")) {
                 plugin.getLogger().warning("mines/" + f.getName() + ": world, min or max is missing, skipped");
+                files.keepCopy(f);
                 continue;
             }
+            Values v = new Values(y);
             Cuboid box = new Cuboid(a.get(0), a.get(1), a.get(2), b.get(0), b.get(1), b.get(2));
             Mine known = before.get(id);
             Mine m = known != null ? known : new Mine(id, y.getString("world"), box);
@@ -263,32 +267,28 @@ public final class Store {
             }
             m.world = y.getString("world");
             m.box = box;
-            m.ownsRegion = y.getBoolean("worldguard-created", false);
+            m.ownsRegion = v.flag("worldguard-created", false);
             m.name = y.getString("name", id);
             if (m.name.trim().isEmpty() || m.name.equals(id)) {
                 m.name = unnamed(id);
             }
-            m.mode = constant(Mine.Mode.class, y.getString("mode"), Mine.Mode.RANDOM);
-            m.region = constant(Mine.Region.class, y.getString("region"), Mine.Region.BUILTIN);
-            m.intervalSeconds = Math.max(0, y.getInt("reset-seconds", 600));
-            m.threshold = threshold(y.getDouble("reset-at-percent", 20));
-            m.needsPermission = y.getBoolean("permission", false);
-            m.shop = y.getBoolean("shop", true);
-            m.resetPrice = y.getDouble("reset-price", -1);
-            m.buyerMultiplier = Math.max(0D, y.getDouble("buyer-multiplier", 1));
-            m.spawn = location(m, y.getString("spawn"));
-            m.hologram = location(m, y.getString("hologram"));
-            m.look = constant(Mine.Look.class, y.getString("hologram-type"), Mine.Look.LINES);
-            m.turn = constant(Mine.Turn.class, y.getString("hologram-turn"), Mine.Turn.FOLLOW);
-            m.buyer = location(m, y.getString("buyer"));
-            Map<String, Double> t = new LinkedHashMap<>();
-            ConfigurationSection s = y.getConfigurationSection("types");
-            if (s != null) {
-                for (String key : s.getKeys(false)) {
-                    t.put(key, Math.max(0D, s.getDouble(key)));
-                }
-            }
+            m.mode = v.constant(Mine.Mode.class, "mode", Mine.Mode.RANDOM);
+            m.region = v.constant(Mine.Region.class, "region", Mine.Region.BUILTIN);
+            m.intervalSeconds = Math.max(0, v.whole("reset-seconds", 600));
+            m.threshold = threshold(v.number("reset-at-percent", 20));
+            m.needsPermission = v.flag("permission", false);
+            m.shop = v.flag("shop", true);
+            m.resetPrice = v.number("reset-price", -1);
+            m.buyerMultiplier = Math.max(0D, v.number("buyer-multiplier", 1));
+            m.spawn = location(m, v.place("spawn"));
+            m.hologram = location(m, v.place("hologram"));
+            m.look = v.constant(Mine.Look.class, "hologram-type", Mine.Look.LINES);
+            m.turn = v.constant(Mine.Turn.class, "hologram-turn", Mine.Turn.FOLLOW);
+            m.buyer = location(m, v.place("buyer"));
+            Map<String, Double> t = v.shares("types");
+            t.replaceAll((type, share) -> Math.max(0D, share));
             m.types = t;
+            report(f, v);
             ConfigurationSection r = known != null ? null : state.getConfigurationSection(id);
             if (r != null) {
                 m.current = r.getString("current");
@@ -327,19 +327,9 @@ public final class Store {
         }
     }
 
-    /** "x y z yaw pitch"; the world is the mine's, resolved when it is used. */
-    private static Location location(Mine m, String text) {
-        if (text == null) {
-            return null;
-        }
-        String[] p = text.split(" ");
-        try {
-            World w = m.world();
-            return new Location(w, Double.parseDouble(p[0]), Double.parseDouble(p[1]), Double.parseDouble(p[2]),
-                    p.length > 3 ? Float.parseFloat(p[3]) : 0f, p.length > 4 ? Float.parseFloat(p[4]) : 0f);
-        } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
-            return null;
-        }
+    /** The world is the mine's, resolved when it is used. */
+    private static Location location(Mine m, double[] at) {
+        return at == null ? null : new Location(m.world(), at[0], at[1], at[2], (float) at[3], (float) at[4]);
     }
 
     private static String text(Location l) {
@@ -385,12 +375,12 @@ public final class Store {
         y.set("hologram-turn", m.turn.name().toLowerCase(Locale.ROOT));
         y.set("buyer", text(m.buyer));
         y.createSection("types", m.types);
-        write(y, new File(folder("mines"), m.id + ".yml"));
+        files.save(new File(folder("mines"), m.id + ".yml"), y);
     }
 
     public void deleteMine(Mine m) {
         mines.remove(m.id);
-        remove(new File(folder("mines"), m.id + ".yml"));
+        files.delete(new File(folder("mines"), m.id + ".yml"));
         saveState();
     }
 
@@ -437,14 +427,6 @@ public final class Store {
             Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             plugin.getLogger().warning("Could not save " + f.getName() + ": " + e.getMessage());
-        }
-    }
-
-    private void remove(File f) {
-        try {
-            Files.deleteIfExists(f.toPath());
-        } catch (IOException e) {
-            plugin.getLogger().warning("Could not delete " + f.getName() + ": " + e.getMessage());
         }
     }
 }

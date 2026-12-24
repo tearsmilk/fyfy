@@ -39,6 +39,8 @@ public final class StatsManager {
     private final File file;
     private final Logger logger;
     private final Map<UUID, PlayerStats> stats = new ConcurrentHashMap<>();
+    /** Entries whose id is no player id. They are written back as they were. */
+    private final Map<String, Object> unread = new ConcurrentHashMap<>();
 
     public StatsManager(File dataFolder, Logger logger) {
         this.file = new File(dataFolder, "stats.yml");
@@ -109,14 +111,16 @@ public final class StatsManager {
                         yaml.getInt(base + "times-bearer", 0),
                         yaml.getLong(base + "longest-hold", 0L));
                 stats.put(uuid, s);
-            } catch (IllegalArgumentException ignored) {
-                // malformed uuid, skip
+            } catch (IllegalArgumentException e) {
+                unread.put(key, root.get(key));
+                logger.warning("stats.yml: \"" + key + "\" is not a player id, the entry is not used and stays in the file.");
             }
         }
     }
 
     public void save() {
         YamlConfiguration yaml = new YamlConfiguration();
+        unread.forEach((id, value) -> yaml.set("players." + id, value));
         for (PlayerStats s : new ArrayList<>(stats.values())) {
             String base = "players." + s.uuid() + ".";
             yaml.set(base + "name", s.name());

@@ -9,8 +9,10 @@ import org.bukkit.entity.Player;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -28,6 +30,8 @@ public final class BuiltInProvider implements EconomyProvider {
     /** Earned while the old balance could not be read; added to it once it is known. */
     private final Map<UUID, Double> waiting = new HashMap<>();
     private boolean dirty;
+    /** The file as it was read or written last. */
+    private byte[] known;
     /** The file could not be read: nothing is written over it. */
     private boolean broken;
 
@@ -102,14 +106,58 @@ public final class BuiltInProvider implements EconomyProvider {
     }
 
     private ConfigurationSection read() throws IOException, InvalidConfigurationException {
-        YamlConfiguration yaml = new YamlConfiguration();
-        if (file.exists()) {
-            yaml.load(file);
-            if (yaml.get("balances") != null && !yaml.isConfigurationSection("balances")) {
-                throw new InvalidConfigurationException("\"balances\" is not a list of players");
-            }
+        byte[] now = SafeFile.read(file);
+        ConfigurationSection saved = parse(now);
+        known = now;
+        return saved;
+    }
+
+    private static ConfigurationSection parse(byte[] content) throws InvalidConfigurationException {
+        YamlConfiguration yaml = SafeFile.parse(content);
+        if (yaml.get("balances") != null && !yaml.isConfigurationSection("balances")) {
+            throw new InvalidConfigurationException("\"balances\" is not a list of players");
         }
         return yaml.getConfigurationSection("balances");
+    }
+
+    /**
+     * The balances in memory are newer than the file. When somebody has edited it by hand, his version is kept beside it and he is told.
+     * Corrected entries that were unreadable before are taken and need no copy.
+     */
+    private void keepEdit() throws IOException {
+        byte[] now = SafeFile.read(file);
+        if (now == null || Arrays.equals(now, known)) {
+            return;
+        }
+        String what;
+        try {
+            Map<String, Object> is = values(now);
+            Map<String, Object> changed = values(known);
+            is.forEach((id, value) -> {
+                if (value.equals(changed.get(id))) {
+                    changed.remove(id);
+                } else {
+                    changed.put(id, value);
+                }
+            });
+            changed.keySet().removeAll(unread.keySet());
+            if (changed.isEmpty()) {
+                return;
+            }
+            what = "was edited by hand while the server runs (" + changed.size() + " entries)";
+        } catch (InvalidConfigurationException e) {
+            what = "was edited by hand and has an error: " + e.getMessage();
+        }
+        File copy = SafeFile.copy(file, now, "edited");
+        known = now;
+        dirty = true;
+        logger.warning("balances.yml " + what + ". The balances of the running server are newer and replace the edit, a copy of it is " + copy.getName()
+                + ". To change a balance stop the server first.");
+    }
+
+    private static Map<String, Object> values(byte[] content) throws InvalidConfigurationException {
+        ConfigurationSection all = content == null ? null : parse(content);
+        return all == null ? new LinkedHashMap<>() : new LinkedHashMap<>(all.getValues(false));
     }
 
     /** Takes what is not known yet: the balances in memory are newer than the file. */
@@ -147,6 +195,11 @@ public final class BuiltInProvider implements EconomyProvider {
                 logger.info("balances.yml is read, balances are saved again.");
             }
         } else {
+            try {
+                keepEdit();
+            } catch (IOException e) {
+                logger.severe("Could not read balances.yml: " + e);
+            }
             takeCorrections();
             unread.forEach((id, value) -> logger.severe("balances.yml: still cannot read \"" + id + ": " + value + "\"."));
         }
@@ -170,6 +223,12 @@ public final class BuiltInProvider implements EconomyProvider {
         if (!dirty || broken) {
             return;
         }
+        try {
+            keepEdit();
+        } catch (IOException e) {
+            logger.severe("Could not read balances.yml. It is not written over, the balances are saved later: " + e);
+            return;
+        }
         takeCorrections(); // the admin may be correcting the file right now
         YamlConfiguration yaml = new YamlConfiguration();
         unread.forEach((id, value) -> yaml.set("balances." + id, value));
@@ -177,7 +236,9 @@ public final class BuiltInProvider implements EconomyProvider {
             yaml.set("balances." + entry.getKey(), entry.getValue());
         }
         try {
-            SafeFile.write(file, yaml.saveToString());
+            String text = yaml.saveToString();
+            SafeFile.write(file, text);
+            known = text.getBytes(StandardCharsets.UTF_8);
             dirty = false;
         } catch (IOException e) {
             logger.warning("Could not save balances.yml: " + e.getMessage());

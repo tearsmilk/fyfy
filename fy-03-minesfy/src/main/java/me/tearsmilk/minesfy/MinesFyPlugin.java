@@ -24,6 +24,7 @@ import me.tearsmilk.minesfy.util.Compat;
 import me.tearsmilk.minesfy.util.FileUpdates;
 import me.tearsmilk.minesfy.util.Messages;
 import me.tearsmilk.minesfy.util.Panels;
+import me.tearsmilk.minesfy.util.SafeFile;
 import me.tearsmilk.minesfy.util.Sched;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -40,6 +41,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -212,11 +214,9 @@ public final class MinesFyPlugin extends JavaPlugin {
         return in == null ? new YamlConfiguration() : YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
     }
 
-    public YamlConfiguration readFile(File file) {
-        YamlConfiguration yaml = new YamlConfiguration();
+    private YamlConfiguration readFile(File file) {
         try {
-            yaml.load(file);
-            return yaml;
+            return SafeFile.parse(Files.readAllBytes(file.toPath()));
         } catch (IOException | InvalidConfigurationException e) {
             getLogger().severe(file.getName() + " has an error and was not loaded: " + e.getMessage());
             return null;
