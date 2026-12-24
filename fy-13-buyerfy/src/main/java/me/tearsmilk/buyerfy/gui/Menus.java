@@ -19,19 +19,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** The menus of the players: the buyer with his categories, and the goods of the season. */
+/** The menus of the players: the choice of a category, the goods of one, and the goods of the season. */
 public final class Menus {
 
-    private static final int PAGE = 36;
-    private static final int[] SEASON = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43};
-
-    /** What one player is looking at. */
-    private static final class View {
-        /** Empty = everything. */
-        String category = "";
-        String search = "";
-        int page;
-    }
+    /** Goods stand inside of a frame. */
+    private static final int[] GOODS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43};
 
     private final BuyerFyPlugin plugin;
 
@@ -47,128 +39,216 @@ public final class Menus {
         return no == null;
     }
 
-    public void open(Player p) {
-        open(p, "", "");
+    private static boolean noLimit(Player p, boolean season) {
+        return p.hasPermission(season ? "buyerfy.bypass.season" : "buyerfy.bypass.limit");
     }
 
-    /** @param category id, or empty for everything */
-    public void open(Player p, String category, String search) {
-        if (!may(p)) {
-            return;
+    private void frame(Menu m, Player p) {
+        int[] frame = new int[26];
+        int n = 0;
+        for (int i = 0; i < 54; i++) {
+            if (i < 9 || i >= 45 || i % 9 == 0 || i % 9 == 8) {
+                frame[n++] = i;
+            }
         }
-        View v = new View();
-        v.category = category;
-        v.search = search;
-        plugin.menuListener().open(p, new Menu(plugin.icons().title(p, "buyer"), 6, true, m -> draw(m, p, v)));
+        plugin.icons().fill(m, p, "filler", frame);
+        plugin.icons().fill(m, p, "corner", 0, 1, 7, 8, 9, 17, 36, 44, 45, 46, 52, 53);
     }
 
-    private void draw(Menu m, Player p, View v) {
+    /** Its place comes from menus.yml, -1 = the owner does not want it. */
+    private void button(Menu m, Player p, String menu, String button, int slot, Material icon, Menu.Click click, String... values) {
+        int at = plugin.icons().slot(menu, button, slot);
+        if (at >= 0) {
+            m.put(at, plugin.icons().button(p, menu, button, icon, values), click);
+        }
+    }
+
+    // ---------------------------------------------------------------- the main page
+
+    public void open(Player p) {
+        if (may(p)) {
+            int[] page = {0};
+            plugin.menuListener().open(p, new Menu(plugin.icons().title(p, "main"), 6, true, m -> drawMain(m, p, page)));
+        }
+    }
+
+    /** Categories with something to sell now, in the order of the file. */
+    static List<Catalog.Category> filled(Catalog catalog, List<Market.Offer> offers) {
+        List<Catalog.Category> out = new ArrayList<>(catalog.categories.values());
+        out.removeIf(c -> offers.stream().noneMatch(o -> o.goods.category.equals(c.id)));
+        return out;
+    }
+
+    private void drawMain(Menu m, Player p, int[] page) {
         long now = Clock.now();
         Market market = plugin.market();
-        List<Market.Offer> all = market.offers(false, p.getUniqueId(), p.hasPermission("buyerfy.bypass.limit"), now);
-        tabs(m, p, v, all);
+        List<Market.Offer> all = market.offers(false, p.getUniqueId(), noLimit(p, false), now);
+        frame(m, p);
 
-        String words = fold(v.search);
-        all.removeIf(o -> !v.category.isEmpty() && !o.goods.category.equals(v.category) || !words.isEmpty() && !found(o.goods, words));
-        int pages = Math.max(1, (all.size() + PAGE - 1) / PAGE);
-        v.page = Math.max(0, Math.min(v.page, pages - 1));
+        List<Catalog.Category> list = filled(plugin.catalog(), all);
+        int per = plugin.icons().tiles().length > 0 ? plugin.icons().tiles().length : Tiles.MOST;
+        int pages = Math.max(1, (list.size() + per - 1) / per);
+        page[0] = Math.max(0, Math.min(page[0], pages - 1));
+        list = list.subList(page[0] * per, Math.min(list.size(), (page[0] + 1) * per));
+        int[] slots = plugin.icons().tiles().length > 0 ? plugin.icons().tiles() : Tiles.slots(list.size());
         Map<String, Integer> have = have(p, false);
         double rank = plugin.seller().rank(p);
-        for (int i = 0; i < PAGE && v.page * PAGE + i < all.size(); i++) {
-            Market.Offer o = all.get(v.page * PAGE + i);
-            m.put(9 + i, goods(p, o, have, rank, now), (pl, type) -> sell(pl, o.goods.key, false, null, type));
+        double multiplier = market.multiplier(p.getUniqueId(), rank, now);
+        for (int i = 0; i < list.size(); i++) {
+            Catalog.Category c = list.get(i);
+            m.put(slots[i], tile(p, c, all, have, rank, multiplier, now), (pl, t) -> open(pl, c.id, ""));
+        }
+        String[] numbers = {"page", String.valueOf(page[0] + 1), "pages", String.valueOf(pages)};
+        if (page[0] > 0) {
+            button(m, p, "main", "previous", 27, Material.ARROW, (pl, t) -> page[0]--, numbers);
+        }
+        if (page[0] < pages - 1) {
+            button(m, p, "main", "next", 35, Material.ARROW, (pl, t) -> page[0]++, numbers);
         }
 
-        Icons icons = plugin.icons();
-        icons.fill(m, p, 45, 53);
-        String[] page = {"page", String.valueOf(v.page + 1), "pages", String.valueOf(pages)};
-        if (v.page > 0) {
-            m.put(45, icons.button(p, "buyer", "previous", Material.ARROW, page), (pl, t) -> v.page--);
-        }
-        if (v.page < pages - 1) {
-            m.put(53, icons.button(p, "buyer", "next", Material.ARROW, page), (pl, t) -> v.page++);
-        }
-        Goods hot = market.goods(market.hot(), false);
-        long next = market.rotationTime(now);
-        m.put(46, icons.button(p, "buyer", "clock", Material.CLOCK, "time", next == 0 ? "" : plugin.time(next),
-                "next", next == 0 ? "" : plugin.messages().raw("gui.buyer.next-line", "{time}").replace("{time}", plugin.time(next)),
-                "hot", hot == null ? "" : plugin.messages().raw("gui.buyer.hot-line", "{item}").replace("{item}", plugin.name(hot, false))
-                        .replace("{bonus}", BuyerFyPlugin.number(plugin.catalog().rules.hotBonus)).replace("{time}", plugin.time(market.hotTime(now)))), null);
-        m.put(47, icons.button(p, "buyer", v.search.isEmpty() ? "search" : "search-off", Material.COMPASS, "text", v.search), (pl, t) -> {
-            if (!v.search.isEmpty()) {
-                v.search = "";
-            } else {
-                plugin.menuListener().ask(pl, "ask.search", text -> open(pl, "", text));
-            }
-        });
-        m.put(48, icons.button(p, "buyer", "hand", Material.HOPPER), (pl, t) -> plugin.seller().sell(pl, Seller.Ask.slot(pl.getInventory().getHeldItemSlot(), Integer.MAX_VALUE)));
-        m.put(49, icons.button(p, "buyer", "all", Material.CHEST), (pl, t) -> plugin.seller().sell(pl, Seller.Ask.everything(false)));
         if (plugin.catalog().rules.season) {
-            int n = market.prices(true).size();
-            m.put(50, Icons.glow(icons.button(p, "buyer", "season", Material.SUNFLOWER, "time", plugin.time(market.seasonTime(now)), "count", String.valueOf(n))),
-                    (pl, t) -> season(pl));
-        } else {
-            icons.fill(m, p, 50);
+            button(m, p, "main", "season", 40, Material.SUNFLOWER, (pl, t) -> season(pl), "time", plugin.time(market.seasonTime(now)), "count",
+                    String.valueOf(market.prices(true).size()));
         }
+        me(m, p, "main", 46, rank, now);
+        top(m, p, 47);
+        button(m, p, "main", "hand", 48, Material.HOPPER, (pl, t) -> plugin.seller().sell(pl, Seller.Ask.slot(pl.getInventory().getHeldItemSlot(), Integer.MAX_VALUE)));
+        button(m, p, "main", "all", 49, Material.CHEST, (pl, t) -> plugin.seller().sell(pl, Seller.Ask.everything(false)));
+        button(m, p, "main", "search", 50, Material.COMPASS, (pl, t) -> search(pl));
+        clock(m, p, "main", 51, now);
+        if (p.hasPermission("buyerfy.admin")) {
+            button(m, p, "main", "admin", 52, Material.COMPARATOR, (pl, t) -> plugin.adminMenu().open(pl));
+        }
+    }
+
+    private ItemStack tile(Player p, Catalog.Category c, List<Market.Offer> all, Map<String, Integer> have, double rank, double multiplier, long now) {
+        int count = 0;
+        int closed = 0;
+        double worth = 0;
+        Market.Offer best = null;
+        Market.Offer hot = null;
+        for (Market.Offer o : all) {
+            if (!o.goods.category.equals(c.id)) {
+                continue;
+            }
+            count++;
+            closed += o.left == 0 ? 1 : 0;
+            best = best == null || o.price > best.price ? o : best;
+            hot = o.hot ? o : hot;
+            int mine = have.getOrDefault(o.goods.key, 0);
+            worth += plugin.market().quote(o.goods.key, false, p.getUniqueId(), rank, o.left < 0 ? mine : Math.min(mine, o.left), now);
+        }
+        Icons icons = plugin.icons();
+        ItemStack icon = icons.item(icons.ref(c.icon, Material.CHEST), p, "main", "category", "name", category(c), "count", String.valueOf(count),
+                "best", best == null ? "" : plugin.name(best.goods, false), "best-price", best == null ? "" : plugin.money(best.goods, best.price * multiplier),
+                "hot", hot == null ? "" : icons.line("gui.main.hot-line", "item", plugin.name(hot.goods, false), "bonus", BuyerFyPlugin.number(plugin.catalog().rules.hotBonus)),
+                "closed", closed == 0 ? "" : icons.line("gui.main.closed-line", "closed", String.valueOf(closed), "count", String.valueOf(count)),
+                "have", worth <= 0 ? "" : icons.line("gui.main.have-line", "sum", plugin.money(plugin.economy().resolve(""), worth)));
+        return hot != null ? Icons.glow(icon) : icon;
+    }
+
+    String category(Catalog.Category c) {
+        return c.name.isEmpty() ? plugin.messages().raw("categories." + c.id, c.id) : c.name;
+    }
+
+    private void me(Menu m, Player p, String menu, int slot, double rank, long now) {
+        Market market = plugin.market();
         Economy e = plugin.economy().resolve("");
-        Market.Booster own = market.booster(p.getUniqueId(), now);
-        Market.Booster common = market.booster(Market.ALL, now);
-        String boosters = line("gui.buyer.booster-line", own, now) + line("gui.buyer.booster-all-line", common, now);
         double balance = e == null ? 0 : e.balance(p);
-        m.put(51, icons.button(p, "buyer", "me", Material.EMERALD, "balance", plugin.money(e, Double.isNaN(balance) ? 0 : balance),
-                "multiplier", BuyerFyPlugin.number(market.multiplier(p.getUniqueId(), rank, now)), "boosters", boosters,
-                "earned", plugin.money(e, e == null ? 0 : market.earned(p.getUniqueId(), e.id())), "sold", BuyerFyPlugin.number(market.sold(p.getUniqueId(), false))), null);
+        button(m, p, menu, "me", slot, Material.EMERALD, null, "balance", plugin.money(e, Double.isNaN(balance) ? 0 : balance),
+                "multiplier", BuyerFyPlugin.number(market.multiplier(p.getUniqueId(), rank, now)),
+                "boosters", booster("gui.common.booster-line", market.booster(p.getUniqueId(), now), now) + booster("gui.common.booster-all-line", market.booster(Market.ALL, now), now),
+                "earned", plugin.money(e, e == null ? 0 : market.earned(p.getUniqueId(), e.id())), "sold", BuyerFyPlugin.number(market.sold(p.getUniqueId(), false)));
+    }
+
+    private String booster(String path, Market.Booster b, long now) {
+        return b == null ? "" : plugin.icons().line(path, "x", BuyerFyPlugin.number(b.multiplier), "time", plugin.time(b.until - now)) + "\n";
+    }
+
+    private void top(Menu m, Player p, int slot) {
+        Economy e = plugin.economy().resolve("");
         StringBuilder top = new StringBuilder();
         int n = 0;
         for (Map.Entry<String, Double> one : plugin.top()) {
             if (e == null || n == 5) {
                 break;
             }
-            top.append(plugin.messages().raw("top.line", "{place}. {player} {sum}").replace("{place}", String.valueOf(++n)).replace("{player}", one.getKey())
-                    .replace("{sum}", plugin.money(e, one.getValue()))).append('\n');
+            top.append(plugin.icons().line("top.line", "place", String.valueOf(++n), "player", one.getKey(), "sum", plugin.money(e, one.getValue()))).append('\n');
         }
-        boolean admin = p.hasPermission("buyerfy.admin");
-        m.put(52, icons.button(p, "buyer", "top", Material.GOLD_INGOT, "top", n == 0 ? plugin.messages().raw("top.empty", "-") : top.toString(),
-                "admin", admin ? plugin.messages().raw("gui.buyer.admin-line", "") : ""), admin ? (pl, t) -> {
-                    if (t.isShiftClick()) {
-                        plugin.adminMenu().open(pl);
-                    }
-                } : null);
+        button(m, p, "main", "top", slot, Material.GOLD_INGOT, null, "top", n == 0 ? plugin.messages().raw("top.empty", "-") : top.toString());
     }
 
-    private String line(String path, Market.Booster b, long now) {
-        return b == null ? "" : plugin.messages().raw(path, "x{x} {time}").replace("{x}", BuyerFyPlugin.number(b.multiplier)).replace("{time}", plugin.time(b.until - now)) + "\n";
+    private void clock(Menu m, Player p, String menu, int slot, long now) {
+        Market market = plugin.market();
+        Goods hot = market.goods(market.hot(), false);
+        long next = market.rotationTime(now);
+        button(m, p, menu, "clock", slot, Material.CLOCK, null, "next", next == 0 ? "" : plugin.icons().line("gui.common.next-line", "time", plugin.time(next)),
+                "hot", hot == null ? "" : plugin.icons().line("gui.common.hot-line", "item", plugin.name(hot, false), "bonus",
+                        BuyerFyPlugin.number(plugin.catalog().rules.hotBonus), "time", plugin.time(market.hotTime(now))));
     }
 
-    private void tabs(Menu m, Player p, View v, List<Market.Offer> all) {
-        List<Catalog.Category> list = new ArrayList<>(plugin.catalog().categories.values());
-        list.removeIf(c -> all.stream().noneMatch(o -> o.goods.category.equals(c.id)));
-        // with more than eight the row moves along with the chosen one
-        int chosen = 0;
-        for (int i = 0; i < list.size(); i++) {
-            chosen = list.get(i).id.equals(v.category) ? i : chosen;
-        }
-        int first = Math.max(0, Math.min(chosen - 4, list.size() - 8));
-        plugin.icons().fill(m, p, 0, 1, 2, 3, 4, 5, 6, 7, 8);
-        ItemStack any = plugin.icons().button(p, "buyer", "everything", Material.NETHER_STAR, "count", String.valueOf(all.size()));
-        m.put(0, v.category.isEmpty() ? Icons.glow(any) : any, (pl, t) -> {
-            v.category = "";
-            v.page = 0;
+    private void search(Player p) {
+        plugin.menuListener().ask(p, "ask.search", text -> {
+            String words = text.replaceAll("[%&<>{}\u00a7]", ""); // it stands in the title: no codes and placeholders of a player
+            open(p, "", words.length() > 24 ? words.substring(0, 24) : words);
         });
-        for (int i = 0; i < 8 && first + i < list.size(); i++) {
-            Catalog.Category c = list.get(first + i);
-            ItemStack icon = plugin.icons().item(plugin.icons().ref(c.icon, Material.CHEST), p, "buyer", "category", "name", category(c), "count",
-                    String.valueOf(all.stream().filter(o -> o.goods.category.equals(c.id)).count()));
-            m.put(1 + i, c.id.equals(v.category) ? Icons.glow(icon) : icon, (pl, t) -> {
-                v.category = c.id;
-                v.search = "";
-                v.page = 0;
-            });
-        }
     }
 
-    String category(Catalog.Category c) {
-        return c.name.isEmpty() ? plugin.messages().raw("categories." + c.id, c.id) : c.name;
+    // ---------------------------------------------------------------- the goods of a category
+
+    /**
+     * @param category id; empty = all, which only a search uses. A category nobody knows opens the main page
+     * @param search   words to look for in all goods, empty = none
+     */
+    public void open(Player p, String category, String search) {
+        if (!may(p)) {
+            return;
+        }
+        Catalog.Category c = plugin.catalog().categories.values().stream().filter(x -> x.id.equalsIgnoreCase(category)).findFirst().orElse(null);
+        if (c == null && search.isEmpty()) {
+            open(p);
+            return;
+        }
+        int[] page = {0};
+        String title = c != null ? plugin.icons().title(p, "goods", "category", ChatColor.stripColor(me.tearsmilk.buyerfy.util.Messages.format(p, category(c))))
+                : plugin.icons().title(p, "found", "text", search);
+        plugin.menuListener().open(p, new Menu(title, 6, true, m -> drawGoods(m, p, c == null ? "" : c.id, search, page)));
+    }
+
+    private void drawGoods(Menu m, Player p, String category, String search, int[] page) {
+        long now = Clock.now();
+        Market market = plugin.market();
+        List<Market.Offer> all = market.offers(false, p.getUniqueId(), noLimit(p, false), now);
+        String words = fold(search);
+        all.removeIf(o -> !category.isEmpty() && !o.goods.category.equals(category) || !words.isEmpty() && !found(o.goods, words));
+        frame(m, p);
+        int pages = Math.max(1, (all.size() + GOODS.length - 1) / GOODS.length);
+        page[0] = Math.max(0, Math.min(page[0], pages - 1));
+        Map<String, Integer> have = have(p, false);
+        double rank = plugin.seller().rank(p);
+        for (int i = 0; i < GOODS.length && page[0] * GOODS.length + i < all.size(); i++) {
+            Market.Offer o = all.get(page[0] * GOODS.length + i);
+            m.put(GOODS[i], goods(p, o, have, rank, now), (pl, type) -> sell(pl, o.goods.key, false, null, type));
+        }
+        if (all.isEmpty()) {
+            button(m, p, "goods", search.isEmpty() ? "empty" : "nothing", 22, Material.BARRIER, null, "text", search);
+        }
+        String[] numbers = {"page", String.valueOf(page[0] + 1), "pages", String.valueOf(pages)};
+        button(m, p, "goods", "back", 45, Material.ARROW, (pl, t) -> open(pl));
+        button(m, p, "goods", "search", 46, Material.COMPASS, (pl, t) -> search(pl));
+        button(m, p, "goods", "hand", 47, Material.HOPPER, (pl, t) -> plugin.seller().sell(pl, Seller.Ask.slot(pl.getInventory().getHeldItemSlot(), Integer.MAX_VALUE)));
+        if (page[0] > 0) {
+            button(m, p, "goods", "previous", 48, Material.ARROW, (pl, t) -> page[0]--, numbers);
+        }
+        if (!category.isEmpty()) {
+            button(m, p, "goods", "all", 49, Material.CHEST, (pl, t) -> plugin.seller().sell(pl, Seller.Ask.category(category)),
+                    "category", category(plugin.catalog().categories.getOrDefault(category, new Catalog.Category(category, "", ""))));
+        }
+        if (page[0] < pages - 1) {
+            button(m, p, "goods", "next", 50, Material.ARROW, (pl, t) -> page[0]++, numbers);
+        }
+        clock(m, p, "goods", 51, now);
+        me(m, p, "goods", 52, rank, now);
     }
 
     private static String fold(String text) {
@@ -199,25 +279,27 @@ public final class Menus {
 
     private ItemStack goods(Player p, Market.Offer o, Map<String, Integer> have, double rank, long now) {
         Goods g = o.goods;
-        String kind = o.season ? "season" : "buyer";
+        Icons icons = plugin.icons();
+        String kind = o.season ? "season" : "goods";
         double multiplier = o.season ? 1 : plugin.market().multiplier(p.getUniqueId(), rank, now);
         int mine = have.getOrDefault(g.key, 0);
         int can = o.left < 0 ? mine : Math.min(mine, o.left);
         String trend = o.previous <= 0 || o.previous == o.base ? "same" : o.base > o.previous ? "up" : "down";
         String percent = o.previous <= 0 ? "0" : BuyerFyPlugin.number(Math.abs(Math.round((o.base / o.previous - 1) * 1000) / 10D));
-        ItemStack icon = plugin.icons().item(plugin.icons().goods(g), p, kind, "goods", "name", plugin.name(g, o.season),
+        String bonus = BuyerFyPlugin.number(plugin.catalog().rules.hotBonus);
+        ItemStack icon = icons.item(icons.goods(g), p, kind, "one", "name", plugin.name(g, o.season),
                 "price", plugin.money(g, o.price * multiplier),
                 "stack", String.valueOf(g.stack), "stack-price", plugin.money(g, plugin.market().quote(g.key, o.season, p.getUniqueId(), rank, g.stack, now)),
-                "trend", o.season ? "" : plugin.messages().raw("gui.buyer.trend." + trend, "").replace("{percent}", percent),
-                "demand", o.season || !plugin.catalog().rules.demand ? "" : plugin.messages().raw("gui.buyer.demand-line", "{demand}%").replace("{demand}", BuyerFyPlugin.number(Math.floor(o.demand)))
-                        .replace("{color}", o.demand > 95 ? "&a" : o.demand > 80 ? "&e" : "&c"),
-                "limit", o.left < 0 ? "" : plugin.messages().raw("gui.common.limit-line", "{left}/{limit}").replace("{left}", BuyerFyPlugin.number(o.left))
-                        .replace("{limit}", BuyerFyPlugin.number(o.limit > 0 ? o.limit : o.left)),
-                "hot", o.hot ? plugin.messages().raw("gui.buyer.hot-goods", "").replace("{bonus}", BuyerFyPlugin.number(plugin.catalog().rules.hotBonus)) : "",
-                "bonus", multiplier == 1 ? "" : plugin.messages().raw("gui.buyer.bonus-line", "x{x}").replace("{x}", BuyerFyPlugin.number(multiplier)),
+                "trend", o.season ? "" : icons.line("gui.goods.trend." + trend, "percent", percent),
+                "demand", o.season || !plugin.catalog().rules.demand ? "" : icons.line("gui.goods.demand-line", "demand", BuyerFyPlugin.number(Math.floor(o.demand)),
+                        "color", o.demand > 95 ? "{#good}" : o.demand > 80 ? "{#main}" : "{#bad}"),
+                "limit", o.left < 0 ? "" : icons.line(o.left == 0 ? "gui.common.limit-over" : "gui.common.limit-line", "left", BuyerFyPlugin.number(o.left),
+                        "limit", BuyerFyPlugin.number(o.limit > 0 ? o.limit : o.left)),
+                "hot", o.hot ? icons.line("gui.goods.hot-goods", "bonus", bonus) : "",
+                "bonus", multiplier == 1 ? "" : icons.line("gui.goods.bonus-line", "x", BuyerFyPlugin.number(multiplier)),
                 "usual", plugin.money(g, o.usual),
-                "have", mine == 0 ? "" : plugin.messages().raw("gui.common.have-line", "{have}").replace("{have}", BuyerFyPlugin.number(mine))
-                        .replace("{sum}", plugin.money(g, plugin.market().quote(g.key, o.season, p.getUniqueId(), rank, can, now))));
+                "have", mine == 0 ? "" : icons.line("gui.common.have-line", "have", BuyerFyPlugin.number(mine), "sum",
+                        plugin.money(g, plugin.market().quote(g.key, o.season, p.getUniqueId(), rank, can, now))));
         return o.hot ? Icons.glow(icon) : icon;
     }
 
@@ -259,39 +341,41 @@ public final class Menus {
             plugin.messages().send(p, "season.off");
             return;
         }
-        plugin.menuListener().open(p, new Menu(plugin.icons().title(p, "season"), 6, true, m -> drawSeason(m, p)));
+        int[] page = {0};
+        plugin.menuListener().open(p, new Menu(plugin.icons().title(p, "season"), 6, true, m -> drawSeason(m, p, page)));
     }
 
-    private void drawSeason(Menu m, Player p) {
+    private void drawSeason(Menu m, Player p, int[] page) {
         long now = Clock.now();
         Market market = plugin.market();
         List<Market.Offer> all;
         String week;
         synchronized (market) { // the goods and the week they belong to
-            all = market.offers(true, p.getUniqueId(), p.hasPermission("buyerfy.bypass.season"), now);
+            all = market.offers(true, p.getUniqueId(), noLimit(p, true), now);
             week = market.week();
         }
-        int[] frame = new int[26];
-        int n = 0;
-        for (int i = 0; i < 54; i++) {
-            if (i < 9 || i >= 45 || i % 9 == 0 || i % 9 == 8) {
-                frame[n++] = i;
-            }
-        }
-        Icons icons = plugin.icons();
-        icons.fill(m, p, frame);
-        m.put(4, icons.button(p, "season", "info", Material.SUNFLOWER, "time", plugin.time(market.seasonTime(now)), "count", String.valueOf(all.size())), null);
+        frame(m, p);
+        button(m, p, "season", "info", 4, Material.SUNFLOWER, null, "time", plugin.time(market.seasonTime(now)), "count", String.valueOf(all.size()));
         Map<String, Integer> have = have(p, true);
+        int pages = Math.max(1, (all.size() + GOODS.length - 1) / GOODS.length);
+        page[0] = Math.max(0, Math.min(page[0], pages - 1));
         // one row in the middle looks better than one at the top
         int start = all.size() <= 7 ? 7 + (7 - all.size()) / 2 : 0;
-        for (int i = 0; i < all.size() && start + i < SEASON.length; i++) {
-            Market.Offer o = all.get(i);
-            m.put(SEASON[start + i], goods(p, o, have, 1, now), (pl, type) -> sell(pl, o.goods.key, true, week, type));
+        for (int i = 0; start + i < GOODS.length && page[0] * GOODS.length + i < all.size(); i++) {
+            Market.Offer o = all.get(page[0] * GOODS.length + i);
+            m.put(GOODS[start + i], goods(p, o, have, 1, now), (pl, type) -> sell(pl, o.goods.key, true, week, type));
         }
         if (all.isEmpty()) {
-            m.put(22, icons.button(p, "season", "empty", Material.BARRIER), null);
+            button(m, p, "season", "empty", 22, Material.BARRIER, null);
         }
-        m.put(45, icons.button(p, "season", "back", Material.ARROW), (pl, t) -> open(pl));
-        m.put(49, icons.button(p, "season", "all", Material.CHEST), (pl, t) -> plugin.seller().sell(pl, Seller.Ask.everything(true)));
+        String[] numbers = {"page", String.valueOf(page[0] + 1), "pages", String.valueOf(pages)};
+        button(m, p, "season", "back", 45, Material.ARROW, (pl, t) -> open(pl));
+        if (page[0] > 0) {
+            button(m, p, "season", "previous", 48, Material.ARROW, (pl, t) -> page[0]--, numbers);
+        }
+        button(m, p, "season", "all", 49, Material.CHEST, (pl, t) -> plugin.seller().sell(pl, Seller.Ask.everything(true)));
+        if (page[0] < pages - 1) {
+            button(m, p, "season", "next", 50, Material.ARROW, (pl, t) -> page[0]++, numbers);
+        }
     }
 }

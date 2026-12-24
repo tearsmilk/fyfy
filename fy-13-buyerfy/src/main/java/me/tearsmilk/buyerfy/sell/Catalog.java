@@ -31,7 +31,7 @@ public final class Catalog {
         /** Empty = from the language file. */
         public final String name;
 
-        Category(String id, String icon, String name) {
+        public Category(String id, String icon, String name) {
             this.id = id;
             this.icon = icon;
             this.name = name;

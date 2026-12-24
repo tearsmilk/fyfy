@@ -440,18 +440,12 @@ public class MarketTest {
         Deal d = sell(a, "IRON", 70);
         Sale s = market.sale(d, "cut", "Player", "builtin", now);
         assertNull("no snapshot in the middle of a sale", market.snapshot(() -> ""));
-        Market noLine = killed(y, from);
-        assertTrue("only the data of the player knows it", noLine.missing(s));
-        noLine.found(Sale.read(s.line().split("\t", -1)));
-        assertFalse(noLine.missing(s));
-        assertEquals(1, noLine.unsure().size());
-        assertEquals(30, noLine.offer("IRON", false, a, false, now).left);
-
+        assertEquals("without its line there was no sale", 0, killed(y, from).unsure().size());
+        assertEquals(100, killed(y, from).offer("IRON", false, a, false, now).left);
         log.subList(from, log.size()).clear();
         s.before = 5;
         market.taken(s);
         Market open = killed(y, from);
-        assertFalse(open.missing(s));
         assertTrue(open.unsure(a));
         Sale found = open.unsure().get(0);
         assertEquals(5, found.before, 0);
@@ -462,33 +456,40 @@ public class MarketTest {
         assertEquals("and the log knows it", 0, killed(y, from).unsure().size());
     }
 
-    /** Refused, and killed before or after the items were back in the data of the player. */
+    /** Which sales the data of the players may not know after a crash. */
     @Test
-    public void refusedAndCutOff() throws Exception {
-        for (boolean back : new boolean[] {true, false}) {
-            log.clear();
-            start();
-            log.clear();
-            YamlConfiguration y = snapshot();
-            Sale s = market.sale(sell(a, "IRON", 70), "no", "Player", "builtin", now);
-            market.taken(s);
-            market.returning(s);
-            market = killed(y, 0);
-            assertFalse("nobody pays it by itself", market.unsure(a));
-            market = killed(snapshot(), log.size());
-            Sale found = market.returning(a).get(0);
-            market.returned(found, back);
-            assertEquals(back ? 100 : 30, left(a, "IRON", false));
-            assertEquals(!back, market.unsure(a));
-            assertEquals("also when the server dies before anything is paid", back ? 0 : 1, killed(y, 0).unsure().size());
-            if (!back) {
-                market.again(found, 3);
-            }
-            Market m = killed(y, 0);
-            assertEquals(back ? 0 : 1, m.unsure().size());
-            assertEquals(0, m.returning(a).size());
-            assertEquals(back ? 100 : 30, m.offer("IRON", false, a, false, now).left);
+    public void doubtfulSales() throws Exception {
+        log.clear();
+        Sale one = finish(sell(a, "COAL", 5));
+        finish(sell(b, "COAL", 6));
+        market.left(b); // saved by the game
+        market.left(b);
+        assertEquals(1, log.stream().filter(l -> l.startsWith("L")).count());
+        Deal d = sell(a, "GEM", 2);
+        Sale no = market.sale(d, "no", "Player", "builtin", now);
+        market.taken(no);
+        market.refused(d, no);
+        Sale cut = market.sale(sell(a, "IRON", 7), "cut", "Player", "builtin", now);
+        market.taken(cut);
+        assertEquals(Collections.singleton(a), market.sold());
+        List<String> run = new ArrayList<>(log);
+        Market m = fresh();
+        m.prepare(rules, goods);
+        for (String l : run) {
+            m.replay(l.split("\t", -1));
+            m.doubt(l.split("\t", -1));
         }
+        m.configure(rules, goods, pool, now);
+        assertEquals(Arrays.asList(one.id, "cut"), m.doubtful(a).stream().map(s -> s.id).collect(java.util.stream.Collectors.toList()));
+        assertEquals(0, m.doubtful(b).size());
+        assertEquals(cut.time, m.last(a));
+        market = m;
+        m = killed(snapshot(), log.size());
+        assertEquals("until he joins", 2, m.doubtful(a).size());
+        m.move(a, b);
+        assertEquals(2, m.doubtful(b).size());
+        m.certain(b);
+        assertEquals(0, m.doubtful(b).size());
     }
 
     @Test

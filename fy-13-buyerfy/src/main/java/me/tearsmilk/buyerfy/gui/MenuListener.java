@@ -55,16 +55,16 @@ public final class MenuListener implements Listener {
         return m != null && m.inventory.equals(inventory) ? m : null;
     }
 
-    /** Every second: countdowns, prices and what the others have sold. */
+    /** Every second: countdowns, prices and what the others have sold. Every player at his own tick, so that many open menus are not one long tick. */
     public void refresh() {
         open.forEach((id, menu) -> {
             Player p = menu.live ? Bukkit.getPlayer(id) : null;
             if (p != null) {
-                plugin.sched().entity(p, () -> {
-                    if (open.get(id) == menu) {
+                plugin.sched().entityLater(p, () -> {
+                    if (open.get(id) == menu && System.nanoTime() - menu.drawn > 700_000_000L) { // a click has just done it
                         menu.draw();
                     }
-                });
+                }, 1L + Math.floorMod(id.hashCode(), 20));
             }
         });
     }

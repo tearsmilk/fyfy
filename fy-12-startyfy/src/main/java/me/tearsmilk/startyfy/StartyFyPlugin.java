@@ -121,6 +121,11 @@ public final class StartyFyPlugin extends JavaPlugin {
     };
 
     @Override
+    public void onLoad() { // no world is loaded yet
+        me.tearsmilk.startyfy.worlds.Chores.run(getDataFolder(), s -> getLogger().info(s));
+    }
+
+    @Override
     public void onEnable() {
         Gate gate = new Gate(this); // first: whatever goes wrong below, nobody gets in unchecked
         getServer().getPluginManager().registerEvents(gate, this);

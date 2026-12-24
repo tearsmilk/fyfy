@@ -1,17 +1,19 @@
 # BuyerFy texts in English. A line "" is not sent. Change what you like, updates leave your lines alone.
-texts-version: 1
-prefix: "<gradient:#FFD166:#7BE495>Buyer</gradient> &7» "
+texts-version: 2
+# Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
+# Your own work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
+prefix: "<gradient:{#title}:{#title-end}>Buyer</gradient> {#soft}» "
 
 general:
-  no-permission: "&cYou have no permission."
-  unknown: "&cThere is no such command. &7List: &f/buyerfy help"
-  only-players: "&cThis command is for players."
-  no-player: "&cThis player has never been here."
-  not-here: "&cThe buyer does not work here."
-  buyer-block: "&cThis is a buyer. &7Remove it first: &f/buyerfy block remove"
-  balance: "&7Balance: &f{sum}&7, earned from the buyer: &f{earned}"
-  time: "&7New prices in &f{time}&7, new season in &f{season}"
-  booster: "&aYour sales are multiplied by {x}! &7Time left: &f{time}"
+  no-permission: "{#bad}You have no permission."
+  unknown: "{#bad}There is no such command. {#soft}List: {#text}/buyerfy help"
+  only-players: "{#bad}This command is for players."
+  no-player: "{#bad}This player has never been here."
+  not-here: "{#bad}The buyer does not work here."
+  buyer-block: "{#bad}This is a buyer. {#soft}Remove it first: {#text}/buyerfy block remove"
+  balance: "{#soft}Balance: {#accent}{sum}{#soft}, earned from the buyer: {#accent}{earned}"
+  time: "{#soft}New prices in {#text}{time}{#soft}, new season in {#text}{season}"
+  booster: "{#good}Your sales are multiplied by ×{x}! {#soft}Time left: {#text}{time}"
 
 # Short words for days, hours, minutes, seconds.
 time:
@@ -19,229 +21,273 @@ time:
 
 sell:
   # {item} {amount} {price}
-  sold: "&aSold: &f{item} &7x{amount} &7for &a{price}"
+  sold: "{#good}Sold: {#text}{item} {#soft}×{amount} {#soft}for {#accent}{price}"
   # Several goods at once: {kinds} kinds, {amount} pieces.
-  sold-many: "&aSold &f{amount} &7items ({kinds} kinds) for &a{price}"
-  over: "&eNot sold because of the limit: &f{count}"
-  nothing: "&7You have nothing the buyer takes."
-  not-bought: "&7The buyer does not take this right now."
-  limit: "&eYou have reached the limit for this item."
-  changed: "&eThe season has changed, look at the new goods."
-  too-little: "&eThis is not worth the smallest coin, bring more."
-  creative: "&cYou cannot sell in creative mode."
-  cancelled: "&cThe sale was cancelled."
-  moved: "&cYour items changed during the sale, try again."
-  failed: "&cThe payment did not work, you keep your items."
-  no-economy: "&cThe economy does not work right now, you cannot sell."
-  unfinished: "&eYour last sale is still being checked, wait a minute."
-  unknown: "&cThe buyer does not know &f{key}&c."
-  usage: "&7Sell: &f/buyerfy sell <hand, all or item> [one, stack, all or number]"
+  sold-many: "{#good}Sold {#text}{amount} {#soft}items ({kinds} kinds) for {#accent}{price}"
+  over: "{#main}Not sold because of the limit: {#text}{count}"
+  nothing: "{#soft}You have nothing the buyer takes."
+  not-bought: "{#soft}The buyer does not take this right now."
+  limit: "{#main}You have reached the limit for this item."
+  changed: "{#main}The season has changed, look at the new goods."
+  too-little: "{#main}This is not worth the smallest coin, bring more."
+  creative: "{#bad}You cannot sell in creative mode."
+  cancelled: "{#bad}The sale was cancelled."
+  moved: "{#bad}Your items changed during the sale, try again."
+  failed: "{#bad}The payment did not work, you keep your items."
+  no-economy: "{#bad}The economy does not work right now, you cannot sell."
+  unfinished: "{#main}Your last sale is still being checked, wait a minute."
+  unknown: "{#bad}The buyer does not know {#text}{key}{#bad}."
+  usage: "{#soft}Sell: {#text}/buyerfy sell <hand, all or item> [one, stack, all or number]"
 
 season:
-  off: "&7There are no seasonal goods right now."
+  off: "{#soft}There are no seasonal goods right now."
 
 ask:
-  search: "&eType what you are looking for, for example &fdiamond"
-  price: "&eType the price of one piece: &f5 &eor from and to: &f4-6"
-  limit: "&eType the limit in pieces. &f0 &e- no limit, &f- &e- the usual one"
-  cancel: "&7Changed your mind? Type &fcancel"
-  cancelled: "&7Cancelled."
+  search: "{#main}Type what you are looking for, for example {#text}diamond"
+  price: "{#main}Type the price of one piece: {#text}5 {#main}or from and to: {#text}4-6"
+  limit: "{#main}Type the limit in pieces. {#text}0 {#main}- no limit, {#text}- {#main}- the usual one"
+  cancel: "{#soft}Changed your mind? Type {#text}cancel"
+  cancelled: "{#soft}Cancelled."
 
 announce:
   # Every line is a line in the chat. [] - silent.
-  rotation: ["<gradient:#FFD166:#7BE495>Buyer</gradient> &7» &fNew prices! &7Limits start again: &e/buyerfy"]
-  hot: ["<gradient:#FFD166:#7BE495>Buyer</gradient> &7» &6Item of the hour: &f{item} &a+{bonus}%"]
+  rotation: ["<gradient:{#title}:{#title-end}>Buyer</gradient> {#soft}» {#text}New prices! {#soft}Limits start again: {#main}/buyerfy"]
+  hot: ["<gradient:{#title}:{#title-end}>Buyer</gradient> {#soft}» {#accent}Item of the hour: {#text}{item} {#good}+{bonus}%"]
   season:
-    - "<gradient:#FFD166:#FF8FA3>&lNew seasonal goods!</gradient>"
-    - "&7Worth more all week: &f{items}"
-    - "&eHave a look: &f/buyerfy season"
+    - "<gradient:{#title}:{#title-end}>&lNew seasonal goods!</gradient>"
+    - "{#soft}Worth more all week: {#text}{items}"
+    - "{#main}Have a look: {#text}/buyerfy season"
 
-npc-name: "<gradient:#FFD166:#7BE495>&lBuyer</gradient>"
+npc-name: "<gradient:{#title}:{#title-end}>&lBuyer</gradient>"
 
 npc:
-  created: "&aThe buyer stands here now."
-  removed: "&aThe buyer is gone."
-  none: "&7There is no buyer near you."
-  empty: "&7There are no buyers in the world."
-  list: "&7Buyers:"
-  usage: "&7Villager: &f/buyerfy npc <create, remove, list>"
-  usage-block: "&7Look at a block: &f/buyerfy block <add, remove>"
-  no-block: "&7Look at the block of the buyer from nearby."
-  block-added: "&aThis block opens the buyer now."
-  block-removed: "&aThis is a normal block again."
+  created: "{#good}The buyer stands here now."
+  removed: "{#good}The buyer is gone."
+  none: "{#soft}There is no buyer near you."
+  empty: "{#soft}There are no buyers in the world."
+  list: "{#soft}Buyers:"
+  usage: "{#soft}Villager: {#text}/buyerfy npc <create, remove, list>"
+  usage-block: "{#soft}Look at a block: {#text}/buyerfy block <add, remove>"
+  no-block: "{#soft}Look at the block of the buyer from nearby."
+  block-added: "{#good}This block opens the buyer now."
+  block-removed: "{#good}This is a normal block again."
 
 top:
-  title: "&7Who earned the most:"
-  line: "&e{place}. &f{player} &7- &a{sum}"
-  empty: "&7Nobody has sold anything yet."
+  title: "{#soft}Who earned the most:"
+  line: "{#main}{place}. {#text}{player} {#soft}- {#accent}{sum}"
+  empty: "{#soft}Nobody has sold anything yet."
 
 history:
-  title: "&7Sales of &f{player}&7, page &f{page}"
-  empty: "&7No sales of &f{player} &7here."
+  title: "{#soft}Sales of {#text}{player}{#soft}, page {#text}{page}"
+  empty: "{#soft}No sales of {#text}{player} {#soft}here."
   time: "dd.MM HH:mm"
   # {state} is empty when everything is fine.
-  line: "&7{time} &f{goods} &7= &a{sum} &7(x{x}){state}"
-  season-mark: "&6★ &f"
-  open: " &enot finished"
-  more: "&7More: &f/buyerfy history {player} {page}"
+  line: "{#soft}{time} {#text}{goods} {#soft}= {#accent}{sum} {#soft}(×{x}){state}"
+  season-mark: "{#accent}★ {#text}"
+  open: " {#main}not finished"
+  more: "{#soft}More: {#text}/buyerfy history {player} {page}"
 
 help:
   player:
-    - "&f/buyerfy &7- the menu"
-    - "&f/buyerfy season &7- seasonal goods"
-    - "&f/buyerfy sell <hand, all or item> [number] &7- sell"
-    - "&f/buyerfy top, balance, time &7- best sellers, balance, next prices"
+    - "{#text}/buyerfy {#soft}- the menu"
+    - "{#text}/buyerfy season {#soft}- seasonal goods"
+    - "{#text}/buyerfy sell <hand, all or item> [number] {#soft}- sell"
+    - "{#text}/buyerfy top, balance, time {#soft}- best sellers, balance, next prices"
   admin:
-    - "&f/buyerfy admin &7- settings in a menu"
-    - "&f/buyerfy set <item> <from> [to] &7- price, &flimit <item> <pieces> &7- limit, &fremove <item>"
-    - "&f/buyerfy additem <name> <price> [exact, name, material] [season] &7- the item in your hand"
-    - "&f/buyerfy rotate, hot [item], season rotate, season set <item> <price>"
-    - "&f/buyerfy booster <player, all> <multiplier> <minutes> &7or &foff"
-    - "&f/buyerfy open <player> [category, season], history <player> [page], limits reset <player>"
-    - "&f/buyerfy npc <create, remove, list>, block <add, remove>"
-    - "&f/buyerfy eco <give, take, set, get> <player> [sum], export <deluxemenus, chestcommands>, info, reload"
+    - "{#text}/buyerfy admin {#soft}- settings in a menu"
+    - "{#text}/buyerfy set <item> <from> [to] {#soft}- price, {#text}limit <item> <pieces> {#soft}- limit, {#text}remove <item>"
+    - "{#text}/buyerfy additem <name> <price> [exact, name, material] [season] {#soft}- the item in your hand"
+    - "{#text}/buyerfy rotate, hot [item], season rotate, season set <item> <price>"
+    - "{#text}/buyerfy booster <player, all> <multiplier> <minutes> {#soft}or {#text}off"
+    - "{#text}/buyerfy open <player> [category, season], history <player> [page], limits reset <player>"
+    - "{#text}/buyerfy npc <create, remove, list>, block <add, remove>"
+    - "{#text}/buyerfy eco <give, take, set, get> <player> [sum], export <deluxemenus, chestcommands>, info, reload"
 
 admin:
-  reloaded: "&aThe files are read."
-  not-saved: "&cIt was not saved, the console says why."
-  rotated: "&aThe prices have changed."
-  season-rotated: "&aThe seasonal goods have changed."
-  season-price: "&aSeasonal price of &f{key}&a: &f{price}"
-  hot: "&aItem of the hour: &f{item}"
-  price: "&aPrice of &f{key}&a: &f{price}"
-  limit: "&aLimit of &f{key}&a: &f{limit}"
-  added: "&aAdded: &f{key}&a, price &f{price}"
-  removed: "&aRemoved: &f{key}"
-  exists: "&cThere already is an item &f{key}&c."
-  unknown-item: "&cThere is no item &f{key}&c."
-  bad-price: "&cA price is a number above zero, for example &f5 &cor &f4-6"
-  bad-number: "&cA whole number is needed here."
-  empty-hand: "&cTake the item in your hand."
-  booster: "&aBooster x{x} for &f{player}&a, time: &f{time}"
-  booster-off: "&aThe booster of &f{player} &ais gone."
-  limits-reset: "&aThe limits of &f{player} &astart again."
-  eco: "&aBalance of &f{player}&a: &f{sum}"
-  eco-failed: "&cThat did not work. Balance of &f{player}&c: &f{sum}"
-  exported: "&aDone: &f{file}"
-  usage-set: "&7Price: &f/buyerfy set <item> <from> [to]"
-  usage-limit: "&7Limit: &f/buyerfy limit <item> <pieces>"
-  usage-limits: "&7Start limits again: &f/buyerfy limits reset <player>"
-  usage-additem: "&7Item in your hand: &f/buyerfy additem <name> <price> [exact, name, material] [season]"
-  usage-booster: "&7Booster: &f/buyerfy booster <player, all> <multiplier> <minutes> &7or &foff"
-  usage-history: "&7Sales: &f/buyerfy history <player> [page]"
-  usage-season: "&7Season: &f/buyerfy season rotate &7or &f/buyerfy season set <item> <price>"
-  usage-eco: "&7Own economy: &f/buyerfy eco <give, take, set, get> <player> [sum]"
-  usage-export: "&7A menu for another plugin: &f/buyerfy export <deluxemenus, chestcommands>"
+  reloaded: "{#good}The files are read."
+  not-saved: "{#bad}It was not saved, the console says why."
+  rotated: "{#good}The prices have changed."
+  season-rotated: "{#good}The seasonal goods have changed."
+  season-price: "{#good}Seasonal price of {#text}{key}{#good}: {#accent}{price}"
+  hot: "{#good}Item of the hour: {#text}{item}"
+  price: "{#good}Price of {#text}{key}{#good}: {#accent}{price}"
+  limit: "{#good}Limit of {#text}{key}{#good}: {#text}{limit}"
+  added: "{#good}Added: {#text}{key}{#good}, price {#accent}{price}"
+  removed: "{#good}Removed: {#text}{key}"
+  exists: "{#bad}There already is an item {#text}{key}{#bad}."
+  unknown-item: "{#bad}There is no item {#text}{key}{#bad}."
+  bad-price: "{#bad}A price is a number above zero, for example {#text}5 {#bad}or {#text}4-6"
+  bad-number: "{#bad}A whole number is needed here."
+  empty-hand: "{#bad}Take the item in your hand."
+  booster: "{#good}Booster ×{x} for {#text}{player}{#good}, time: {#text}{time}"
+  booster-off: "{#good}The booster of {#text}{player} {#good}is gone."
+  limits-reset: "{#good}The limits of {#text}{player} {#good}start again."
+  eco: "{#good}Balance of {#text}{player}{#good}: {#accent}{sum}"
+  eco-failed: "{#bad}That did not work. Balance of {#text}{player}{#bad}: {#accent}{sum}"
+  exported: "{#good}Done: {#text}{file}"
+  usage-set: "{#soft}Price: {#text}/buyerfy set <item> <from> [to]"
+  usage-limit: "{#soft}Limit: {#text}/buyerfy limit <item> <pieces>"
+  usage-limits: "{#soft}Start limits again: {#text}/buyerfy limits reset <player>"
+  usage-additem: "{#soft}Item in your hand: {#text}/buyerfy additem <name> <price> [exact, name, material] [season]"
+  usage-booster: "{#soft}Booster: {#text}/buyerfy booster <player, all> <multiplier> <minutes> {#soft}or {#text}off"
+  usage-history: "{#soft}Sales: {#text}/buyerfy history <player> [page]"
+  usage-season: "{#soft}Season: {#text}/buyerfy season rotate {#soft}or {#text}/buyerfy season set <item> <price>"
+  usage-eco: "{#soft}Own economy: {#text}/buyerfy eco <give, take, set, get> <player> [sum]"
+  usage-export: "{#soft}A menu for another plugin: {#text}/buyerfy export <deluxemenus, chestcommands>"
 
 export:
-  price: "&7Price: &a{price}"
-  limit: "&7You can still sell: &f{limit}"
+  price: "{#soft}Price: {#accent}{price}"
+  limit: "{#soft}You can still sell: {#text}{limit}"
 
 gui:
+  # The same in all menus.
   common:
-    previous: {name: "&eBack", lore: ["&7Page {page} of {pages}"]}
-    next: {name: "&eNext", lore: ["&7Page {page} of {pages}"]}
-    back: {name: "&eBack"}
-    limit-line: "&7You can still sell: &f{left}&7/{limit}"
-    have-line: "&7You have: &f{have} &7= &a{sum}"
-  buyer:
-    title: "<gradient:#B8860B:#2E8B57>&lBuyer</gradient>"
-    previous: {name: "&eBack", lore: ["&7Page {page} of {pages}"]}
-    next: {name: "&eNext", lore: ["&7Page {page} of {pages}"]}
-    everything: {name: "&eAll goods", lore: ["&7We buy now: &f{count}"]}
-    category: {name: "{name}", lore: ["&7Goods: &f{count}"]}
-    goods:
-      name: "&f{name}"
+    previous: {name: "{#main}← Back", lore: ["{#soft}Page {#text}{page} {#soft}of {#text}{pages}"]}
+    next: {name: "{#main}Next →", lore: ["{#soft}Page {#text}{page} {#soft}of {#text}{pages}"]}
+    back: {name: "{#main}← Back"}
+    limit-line: "{#soft}You can still sell: {#text}{left} {#dark}/ {limit}"
+    limit-over: "{#bad}Limit reached {#dark}({limit})"
+    have-line: "{#soft}You have: {#text}×{have} {#dark}= {#accent}{sum}"
+    next-line: "{#soft}New prices in {#text}{time}"
+    hot-line: "{#soft}Item of the hour: {#accent}{item} {#good}+{bonus}%{#soft}, for {#text}{time}"
+    booster-line: "{#soft}Booster {#accent}×{x}{#soft}, for {#text}{time}"
+    booster-all-line: "{#soft}Booster for all {#accent}×{x}{#soft}, for {#text}{time}"
+    clock: {name: "<gradient:{#title}:{#title-end}>&lPrices</gradient>", lore: ["{next}", "{hot}"]}
+    search: {name: "<gradient:{#title}:{#title-end}>&lSearch</gradient>", lore: ["{#soft}Find goods by name"]}
+    hand: {name: "<gradient:{#title}:{#title-end}>&lSell what is in your hand</gradient>"}
+    me:
+      name: "<gradient:{#title}:{#title-end}>&lYour account</gradient>"
+      lore:
+        - "{#soft}Balance: {#accent}{balance}"
+        - "{#dark}&m                              "
+        - "{#soft}Earned here: {#text}{earned}"
+        - "{#soft}Sold: {#text}×{sold}"
+        - "{#soft}Multiplier: {#text}×{multiplier}"
+        - "{boosters}"
+  # The main page: choose a category.
+  main:
+    title: "<gradient:{#deep}:{#dark}>&lBuyer</gradient>"
+    category:
+      name: "<gradient:{#title}:{#title-end}>&l{name}</gradient>"
       # A line that is only one {word} disappears when there is nothing to say.
       lore:
+        - "{#dark}&m                              "
+        - "{#soft}Goods: {#text}{count}"
+        - "{#soft}Best price now: {#text}{best} {#accent}{best-price}"
         - "{hot}"
-        - "&7One piece: &a{price} {trend}"
-        - "&7{stack} pieces: &a{stack-price}"
+        - "{closed}"
+        - "{have}"
+        - "{#dark}&m                              "
+        - "{#dark}▸ {#main}Click to open"
+    hot-line: "{#soft}Item of the hour: {#accent}{item} {#good}+{bonus}%"
+    closed-line: "{#soft}Limit reached: {#bad}{closed} {#dark}/ {count}"
+    have-line: "{#soft}You have goods for {#accent}{sum}"
+    season:
+      name: "<gradient:{#title}:{#title-end}>&lSeasonal goods</gradient>"
+      lore:
+        - "{#dark}&m                              "
+        - "{#soft}Goods of the week: {#text}{count}"
+        - "{#soft}Above the usual price, the same for everybody"
+        - "{#soft}Next change in {#text}{time}"
+        - "{#dark}&m                              "
+        - "{#dark}▸ {#main}Click to open"
+    all: {name: "<gradient:{#title}:{#title-end}>&lSell everything</gradient>", lore: ["{#soft}Everything in your inventory the buyer takes.", "{#soft}Named and enchanted items stay."]}
+    top: {name: "<gradient:{#title}:{#title-end}>&lBest sellers</gradient>", lore: ["{top}"]}
+    admin: {name: "<gradient:{#title}:{#title-end}>&lSettings</gradient>", lore: ["{#soft}Prices, limits, season, language"]}
+  # The goods of one category.
+  goods:
+    title: "<gradient:{#deep}:{#dark}>&l{category}</gradient>"
+    back: {name: "{#main}← To the categories"}
+    all: {name: "<gradient:{#title}:{#title-end}>&lSell this category</gradient>", lore: ["{#soft}Everything in your inventory that belongs to", "{#text}{category}"]}
+    empty: {name: "{#soft}Nothing is bought here right now"}
+    nothing: {name: "{#soft}Nothing found", lore: ["{#soft}Searched for: {#text}{text}"]}
+    one:
+      name: "{#title}{name}"
+      lore:
+        - "{#dark}&m                              "
+        - "{hot}"
+        - "{#soft}One piece: {#accent}{price} {trend}"
+        - "{#soft}For ×{stack}: {#accent}{stack-price}"
         - "{demand}"
         - "{bonus}"
         - "{limit}"
         - "{have}"
-        - ""
-        - "&eLeft click &7a stack, &eright click &7one, &eShift + left &7all"
-    trend: {up: "&a▲ {percent}%", down: "&c▼ {percent}%", same: ""}
-    demand-line: "&7Demand: {color}{demand}%"
-    bonus-line: "&7Your multiplier: &6x{x} &7(already in the price)"
-    hot-goods: "&6&lItem of the hour &a+{bonus}%"
-    clock: {name: "&ePrices", lore: ["{next}", "{hot}"]}
-    next-line: "&7New prices in &f{time}"
-    hot-line: "&7Item of the hour: &f{item} &a+{bonus}% &7for {time}"
-    search: {name: "&eSearch", lore: ["&7Find goods by name"]}
-    search-off: {name: "&cClear the search", lore: ["&7Searching: &f{text}"]}
-    hand: {name: "&aSell what is in your hand"}
-    all: {name: "&aSell everything", lore: ["&7Everything in your inventory the buyer takes.", "&7Named and enchanted items stay."]}
-    season: {name: "<gradient:#FFD166:#FF8FA3>&lSeasonal goods</gradient>", lore: ["&7Goods of the week: &f{count}", "&7Above the usual price, the same for everybody", "&7Next change in &f{time}"]}
-    me:
-      name: "&aYour account"
-      lore: ["&7Balance: &f{balance}", "&7Earned from the buyer: &f{earned}", "&7Sold: &f{sold} &7items", "&7Multiplier: &6x{multiplier}", "{boosters}"]
-    booster-line: "&6Booster x{x} &7for {time}"
-    booster-all-line: "&6Booster for all x{x} &7for {time}"
-    top: {name: "&eBest sellers", lore: ["{top}", "{admin}"]}
-    admin-line: "&cShift + click: settings"
+        - "{#dark}&m                              "
+        - "{#dark}▸ {#main}Left click {#dark}- {#soft}a stack"
+        - "{#dark}▸ {#main}Right click {#dark}- {#soft}one"
+        - "{#dark}▸ {#main}Shift + left {#dark}- {#soft}all"
+    trend: {up: "{#good}▲ {percent}%", down: "{#bad}▼ {percent}%", same: ""}
+    demand-line: "{#soft}Demand: {color}{demand}%"
+    bonus-line: "{#soft}Your multiplier: {#good}×{x} {#dark}(already in the price)"
+    hot-goods: "{#accent}Item of the hour {#good}+{bonus}%"
+  # What a search has found.
+  found:
+    title: "<gradient:{#deep}:{#dark}>&lSearch: {text}</gradient>"
   season:
-    title: "<gradient:#C2185B:#B8860B>&lSeasonal goods</gradient>"
-    info: {name: "&6Goods of the week", lore: ["&7One price for everybody:", "&7ranks and boosters do not change it.", "&7Next change in &f{time}"]}
-    goods:
-      name: "&f{name}"
+    title: "<gradient:{#deep}:{#dark}>&lSeasonal goods</gradient>"
+    info:
+      name: "<gradient:{#title}:{#title-end}>&lGoods of the week</gradient>"
+      lore: ["{#dark}&m                              ", "{#soft}One price for everybody:", "{#soft}ranks and boosters do not change it.", "{#soft}Next change in {#text}{time}"]
+    one:
+      name: "{#title}{name}"
       lore:
-        - "&7One piece: &6{price}"
-        - "&7Usual price: &m{usual}"
-        - "&7{stack} pieces: &6{stack-price}"
+        - "{#dark}&m                              "
+        - "{#soft}One piece: {#accent}{price}"
+        - "{#soft}Usual price: {#dark}&m{usual}"
+        - "{#soft}For ×{stack}: {#accent}{stack-price}"
         - "{limit}"
         - "{have}"
-        - ""
-        - "&eLeft click &7a stack, &eright click &7one, &eShift + left &7all"
-    empty: {name: "&7There is nothing this week"}
-    back: {name: "&eTo the normal goods"}
-    all: {name: "&aSell all seasonal goods"}
+        - "{#dark}&m                              "
+        - "{#dark}▸ {#main}Left click {#dark}- {#soft}a stack"
+        - "{#dark}▸ {#main}Right click {#dark}- {#soft}one"
+        - "{#dark}▸ {#main}Shift + left {#dark}- {#soft}all"
+    empty: {name: "{#soft}There is nothing this week"}
+    back: {name: "{#main}← To the categories"}
+    all: {name: "<gradient:{#title}:{#title-end}>&lSell all seasonal goods</gradient>"}
   admin:
-    title: "&lBuyer settings"
-    state-on: "&aon"
-    state-off: "&coff"
+    title: "<gradient:{#deep}:{#dark}>&lBuyer settings</gradient>"
+    state-on: "{#good}on"
+    state-off: "{#bad}off"
     usual: "the usual one"
-    goods: {name: "&eGoods and prices", lore: ["&7In all: &f{count}"]}
-    season: {name: "&eSeasonal goods", lore: ["&7In the list: &f{count}"]}
-    rotation: {name: "&ePrice change", lore: ["&7Every &f{minutes} min", "", "&eLeft &7+5 minutes, &eright &7-5 minutes", "&eShift + click &7change now"]}
-    amount: {name: "&eGoods per change", lore: ["&7Now: &f{items} &7(0 = all)", "", "&eLeft &7+5, &eright &7-5"]}
-    hot: {name: "&eItem of the hour", lore: ["{state}"]}
-    demand: {name: "&eDemand", lore: ["{state}", "&7The more is sold, the lower the price"]}
-    announce: {name: "&eMessage about new prices", lore: ["{state}"]}
-    language: {name: "&eLanguage", lore: ["&f{language}", "&7Texts: messages_{language}.yml"]}
-    npc: {name: "&eVillager", lore: ["&eLeft &7put one here", "&eRight &7remove the nearest"]}
-    season-rotate: {name: "&eChange the seasonal goods", lore: ["&7Weekly limits start again", "&eShift + click"]}
-    reload: {name: "&eRead the files again"}
+    goods: {name: "{#main}Goods and prices", lore: ["{#soft}In all: {#text}{count}"]}
+    season: {name: "{#main}Seasonal goods", lore: ["{#soft}In the list: {#text}{count}"]}
+    rotation: {name: "{#main}Price change", lore: ["{#soft}Every {#text}{minutes} min", "", "{#main}Left {#soft}+5 minutes, {#main}right {#soft}-5 minutes", "{#main}Shift + click {#soft}change now"]}
+    amount: {name: "{#main}Goods per change", lore: ["{#soft}Now: {#text}{items} {#soft}(0 = all)", "", "{#main}Left {#soft}+5, {#main}right {#soft}-5"]}
+    hot: {name: "{#main}Item of the hour", lore: ["{state}"]}
+    demand: {name: "{#main}Demand", lore: ["{state}", "{#soft}The more is sold, the lower the price"]}
+    announce: {name: "{#main}Message about new prices", lore: ["{state}"]}
+    language: {name: "{#main}Language", lore: ["{#text}{language}", "{#soft}Texts: messages_{language}.yml"]}
+    npc: {name: "{#main}Villager", lore: ["{#main}Left {#soft}put one here", "{#main}Right {#soft}remove the nearest"]}
+    season-rotate: {name: "{#main}Change the seasonal goods", lore: ["{#soft}Weekly limits start again", "{#main}Shift + click"]}
+    reload: {name: "{#main}Read the files again"}
     one:
-      name: "&f{name}"
-      lore: ["&7Price: &a{min} - {max}", "&7Limit: &f{limit}", "&7Category: &f{category}", "&7Name in the file: &f{key}", "", "&eClick to change"]
+      name: "{#text}{name}"
+      lore: ["{#soft}Price: {#accent}{min} - {max}", "{#soft}Limit: {#text}{limit}", "{#soft}Category: {#text}{category}", "{#soft}Name in the file: {#text}{key}", "", "{#main}Click to change"]
     one-look:
-      name: "&f{name}"
-      lore: ["&7Name in the file: &f{key}", "&7Recognised by: &f{match}"]
-    add: {name: "&aAdd an item", lore: ["&7Click an item in your own inventory.", "&7You keep it."]}
-    price: {name: "&ePrice", lore: ["&a{min} - {max}"]}
-    limit: {name: "&eLimit of a player", lore: ["&f{limit}"]}
-    day: {name: "&eLimit of a day", lore: ["&f{day}"]}
-    category: {name: "&eCategory", lore: ["&f{category}", "&7Click for the next one"]}
-    always: {name: "&eAlways bought", lore: ["{always}"]}
-    remove: {name: "&cRemove", lore: ["&eShift + click"]}
-  admin-goods: {title: "&lGoods and prices"}
-  admin-season: {title: "&lSeasonal goods"}
-  admin-edit: {title: "&l{key}"}
+      name: "{#text}{name}"
+      lore: ["{#soft}Name in the file: {#text}{key}", "{#soft}Recognised by: {#text}{match}"]
+    add: {name: "{#good}Add an item", lore: ["{#soft}Click an item in your own inventory.", "{#soft}You keep it."]}
+    price: {name: "{#main}Price", lore: ["{#accent}{min} - {max}"]}
+    limit: {name: "{#main}Limit of a player", lore: ["{#text}{limit}"]}
+    day: {name: "{#main}Limit of a day", lore: ["{#text}{day}"]}
+    category: {name: "{#main}Category", lore: ["{#text}{category}", "{#soft}Click for the next one"]}
+    always: {name: "{#main}Always bought", lore: ["{always}"]}
+    remove: {name: "{#bad}Remove", lore: ["{#main}Shift + click"]}
+  admin-goods: {title: "<gradient:{#deep}:{#dark}>&lGoods and prices</gradient>"}
+  admin-season: {title: "<gradient:{#deep}:{#dark}>&lSeasonal goods</gradient>"}
+  admin-edit: {title: "<gradient:{#deep}:{#dark}>&l{key}</gradient>"}
 
 # Categories of the menu.
 categories:
-  ores: "&#8AD8FFOres and ingots"
-  stone: "&#C9CED6Stone and earth"
-  wood: "&#D9A066Wood"
-  farm: "&#B6E36ACrops"
-  animals: "&#FFB3A7Livestock"
-  mobs: "&#C9A6FFMob drops"
-  fish: "&#6FD6E8Fishing and sea"
-  far: "&#FF8A70Nether and End"
-  other: "&fOther"
+  ores: "Ores and ingots"
+  stone: "Stone and earth"
+  wood: "Wood"
+  farm: "Crops"
+  animals: "Livestock"
+  mobs: "Mob drops"
+  fish: "Fishing and sea"
+  far: "Nether and End"
+  other: "Other"
 
 # Names of the goods by their name in items.yml and season.yml. The search uses them too.
 items:

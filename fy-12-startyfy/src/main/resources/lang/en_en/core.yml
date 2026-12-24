@@ -41,6 +41,7 @@ module:
   auth: {name: "Password login", about: "registration and login"}
   premium: {name: "Licence login", about: "links a name to a licence"}
   base: {name: "Basics", about: "spawn, warps, homes, teleports, game modes"}
+  worlds: {name: "Worlds", about: "new worlds and rules for each"}
   skins: {name: "Skins", about: "skins by licence name"}
   chat: {name: "Chat", about: "chat format, mute, join messages"}
   claims: {name: "Claims", about: "protects buildings"}

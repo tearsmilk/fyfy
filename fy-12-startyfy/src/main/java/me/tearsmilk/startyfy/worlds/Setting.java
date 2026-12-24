@@ -29,7 +29,8 @@ enum Setting {
     RESPAWN("RED_BED"),
     PERMISSION("IRON_DOOR", "on", "off"),
     PRICE("GOLD_INGOT"),
-    LIMIT("PLAYER_HEAD");
+    LIMIT("PLAYER_HEAD"),
+    GROUP("CHEST");
 
     final String icon;
     /** Empty = free text, a number, two numbers or a world. */
@@ -66,6 +67,8 @@ enum Setting {
         switch (this) {
             case ALIAS:
                 return t.isEmpty() || t.length() > 64 ? null : t;
+            case GROUP:
+                return WorldsModule.NAME.matcher(low).matches() ? low : null;
             case ICON:
                 Material m = Material.matchMaterial(t);
                 return m == null || !m.isItem() ? null : m.name();

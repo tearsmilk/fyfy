@@ -11,6 +11,7 @@ starty:
   module-auth: IRON_DOOR
   module-premium: GOLD_INGOT
   module-base: COMPASS
+  module-worlds: GRASS_BLOCK
   module-skins: "LEATHER_CHESTPLATE #55AAFF"
   module-chat: WRITABLE_BOOK
   module-claims: SHIELD

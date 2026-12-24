@@ -31,8 +31,8 @@ import java.util.logging.Level;
 
 /**
  * A sale from the first look into the inventory to the money, in one go on the thread of the player: nothing of him can
- * happen in between. The order is what makes it safe when the server dies: reserve, take the items and save them with a
- * mark, write the line, pay, write that it is paid. {@link Settler} finishes whatever was cut off.
+ * happen in between, and nothing in it waits for the disk. When the server dies the log tells what was sold: after the
+ * line about the taken items a sale counts, and {@link Settler} brings the money and the inventory in line with it.
  */
 public final class Seller {
 
@@ -44,6 +44,8 @@ public final class Seller {
         final int amount;
         final int slot;
         final boolean onlySeason;
+        /** Only goods of this section. */
+        String category;
 
         private Ask(String key, boolean season, String week, int amount, int slot, boolean onlySeason) {
             this.key = key;
@@ -61,6 +63,12 @@ public final class Seller {
 
         public static Ask everything(boolean onlySeason) {
             return new Ask(null, false, null, Integer.MAX_VALUE, -1, onlySeason);
+        }
+
+        public static Ask category(String id) {
+            Ask ask = everything(false);
+            ask.category = id;
+            return ask;
         }
 
         public static Ask slot(int slot, int amount) {
@@ -126,7 +134,7 @@ public final class Seller {
             plugin.messages().send(p, "sell.creative");
             return false;
         }
-        // every sale saves the player: an autoclicker shall not do that twenty times a second
+        // no human is faster, and an autoclicker costs the server something with every sale
         long now = System.nanoTime();
         Long last = lastSale.get(p.getUniqueId());
         if (p.isDead() || ask.amount <= 0 || last != null && now - last < plugin.getConfig().getLong("sell.cooldown-millis", 100) * 1_000_000L
@@ -135,10 +143,7 @@ public final class Seller {
         }
         lastSale.put(p.getUniqueId(), now);
         try {
-            if (plugin.settler().marked(p)) {
-                plugin.settler().check(p);
-            }
-            if (plugin.settler().marked(p) || !plugin.settler().settle(p.getUniqueId())) {
+            if (!plugin.settler().settle(p.getUniqueId())) {
                 plugin.messages().send(p, "sell.unfinished");
                 return false;
             }
@@ -202,6 +207,10 @@ public final class Seller {
             }
             return out;
         }
+        if (ask.category != null) {
+            plugin.matcher().find(item).stream().filter(g -> g.category.equals(ask.category)).forEach(g -> out.add(new Want.Ref(g.key, false, null)));
+            return out;
+        }
         if (ask.onlySeason || ask.slot >= 0 || plugin.getConfig().getBoolean("sell.all-takes-season", true)) {
             plugin.seasonMatcher().find(item).forEach(g -> out.add(new Want.Ref(g.key, true, null)));
         }
@@ -253,39 +262,29 @@ public final class Seller {
                 return "sell.no-economy";
             }
             try {
-                plugin.settler().mark(p, sale);
-                p.saveData(); // the inventory without the items and the mark are on the disk together
                 market.taken(sale);
             } catch (IOException | RuntimeException e) {
                 plugin.getLogger().log(Level.SEVERE, "A sale of " + p.getName() + " could not be written down, he keeps his items", e);
                 taken.back(p);
-                plugin.settler().unmark(p);
-                p.saveData();
                 return "sell.failed";
             }
             done = true;
+            long mark = plugin.settler().mark(p);
+            plugin.settler().mark(p, sale.time);
             switch (Payer.pay(economy, p, sale.sum, sale.before)) {
                 case PAID:
                     market.paid(deal, sale);
-                    plugin.settler().unmark(p);
                     tell(p, deal, economy);
                     return null;
                 case REFUSED:
-                    market.returning(sale);
                     taken.back(p);
-                    plugin.settler().markReturned(p, sale);
-                    p.saveData();
+                    plugin.settler().mark(p, mark);
                     market.refused(deal, sale);
-                    plugin.settler().unmark(p);
                     return "sell.failed";
                 default:
-                    plugin.settler().unmark(p);
                     plugin.getLogger().warning("The economy " + economy.id() + " did not say whether it paid " + sale.sum + " to " + p.getName() + ". The balance is compared again soon.");
                     return "sell.unfinished";
             }
-        } catch (IOException e) { // the line about giving back: the balance decides later, like after any unclear answer
-            plugin.settler().unmark(p);
-            return "sell.unfinished";
         } finally {
             if (done) {
                 market.unclear(deal, sale); // does nothing when the sale has come to its end

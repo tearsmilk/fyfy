@@ -11,6 +11,7 @@ import me.tearsmilk.startyfy.npc.NpcModule;
 import me.tearsmilk.startyfy.premium.PremiumModule;
 import me.tearsmilk.startyfy.skins.SkinsModule;
 import me.tearsmilk.startyfy.tab.TabModule;
+import me.tearsmilk.startyfy.worlds.WorldsModule;
 
 /** The order matters: a module may use the ones above it. */
 final class ModuleList {
@@ -20,6 +21,7 @@ final class ModuleList {
     static void fill(StartyFyPlugin plugin, Modules to) {
         to.add(new AuthModule(plugin));
         to.add(new PremiumModule(plugin));
+        to.add(new WorldsModule(plugin)); // homes, warps and the rest need the worlds
         to.add(new BaseModule(plugin));
         to.add(new SkinsModule(plugin));
         to.add(new ChatModule(plugin));

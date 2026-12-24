@@ -44,6 +44,11 @@ public abstract class Module {
         return null;
     }
 
+    /** Another plugin that does this job and is not known by its name, or null. */
+    protected org.bukkit.plugin.Plugin other() {
+        return null;
+    }
+
     /** Listeners, commands, timers, data. {@link #reload} was called already. */
     protected abstract void enable();
 

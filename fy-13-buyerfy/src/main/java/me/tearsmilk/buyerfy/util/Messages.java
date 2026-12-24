@@ -39,7 +39,7 @@ public final class Messages {
         for (int i = 0; i + 1 < values.length; i += 2) {
             text = text.replace("{" + values[i] + "}", values[i + 1]);
         }
-        return Colors.parse(Hooks.glyphs(Hooks.placeholders(player, text)));
+        return Colors.parse(Hooks.glyphs(Hooks.placeholders(player, Palette.apply(text))));
     }
 
     /** Send a prefixed line; an empty text in the file switches the message off. */

@@ -63,10 +63,11 @@ final class Folders {
         Path a = from.toPath();
         Path b = part.toPath();
         Files.createDirectories(b);
+        boolean main = new File(from, "level.dat").exists(); // then "data" holds the maps and the scoreboard of a whole server
         Files.walkFileTree(a, new SimpleFileVisitor<Path>() {
             @Override
             public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes at) throws IOException {
-                if (!all && dir.getParent() != null && dir.getParent().equals(a) && OWN.contains(dir.getFileName().toString())) {
+                if (!all && dir.getParent() != null && dir.getParent().equals(a) && (OWN.contains(dir.getFileName().toString()) || main && dir.getFileName().toString().equals("data"))) {
                     return FileVisitResult.SKIP_SUBTREE;
                 }
                 Files.createDirectories(b.resolve(a.relativize(dir)));
@@ -76,7 +77,7 @@ final class Folders {
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes at) throws IOException {
                 String name = file.getFileName().toString();
-                if (at.isRegularFile() && !name.equals("uid.dat") && !name.equals("session.lock") && (all || !file.getParent().equals(a) || !OWN.contains(name))) {
+                if (at.isRegularFile() && !name.equals("uid.dat") && !name.equals("session.lock") && (all || !file.endsWith("paper/metadata.dat")) && (all || !file.getParent().equals(a) || !OWN.contains(name))) {
                     Files.copy(file, b.resolve(a.relativize(file)), StandardCopyOption.REPLACE_EXISTING);
                 }
                 return FileVisitResult.CONTINUE;

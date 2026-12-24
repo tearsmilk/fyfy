@@ -66,7 +66,8 @@ final class Travels implements Travel, Listener {
         return fight > 0 && !p.hasPermission("startyfy.teleport.combat") ? fight / 1000 + 1 : 0;
     }
 
-    void go(Player p, Location to, BooleanSupplier before, Runnable failed, Runnable arrived) {
+    @Override
+    public void go(Player p, Location to, BooleanSupplier before, Runnable failed, Runnable arrived) {
         if (to == null || to.getWorld() == null) {
             plugin.messages().send(p, "travel.no-world");
             return;

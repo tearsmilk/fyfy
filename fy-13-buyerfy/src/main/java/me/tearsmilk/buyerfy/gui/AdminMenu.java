@@ -44,7 +44,7 @@ public final class AdminMenu {
     public void open(Player p) {
         show(p, "admin", 4, m -> {
             Icons icons = plugin.icons();
-            icons.fill(m, p, 0, 1, 2, 3, 4, 5, 6, 7, 8, 27, 28, 29, 30, 31, 32, 33, 34, 35);
+            icons.fill(m, p, "filler", 0, 1, 2, 3, 4, 5, 6, 7, 8, 27, 28, 29, 30, 31, 32, 33, 34, 35);
             m.put(10, icons.button(p, "admin", "goods", Material.CHEST, "count", String.valueOf(plugin.catalog().goods.size())), (pl, t) -> list(pl, false, 0));
             m.put(11, icons.button(p, "admin", "season", Material.SUNFLOWER, "count", String.valueOf(plugin.catalog().season == null ? 0 : plugin.catalog().season.size())),
                     (pl, t) -> list(pl, true, 0));
@@ -104,7 +104,7 @@ public final class AdminMenu {
                 Goods g = all.get(page[0] * 45 + i);
                 m.put(i, icons.item(icons.goods(g), p, "admin", "one", values(g, season)), (pl, t) -> edit(pl, season, g.key, page[0]));
             }
-            icons.fill(m, p, 45, 46, 47, 48, 49, 50, 51, 52, 53);
+            icons.fill(m, p, "filler", 45, 46, 47, 48, 49, 50, 51, 52, 53);
             String[] values = {"page", String.valueOf(page[0] + 1), "pages", String.valueOf(pages)};
             if (page[0] > 0) {
                 m.put(45, icons.button(p, "common", "previous", Material.ARROW, values), (pl, t) -> page[0]--);
@@ -134,6 +134,7 @@ public final class AdminMenu {
         show(p, "admin-edit", 3, m -> {
             Goods g = all(season).stream().filter(x -> x.key.equals(key)).findFirst().orElse(null);
             Icons icons = plugin.icons();
+            icons.fill(m, p, "filler", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26);
             m.put(18, icons.button(p, "common", "back", Material.ARROW), (pl, t) -> list(pl, season, page));
             if (g == null) {
                 return;

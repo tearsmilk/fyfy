@@ -24,13 +24,14 @@ import me.tearsmilk.buyerfy.sell.Places;
 import me.tearsmilk.buyerfy.sell.Seller;
 import me.tearsmilk.buyerfy.sell.Settler;
 import me.tearsmilk.buyerfy.util.Edits;
-import me.tearsmilk.buyerfy.util.FileUpdates;
 import me.tearsmilk.buyerfy.util.IdentityMoves;
 import me.tearsmilk.buyerfy.util.Messages;
 import me.tearsmilk.buyerfy.util.OwnerFiles;
+import me.tearsmilk.buyerfy.util.Palette;
 import me.tearsmilk.buyerfy.util.SafeFile;
 import me.tearsmilk.buyerfy.util.SavedItems;
 import me.tearsmilk.buyerfy.util.Sched;
+import me.tearsmilk.buyerfy.util.Upgrade;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -71,6 +72,7 @@ public final class BuyerFyPlugin extends JavaPlugin {
     private volatile Catalog catalog;
     private volatile Matcher matcher;
     private volatile Matcher seasonMatcher;
+    private volatile Matcher allSeasonMatcher;
     private SavedItems saved;
     private Places places;
     private Seller seller;
@@ -89,6 +91,9 @@ public final class BuyerFyPlugin extends JavaPlugin {
     private long lastSave;
     private volatile String position = "";
     private boolean ready;
+    /** Where the log was when the server started, and whether it is being stopped properly. */
+    private String run = "";
+    private boolean clean;
     private volatile List<Map.Entry<String, Double>> top = new ArrayList<>();
     private volatile long topTime;
     private volatile String topOf = "-";
@@ -179,6 +184,13 @@ public final class BuyerFyPlugin extends JavaPlugin {
             }
         }
         if (ready) {
+            try {
+                settler.saveAll();
+                clean = true;
+            } catch (RuntimeException | LinkageError e) {
+                getLogger().log(Level.WARNING, "The players could not be saved here, the next start compares their inventories with their sales", e);
+            }
+            market.unsaved();
             store();
             log.close();
         }
@@ -224,7 +236,7 @@ public final class BuyerFyPlugin extends JavaPlugin {
         } else {
             index();
             Bukkit.getPluginManager().callEvent(new BuyerSeasonRotateEvent(market.prices(true)));
-            announce("season", "items", market.prices(true).keySet().stream().map(k -> name(market.goods(k, true), true)).collect(Collectors.joining("&7, ")));
+            announce("season", "items", market.prices(true).keySet().stream().map(k -> name(market.goods(k, true), true)).collect(Collectors.joining("{#soft}, ")));
         }
     }
 
@@ -272,15 +284,18 @@ public final class BuyerFyPlugin extends JavaPlugin {
     private void restore() {
         File file = new File(getDataFolder(), "data.yml");
         String from = "";
+        String crashed = null;
         boolean balances = file.exists(); // without a snapshot balances.yml is the only one that knows
         try {
             YamlConfiguration y = SafeFile.parse(SafeFile.read(file));
             List<String> bad = market.load(y);
             from = y.getString("log", "");
+            crashed = file.exists() && !y.getBoolean("stopped", false) ? y.getString("run", from) : null;
             if (!bad.isEmpty()) {
                 getLogger().severe("data.yml: could not read " + bad + ". The old file is kept as " + SafeFile.copy(file, SafeFile.read(file), "broken").getName());
             }
         } catch (IOException | InvalidConfigurationException e) {
+            crashed = "";
             getLogger().severe("data.yml cannot be read, what is known is taken from sales/*.log instead: " + e.getMessage());
             try {
                 byte[] old = SafeFile.read(file);
@@ -310,8 +325,24 @@ public final class BuyerFyPlugin extends JavaPlugin {
         } catch (IOException | RuntimeException e) {
             getLogger().log(Level.SEVERE, "sales/*.log could not be read", e);
         }
-        if (n[0] + n[1] > 0) {
-            getLogger().info("The server was not stopped properly: " + n[0] + " lines of sales/*.log are taken over" + (n[1] > 0 ? ", " + n[1] + " were cut off" : "") + ".");
+        if (crashed != null) {
+            getLogger().info("The server was not stopped properly: " + n[0] + " lines of sales/*.log are taken over" + (n[1] > 0 ? ", " + n[1] + " cannot be read" : "") + ".");
+            try {
+                log.replay(crashed, f -> {
+                    try {
+                        market.doubt(f);
+                    } catch (RuntimeException e) {
+                        // counted above
+                    }
+                });
+            } catch (IOException | RuntimeException e) {
+                getLogger().log(Level.SEVERE, "sales/*.log could not be read", e);
+            }
+        }
+        try {
+            run = log.position(Clock.now());
+        } catch (IOException e) {
+            getLogger().log(Level.SEVERE, "sales/*.log cannot be written, nobody can sell anything", e);
         }
     }
 
@@ -349,6 +380,8 @@ public final class BuyerFyPlugin extends JavaPlugin {
             market.unsaved();
             return;
         }
+        y.set("run", run);
+        y.set("stopped", clean);
         try {
             SafeFile.write(new File(getDataFolder(), "data.yml"), y.saveToString());
             position = y.getString("log");
@@ -389,22 +422,54 @@ public final class BuyerFyPlugin extends JavaPlugin {
             season.add(market.goods(key, true));
         }
         seasonMatcher = new Matcher(season, onlyPlain, saved::get);
+        List<Goods> all = new ArrayList<>(season);
+        if (catalog.season != null) {
+            catalog.season.stream().filter(g -> season.stream().noneMatch(s -> s.key.equals(g.key))).forEach(all::add);
+        }
+        allSeasonMatcher = new Matcher(all, onlyPlain, saved::get);
+    }
+
+    /** Files of the version before: the new look with the changes of the owner in it, the old file stays beside it. */
+    private void upgrade() {
+        for (String name : new String[] {"config.yml", "menus.yml", "messages_ru_ru.yml", "messages_en_en.yml"}) {
+            boolean texts = name.startsWith("messages");
+            try {
+                File copy = Upgrade.file(new File(getDataFolder(), name), texts ? "texts-version" : "file-version", text("old/1/" + name), text(name), !texts);
+                if (copy != null) {
+                    getLogger().info(name + " is brought up to date, your own changes are in it. The old file is " + copy.getName());
+                    if (name.equals("config.yml")) {
+                        reloadConfig();
+                    }
+                }
+            } catch (InvalidConfigurationException e) {
+                // reported when the file is read; it is brought up to date once it is correct
+            } catch (IOException e) {
+                getLogger().warning("Could not bring " + name + " up to date: " + e);
+            }
+        }
+    }
+
+    /** A file of the jar as text, null when there is none. */
+    private String text(String name) throws IOException {
+        try (InputStream in = getResource(name)) {
+            if (in == null) {
+                return null;
+            }
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] part = new byte[8192];
+            for (int n = in.read(part); n > 0; n = in.read(part)) {
+                out.write(part, 0, n);
+            }
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        }
     }
 
     private void loadFiles() {
+        upgrade();
         String language = getConfig().getString("language", "ru_ru").toLowerCase(Locale.ROOT);
         for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml", "items.yml", "season.yml", "menus.yml"}) {
             if (!new File(getDataFolder(), name).exists()) {
                 saveResource(name, false);
-            }
-        }
-        for (String name : new String[] {"messages_ru_ru", "messages_en_en"}) {
-            try {
-                if (FileUpdates.texts(new File(getDataFolder(), name + ".yml"), getResource("updates/" + name + ".txt"))) {
-                    getLogger().info(name + ".yml was brought up to date; lines you have changed yourself were kept");
-                }
-            } catch (IOException e) {
-                getLogger().warning("Could not update " + name + ".yml: " + e);
             }
         }
         String file = "messages_" + language + ".yml";
@@ -416,6 +481,9 @@ public final class BuyerFyPlugin extends JavaPlugin {
         texts = texts == null ? bundled(file) : texts;
         texts.setDefaults(bundled(getResource(file) != null ? file : "messages_en_en.yml"));
         messages = new Messages(texts);
+        List<String> colors = new ArrayList<>();
+        Palette.load(getConfig().getConfigurationSection("style.palette"), bundled("config.yml").getConfigurationSection("style.palette"), colors);
+        colors.forEach(p -> getLogger().warning(p));
         economy.configure(getConfig().getString("economy.provider", "auto"), getConfig().getDouble("economy.builtin.start-balance", 0D));
         saved.load();
         YamlConfiguration items = read("items.yml");
@@ -489,11 +557,11 @@ public final class BuyerFyPlugin extends JavaPlugin {
 
     // ---------------------------------------------------------------- texts everybody needs
 
-    /** 1234.5 -> 1 234.5; below one there are four digits, a piece of sand may cost that little. */
+    /** 1234.5 -> 1 234.5; a piece of dirt may cost so little that it needs a third digit. */
     public static String number(double n) {
         DecimalFormatSymbols s = new DecimalFormatSymbols(Locale.ROOT);
         s.setGroupingSeparator(' ');
-        return new DecimalFormat(Math.abs(n) < 1 ? "0.####" : "#,##0.##", s).format(n);
+        return new DecimalFormat(Math.abs(n) < 0.01 ? "0.####" : Math.abs(n) < 0.1 ? "0.###" : "#,##0.##", s).format(n);
     }
 
     public String money(Economy e, double sum) {
@@ -579,6 +647,11 @@ public final class BuyerFyPlugin extends JavaPlugin {
 
     public Matcher seasonMatcher() {
         return seasonMatcher;
+    }
+
+    /** Also those of other weeks. */
+    public Matcher allSeasonMatcher() {
+        return allSeasonMatcher;
     }
 
     public SavedItems saved() {

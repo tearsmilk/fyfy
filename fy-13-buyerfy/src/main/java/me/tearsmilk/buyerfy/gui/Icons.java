@@ -60,11 +60,13 @@ public final class Icons {
         return custom(g.item, Material.PAPER);
     }
 
-    public void fill(Menu menu, Player player, int... slots) {
-        if (!yaml.getBoolean("filler.enabled", true)) {
+    /** @param kind filler or corner */
+    public void fill(Menu menu, Player player, String kind, int... slots) {
+        if (!yaml.getBoolean(kind + ".enabled", true)) {
             return;
         }
-        ItemStack glass = text(look("filler", Material.GRAY_STAINED_GLASS_PANE), player, " ", Collections.emptyList());
+        Material def = kind.equals("corner") ? Material.LIGHT_BLUE_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE;
+        ItemStack glass = text(look(kind, def), player, " ", Collections.emptyList());
         for (int slot : slots) {
             menu.put(slot, glass, null);
         }
@@ -80,6 +82,24 @@ public final class Icons {
             item.setItemMeta(meta);
         }
         return item;
+    }
+
+    /** main.tiles of menus.yml: own places for the categories; empty = the plugin arranges them. */
+    public int[] tiles() {
+        return yaml.getIntegerList("main.tiles").stream().mapToInt(Integer::intValue).filter(i -> i >= 0 && i < 54).distinct().toArray();
+    }
+
+    public int slot(String menu, String button, int def) {
+        return yaml.getInt(menu + "." + button + ".slot", def);
+    }
+
+    /** One text with its words filled in, raw: it goes into another one. */
+    public String line(String path, String... values) {
+        String text = plugin.messages().raw(path, "");
+        for (int i = 0; i + 1 < values.length; i += 2) {
+            text = text.replace("{" + values[i] + "}", values[i + 1]);
+        }
+        return text;
     }
 
     private ItemStack look(String key, Material def) {

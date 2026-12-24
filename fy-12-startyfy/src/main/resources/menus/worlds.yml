@@ -1,0 +1,17 @@
+world:
+  frame: LIME_STAINED_GLASS_PANE
+  corner: GREEN_STAINED_GLASS_PANE
+  create: EMERALD
+world-new:
+  frame: LIME_STAINED_GLASS_PANE
+  corner: GREEN_STAINED_GLASS_PANE
+world-edit:
+  frame: LIME_STAINED_GLASS_PANE
+  corner: GREEN_STAINED_GLASS_PANE
+  rules: BOOK
+  spawn: COMPASS
+  go: ENDER_PEARL
+  delete: LAVA_BUCKET
+world-rules:
+  frame: LIME_STAINED_GLASS_PANE
+  corner: GREEN_STAINED_GLASS_PANE

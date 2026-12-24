@@ -115,6 +115,10 @@ public final class Modules {
                     return name;
                 }
             }
+            Plugin other = m.other();
+            if (other != null && (!settled || other.isEnabled())) {
+                return other.getName();
+            }
         }
         return null;
     }

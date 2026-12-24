@@ -12,6 +12,13 @@ public interface Travel {
      */
     void go(Player player, Location to, Runnable arrived);
 
+    /** The same, with a last question before it: before is asked at the moment of leaving, false = he stays. What it took is given back by failed. */
+    default void go(Player player, Location to, java.util.function.BooleanSupplier before, Runnable failed, Runnable arrived) {
+        if (before.getAsBoolean()) {
+            go(player, to, arrived);
+        }
+    }
+
     /** Where /back leads after a teleport that another plugin has made. Any thread. */
     default void remember(Player player, Location from) { }
 

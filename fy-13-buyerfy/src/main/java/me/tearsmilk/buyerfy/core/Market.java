@@ -110,8 +110,10 @@ public final class Market {
     private final Map<UUID, Account> accounts = new HashMap<>();
     /** The items are gone, and nobody knows whether the money arrived: the server died. */
     private final Map<String, Sale> unsure = new LinkedHashMap<>();
-    /** Refused by the economy: the items are going back, or have just been. The data of the player tells. */
-    private final Map<String, Sale> returning = new LinkedHashMap<>();
+    /** Sales from before a crash. The inventory of the player may be older than they are, then the items are in it again. */
+    private final Map<UUID, List<Sale>> doubtful = new LinkedHashMap<>();
+    /** Who has sold something since he joined. */
+    private final Set<UUID> sold = new HashSet<>();
 
     private final Set<Change> changes = new LinkedHashSet<>();
     /** Sales between {@link #reserve} and their end. */
@@ -639,10 +641,11 @@ public final class Market {
         return s;
     }
 
-    /** The items are gone and that is saved, the money comes next. @throws IOException then the items have to go back */
+    /** The items are gone, the money comes next. @throws IOException then the items have to go back */
     public synchronized void taken(Sale s) throws IOException {
         log.line(s.line());
         remember(s);
+        sold.add(s.player);
     }
 
     private void remember(Sale s) {
@@ -659,12 +662,7 @@ public final class Market {
         end(deal);
     }
 
-    /** The economy did not take the money, the items go back next. From now on nobody pays this sale by itself. */
-    public synchronized void returning(Sale s) throws IOException {
-        log.line(SaleLog.line("Q", s.id, s.time));
-    }
-
-    /** The items are back. */
+    /** The economy did not take the money, the items are back. */
     public synchronized void refused(Deal deal, Sale s) {
         write("X", s.id, s.time);
         cancel(deal);
@@ -702,42 +700,50 @@ public final class Market {
         return new ArrayList<>(unsure.values());
     }
 
-    /** Whether a sale from the data of a player never got into the log: the server died between the two. */
-    public synchronized boolean missing(Sale s) {
-        return s.time > account(s.player).lastTime;
-    }
-
-    /** Sales of him that were cut off while the items went back. */
-    public synchronized List<Sale> returning(UUID player) {
-        List<Sale> out = new ArrayList<>(returning.values());
-        out.removeIf(s -> !s.player.equals(player));
-        return out;
-    }
-
-    /** @param items whether he has them back; otherwise he gets the money after all. @throws IOException nothing has changed */
-    public synchronized void returned(Sale s, boolean items) throws IOException {
-        if (!returning.containsKey(s.id)) {
-            return;
-        }
-        log.line(SaleLog.line(items ? "X" : "N", s.id, s.time));
-        returning.remove(s.id);
-        if (items) {
-            undo(s);
-        } else {
-            unsure.put(s.id, s);
+    /** One line of the time before a crash, from its beginning on: which sales may be missing in the data of the players. */
+    public synchronized void doubt(String[] f) {
+        if (f[0].equals("S")) {
+            Sale s = Sale.read(f);
+            doubtful.computeIfAbsent(s.player, k -> new ArrayList<>()).add(s);
+        } else if (f[0].equals("X")) {
+            doubtful.values().forEach(list -> list.removeIf(s -> s.id.equals(f[1])));
+        } else if (f[0].equals("L")) { // the game has saved him when he left
+            doubtful.remove(UUID.fromString(f[1]));
+        } else if (f[0].equals("M")) {
+            List<Sale> old = doubtful.remove(UUID.fromString(f[1]));
+            if (old != null) {
+                doubtful.computeIfAbsent(UUID.fromString(f[2]), k -> new ArrayList<>()).addAll(old);
+            }
         }
         dirty = true;
     }
 
-    private void undo(Sale s) {
-        s.parts.forEach(p -> giveBack(s.player, p.key, p.season, p.amount, s.rotation, s.day, s.week));
+    /** Sales of him that his inventory may not know, the oldest first. */
+    public synchronized List<Sale> doubtful(UUID player) {
+        return new ArrayList<>(doubtful.getOrDefault(player, Collections.emptyList()));
     }
 
-    /** Write it down now; it is unsure like the others then. */
-    public synchronized void found(Sale s) throws IOException {
-        taken(s);
-        apply(s);
-        unsure.put(s.id, s);
+    /** His data are on the disk and know all of them. */
+    public synchronized void certain(UUID player) {
+        dirty |= doubtful.remove(player) != null;
+    }
+
+    /** The game saves him now, with the inventory as it is. */
+    public synchronized void left(UUID player) {
+        if (sold.remove(player)) {
+            write("L", player);
+        }
+    }
+
+    /** Everybody who has sold something since he joined. */
+    public synchronized Set<UUID> sold() {
+        return new HashSet<>(sold);
+    }
+
+    /** Orders the sales of a player: the time of the last one. */
+    public synchronized long last(UUID player) {
+        Account a = accounts.get(player);
+        return a == null ? 0 : a.lastTime;
     }
 
     /** The money is about to be paid once more, this is the balance now. */
@@ -792,40 +798,25 @@ public final class Market {
                     unsure.put(s.id, s);
                     break;
                 }
-                case "Q": {
-                    Sale s = unsure.remove(f[1]);
-                    if (s != null) {
-                        returning.put(s.id, s);
-                    }
-                    break;
-                }
-                case "N": {
-                    Sale s = returning.remove(f[1]);
-                    if (s != null) {
-                        unsure.put(s.id, s);
-                    }
-                    break;
-                }
                 case "D": {
-                    Sale s = open(f[1]);
+                    Sale s = unsure.remove(f[1]);
                     if (s != null) {
                         count(s);
                     }
                     break;
                 }
                 case "X": {
-                    Sale s = open(f[1]);
+                    Sale s = unsure.remove(f[1]);
                     if (s != null) {
-                        undo(s);
+                        s.parts.forEach(p -> giveBack(s.player, p.key, p.season, p.amount, s.rotation, s.day, s.week));
                     }
                     break;
                 }
                 case "R": {
                     double before = Double.parseDouble(f[3]);
-                    Sale s = open(f[1]);
+                    Sale s = unsure.get(f[1]);
                     if (s != null) {
                         s.before = before;
-                        unsure.put(s.id, s);
                     }
                     break;
                 }
@@ -871,12 +862,6 @@ public final class Market {
         } finally {
             replaying = false;
         }
-    }
-
-    /** Taken out of wherever it waits. */
-    private Sale open(String id) {
-        Sale s = unsure.remove(id);
-        return s != null ? s : returning.remove(id);
     }
 
     private void replayWeek(String[] f) {
@@ -1012,13 +997,16 @@ public final class Market {
             now.lastTime = Math.max(now.lastTime, old.lastTime);
             found = true;
         }
-        List<Sale> waiting = new ArrayList<>(unsure.values());
-        waiting.addAll(returning.values());
-        for (Sale s : waiting) {
+        for (Sale s : unsure.values()) {
             if (s.player.equals(from)) {
                 s.player = to;
                 found = true;
             }
+        }
+        List<Sale> doubts = doubtful.remove(from);
+        if (doubts != null) {
+            doubtful.computeIfAbsent(to, k -> new ArrayList<>()).addAll(doubts);
+            found = true;
         }
         if (found) {
             dirty = true;
@@ -1074,8 +1062,8 @@ public final class Market {
         unsure.values().forEach(s -> rest.add(s.line()));
         y.set("unsettled", rest);
         List<String> back = new ArrayList<>();
-        returning.values().forEach(s -> back.add(s.line()));
-        y.set("returning", back);
+        doubtful.values().forEach(list -> list.forEach(s -> back.add(s.line())));
+        y.set("doubtful", back);
         dirty = false;
         return y;
     }
@@ -1133,13 +1121,14 @@ public final class Market {
             a.earned.putAll(numbers(f[4]));
             accounts.put(id, a);
         });
-        for (String kind : new String[] {"unsettled", "returning"}) {
-            for (String line : y.getStringList(kind)) {
-                part(bad, kind + ": " + line, () -> {
-                    Sale s = Sale.read(line.split("\t", -1));
-                    (kind.equals("unsettled") ? unsure : returning).put(s.id, s);
-                });
-            }
+        for (String line : y.getStringList("doubtful")) {
+            part(bad, "doubtful: " + line, () -> doubt(line.split("\t", -1)));
+        }
+        for (String line : y.getStringList("unsettled")) {
+            part(bad, "unsettled: " + line, () -> {
+                Sale s = Sale.read(line.split("\t", -1));
+                unsure.put(s.id, s);
+            });
         }
         return bad;
     }

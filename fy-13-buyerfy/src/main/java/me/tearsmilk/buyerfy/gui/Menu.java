@@ -28,6 +28,7 @@ public final class Menu {
     /** Shows a countdown: drawn every second. */
     final boolean live;
     Offer offer;
+    long drawn;
 
     public Menu(String title, int rows, boolean live, Consumer<Menu> draw) {
         this.inventory = Bukkit.createInventory(null, rows * 9, title);
@@ -36,6 +37,7 @@ public final class Menu {
     }
 
     void draw() {
+        drawn = System.nanoTime();
         clicks.clear();
         ItemStack[] empty = new ItemStack[inventory.getSize()];
         shown = empty;

@@ -1,25 +1,45 @@
 # Предметы-кнопки. item: материал, nexo:id, oraxen:id или itemsadder:namespace:id.
+# slot - место в меню от 0 до 53, -1 - убрать кнопку.
 # Можно добавить custom-model-data: 1 и item-model: namespace:id (1.21.4+).
 # Тексты и заголовки меню лежат в messages_<язык>.yml (gui.*), туда же вставляются глифы фона: {glyph:имя}.
+# Предметы разделов меняются в items.yml (categories, icon).
+file-version: 2
+
+# Рамка вокруг меню и её углы.
 filler: {enabled: true, item: GRAY_STAINED_GLASS_PANE}
+corner: {enabled: true, item: LIGHT_BLUE_STAINED_GLASS_PANE}
+
 common:
   previous: {item: ARROW}
   next: {item: ARROW}
   back: {item: ARROW}
-buyer:
-  everything: {item: NETHER_STAR}
-  previous: {item: ARROW}
-  next: {item: ARROW}
-  clock: {item: CLOCK}
-  search: {item: COMPASS}
-  search-off: {item: BARRIER}
-  hand: {item: HOPPER}
-  all: {item: CHEST}
-  season: {item: SUNFLOWER}
-  me: {item: EMERALD}
-  top: {item: GOLD_INGOT}
+
+# Главная страница: выбор раздела.
+main:
+  # Места разделов по порядку. [] - плагин сам ставит их по центру, до 21 на странице.
+  tiles: []
+  season: {item: SUNFLOWER, slot: 40}
+  me: {item: EMERALD, slot: 46}
+  top: {item: GOLD_INGOT, slot: 47}
+  hand: {item: HOPPER, slot: 48}
+  all: {item: CHEST, slot: 49}
+  search: {item: COMPASS, slot: 50}
+  clock: {item: CLOCK, slot: 51}
+  admin: {item: COMPARATOR, slot: 52}
+
+# Товары раздела и результат поиска.
+goods:
+  back: {item: ARROW, slot: 45}
+  search: {item: COMPASS, slot: 46}
+  hand: {item: HOPPER, slot: 47}
+  previous: {item: ARROW, slot: 48}
+  all: {item: CHEST, slot: 49}
+  next: {item: ARROW, slot: 50}
+  clock: {item: CLOCK, slot: 51}
+  me: {item: EMERALD, slot: 52}
+
 season:
-  info: {item: SUNFLOWER}
-  all: {item: CHEST}
-  back: {item: ARROW}
-  empty: {item: BARRIER}
+  info: {item: SUNFLOWER, slot: 4}
+  back: {item: ARROW, slot: 45}
+  all: {item: CHEST, slot: 49}
+  empty: {item: BARRIER, slot: 22}

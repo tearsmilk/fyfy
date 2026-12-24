@@ -72,7 +72,7 @@ public class TextsTest {
                         bad.add(p.getFileName() + ": " + m.group(1));
                     }
                 }
-                Matcher b = Pattern.compile("(?:button|item)\\((?:[\\w.()]+, )*?p, \"([a-z]+)\", \"([a-z-]+)\"").matcher(code);
+                Matcher b = Pattern.compile("(?:button|item)\\((?:[\\w.(), ]+, )?p, \"([a-z]+)\", \"([a-z-]+)\"").matcher(code);
                 while (b.find()) {
                     n++;
                     if (!ru.contains("gui." + b.group(1) + "." + b.group(2) + ".name") && !ru.contains("gui.common." + b.group(2) + ".name")) {
@@ -89,6 +89,23 @@ public class TextsTest {
         }
         assertTrue("found " + n, n > 90);
         assertEquals(Collections.emptyList(), bad);
+    }
+
+    /** Only names of the palette and formats like bold: the owner changes the colours in one place. */
+    @Test
+    public void allColoursComeFromThePalette() {
+        Set<String> names = yaml("config.yml").getConfigurationSection("style.palette").getKeys(false);
+        for (String f : new String[] {"messages_ru_ru.yml", "messages_en_en.yml"}) {
+            YamlConfiguration y = yaml(f);
+            for (String k : keys(y)) {
+                String text = String.valueOf(y.get(k));
+                assertTrue(f + " " + k + ": " + text, !text.matches("(?s).*&(?:[0-9a-f](?![a-z ])|#).*") && !text.matches("(?s).*gradient:#.*"));
+                Matcher m = Pattern.compile("\\{#([^}]*)}").matcher(text);
+                while (m.find()) {
+                    assertTrue(f + " " + k + " " + m.group(), names.contains(m.group(1)));
+                }
+            }
+        }
     }
 
     @Test

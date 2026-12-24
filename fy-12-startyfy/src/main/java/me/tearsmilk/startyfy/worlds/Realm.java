@@ -19,6 +19,8 @@ final class Realm {
     final String generator;
     /** Made just now: a world of air needs something to stand on. */
     volatile boolean fresh;
+    /** "x y z yaw pitch", null = where the server has it. */
+    volatile String spawn;
     final Map<Setting, String> settings = new ConcurrentHashMap<>();
     /** Game rules under the name the owner has typed. */
     final Map<String, String> rules = new ConcurrentHashMap<>();
@@ -54,7 +56,7 @@ final class Realm {
     }
 
     boolean empty() {
-        return kind == null && settings.isEmpty() && rules.isEmpty();
+        return kind == null && spawn == null && settings.isEmpty() && rules.isEmpty();
     }
 
     void write(ConfigurationSection to) {
@@ -64,6 +66,7 @@ final class Realm {
             to.set("seed", seed);
             to.set("generator", generator);
         }
+        to.set("spawn", spawn);
         if (fresh) {
             to.set("fresh", true);
         }
@@ -79,6 +82,7 @@ final class Realm {
             wrong.accept("kind: " + kind);
         }
         Realm r = new Realm(name, from.getString("world") == null ? name : from.getString("world"), k, from.isSet("seed") ? (Long) from.getLong("seed") : null, from.getString("generator"));
+        r.spawn = from.getString("spawn");
         r.fresh = from.getBoolean("fresh");
         ConfigurationSection s = from.getConfigurationSection("settings");
         if (s != null) {

@@ -3,6 +3,7 @@ package me.tearsmilk.buyerfy.hook;
 import me.tearsmilk.buyerfy.BuyerFyPlugin;
 import me.tearsmilk.buyerfy.core.Goods;
 import me.tearsmilk.buyerfy.util.Colors;
+import me.tearsmilk.buyerfy.util.Palette;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -23,7 +24,7 @@ public final class MenuExporter {
 
     /** Our placeholders stay in the text: the other plugin fills them in every time. */
     private static String amp(String text) {
-        return Colors.toAmpersand(Colors.parse(Hooks.glyphs(text)));
+        return Colors.toAmpersand(Colors.parse(Hooks.glyphs(Palette.apply(text))));
     }
 
     /** @param deluxe DeluxeMenus, otherwise ChestCommands. @return the folder with the files */

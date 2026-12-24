@@ -12,6 +12,9 @@ enum Kind {
     LARGE_BIOMES("overworld", "OAK_SAPLING"),
     AMPLIFIED("overworld", "STONE");
 
+    /** Layers of a flat world, from below. */
+    static final String FLOOR = "{\"block\":\"minecraft:bedrock\",\"height\":1},{\"block\":\"minecraft:dirt\",\"height\":2},{\"block\":\"minecraft:grass_block\",\"height\":1}";
+
     final String type;
     final String icon;
 
@@ -44,7 +47,7 @@ enum Kind {
                 generator = noise("end", "{\"type\":\"minecraft:the_end\"}");
                 break;
             case FLAT:
-                generator = flat("{\"block\":\"minecraft:bedrock\",\"height\":1},{\"block\":\"minecraft:dirt\",\"height\":2},{\"block\":\"minecraft:grass_block\",\"height\":1}", "plains");
+                generator = flat(FLOOR, "plains");
                 break;
             case VOID:
                 generator = flat("", "the_void");
