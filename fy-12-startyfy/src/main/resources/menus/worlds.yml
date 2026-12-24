@@ -2,6 +2,7 @@ world:
   frame: LIME_STAINED_GLASS_PANE
   corner: GREEN_STAINED_GLASS_PANE
   create: EMERALD
+  portals: ENDER_EYE
 world-new:
   frame: LIME_STAINED_GLASS_PANE
   corner: GREEN_STAINED_GLASS_PANE
@@ -11,7 +12,28 @@ world-edit:
   rules: BOOK
   spawn: COMPASS
   go: ENDER_PEARL
+  links: OBSIDIAN
   delete: LAVA_BUCKET
 world-rules:
   frame: LIME_STAINED_GLASS_PANE
   corner: GREEN_STAINED_GLASS_PANE
+portals:
+  frame: PURPLE_STAINED_GLASS_PANE
+  corner: MAGENTA_STAINED_GLASS_PANE
+  create: EMERALD
+portal:
+  frame: PURPLE_STAINED_GLASS_PANE
+  corner: MAGENTA_STAINED_GLASS_PANE
+  to: COMPASS
+  place: OBSIDIAN
+  permission: IRON_DOOR
+  price: GOLD_INGOT
+  cooldown: CLOCK
+  particle: BLAZE_POWDER
+  go: ENDER_PEARL
+  delete: LAVA_BUCKET
+world-links:
+  frame: PURPLE_STAINED_GLASS_PANE
+  corner: MAGENTA_STAINED_GLASS_PANE
+  nether: NETHERRACK
+  end: END_STONE

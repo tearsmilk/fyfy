@@ -76,6 +76,7 @@ public final class StartyFyPlugin extends JavaPlugin {
     private me.tearsmilk.startyfy.identity.Identities identities;
     private volatile Lands lands = OPEN_LANDS;
     private volatile Skins skins = NO_SKINS;
+    private volatile java.util.function.Function<String, Location> warps = n -> null;
     private volatile Travel travel = this::plainTravel;
     private volatile Predicate<Player> mayTalk = p -> true;
     private volatile BiPredicate<UUID, UUID> ignores = (a, b) -> false;
@@ -422,6 +423,15 @@ public final class StartyFyPlugin extends JavaPlugin {
 
     public void spawn(Supplier<Location> next) {
         spawn = next == null ? () -> null : next;
+    }
+
+    /** The place of a warp, or null: there is none, or its world is not loaded. Any thread. */
+    public Location warp(String name) {
+        return warps.apply(name.toLowerCase(java.util.Locale.ROOT));
+    }
+
+    public void warps(java.util.function.Function<String, Location> next) {
+        warps = next == null ? n -> null : next;
     }
 
     /** Whether this player may write to others now; the chat module tells him why not. */

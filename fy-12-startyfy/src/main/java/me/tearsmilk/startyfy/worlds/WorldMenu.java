@@ -94,6 +94,7 @@ final class WorldMenu {
             });
         }
         if (admin) {
+            m.put(48, i.button(p, "world", "portals", Material.ENDER_EYE), (x, t) -> worlds.portals().commands().menu().list(p, 0));
             m.put(49, i.button(p, "world", "create", Material.EMERALD, "restart", worlds.folia() ? plugin.messages().raw("gui.world.restart", "") : ""), (x, t) -> create(p));
         }
         pages(p, m, all.size(), page, q -> list(p, q));
@@ -154,6 +155,9 @@ final class WorldMenu {
                 p.closeInventory();
                 worlds.go(p, r, worlds.spawn(r));
             });
+        }
+        if (worlds.portals().passage().side(r) == Links.Side.NORMAL) {
+            m.put(51, i.button(p, "world-edit", "links", Material.OBSIDIAN), (x, t) -> worlds.portals().commands().menu().links(p, r, () -> edit(p, r)));
         }
         if (r.kind != null) {
             m.put(53, i.button(p, "world-edit", "delete", Material.LAVA_BUCKET), (x, t) -> {

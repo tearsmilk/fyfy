@@ -139,6 +139,7 @@ public final class BaseModule extends Module implements Listener {
         listen(this);
         listen(travels);
         plugin.travel(travels);
+        plugin.warps(id -> warps.place(id));
         plugin.spawn(() -> Spot.read(spawn));
         plugin.ignores(letters::ignores);
 
@@ -216,6 +217,7 @@ public final class BaseModule extends Module implements Listener {
     @Override
     protected void disable() {
         plugin.travel(null);
+        plugin.warps(null);
         plugin.spawn(null);
         plugin.ignores(null);
         if (travels != null) {

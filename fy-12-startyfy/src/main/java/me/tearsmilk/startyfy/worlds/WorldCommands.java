@@ -23,7 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** /world */
 final class WorldCommands {
 
-    private static final List<String> WORDS = Arrays.asList("list", "tp", "spawn", "menu", "info", "create", "import", "load", "unload", "delete", "clone", "set", "rule", "setspawn");
+    private static final List<String> WORDS = Arrays.asList("list", "tp", "spawn", "menu", "info", "create", "import", "load", "unload", "delete", "clone", "set", "rule", "setspawn", "portal", "link");
     /** These are for everybody who may use the command at all. */
     private static final List<String> OPEN = Arrays.asList("list", "tp", "spawn");
 
@@ -72,6 +72,10 @@ final class WorldCommands {
             return;
         }
         String[] rest = a.length == 0 ? a : Arrays.copyOfRange(a, 1, a.length);
+        if (word.equals("portal") || word.equals("link")) {
+            worlds.portals().commands().run(s, word, rest);
+            return;
+        }
         if (word.equals("tp") || word.equals("spawn")) {
             travel(s, word, rest);
         } else { // the list and the server's worlds belong to the global thread
@@ -561,6 +565,9 @@ final class WorldCommands {
         String word = a[0].toLowerCase(Locale.ROOT);
         if (!WORDS.contains(word) || !admin && !OPEN.contains(word)) {
             return Collections.emptyList();
+        }
+        if (word.equals("portal") || word.equals("link")) {
+            return worlds.portals().commands().complete(word, Arrays.copyOfRange(a, 1, a.length));
         }
         if (a.length == 2) {
             if (word.equals("create") || word.equals("list")) {

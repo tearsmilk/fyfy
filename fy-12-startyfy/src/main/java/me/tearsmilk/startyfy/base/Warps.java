@@ -69,6 +69,12 @@ final class Warps {
         }
     }
 
+    /** null = there is none, or its world is not loaded. */
+    Location place(String id) {
+        Warp w = all.get(id);
+        return w == null ? null : Spot.read(w.spot);
+    }
+
     private YamlConfiguration write() {
         YamlConfiguration y = new YamlConfiguration();
         all.forEach((id, w) -> {

@@ -52,6 +52,7 @@ public final class WorldsModule extends Module {
     private boolean started;
     private Chores chores;
     private Keeper keeper;
+    private Portals portals;
     private Groups groups;
     /** Settings that could not be read are the owner's typos: they stay in a copy, not only in the log. */
     private volatile boolean typos;
@@ -108,11 +109,23 @@ public final class WorldsModule extends Module {
         })));
         every(100L, () -> realms.values().forEach(this::hold));
         plugin.placeholders().add("world", this::placeholder);
+        portals = new Portals(this, plugin);
+        portals.commands().start();
+        listen(portals);
+        listen(portals.passage());
+        Class<? extends org.bukkit.event.Event> steps = portals.passage().steps();
+        if (steps != null) {
+            Bukkit.getPluginManager().registerEvent(steps, portals.passage(), org.bukkit.event.EventPriority.HIGH, (l, e) -> portals.passage().step(e), plugin, true);
+        }
+        every(10L, portals::draw);
         new WorldCommands(this, plugin).register();
     }
 
     @Override
     protected void disable() {
+        if (portals != null) {
+            portals.commands().stop();
+        }
         started = false;
         realms.clear();
     }
@@ -313,6 +326,10 @@ public final class WorldsModule extends Module {
 
     Groups groups() {
         return groups;
+    }
+
+    Portals portals() {
+        return portals;
     }
 
     Keeper keeper() {
