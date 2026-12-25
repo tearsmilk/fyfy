@@ -241,6 +241,20 @@ public final class WorldsModule extends Module {
         return new File(level(), "datapacks/" + SPACE + "-worlds/data/" + SPACE + "/dimension/" + name + ".json");
     }
 
+    /** Folia before 1.21 breaks down at the start, and at every one after it, when it looks for the spawn of a wide world. */
+    boolean breaks(Kind k) {
+        return folia() && old(Bukkit.getBukkitVersion()) && (k == Kind.NORMAL || k == Kind.LARGE_BIOMES || k == Kind.AMPLIFIED);
+    }
+
+    static boolean old(String version) {
+        return version.matches("1\\.(1\\d|20)(\\D.*)?");
+    }
+
+    /** Since 26.1 all worlds are inside of the main one, also those that a plugin makes. */
+    boolean together() {
+        return new File(level(), "dimensions/minecraft").isDirectory();
+    }
+
     /** Where the server keeps, or will keep, the map of a declared world. */
     File map(Realm r) {
         World w = world(r);
@@ -249,10 +263,10 @@ public final class WorldsModule extends Module {
             return m == null ? w.getWorldFolder().getAbsoluteFile() : m.getAbsoluteFile();
         }
         if (!folia()) {
-            return new File(Bukkit.getWorldContainer(), r.world).getAbsoluteFile();
+            return together() ? new File(level(), "dimensions/minecraft/" + r.world.toLowerCase(Locale.ROOT)) : new File(Bukkit.getWorldContainer(), r.world).getAbsoluteFile();
         }
         File inside = new File(level(), "dimensions/" + SPACE + "/" + r.name);
-        return new File(level(), "dimensions/minecraft").isDirectory() ? inside
+        return together() ? inside
                 : new File(Bukkit.getWorldContainer(), r.world + "/dimensions/" + SPACE + "/" + r.name).getAbsoluteFile();
     }
 
@@ -386,8 +400,20 @@ public final class WorldsModule extends Module {
         if (r.get(Setting.PVP) != null) {
             w.setPVP(r.on(Setting.PVP));
         }
+        border(r, w);
+        hold(r);
+        if (r.fresh) { // old Folia looks for a spawn of its own in the first seconds
+            plugin.sched().globalLater(() -> {
+                if (r.fresh && world(r) != null) {
+                    ground(r, w);
+                }
+            }, folia() ? 100L : 1L);
+        }
+    }
+
+    private void border(Realm r, World w) {
         WorldBorder b = w.getWorldBorder();
-        v = r.get(Setting.BORDER_CENTER);
+        String v = r.get(Setting.BORDER_CENTER);
         if (v != null) {
             String[] xz = v.split(" ");
             b.setCenter(Double.parseDouble(xz[0]), Double.parseDouble(xz[1]));
@@ -401,15 +427,14 @@ public final class WorldsModule extends Module {
         if (r.get(Setting.BORDER_WARNING) != null) {
             b.setWarningDistance((int) r.number(Setting.BORDER_WARNING, 0));
         }
-        hold(r);
-        if (r.fresh) {
-            ground(r, w);
-        }
     }
 
-    /** Locked time and weather stay where they are. Global thread. */
+    /** Locked time and weather stay where they are, and the border that old Folia sets back when it begins a world. Global thread. */
     private void hold(Realm r) {
         World w = world(r);
+        if (w != null && r.get(Setting.BORDER) != null && Math.abs(w.getWorldBorder().getSize() - r.number(Setting.BORDER, 0)) > 0.5) {
+            border(r, w);
+        }
         String t = r.get(Setting.TIME);
         if (w != null && t != null) {
             long now = t.equals("day") ? 1000 : t.equals("noon") ? 6000 : t.equals("night") ? 13000 : 18000;

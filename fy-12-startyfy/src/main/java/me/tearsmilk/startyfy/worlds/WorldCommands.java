@@ -208,7 +208,10 @@ final class WorldCommands {
     List<Realm> visible(boolean all) {
         List<Realm> out = new ArrayList<>();
         for (World w : Bukkit.getWorlds()) {
-            out.add(worlds.of(w));
+            Realm r = worlds.of(w);
+            if (r.kind != null || !w.getName().contains("_startyfy_")) { // else deleted: Folia before 26.1 keeps it, empty
+                out.add(r);
+            }
         }
         for (Realm r : worlds.all()) {
             if (!out.contains(r) && r.kind != null) {
@@ -278,6 +281,10 @@ final class WorldCommands {
             return false;
         }
         if (worlds.folia()) {
+            if (worlds.breaks(k)) {
+                tell(s, "worlds.folia-old");
+                return false;
+            }
             if (generator != null) {
                 tell(s, "worlds.folia-generator");
                 return false;
@@ -331,12 +338,36 @@ final class WorldCommands {
             return;
         }
         Kind k = kind != null ? kind : map.getPath().contains("DIM-1") || map.getName().contains("nether") ? Kind.NETHER : map.getPath().contains("DIM1") || map.getName().contains("the_end") ? Kind.END : Kind.NORMAL;
-        if (worlds.folia()) {
+        if (worlds.breaks(k)) {
+            tell(s, "worlds.folia-old");
+        } else if (worlds.folia()) {
             Realm r = new Realm(name, worlds.serverName(name), k, null, null);
             worlds.declare(r);
             worlds.chores().copy(map, worlds.map(r));
             worlds.add(r);
             restart(s, "worlds.folia-imported", name);
+        } else if (worlds.together()) { // the server does not look into its own folder any more
+            Realm r = new Realm(name, name, k, null, null);
+            File into = worlds.map(r);
+            if (into.exists()) {
+                tell(s, "worlds.folder-exists", "world", name);
+                return;
+            }
+            busy.add(name);
+            tell(s, "worlds.cloning", "world", name);
+            plugin.work(() -> {
+                try {
+                    Folders.copy(map, into, false);
+                    plugin.sched().global(() -> {
+                        busy.remove(name);
+                        made(s, r, "worlds.imported");
+                    });
+                } catch (IOException e) {
+                    busy.remove(name);
+                    plugin.trouble("The copy of " + map, e);
+                    tell(s, "worlds.failed", "world", name);
+                }
+            });
         } else if (!typed.equals(name) && !as.equals(typed)) {
             tell(s, "worlds.import-name");
         } else {
@@ -409,7 +440,7 @@ final class WorldCommands {
             boolean was = worlds.world(r) != null;
             worlds.remove(r);
             if (was) {
-                restart(s, "worlds.folia-deleted", r.name);
+                restart(s, worlds.together() ? "worlds.folia-deleted" : "worlds.folia-emptied", r.name);
             } else {
                 tell(s, "worlds.deleted", "world", r.name);
             }
@@ -460,6 +491,10 @@ final class WorldCommands {
         File into = worlds.map(to);
         if (into.exists()) {
             tell(s, "worlds.folder-exists", "world", name);
+            return;
+        }
+        if (worlds.breaks(k)) {
+            tell(s, "worlds.folia-old");
             return;
         }
         if (worlds.folia()) {

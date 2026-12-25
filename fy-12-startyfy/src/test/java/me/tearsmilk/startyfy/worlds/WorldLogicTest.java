@@ -50,6 +50,15 @@ public class WorldLogicTest {
     }
 
     @Test
+    public void oldFolia() {
+        assertTrue(WorldsModule.old("1.20.4-R0.1-SNAPSHOT"));
+        assertTrue(WorldsModule.old("1.19.4-R0.1-SNAPSHOT"));
+        assertFalse(WorldsModule.old("1.21-R0.1-SNAPSHOT"));
+        assertFalse(WorldsModule.old("1.21.11-R0.1-SNAPSHOT"));
+        assertFalse(WorldsModule.old("26.3.build.31-stable"));
+    }
+
+    @Test
     public void ruleNames() {
         assertTrue(Rules.names("keepInventory").contains("keep_inventory"));
         assertTrue(Rules.names("keep_inventory").contains("keepInventory"));
