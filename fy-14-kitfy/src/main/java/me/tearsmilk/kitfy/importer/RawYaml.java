@@ -2,10 +2,12 @@ package me.tearsmilk.kitfy.importer;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.configuration.serialization.ConfigurationSerialization;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -80,6 +82,7 @@ public final class RawYaml {
         boolean newer = map.get("v") instanceof Number && ((Number) map.get("v")).intValue() > here;
         if (newer) { // Bukkit refuses such an item as a whole; what this version knows of it is better than nothing
             map.put("v", here);
+            map.computeIfPresent("meta", (k, v) -> oldNames(v));
         }
         String type = String.valueOf(map.getOrDefault("type", map.get("id"))); // the newest versions write id
         List<String> said = new ArrayList<>();
@@ -96,6 +99,8 @@ public final class RawYaml {
             public void close() {}
         };
         Logger bukkit = Logger.getLogger(ConfigurationSerialization.class.getName());
+        boolean parents = bukkit.getUseParentHandlers();
+        bukkit.setUseParentHandlers(false); // the report says it in one line, not in thirty
         bukkit.addHandler(ear);
         try {
             if (Material.matchMaterial(type) == null && Material.getMaterial(type) == null && !map.containsKey("id")) {
@@ -122,7 +127,31 @@ public final class RawYaml {
             out.problem = type + ": " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
         } finally {
             bukkit.removeHandler(ear);
+            bukkit.setUseParentHandlers(parents);
         }
+        return out;
+    }
+
+    /** New files say minecraft:sharpness where old versions want DAMAGE_ALL. */
+    @SuppressWarnings("deprecation")
+    private static Object oldNames(Object meta) {
+        if (!(meta instanceof Map)) {
+            return meta;
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        ((Map<?, ?>) meta).forEach((key, value) -> {
+            Object now = value;
+            if (String.valueOf(key).endsWith("enchants") && value instanceof Map) {
+                Map<String, Object> names = new LinkedHashMap<>();
+                ((Map<?, ?>) value).forEach((name, level) -> {
+                    String id = String.valueOf(name);
+                    Enchantment e = id.matches("minecraft:[a-z_]+") ? Enchantment.getByKey(NamespacedKey.minecraft(id.substring(10))) : null;
+                    names.put(e == null ? id : e.getName(), level);
+                });
+                now = names;
+            }
+            out.put(String.valueOf(key), now);
+        });
         return out;
     }
 
