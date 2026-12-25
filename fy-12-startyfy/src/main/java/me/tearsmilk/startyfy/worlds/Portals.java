@@ -49,6 +49,7 @@ final class Portals implements Listener {
     /** "uuid portal" -> when it works again for him. */
     private final Map<String, Long> pauses = new ConcurrentHashMap<>();
     private final Map<UUID, Long> told = new ConcurrentHashMap<>();
+    private final Map<UUID, String> what = new ConcurrentHashMap<>();
     private final Passage passage;
     private final PortalCommands commands;
 
@@ -166,11 +167,10 @@ final class Portals implements Listener {
     /** Not every tick while he stands there. */
     void tell(Player p, String key, String... values) {
         long now = System.currentTimeMillis();
-        Long last = told.put(p.getUniqueId(), now);
-        if (last == null || now - last > 3000 || now < last) {
+        Long last = told.get(p.getUniqueId());
+        if (!key.equals(what.put(p.getUniqueId(), key)) || last == null || now - last > 3000 || now < last) {
+            told.put(p.getUniqueId(), now);
             plugin.messages().send(p, key, values);
-        } else {
-            told.put(p.getUniqueId(), last);
         }
     }
 
@@ -233,6 +233,7 @@ final class Portals implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         in.remove(event.getPlayer().getUniqueId());
         told.remove(event.getPlayer().getUniqueId());
+        what.remove(event.getPlayer().getUniqueId());
         passage.gone(event.getPlayer().getUniqueId());
         long now = System.currentTimeMillis();
         pauses.values().removeIf(t -> t < now);
@@ -343,13 +344,14 @@ final class Portals implements Listener {
         return x != null && (x.getDataType() == Void.class || x.getDataType() == Particle.DustOptions.class) ? x : null;
     }
 
-    /** Every half second. */
+    /** Every half second: who has left a portal of the game, and the sparks of our own. */
     void draw() {
-        if (all.isEmpty()) {
+        if (all.isEmpty() && !passage.busy()) {
             return;
         }
         for (Player p : Bukkit.getOnlinePlayers()) {
             plugin.sched().entity(p, () -> {
+                passage.look(p);
                 Location me = p.getLocation();
                 for (Portal portal : all.values()) {
                     Particle x = portal.world.equals(me.getWorld().getName()) && near(portal, me) && !portal.look.equals("none") ? particle(portal.look) : null;

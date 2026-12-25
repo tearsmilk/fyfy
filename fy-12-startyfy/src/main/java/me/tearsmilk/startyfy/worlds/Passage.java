@@ -2,6 +2,7 @@ package me.tearsmilk.startyfy.worlds;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
 import me.tearsmilk.startyfy.axe.Box;
+import me.tearsmilk.startyfy.economy.Economy;
 import me.tearsmilk.startyfy.util.Compat;
 import me.tearsmilk.startyfy.util.Ground;
 import org.bukkit.Axis;
@@ -39,12 +40,11 @@ import java.util.function.Consumer;
 /**
  * Nether and end portals of the game lead to the nether and the end of their own world. Paper and Spigot ask in an event
  * where to go. Folia asks nobody, knows only the worlds of the server and lights no frame in ours: there the whole trip is made here.
+ * The same goes for a server whose own nether or end is switched off: its portals are dead then, also those of our worlds.
  */
 final class Passage implements Listener {
 
     private static final long WAIT = 4000;
-    /** So long without a step inside a portal: he has left it. */
-    private static final long GAP = 600;
     /** A trip that has not ended by then never will: he has died or the server has lost him. */
     private static final long TRIP = 30_000;
 
@@ -56,8 +56,8 @@ final class Passage implements Listener {
         volatile boolean over;
         /** Where he has come out, null = he did not leave. */
         volatile Location out;
-        /** He has been seen there. */
-        volatile boolean arrived;
+        /** The server has looked for the portal there, it may stand far from the place it was asked for. */
+        volatile boolean vague;
 
         Stay(long now) {
             since = now;
@@ -70,14 +70,7 @@ final class Passage implements Listener {
                 return now - last > TRIP;
             }
             Location o = out;
-            if (o != null && (o.getWorld() != at.getWorld() || o.distanceSquared(at) > 36)) {
-                return true;
-            }
-            if (o != null && !arrived) { // the way into another world takes its time
-                arrived = true;
-                last = now;
-            }
-            return now - last > GAP;
+            return o != null && (o.getWorld() != at.getWorld() || !vague && o.distanceSquared(at) > 36);
         }
     }
 
@@ -115,6 +108,11 @@ final class Passage implements Listener {
         this.portals = portals;
     }
 
+    /** Nobody asks in an event, the trip is ours. The way back out of a nether or an end works also when that of the server is switched off. */
+    private boolean ours(World from, boolean end) {
+        return worlds.folia() || !(end ? Bukkit.getAllowEnd() : Bukkit.getAllowNether()) && side(worlds.of(from)) != (end ? Links.Side.END : Links.Side.NETHER);
+    }
+
     /** Folia before 1.21: the event of the portal cannot be cancelled, but the one of the block can. @return null when it is not needed */
     Class<? extends Event> steps() {
         try {
@@ -140,8 +138,6 @@ final class Passage implements Listener {
     void gone(UUID id) {
         stays.remove(id);
         leaving.remove(id);
-        long now = System.currentTimeMillis();
-        stays.values().removeIf(s -> now - s.last > 60_000);
     }
 
     Links.Side side(Realm r) {
@@ -202,7 +198,31 @@ final class Passage implements Listener {
             portals.tell(p, no, "world", to.alias());
             return false;
         }
-        return portals.pay(p, worlds.price(p, to));
+        double price = worlds.price(p, to);
+        Economy e = price > 0 ? plugin.economy().resolve(null) : null;
+        if (price > 0 && (e == null || e.balance(p) < price)) {
+            portals.tell(p, "worlds.no-money", "price", plugin.messages().number(price));
+            return false;
+        }
+        return true;
+    }
+
+    /** Paid when nobody has anything against the trip any more. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onGone(PlayerPortalEvent event) {
+        PlayerTeleportEvent.TeleportCause c = event.getCause();
+        World w = event.getTo() == null ? null : event.getTo().getWorld();
+        if ((c == PlayerTeleportEvent.TeleportCause.END_PORTAL || c == PlayerTeleportEvent.TeleportCause.NETHER_PORTAL) && w != null && w != event.getFrom().getWorld()
+                && !portals.pay(event.getPlayer(), worlds.price(event.getPlayer(), worlds.of(w)))) {
+            event.setCancelled(true);
+        }
+        if (!event.isCancelled() && event.getTo() != null) { // there he stands in a portal again
+            Stay s = new Stay(System.currentTimeMillis());
+            s.over = true;
+            s.out = event.getTo();
+            s.vague = true;
+            stays.put(event.getPlayer().getUniqueId(), s);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -269,12 +289,16 @@ final class Passage implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onEnter(EntityPortalEnterEvent event) {
         Block b = event.getLocation().getBlock();
-        if (!worlds.folia()) {
+        if (!ours(b.getWorld(), b.getType() == Material.END_PORTAL)) {
             if (b.getType() == Material.END_PORTAL && event.getEntity() instanceof Player && side(worlds.of(b.getWorld())) == Links.Side.END) {
                 leaving.put(event.getEntity().getUniqueId(), System.currentTimeMillis());
             }
-        } else if ((Object) event instanceof Cancellable && !((Cancellable) (Object) event).isCancelled() && inside(event.getEntity(), b)) {
-            ((Cancellable) (Object) event).setCancelled(true);
+        } else if ((Object) event instanceof Cancellable) {
+            if (!((Cancellable) (Object) event).isCancelled() && inside(event.getEntity(), b)) {
+                ((Cancellable) (Object) event).setCancelled(true);
+            }
+        } else if (!worlds.folia()) { // the server does nothing here anyway; for old Folia see steps()
+            inside(event.getEntity(), b);
         }
     }
 
@@ -290,7 +314,7 @@ final class Passage implements Listener {
         if (name == null) {
             Realm to = usual(from, end);
             if (to != null && apart(b.getWorld(), worlds.world(to)) && (p == null || rides(e))) {
-                onFoot(p);
+                onFoot(e);
                 return true;
             }
             String no = p == null || to == null ? null : worlds.closed(p, to);
@@ -300,7 +324,7 @@ final class Passage implements Listener {
             return no != null;
         }
         if (rides(e)) {
-            onFoot(p);
+            onFoot(e);
             return true;
         }
         if (p != null && (!plugin.logins().passed(p) || p.getGameMode() == GameMode.SPECTATOR) || p == null && (e.getPortalCooldown() > 0 || closed(b.getWorld(), name))) {
@@ -329,10 +353,59 @@ final class Passage implements Listener {
         return e.isInsideVehicle() || !e.getPassengers().isEmpty();
     }
 
-    private void onFoot(Player p) {
-        if (p != null) {
-            portals.tell(p, "portal.on-foot");
+    /** New versions report only the animal, not who sits on it. */
+    private void onFoot(Entity e) {
+        List<Entity> all = new ArrayList<>(e.getPassengers());
+        all.add(e);
+        for (Entity x : all) {
+            if (x instanceof Player && plugin.logins().passed((Player) x)) {
+                portals.tell((Player) x, "portal.on-foot");
+            }
         }
+    }
+
+    /**
+     * Twice a second for everybody who has been in a portal: is he still? The server says something only when he moves,
+     * old versions nothing at all while he stands still. On his thread.
+     */
+    void look(Player p) {
+        Stay s = stays.get(p.getUniqueId());
+        if (s == null ? !deaf() : s.going) {
+            return;
+        }
+        Block b = touched(p);
+        if (b == null) {
+            stays.remove(p.getUniqueId());
+        } else if (ours(b.getWorld(), b.getType() == Material.END_PORTAL)) {
+            inside(p, b);
+        }
+    }
+
+    /** Some portals here are ours and the server may say nothing about somebody who stands still in one. */
+    private boolean deaf() {
+        return !worlds.folia() && !(Bukkit.getAllowNether() && Bukkit.getAllowEnd());
+    }
+
+    /** Whether there is anybody to {@link #look} at. */
+    boolean busy() {
+        long now = System.currentTimeMillis();
+        stays.values().removeIf(s -> now - s.last > 60_000); // animals that were turned away
+        return deaf() || !stays.isEmpty();
+    }
+
+    private static Block touched(Player p) {
+        org.bukkit.util.BoundingBox b = p.getBoundingBox();
+        for (int x = (int) Math.floor(b.getMinX()); x <= Math.floor(b.getMaxX()); x++) {
+            for (int y = (int) Math.floor(b.getMinY()); y <= Math.floor(b.getMaxY()); y++) {
+                for (int z = (int) Math.floor(b.getMinZ()); z <= Math.floor(b.getMaxZ()); z++) {
+                    Block k = p.getWorld().getBlockAt(x, y, z);
+                    if (k.getType() == Material.NETHER_PORTAL || k.getType() == Material.END_PORTAL) {
+                        return k;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     private void stay(Stay s) {
@@ -468,7 +541,7 @@ final class Passage implements Listener {
                 foot = new int[] {Math.max((cx << 4) + 2, Math.min((cx << 4) + 12, near.getBlockX())),
                         (int) Math.max(Ground.min(w) + 6, Math.min(top(w, side) - 4, Math.max(70, near.getY()))), Math.max((cz << 4) + 2, Math.min((cz << 4) + 12, near.getBlockZ())), 1};
             }
-            if (p != null && !(plugin.lands().mayBuild(p, new Location(w, foot[0] - 1, foot[1], foot[2])) && plugin.lands().mayBuild(p, new Location(w, foot[0] + 2, foot[1], foot[2])))) {
+            if (p != null && !free(p, w, foot)) {
                 build(near, side, p, n + 1, answer);
                 return;
             }
@@ -566,6 +639,20 @@ final class Passage implements Listener {
                 }
             }
         }
+    }
+
+    /** Whether no part of a new portal, with the ground around it, lies in the land of others. */
+    private boolean free(Player p, World w, int[] foot) {
+        for (int x = -1; x <= 2; x++) {
+            for (int y = -1; y <= 3; y++) {
+                for (int z = -1; z <= 1; z++) {
+                    if (!plugin.lands().mayBuild(p, new Location(w, foot[0] + x, foot[1] + y, foot[2] + z))) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
     }
 
     /** A frame in one of our worlds: Folia lets the fire burn and does nothing. */
