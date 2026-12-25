@@ -1,0 +1,6 @@
+# slot: 0-35 как в инвентаре, 36 ботинки, 37 поножи, 38 нагрудник, 39 шлем, 40 вторая рука. Без slot - куда поместится.
+# item: материал или nexo:id. Предметы с чарами и именами удобнее положить в игре: /kit edit food
+items:
+- {item: COOKED_BEEF, amount: 32}
+- {item: GOLDEN_CARROT, amount: 8}
+- {item: APPLE, amount: 16}
