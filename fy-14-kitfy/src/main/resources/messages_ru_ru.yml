@@ -15,9 +15,6 @@ time:
   date: "dd.MM.yyyy HH:mm"
 
 kit:
-  claimed: "{#good}Кит {#text}{kit} {#good}твой."
-  claimed-paid: "{#good}Кит {#text}{kit} {#good}твой за {#accent}{price}"
-  received: "{#good}Тебе выдали кит {#text}{kit}"
   loading: "{#main}Киты ещё загружаются, попробуй через пару секунд."
   unknown: "{#bad}Такого кита нет. {#soft}Все киты: {#text}/kit"
   none: "{#soft}Китов пока нет."
@@ -38,7 +35,7 @@ kit:
   usage-preview: "{#soft}Посмотреть: {#text}/kit preview <кит>"
 
 box:
-  rest: "{#main}Не всё поместилось. Забрать остальное: {#text}/kit box {#dark}({count} шт.)"
+  rest: "{#main}В инвентаре нет места, мешочек ждёт тебя: {#text}/kit box {#dark}({count} шт.)"
   waiting: "{#main}Тебя ждут предметы из китов: {#text}/kit box {#dark}({count} шт.)"
   empty: "{#soft}Здесь ничего нет."
   full: "{#bad}Освободи место в инвентаре. {#soft}Ждут: {#text}{count} шт."
@@ -46,11 +43,15 @@ box:
   some: "{#good}Забрал, что поместилось. {#soft}Осталось: {#text}{count} шт."
 
 bundle:
+  claimed: "{#good}Ты получил мешочек набора {#text}{kit}{#good}, нажми ПКМ, чтобы открыть"
+  claimed-paid: "{#good}Ты получил мешочек набора {#text}{kit} {#good}за {#accent}{price}{#good}, нажми ПКМ, чтобы открыть"
   bought: "{#good}Мешочек {#text}{kit} {#good}твой. {#soft}Правый клик - открыть."
   bought-paid: "{#good}Мешочек {#text}{kit} {#good}твой за {#accent}{price}{#good}. {#soft}Правый клик - открыть."
   received: "{#good}Тебе выдали мешочек. {#soft}Правый клик - открыть."
   opened: "{#good}Ты открыл мешочек {#text}{kit}"
   opened-mystery: "{#good}В мешочке был кит {#text}{kit}"
+  no-room: "{#bad}В инвентаре нет места: нужно свободных слотов: {#text}{need}{#bad}, сейчас {#text}{free}"
+  no-room-worn: "{#bad}В инвентаре нет места: нужно свободных слотов: {#text}{need}{#bad}, сейчас {#text}{free}{#bad}. {#soft}Можно снять броню и освободить вторую руку."
   not-sold: "{#soft}Мешочек с этим китом не продаётся."
   unknown: "{#bad}Этот мешочек не с нашего сервера."
   used: "{#bad}Этот мешочек уже открывали."

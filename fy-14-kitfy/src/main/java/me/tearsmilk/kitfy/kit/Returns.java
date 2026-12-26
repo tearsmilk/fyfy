@@ -78,15 +78,9 @@ public final class Returns implements Listener {
                 continue;
             }
             Delivery d = plugin.desk().delivery(c.player, c.name, "settled", c.kit, c.id, Clock.now());
-            if (c.kind.equals("buy")) {
-                d.box.add(Part.bundle(plugin.bundles().create(k.id, plugin.claims().bound(c.player)).toString()));
-            } else {
-                d.box.addAll(Claims.all(k));
-                d.commands = k.commands.isEmpty() ? "" : k.id; // they come after the line G, so they have not run
-            }
+            d.box.add(Part.bundle(plugin.bundles().create(k.id, plugin.claims().bound(c.player)).toString()));
             try {
                 plugin.desk().give(d, null);
-                plugin.claims().run(k, d);
                 plugin.getLogger().info("The kit " + c.kit + " of " + c.name + " was not handed over when the server died, it waits in his box now.");
             } catch (IOException e) {
                 return;

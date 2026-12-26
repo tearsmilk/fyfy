@@ -174,10 +174,10 @@ public final class KitCommand implements CommandExecutor, TabCompleter {
             case "give": {
                 OfflinePlayer to = a.length > 2 ? find(a[1]) : null;
                 Kit k = a.length > 2 ? plugin.kits().get(a[2]) : null;
-                if (a.length < 3 || to == null || k == null) {
-                    say(sender, a.length < 3 ? "admin.usage-give" : to == null ? "general.no-player" : "kit.unknown", "kit", a.length > 2 ? a[2] : "");
+                if (a.length < 3 || to == null || k == null || k.version == null) {
+                    say(sender, a.length < 3 ? "admin.usage-give" : to == null ? "general.no-player" : k == null ? "kit.unknown" : "kit.broken", "kit", a.length > 2 ? a[2] : "");
                 } else {
-                    say(sender, plugin.claims().give(to.getUniqueId(), to.getName() == null ? a[1] : to.getName(), k), "kit", plugin.name(k), "player", a[1]);
+                    say(sender, plugin.claims().bundles(to.getUniqueId(), to.getName() == null ? a[1] : to.getName(), k.id, 1), "kit", plugin.name(k), "player", a[1]);
                 }
                 return;
             }

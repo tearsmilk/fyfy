@@ -22,6 +22,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -121,7 +122,7 @@ public final class Claims {
 
     // ---------------------------------------------------------------- claiming and buying
 
-    /** @param kind kit; buy = he gets it as a bundle; first = for the first join, without permission and price */
+    /** He gets a bundle; only opening it gives the items. @param kind kit; buy = the price of the bundle; first = for the first join, without permission and price */
     public boolean claim(Player p, Kit k, String kind) {
         boolean buy = kind.equals("buy");
         boolean first = kind.equals("first");
@@ -145,7 +146,7 @@ public final class Claims {
         }
         Desk desk = plugin.desk();
         long now = Clock.now();
-        Desk.Answer a = desk.reserve(p.getUniqueId(), p.getName(), id(), k.rules, buy ? "buy" : "kit", paid || !first && p.hasPermission("kitfy.bypass.cooldown"), now);
+        Desk.Answer a = desk.reserve(p.getUniqueId(), p.getName(), id(), k.rules, kind, paid || !first && p.hasPermission("kitfy.bypass.cooldown"), now);
         if (a.no != null) {
             return refuse(p, "kit." + a.no.name().toLowerCase(java.util.Locale.ROOT), k, "time", plugin.time(a.wait));
         }
@@ -177,17 +178,11 @@ public final class Claims {
                 }
                 taken = true;
             }
-            Delivery d = desk.delivery(p.getUniqueId(), p.getName(), buy ? "buy" : first ? "first" : "kit", k.id, claim.id, now);
-            d.commands = buy || k.commands.isEmpty() ? "" : k.id;
-            List<Part> parts = new ArrayList<>();
-            if (buy) {
-                parts.add(Part.bundle(plugin.bundles().create(k.id, bound(p.getUniqueId())).toString()));
-            } else {
-                parts.addAll(all(k));
-            }
+            Delivery d = desk.delivery(p.getUniqueId(), p.getName(), kind, k.id, claim.id, now);
+            List<Part> parts = Collections.singletonList(Part.bundle(plugin.bundles().create(k.id, bound(p.getUniqueId())).toString()));
             hand(p, d, parts, k.equip, claim);
             taken = false;
-            after(p, k, d, buy ? "bundle.bought" : "kit.claimed", economy == null ? "" : plugin.money(economy, price));
+            after(p, k, d, buy ? "bundle.bought" : "bundle.claimed", economy == null ? "" : plugin.money(economy, price));
             return true;
         } catch (IOException | RuntimeException e) {
             plugin.getLogger().log(Level.SEVERE, "The kit " + k.id + " could not be given to " + p.getName() + ", nothing has changed", e);
@@ -222,7 +217,7 @@ public final class Claims {
         } catch (RuntimeException e) {
             plugin.getLogger().log(Level.WARNING, "Telling " + p.getName() + " about " + d.ref, e);
         }
-        if (k != null) {
+        if (d.kind.equals("bundle")) {
             run(k, d);
         }
     }
@@ -296,6 +291,11 @@ public final class Claims {
      * @throws IOException then nothing has changed
      */
     void hand(Player p, Delivery d, List<Part> parts, boolean equip, Claim claim) throws IOException {
+        hand(p, d, parts, equip, false, claim);
+    }
+
+    /** @param tight see {@link Placer#tight} */
+    private void hand(Player p, Delivery d, List<Part> parts, boolean equip, boolean tight, Claim claim) throws IOException {
         Try t = new Try(p);
         boolean fromBox = d.kind.equals("box");
         boolean wait = p.isDead() || nowhere(p);
@@ -307,9 +307,8 @@ public final class Claims {
                 break;
             }
             for (Part part : round == 0 ? parts : later) {
-                int slot = slot(plugin, part);
-                boolean free = slot >= 0 && slot < 41 && (slot < 36 || equip) && (t.now[slot] == null || t.now[slot].getType().isAir());
-                if (round == 0 && !free) {
+                int slot = tight ? Placer.tight(slot(plugin, part)) : slot(plugin, part);
+                if (round == 0 && !Placer.own(t.now, slot, equip)) {
                     later.add(part);
                     continue;
                 }
@@ -329,6 +328,9 @@ public final class Claims {
                 }
             }
         }
+        if (d.kind.equals("bundle") && !d.box.isEmpty()) {
+            throw new IllegalStateException("not all of the kit went into the inventory"); // room() has looked, this cannot be
+        }
         t.done();
         try {
             plugin.desk().give(d, claim);
@@ -346,7 +348,7 @@ public final class Claims {
     }
 
     /** From the console, one tick later, with nothing but the name and the id of the player in them. */
-    void run(Kit k, Delivery d) {
+    private void run(Kit k, Delivery d) {
         if (d.commands.isEmpty()) {
             return;
         }
@@ -408,57 +410,44 @@ public final class Claims {
 
     // ---------------------------------------------------------------- admins
 
-    /** A kit without any conditions. Somebody who is away finds it in his box. @return what happened, a text path */
-    public String give(UUID player, String name, Kit k) {
-        if (k == null || k.version == null) {
-            return k == null ? "kit.unknown" : "kit.broken";
-        }
-        return give(player, name, "admin", k.id, all(k), k);
-    }
-
-    /** @param kit null for bundles: nothing runs with them */
-    public String give(UUID player, String name, String kind, String ref, List<Part> parts, Kit kit) {
+    /** Somebody who is away finds it in his box. @return what happened, a text path */
+    private String give(UUID player, String name, String ref, List<Part> parts) {
         Player online = Bukkit.getPlayer(player);
-        Delivery d = plugin.desk().delivery(player, name, kind, ref, id(), Clock.now());
-        d.commands = kit == null || kit.commands.isEmpty() ? "" : kit.id;
+        Delivery d = plugin.desk().delivery(player, name, "admin", ref, id(), Clock.now());
         if (online == null) {
-            return keep(d, parts, kit) ? "admin.given-box" : "kit.failed";
+            return keep(d, parts) ? "admin.given-box" : "kit.failed";
         }
         plugin.sched().player(online, () -> {
             try {
-                Delivery now = plugin.desk().delivery(player, name, kind, ref, d.id, Clock.now());
-                now.commands = d.commands;
-                hand(online, now, parts, kit == null || kit.equip, null);
-                after(online, kit, now, kit == null ? "bundle.received" : "kit.received", "");
+                Delivery now = plugin.desk().delivery(player, name, d.kind, ref, d.id, Clock.now());
+                hand(online, now, parts, true, null);
+                after(online, null, now, "bundle.received", "");
             } catch (IOException | RuntimeException e) {
                 plugin.getLogger().log(Level.SEVERE, ref + " could not be given to " + name, e);
             }
-        }, () -> keep(d, parts, kit));
+        }, () -> keep(d, parts));
         return "admin.given";
     }
 
     /** For somebody who is not here. */
-    private boolean keep(Delivery d, List<Part> parts, Kit kit) {
+    private boolean keep(Delivery d, List<Part> parts) {
         d.box.addAll(parts);
         try {
             plugin.desk().give(d, null);
+            return true;
         } catch (IOException e) {
             plugin.getLogger().severe(d.ref + " could not be given to " + d.name + ": " + e.getMessage());
             return false;
         }
-        if (kit != null) {
-            run(kit, d);
-        }
-        return true;
     }
 
-    /** Every one of them has its own id. @param kit id, or "?name". @return what happened, a text path */
+    /** Without any conditions; every one of them has its own id. @param kit id, or "?name". @return what happened, a text path */
     public String bundles(UUID player, String name, String kit, int amount) {
         List<Part> parts = new ArrayList<>();
         for (int i = 0; i < amount; i++) {
             parts.add(Part.bundle(plugin.bundles().create(kit, bound(player)).toString()));
         }
-        return give(player, name, "admin", kit, parts, null);
+        return give(player, name, kit, parts);
     }
 
     // ---------------------------------------------------------------- bundles
@@ -495,7 +484,7 @@ public final class Claims {
             refuse(p, "bundle.not-yours", null);
             return;
         }
-        Kit k = tag.mystery() ? plugin.bundles().pick(tag.kit.substring(1)) : plugin.kits().get(tag.kit);
+        Kit k = tag.mystery() ? plugin.bundles().pick(tag) : plugin.kits().get(tag.kit);
         String no = closed(p, k);
         if (no == null && plugin.getConfig().getBoolean("bundles.need-permission", false) && !k.may(p)) {
             no = "kit.no-permission";
@@ -519,6 +508,10 @@ public final class Claims {
             if (event.isCancelled() || !old.equals(still)) {
                 return;
             }
+            Boolean tight = room(p, hand, k);
+            if (tight == null) {
+                return; // he keeps it as it is
+            }
             reserved = desk.use(tag.id);
             put(inventory, hand, null); // a stack of one id is a copy of it: the whole of it is worth one use
             if (!reserved) {
@@ -530,7 +523,7 @@ public final class Claims {
             }
             Delivery d = desk.delivery(p.getUniqueId(), p.getName(), "bundle", tag.id, a.claim.id, Clock.now());
             d.commands = k.commands.isEmpty() ? "" : k.id;
-            hand(p, d, all(k), k.equip, a.claim);
+            hand(p, d, all(k), k.equip, tight, a.claim);
             reserved = false;
             after(p, k, d, tag.mystery() ? "bundle.opened-mystery" : "bundle.opened", "");
         } catch (IOException | RuntimeException e) {
@@ -543,6 +536,36 @@ public final class Claims {
             }
             desk.cancel(a.claim);
         }
+    }
+
+    /** How the whole kit fits once the bundle is gone out of the hand: false = as in the kit, true = tight. Null when it does not, he is told what it takes. */
+    private Boolean room(Player p, EquipmentSlot hand, Kit k) {
+        ItemStack[] now = new Try(p).now;
+        int before = Placer.free(now);
+        now[hand == EquipmentSlot.OFF_HAND ? 40 : p.getInventory().getHeldItemSlot()] = null;
+        List<ItemStack> items = new ArrayList<>();
+        List<Integer> slots = new ArrayList<>();
+        boolean worn = false;
+        for (Part part : all(k)) {
+            ItemStack item = item(p, part);
+            if (item == null) { // the plugin it comes from is not ready
+                refuse(p, "kit.failed", k);
+                return null;
+            }
+            int slot = slot(plugin, part);
+            worn |= slot >= 36 && slot <= 40 && k.equip && !Placer.own(now, slot, true);
+            items.add(item);
+            slots.add(slot);
+        }
+        if (Placer.all(now.clone(), items, slots, k.equip) == 0) {
+            return false;
+        }
+        int more = Placer.all(now, items, Placer.tight(slots), k.equip);
+        if (more == 0) {
+            return true;
+        }
+        refuse(p, worn ? "bundle.no-room-worn" : "bundle.no-room", k, "need", String.valueOf(before + more), "free", String.valueOf(before));
+        return null;
     }
 
     private static void put(PlayerInventory inventory, EquipmentSlot hand, ItemStack item) {

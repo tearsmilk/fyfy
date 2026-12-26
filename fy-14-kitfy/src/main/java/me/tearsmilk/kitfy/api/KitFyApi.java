@@ -31,10 +31,10 @@ public final class KitFyApi {
         return plugin().claims().claim(player, plugin().kits().get(kit), "kit");
     }
 
-    /** Without permission, price and cooldown. Somebody who is away finds it in his box. @return false when there is no such kit */
+    /** Without permission, price and cooldown. He gets a bundle. Somebody who is away finds it in his box. @return false when there is no such kit */
     public static boolean give(OfflinePlayer player, String kit) {
         Kit k = plugin().kits().get(kit);
-        return k != null && plugin().claims().give(player.getUniqueId(), String.valueOf(player.getName()), k).startsWith("admin.given");
+        return k != null && k.version != null && plugin().claims().bundles(player.getUniqueId(), String.valueOf(player.getName()), k.id, 1).startsWith("admin.given");
     }
 
     /** Every bundle has its own id and does not stack. @return false when there is no such kit */

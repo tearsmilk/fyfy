@@ -567,7 +567,8 @@ public final class KitFyPlugin extends JavaPlugin {
 
     /** What the player hears and reads after he got something. @param k null for a bundle nobody chose a kit for */
     public void told(Player p, Kit k, Delivery d, String path, String price) {
-        boolean own = k != null && !k.message.isEmpty() && !d.kind.equals("buy");
+        boolean opened = d.kind.equals("bundle"); // before that he has only the bundle
+        boolean own = opened && !k.message.isEmpty();
         String[] values = {"kit", k == null ? "" : name(k), "price", price, "player", p.getName()};
         if (own) {
             p.sendMessage(Messages.format(p, k.message, values));
@@ -577,10 +578,10 @@ public final class KitFyPlugin extends JavaPlugin {
         if (!d.box.isEmpty()) {
             messages.send(p, "box.rest", "count", String.valueOf(desk.waiting(p.getUniqueId())));
         }
-        if (k != null && !d.kind.equals("buy") && !(k.title.isEmpty() && k.subtitle.isEmpty())) {
+        if (opened && !(k.title.isEmpty() && k.subtitle.isEmpty())) {
             p.sendTitle(Messages.format(p, k.title, values), Messages.format(p, k.subtitle, values), 10, 50, 10);
         }
-        play(p, k == null || k.sound.isEmpty() ? getConfig().getString("sounds.claimed", "") : k.sound);
+        play(p, !opened || k.sound.isEmpty() ? getConfig().getString("sounds.claimed", "") : k.sound);
     }
 
     // ---------------------------------------------------------------- parts

@@ -160,9 +160,12 @@ public final class Bundles {
         return out.toString();
     }
 
-    /** One of the kits of a list, by their weights. Null when there is none that can be given. */
-    public Kit pick(String list) {
-        ConfigurationSection s = plugin.getConfig().getConfigurationSection("mystery." + list + ".kits");
+    /**
+     * One of the kits of a list, by their weights: always the same one for the same bundle, so that nobody tries until
+     * he likes it. Null when there is none that can be given.
+     */
+    public Kit pick(Tag tag) {
+        ConfigurationSection s = plugin.getConfig().getConfigurationSection("mystery." + tag.kit.substring(1) + ".kits");
         Map<Kit, Double> weights = new LinkedHashMap<>();
         double all = 0;
         for (String id : s == null ? new ArrayList<String>() : new ArrayList<>(s.getKeys(false))) {
@@ -173,7 +176,7 @@ public final class Bundles {
                 all += w;
             }
         }
-        double left = random.nextDouble() * all;
+        double left = tag.chance(secret) * all;
         Kit last = null;
         for (Map.Entry<Kit, Double> e : weights.entrySet()) {
             last = e.getKey();

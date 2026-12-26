@@ -15,9 +15,6 @@ time:
   date: "yyyy-MM-dd HH:mm"
 
 kit:
-  claimed: "{#good}The kit {#text}{kit} {#good}is yours."
-  claimed-paid: "{#good}The kit {#text}{kit} {#good}is yours for {#accent}{price}"
-  received: "{#good}You were given the kit {#text}{kit}"
   loading: "{#main}The kits are still loading, try again in a few seconds."
   unknown: "{#bad}There is no such kit. {#soft}All kits: {#text}/kit"
   none: "{#soft}There are no kits yet."
@@ -38,7 +35,7 @@ kit:
   usage-preview: "{#soft}Look into it: {#text}/kit preview <kit>"
 
 box:
-  rest: "{#main}Not everything did fit. Get the rest: {#text}/kit box {#dark}({count} pcs)"
+  rest: "{#main}No room in your inventory, the bundle waits for you: {#text}/kit box {#dark}({count} pcs)"
   waiting: "{#main}Items from kits are waiting for you: {#text}/kit box {#dark}({count} pcs)"
   empty: "{#soft}There is nothing here."
   full: "{#bad}Make room in your inventory. {#soft}Waiting: {#text}{count} pcs"
@@ -46,11 +43,15 @@ box:
   some: "{#good}Taken what did fit. {#soft}Left: {#text}{count} pcs"
 
 bundle:
+  claimed: "{#good}You have got a bundle of the kit {#text}{kit}{#good}, right click opens it"
+  claimed-paid: "{#good}You have got a bundle of the kit {#text}{kit} {#good}for {#accent}{price}{#good}, right click opens it"
   bought: "{#good}The bundle {#text}{kit} {#good}is yours. {#soft}Right click opens it."
   bought-paid: "{#good}The bundle {#text}{kit} {#good}is yours for {#accent}{price}{#good}. {#soft}Right click opens it."
   received: "{#good}You were given a bundle. {#soft}Right click opens it."
   opened: "{#good}You have opened the bundle {#text}{kit}"
   opened-mystery: "{#good}The kit {#text}{kit} {#good}was in the bundle"
+  no-room: "{#bad}No room in your inventory: free slots needed: {#text}{need}{#bad}, you have {#text}{free}"
+  no-room-worn: "{#bad}No room in your inventory: free slots needed: {#text}{need}{#bad}, you have {#text}{free}{#bad}. {#soft}Taking off your armour and emptying the off hand helps."
   not-sold: "{#soft}This kit is not sold as a bundle."
   unknown: "{#bad}This bundle is not from our server."
   used: "{#bad}This bundle was opened before."

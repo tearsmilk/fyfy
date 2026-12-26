@@ -73,6 +73,11 @@ public final class Tag {
         }
     }
 
+    /** From 0 to 1, fixed when the bundle was made, and nobody can work it out without the secret. */
+    double chance(byte[] secret) {
+        return Long.parseLong(sign(secret, "chance|" + id).substring(0, 13), 16) / (double) (1L << 52);
+    }
+
     public boolean mystery() {
         return kit.startsWith("?");
     }

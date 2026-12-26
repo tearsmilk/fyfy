@@ -30,7 +30,7 @@ public final class KitClaimEvent extends PlayerEvent implements Cancellable {
         return price;
     }
 
-    /** He buys the kit as a bundle and does not open it now. */
+    /** He pays the price of the bundle, not that of the kit. */
     public boolean isBundle() {
         return bundle;
     }

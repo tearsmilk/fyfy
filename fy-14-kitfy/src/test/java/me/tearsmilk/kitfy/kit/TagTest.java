@@ -37,4 +37,19 @@ public class TagTest {
             assertNull(Tag.read(SECRET, bad));
         }
     }
+
+    /** The luck of a bundle is fixed, and all luck together is even. */
+    @Test
+    public void chance() {
+        int[] tenths = new int[10];
+        for (int i = 0; i < 20000; i++) {
+            Tag t = Tag.make(SECRET, "?random", "id" + i, null, 0);
+            double c = t.chance(SECRET);
+            assertEquals(c, Tag.read(SECRET, t.toString()).chance(SECRET), 0);
+            tenths[(int) (c * 10)]++;
+        }
+        for (int n : tenths) {
+            assertTrue(String.valueOf(n), n > 1800 && n < 2200);
+        }
+    }
 }

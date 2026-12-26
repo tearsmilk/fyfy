@@ -189,7 +189,6 @@ public final class AdminMenu {
             m.put(23, icons.button(p, "admin", "sell", Material.CHEST_MINECART, v), (pl, t) -> set(pl, id, "bundle.sell", !k.bundle.sell));
             m.put(24, icons.button(p, "admin", "bundle-price", Material.GOLD_NUGGET, v), (pl, t) -> ask(pl, id, "ask.price", "bundle.price", AdminMenu::sum));
             m.put(25, icons.button(p, "admin", "bundle", Material.ENDER_CHEST, v), (pl, t) -> plugin.claims().bundles(pl.getUniqueId(), pl.getName(), id, 1));
-            m.put(31, icons.button(p, "admin", "preview", Material.ENDER_EYE, v), (pl, t) -> plugin.menus().preview(pl, id));
             m.put(44, icons.button(p, "admin", "delete", Material.BARRIER, v), (pl, t) -> {
                 if (t.isShiftClick()) {
                     delete(pl, id);

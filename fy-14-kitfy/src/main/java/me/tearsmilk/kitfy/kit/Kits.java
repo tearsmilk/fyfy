@@ -130,6 +130,18 @@ public final class Kits {
             List<String> problems = new ArrayList<>();
             Version v = make(RawYaml.read(text), problems);
             contents.keep(v);
+            List<ItemStack> items = new ArrayList<>();
+            List<Integer> slots = new ArrayList<>();
+            v.entries.forEach(e -> {
+                ItemStack item = e.item();
+                if (item != null) {
+                    items.add(item);
+                    slots.add(e.slot);
+                }
+            });
+            if (Placer.all(new ItemStack[41], items, slots, true) > 0) {
+                problems.add("this is more than an empty inventory holds, nobody can open it");
+            }
             problems.forEach(p -> plugin.getLogger().warning("items/" + id + ".yml: " + p));
             next.put(id, source + " " + v.hash);
             return v;
