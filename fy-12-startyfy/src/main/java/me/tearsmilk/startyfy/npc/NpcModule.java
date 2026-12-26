@@ -1,6 +1,7 @@
 package me.tearsmilk.startyfy.npc;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.command.Cmd;
 import me.tearsmilk.startyfy.economy.Economy;
 import me.tearsmilk.startyfy.holo.HoloModule;
@@ -173,7 +174,7 @@ public final class NpcModule extends Module implements Listener {
     // ---------------------------------------------------------------- clicks
 
     private static NamespacedKey key(org.bukkit.plugin.Plugin plugin) {
-        return new NamespacedKey(plugin, "npc");
+        return Brand.key("npc");
     }
 
     static void mark(StartyFyPlugin plugin, Entity e, String name) {

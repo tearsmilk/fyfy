@@ -2,6 +2,7 @@ package me.tearsmilk.startyfy.identity;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
 import me.tearsmilk.startyfy.api.PlayerIdentityMoveEvent;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.util.LineStore;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
@@ -295,7 +296,7 @@ public final class Identities implements Listener {
         Move begun = log.open(name);
         if (begun == null) {
             if (!plugin.economy().builtIn().available()) { // it could not be finished: rather not begin
-                plugin.getLogger().severe(name + " could not be bound or unbound: data/balances.yml has an error. Correct it, then /starty reload.");
+                plugin.getLogger().severe(name + " could not be bound or unbound: data/balances.yml has an error. Correct it, then /" + Brand.COMMAND + " reload.");
                 throw new Refused("identity.broken");
             }
             if (!log.inTheWay(name, from, to).isEmpty()) {
@@ -430,7 +431,7 @@ public final class Identities implements Listener {
             }
             followed = new ArrayList<>(parts.keySet());
         }
-        say(m, "data of StartyFy moved: " + followed);
+        say(m, "data of " + Brand.NAME + " moved: " + followed);
         log.later(m, Foreign.STEPS);
         foreign.move(m, files.played(m));
         long told = System.currentTimeMillis();

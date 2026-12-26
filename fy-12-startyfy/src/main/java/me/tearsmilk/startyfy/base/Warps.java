@@ -160,7 +160,7 @@ final class Warps {
                 icon = value;
                 break;
             case "permission":
-                permission = Arrays.asList("on", "true", "yes", "да").contains(value.toLowerCase(Locale.ROOT));
+                permission = Arrays.asList("on", "true", "yes").contains(value.toLowerCase(Locale.ROOT));
                 break;
             case "price":
                 price = value.equals("0") ? 0 : Money.parse(value);

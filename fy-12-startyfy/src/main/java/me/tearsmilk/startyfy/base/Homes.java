@@ -29,13 +29,17 @@ import java.util.UUID;
 /** /home, /sethome, /delhome, /homes. */
 final class Homes {
 
+    static final String OTHERS = "startyfy.homes.others";
+
     private final StartyFyPlugin plugin;
     private final BaseModule base;
     private final Records all;
+    private final HomesView view;
 
     Homes(StartyFyPlugin plugin, BaseModule base) throws IOException {
         this.plugin = plugin;
         this.base = base;
+        this.view = new HomesView(plugin);
         all = new Records(new File(plugin.getDataFolder(), "data/homes.txt"),
                 key -> plugin.getLogger().warning("data/homes.txt: a wrong line for " + key));
     }
@@ -148,6 +152,22 @@ final class Homes {
             plugin.travel().go(p, Spot.read(his.get(home)), () -> plugin.messages().send(p, "home.here", "home", owner + ":" + home));
         } else {
             plugin.messages().send(p, "home.others", "player", Messages.literal(owner), "list", his.isEmpty() ? "-" : String.join(", ", his.keySet()));
+        }
+    }
+
+    /** /homes, and /homes PLAYER for admins. */
+    void menu(Player p, String[] args) {
+        if (args.length == 0) {
+            menu(p, 0);
+        } else if (!p.hasPermission(OTHERS)) {
+            plugin.messages().send(p, "command.no-permission", "permission", OTHERS);
+        } else {
+            OfflinePlayer o = base.known(args[0]);
+            if (o == null) {
+                plugin.messages().send(p, "base.never-seen", "player", Messages.literal(args[0]));
+            } else {
+                view.open(p, o, o.getName() == null ? args[0] : o.getName(), of(o.getUniqueId()), 0);
+            }
         }
     }
 

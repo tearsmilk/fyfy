@@ -8,14 +8,16 @@ import org.bukkit.OfflinePlayer;
 public final class PapiExpansion extends PlaceholderExpansion {
 
     private final StartyFyPlugin plugin;
+    private final String id;
 
-    public PapiExpansion(StartyFyPlugin plugin) {
+    public PapiExpansion(StartyFyPlugin plugin, String id) {
         this.plugin = plugin;
+        this.id = id;
     }
 
     @Override
     public String getIdentifier() {
-        return "startyfy";
+        return id;
     }
 
     @Override

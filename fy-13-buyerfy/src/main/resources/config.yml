@@ -130,5 +130,7 @@ economy:
     cmi: "{amount}$"
     playerpoints: "{amount} поинтов"
     builtin: "{amount}⛃"
+    # Рубины из StartyFy. Их плагин берёт, только если валюта названа прямо: rubies.
+    rubies: "&#FF4D6D{amount} ♦"
   builtin:
     start-balance: 0

@@ -1,5 +1,6 @@
 package me.tearsmilk.startyfy;
 
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.command.Commands;
 import me.tearsmilk.startyfy.command.StartyCommand;
 import me.tearsmilk.startyfy.economy.EconomyService;
@@ -71,6 +72,11 @@ public final class StartyFyPlugin extends JavaPlugin {
     private Prompts prompts;
     private Names names;
 
+    /** The same plugin under its first name is here as well. */
+    private boolean twin;
+    /** Why the data of the first name could not be taken over. */
+    private Exception lost;
+
     private volatile Logins logins = p -> true;
     private volatile Licences licences = NO_LICENCES;
     private me.tearsmilk.startyfy.identity.Identities identities;
@@ -82,6 +88,32 @@ public final class StartyFyPlugin extends JavaPlugin {
     private volatile BiPredicate<UUID, UUID> ignores = (a, b) -> false;
     private volatile Supplier<Location> spawn = () -> null;
 
+    private static final me.tearsmilk.startyfy.api.RubiesApi NO_RUBIES = new me.tearsmilk.startyfy.api.RubiesApi() {
+        @Override
+        public boolean available() {
+            return false;
+        }
+
+        @Override
+        public long get(UUID player) {
+            return 0;
+        }
+
+        @Override
+        public boolean has(UUID player, long amount) {
+            return false;
+        }
+
+        @Override
+        public boolean take(UUID player, long amount, String reason) {
+            return false;
+        }
+
+        @Override
+        public boolean give(UUID player, long amount, String reason) {
+            return false;
+        }
+    };
     private static final Licences NO_LICENCES = new Licences() {
         @Override
         public boolean proven(Player player) {
@@ -123,13 +155,43 @@ public final class StartyFyPlugin extends JavaPlugin {
 
     @Override
     public void onLoad() { // no world is loaded yet
+        File plugins = getDataFolder().getAbsoluteFile().getParentFile();
+        for (org.bukkit.plugin.Plugin p : getServer().getPluginManager().getPlugins()) {
+            if (Brand.own() && p != this && p.getName().equals(Brand.FIRST_NAME)) {
+                twin = true;
+                return;
+            }
+        }
+        List<String> others = me.tearsmilk.startyfy.brand.Folder.twins(plugins, getDescription().getMain(), Brand.NAME);
+        if (!others.isEmpty()) {
+            lost = new IOException(String.join(", ", others) + " is this plugin under another name. Remove the one you do not want and restart, its data is found by itself");
+            return;
+        }
+        if (Brand.own()) {
+            try {
+                me.tearsmilk.startyfy.brand.Folder.take(new File(plugins, Brand.FIRST_NAME), getDataFolder().getAbsoluteFile(), System.currentTimeMillis(), s -> getLogger().info(s));
+            } catch (IOException | RuntimeException e) {
+                lost = e;
+                return;
+            }
+        }
         me.tearsmilk.startyfy.worlds.Chores.run(getDataFolder(), s -> getLogger().info(s));
     }
 
     @Override
     public void onEnable() {
+        if (twin) {
+            getLogger().severe(Brand.FIRST_NAME + " is installed too. Both are the same plugin: remove " + Brand.FIRST_NAME + ".jar and restart, then its data is taken over. " + Brand.NAME + " switches itself off now.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
         Gate gate = new Gate(this); // first: whatever goes wrong below, nobody gets in unchecked
         getServer().getPluginManager().registerEvents(gate, this);
+        if (lost != null) { // with empty data anybody could take the name and the things of others
+            getLogger().severe(Brand.NAME + " does not start, and nobody gets in: " + lost.getMessage() + ". Nothing has been changed.");
+            gate.broken(lost);
+            return;
+        }
         try {
             begin();
         } catch (RuntimeException | LinkageError e) {
@@ -139,10 +201,10 @@ public final class StartyFyPlugin extends JavaPlugin {
     }
 
     private void begin() {
-        saveDefaultConfig();
+        saveMissing("config.yml");
         saveMissing("commands.yml");
         sched = new Sched(this);
-        economy = new EconomyService(new File(getDataFolder(), "data"), getLogger());
+        economy = new EconomyService(new File(getDataFolder(), "data"), getLogger(), this::rubies);
         commands = new Commands(this);
         icons = new Icons(this);
         menus = new MenuListener(this);
@@ -158,19 +220,23 @@ public final class StartyFyPlugin extends JavaPlugin {
         identities.watchLogins();
         identities.add("money", economy.builtIn()::move);
         getServer().getPluginManager().registerEvents(menus, this);
+        placeholders.add("eco", this::eco);
         modules = new Modules(this);
         ModuleList.fill(this, modules);
         for (Module m : modules.all()) {
             saveMissing("modules/" + m.id + ".yml");
         }
         StartyCommand starty = new StartyCommand(this);
-        getCommand("starty").setExecutor(starty);
-        getCommand("starty").setTabCompleter(starty);
+        getCommand(Brand.COMMAND).setExecutor(starty);
+        getCommand(Brand.COMMAND).setTabCompleter(starty);
         reloadAll();
         getServer().getPluginManager().registerEvents(prompts, this); // after the login module, which looks first
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             try {
-                new PapiExpansion(this).register();
+                new PapiExpansion(this, Brand.ID).register();
+                if (Brand.own()) {
+                    new PapiExpansion(this, Brand.FIRST_ID).register();
+                }
             } catch (RuntimeException | LinkageError e) {
                 trouble("PlaceholderAPI", e);
             }
@@ -183,11 +249,14 @@ public final class StartyFyPlugin extends JavaPlugin {
         }, 1L);
         sched.globalTimer(() -> io(economy.builtIn()::save), 20L * 60);
         long on = modules.all().stream().filter(Module::on).count();
-        getLogger().info("StartyFy " + getDescription().getVersion() + ": " + on + "/" + modules.all().size() + " modules" + (sched.isFolia() ? ", Folia mode" : ""));
+        getLogger().info(Brand.NAME + " " + getDescription().getVersion() + ": " + on + "/" + modules.all().size() + " modules" + (sched.isFolia() ? ", Folia mode" : ""));
     }
 
     @Override
     public void onDisable() {
+        if (twin) {
+            return;
+        }
         if (modules != null) {
             modules.stopAll();
         }
@@ -245,19 +314,34 @@ public final class StartyFyPlugin extends JavaPlugin {
         for (String name : new String[] {bundled ? null : other, bundled ? file : null}) {
             if (name != null) {
                 YamlConfiguration y = bundled(name);
-                y.getKeys(true).stream().filter(k -> !y.isConfigurationSection(k)).forEach(k -> into.set(k, y.get(k)));
+                y.getKeys(true).stream().filter(k -> !y.isConfigurationSection(k)).forEach(k -> into.set(k, Brand.value(y.get(k))));
             }
         }
         if (new File(getDataFolder(), file).exists()) {
             YamlConfiguration y = read(file);
-            y.getKeys(true).stream().filter(k -> !y.isConfigurationSection(k)).forEach(k -> into.set(k, y.get(k)));
+            y.getKeys(true).stream().filter(k -> !y.isConfigurationSection(k)).forEach(k -> into.set(k, Brand.value(y.get(k))));
         }
     }
 
     /** Copy a bundled file into the folder of the plugin unless it is there. */
     public void saveMissing(String name) {
-        if (!new File(getDataFolder(), name).exists() && getResource(name) != null) {
+        File file = new File(getDataFolder(), name);
+        if (file.exists() || getResource(name) == null) {
+            return;
+        }
+        if (!Brand.own() || !name.endsWith(".yml")) {
             saveResource(name, false);
+            return;
+        }
+        try (InputStream in = getResource(name)) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] part = new byte[8192];
+            for (int n = in.read(part); n > 0; n = in.read(part)) {
+                out.write(part, 0, n);
+            }
+            me.tearsmilk.startyfy.util.SafeFile.write(file, Brand.text(new String(out.toByteArray(), StandardCharsets.UTF_8)));
+        } catch (IOException e) {
+            trouble(name, e);
         }
     }
 
@@ -287,6 +371,26 @@ public final class StartyFyPlugin extends JavaPlugin {
             getLogger().warning("Could not read the bundled " + name + ": " + e.getMessage());
             return new YamlConfiguration();
         }
+    }
+
+    /** %..._eco_balance%, %..._eco_rubies%, both also with _raw for a plain number. Any thread. */
+    private String eco(org.bukkit.OfflinePlayer p, String rest) {
+        boolean raw = rest.endsWith("_raw");
+        String what = raw ? rest.substring(0, rest.length() - 4) : rest;
+        if (!what.equals("balance") && !what.equals("rubies")) {
+            return null;
+        }
+        me.tearsmilk.startyfy.economy.Economy e = p == null ? null : economy.resolve(what.equals("rubies") ? "rubies" : null);
+        double has = e == null ? 0 : e.balance(p);
+        long sum = Double.isNaN(has) ? 0 : (long) Math.floor(has);
+        String separator = modules.get("stats") == null ? null : modules.get("stats").conf().getString("number-separator");
+        return raw ? String.valueOf(sum) : me.tearsmilk.startyfy.util.Numbers.of(sum, separator == null ? "," : separator);
+    }
+
+    /** The second currency; never null. */
+    public me.tearsmilk.startyfy.api.RubiesApi rubies() {
+        Module m = modules == null ? null : modules.get("rubies");
+        return m instanceof me.tearsmilk.startyfy.api.RubiesApi && m.on() ? (me.tearsmilk.startyfy.api.RubiesApi) m : NO_RUBIES;
     }
 
     private void plainTravel(Player player, Location to, Runnable arrived) {

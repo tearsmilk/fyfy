@@ -1,0 +1,22 @@
+# Texts of statistics and tops. An empty line turns a message off.
+stats:
+  nobody: "&#F87171Player &#E2E8F0{player} &#F87171has never been here."
+  title: "&#38BDF8Statistics of &#E2E8F0{player}&#38BDF8:"
+  line: " &#94A3B8{what}: &#E2E8F0{value}{place}"
+  place: " &#64748B(#{place})"
+  top: "&#38BDF8Top: {what} &#64748B(page {page} of {pages})"
+  top-line: " &#64748B{place}. &#E2E8F0{player} &#94A3B8- &#38BDF8{value}"
+  top-empty: " &#94A3B8Nobody here yet."
+  top-you: "&#94A3B8You are number &#E2E8F0{place}&#94A3B8: &#38BDF8{value}"
+  kind:
+    balance: "Coins"
+    rubies: "Rubies"
+    kills: "Kills"
+    deaths: "Deaths"
+    playtime: "Played"
+help:
+  stats: "your statistics or those of a player"
+  top: "top by coins, rubies, kills, deaths, time played"
+usage:
+  stats: "{label} [player]"
+  top: "{label} <balance|rubies|kills|deaths|playtime> [page]"

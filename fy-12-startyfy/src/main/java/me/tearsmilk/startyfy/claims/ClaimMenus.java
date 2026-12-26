@@ -1,6 +1,7 @@
 package me.tearsmilk.startyfy.claims;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.economy.Economy;
 import me.tearsmilk.startyfy.gui.Icons;
 import me.tearsmilk.startyfy.gui.Menu;
@@ -65,7 +66,7 @@ final class ClaimMenus {
                 "limit", most == Long.MAX_VALUE ? "∞" : String.valueOf(most), "claim", here == null ? plugin.messages().raw("claims.free-land", "") : here.name), null);
         m.put(47, i.button(p, "claims", "wand", Material.WOODEN_AXE), (x, t) -> {
             p.closeInventory();
-            p.performCommand("startyfy:rg wand");
+            p.performCommand(Brand.command("rg wand"));
         });
         if (!claims.blocks.kinds().isEmpty()) {
             m.put(51, i.button(p, "claims", "shop", Material.LODESTONE), (x, t) -> shop(p));
@@ -109,7 +110,7 @@ final class ClaimMenus {
         m.put(21, i.button(p, "claim", "flags", Material.LEVER), (x, t) -> flags(p, c));
         m.put(22, i.button(p, "claim", "border", Material.BLAZE_POWDER), (x, t) -> {
             p.closeInventory();
-            p.performCommand("startyfy:rg show " + c.name);
+            p.performCommand(Brand.command("rg show ") + c.name);
         });
         m.put(23, i.button(p, "claim", "home", Material.RED_BED), (x, t) -> {
             p.closeInventory();

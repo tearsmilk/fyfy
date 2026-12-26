@@ -4,6 +4,7 @@ import me.tearsmilk.startyfy.StartyFyPlugin;
 import me.tearsmilk.startyfy.economy.Economy;
 import me.tearsmilk.startyfy.module.Module;
 import me.tearsmilk.startyfy.motd.MotdModule;
+import me.tearsmilk.startyfy.util.Numbers;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Statistic;
@@ -20,11 +21,15 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** The numbers about a player for {words} in the tab and on the board. Only what the texts use is worked out. */
 final class Facts {
 
     private static final List<String> WORDS = Arrays.asList("kills", "deaths", "balance", "playtime", "homes", "claims", "x", "y", "z", "date", "time", "tps", "max");
+    /** Words that %startyfy_...% knows as well. */
+    private static final Pattern SHARED = Pattern.compile("\\{(rubies|(?:top|rank|stats|eco)_[a-z0-9_]+)}");
     private static final Method TPS = method("getTPS");
     private static final Method REGION_TPS = method("getRegionTPS", Location.class);
 
@@ -60,6 +65,12 @@ final class Facts {
                 out.add(word);
             }
         }
+        for (String t : texts) {
+            Matcher m = SHARED.matcher(t == null ? "" : t);
+            while (m.find()) {
+                out.add(m.group(1));
+            }
+        }
         return out;
     }
 
@@ -74,17 +85,21 @@ final class Facts {
     }
 
     private String value(Player p, String word, TabModule.Told told) {
+        if (!WORDS.contains(word)) {
+            String v = plugin.placeholders().get(p, word);
+            return v == null ? "{" + word + "}" : v;
+        }
         switch (word) {
             case "kills":
-                return number(p.getStatistic(Statistic.PLAYER_KILLS), separator);
+                return Numbers.of(p.getStatistic(Statistic.PLAYER_KILLS), separator);
             case "deaths":
-                return number(p.getStatistic(Statistic.DEATHS), separator);
+                return Numbers.of(p.getStatistic(Statistic.DEATHS), separator);
             case "playtime":
-                return played(p.getStatistic(Statistic.PLAY_ONE_MINUTE) / 20L, units); // the name is wrong, it counts ticks
+                return Numbers.played(p.getStatistic(Statistic.PLAY_ONE_MINUTE) / 20L, units); // the name is wrong, it counts ticks
             case "balance": {
                 Economy e = plugin.economy().resolve(null);
                 double has = e == null ? 0 : e.balance(p);
-                return Double.isNaN(has) ? "-" : number((long) Math.floor(has), separator);
+                return Double.isNaN(has) ? "-" : Numbers.of((long) Math.floor(has), separator);
             }
             case "homes":
                 return count(plugin.placeholders().get(p, "base_homes"));
@@ -133,18 +148,5 @@ final class Facts {
         } catch (ReflectiveOperationException | RuntimeException e) {
             return "-";
         }
-    }
-
-    /** 412626 as 412,626. */
-    static String number(long n, String separator) {
-        return String.format(Locale.ROOT, "%,d", n).replace(",", separator);
-    }
-
-    /** The two biggest parts: "29d 4h", "4h 12m", "0m". @param units of days, hours, minutes */
-    static String played(long seconds, String[] units) {
-        long[] n = {seconds / 86400, seconds / 3600 % 24, seconds / 60 % 60};
-        int first = n[0] > 0 ? 0 : n[1] > 0 ? 1 : 2;
-        String out = n[first] + units[first];
-        return first < 2 && n[first + 1] > 0 ? out + " " + n[first + 1] + units[first + 1] : out;
     }
 }

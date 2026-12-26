@@ -40,7 +40,7 @@ final class WorldCommands {
     }
 
     void register() {
-        worlds.cmd("world", "worlds", "мир", "миры").perm("startyfy.worlds.use").run(this::run).complete(this::words);
+        worlds.cmd("world", "worlds").perm("startyfy.worlds.use").run(this::run).complete(this::words);
     }
 
     static boolean admin(CommandSender s) {

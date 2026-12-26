@@ -554,7 +554,8 @@ public final class KitFyPlugin extends JavaPlugin {
     }
 
     public String money(Economy e, double sum) {
-        return getConfig().getString("economy.format." + (e == null ? "builtin" : e.id()), "{amount}").replace("{amount}", number(sum));
+        String format = getConfig().getString("economy.format." + (e == null ? "builtin" : e.id())); // an older file does not know all of them, the jar does
+        return (format == null ? "{amount}" : format).replace("{amount}", number(sum));
     }
 
     /** Raw, with colour codes. */

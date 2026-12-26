@@ -1,4 +1,4 @@
-name: StartyFy
+name: ${brand.name}
 version: '${project.version}'
 main: me.tearsmilk.startyfy.StartyFyPlugin
 api-version: '1.16'
@@ -8,13 +8,16 @@ description: Everything a fresh server needs - login, licence link, spawn, homes
 website: https://github.com/tearsmilk/fyfy
 softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, LuckPerms, WorldEdit, FastAsyncWorldEdit, WorldGuard, AuthMe, SkinsRestorer, TAB, Citizens, Essentials, EssentialsChat, EssentialsSpawn, DecentHolograms, HolographicDisplays, FancyHolograms, FancyNpcs, ViaVersion, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, Multiverse-Core]
 
+# other plugins look for it under its first name
+provides: ${brand.provides}
+
 commands:
-  starty:
-    description: StartyFy - modules, help, reload.
-    aliases: [startyfy]
-    usage: /starty help
+  ${brand.command}:
+    description: ${brand.name} - modules, help, reload.
+    aliases: ${brand.aliases}
+    usage: /${brand.command} help
 
 permissions:
   startyfy.admin:
-    description: /starty menu, status, on, off, reload.
+    description: The menu of all parts, status, on, off, reload.
     default: op

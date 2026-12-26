@@ -50,6 +50,8 @@ module:
   npc: {name: "Characters", about: "NPCs with commands"}
   tab: {name: "Tab", about: "player list and names above heads"}
   motd: {name: "Server list", about: "two lines, icon, maintenance"}
+  rubies: {name: "Rubies", about: "a second currency beside the money"}
+  stats: {name: "Statistics", about: "kills, deaths, time played, tables of the best"}
 log:
   aside: "Part {module} is off: {plugin} does this job. To run it anyway: force: true in modules/{module}.yml"
   unable: "Part {module} is off: {why}"

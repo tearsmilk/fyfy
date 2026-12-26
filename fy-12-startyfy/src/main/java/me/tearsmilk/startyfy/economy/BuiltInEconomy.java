@@ -1,5 +1,6 @@
 package me.tearsmilk.startyfy.economy;
 
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.util.SafeFile;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -54,7 +55,7 @@ public final class BuiltInEconomy implements Economy {
             }
         } catch (IOException | InvalidConfigurationException e) {
             bad = true;
-            logger.severe("balances.yml has an error, the built-in economy is off until the file is fixed, then /starty reload: " + e.getMessage());
+            logger.severe("balances.yml has an error, the built-in economy is off until the file is fixed, then /" + Brand.COMMAND + " reload: " + e.getMessage());
         }
         broken = bad;
         ConfigurationSection saved = yaml.getConfigurationSection("balances");
@@ -121,6 +122,14 @@ public final class BuiltInEconomy implements Economy {
     @Override
     public synchronized boolean deposit(OfflinePlayer player, double amount) {
         return !closed(player) && amount >= 0 && set(player, balance(player) + amount);
+    }
+
+    /** What everybody has. @param others who has not moved any money yet has what a new one gets */
+    public synchronized Map<UUID, Double> all(java.util.Collection<UUID> others) {
+        Map<UUID, Double> out = new HashMap<>(balances);
+        others.forEach(id -> out.putIfAbsent(id, startBalance));
+        out.keySet().removeIf(id -> unread.containsKey(id.toString()));
+        return out;
     }
 
     public synchronized boolean set(OfflinePlayer player, double amount) {

@@ -1,6 +1,7 @@
 package me.tearsmilk.startyfy.auth;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.module.Module;
 import me.tearsmilk.startyfy.net.Channels;
 import me.tearsmilk.startyfy.net.Tap;
@@ -222,13 +223,13 @@ public final class AuthModule extends Module implements Logins {
     }
 
     boolean isAllowed(String word) {
-        String w = word.startsWith("startyfy:") ? word.substring(9) : word;
+        String w = Brand.bare(word);
         return (secretWords.contains(w) || w.equals("captcha")) && ours(word) || allowed.contains(word);
     }
 
     /** Whether the word leads to our command and not to the one of another plugin. */
     boolean ours(String word) {
-        return word.startsWith("startyfy:") || !word.contains(":") && plugin.commands().owns(word);
+        return !Brand.bare(word).equals(word) || !word.contains(":") && plugin.commands().owns(word);
     }
 
     boolean goodName(String name) {

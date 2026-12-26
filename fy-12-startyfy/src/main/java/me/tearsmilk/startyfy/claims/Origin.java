@@ -1,5 +1,6 @@
 package me.tearsmilk.startyfy.claims;
 
+import me.tearsmilk.startyfy.brand.Brand;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
@@ -12,7 +13,7 @@ final class Origin {
     private Origin() {}
 
     private static NamespacedKey key(Plugin plugin) {
-        return new NamespacedKey(plugin, "from");
+        return Brand.key("from");
     }
 
     static void set(Plugin plugin, Entity e, int x, int y, int z) {

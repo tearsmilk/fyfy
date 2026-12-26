@@ -11,6 +11,7 @@ public final class EconomyService {
 
     private final Map<String, Economy> all = new LinkedHashMap<>();
     private final BuiltInEconomy builtIn;
+    private final Economy rubies = new RubiesEconomy();
     private String preferred = "auto";
 
     public EconomyService(File folder, Logger logger) {
@@ -44,7 +45,7 @@ public final class EconomyService {
                 }
             }
         }
-        Economy e = all.get(id);
+        Economy e = id.equals(rubies.id()) ? rubies : all.get(id);
         return e != null && e.available() ? e : null;
     }
 }

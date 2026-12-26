@@ -7,6 +7,13 @@ homes:
   world-nether: NETHERRACK
   world-the_end: END_STONE
   world-home: BARRIER
+homes-of:
+  frame: none
+  corner: none
+  home: COPPER_DOOR|OAK_DOOR
+  home-chain: COPPER_CHAIN|IRON_CHAIN|CHAIN|IRON_BARS
+  claim: OXIDIZED_COPPER_DOOR|IRON_DOOR
+  claim-chain: OXIDIZED_COPPER_CHAIN|IRON_CHAIN|CHAIN|IRON_BARS
 warps:
   frame: LIGHT_BLUE_STAINED_GLASS_PANE
   corner: BLUE_STAINED_GLASS_PANE

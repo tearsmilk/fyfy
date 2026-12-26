@@ -10,7 +10,7 @@ import java.util.function.BiFunction;
 public final class Placeholders {
 
     /** Words of the modules: empty, not the raw name, while the module is off. */
-    private static final java.util.List<String> OURS = java.util.Arrays.asList("auth", "base", "chat", "claim", "premium");
+    private static final java.util.List<String> OURS = java.util.Arrays.asList("auth", "base", "chat", "claim", "premium", "rubies", "stats", "top", "rank");
 
     private final Map<String, BiFunction<OfflinePlayer, String, String>> words = new ConcurrentHashMap<>();
 

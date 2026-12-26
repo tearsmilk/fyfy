@@ -12,14 +12,20 @@ public final class ClaimInfo {
     private final int[] max;
     private final Set<UUID> owners;
     private final Set<UUID> members;
+    private final double[] home;
 
     public ClaimInfo(String name, String world, int[] min, int[] max, Set<UUID> owners, Set<UUID> members) {
+        this(name, world, min, max, owners, members, null);
+    }
+
+    public ClaimInfo(String name, String world, int[] min, int[] max, Set<UUID> owners, Set<UUID> members, double[] home) {
         this.name = name;
         this.world = world;
         this.min = min;
         this.max = max;
         this.owners = owners;
         this.members = members;
+        this.home = home == null ? null : home.clone();
     }
 
     public String getName() {
@@ -42,6 +48,11 @@ public final class ClaimInfo {
 
     public Set<UUID> getOwners() {
         return owners;
+    }
+
+    /** x, y, z, yaw, pitch of the place its owner has chosen for /rg home, or null. */
+    public double[] getHome() {
+        return home == null ? null : home.clone();
     }
 
     /** Without the owners. */

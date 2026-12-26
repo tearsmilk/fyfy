@@ -257,7 +257,7 @@ public final class PremiumModule extends Module implements Listener, Licences {
         Bond b = doorman.bonds.of(p.getName());
         switch (word) {
             case "link":
-                link(p, b, args.length > 1 && (args[1].equalsIgnoreCase("confirm") || args[1].equalsIgnoreCase("да")));
+                link(p, b, args.length > 1 && args[1].equalsIgnoreCase("confirm"));
                 break;
             case "cancel":
                 doorman.cancel(p.getName());

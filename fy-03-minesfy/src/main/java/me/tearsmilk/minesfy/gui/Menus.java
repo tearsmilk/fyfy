@@ -347,7 +347,8 @@ public final class Menus {
     private String money(Economy economy, double amount) {
         double v = economy != null && economy.whole() ? Math.floor(amount * 100) / 100 : amount;
         String s = String.format(Locale.US, v == Math.rint(v) ? "%,.0f" : "%,.2f", v).replace(',', ' ');
-        return plugin.getConfig().getString("economy.format." + (economy == null ? "vault" : economy.id()), "{amount}$").replace("{amount}", s);
+        String format = plugin.getConfig().getString("economy.format." + (economy == null ? "vault" : economy.id())); // an older file does not know all of them, the jar does
+        return (format == null ? "{amount}$" : format).replace("{amount}", s);
     }
 
     // ---- admin: a mine -----------------------------------------------------

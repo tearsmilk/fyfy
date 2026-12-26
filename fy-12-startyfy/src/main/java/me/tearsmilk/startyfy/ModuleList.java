@@ -10,7 +10,9 @@ import me.tearsmilk.startyfy.module.Modules;
 import me.tearsmilk.startyfy.motd.MotdModule;
 import me.tearsmilk.startyfy.npc.NpcModule;
 import me.tearsmilk.startyfy.premium.PremiumModule;
+import me.tearsmilk.startyfy.rubies.RubiesModule;
 import me.tearsmilk.startyfy.skins.SkinsModule;
+import me.tearsmilk.startyfy.stats.StatsModule;
 import me.tearsmilk.startyfy.tab.TabModule;
 import me.tearsmilk.startyfy.worlds.WorldsModule;
 
@@ -32,5 +34,7 @@ final class ModuleList {
         to.add(new NpcModule(plugin));
         to.add(new TabModule(plugin));
         to.add(new MotdModule(plugin));
+        to.add(new RubiesModule(plugin));
+        to.add(new StatsModule(plugin));
     }
 }

@@ -2,6 +2,7 @@ package me.tearsmilk.startyfy.base;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
 import me.tearsmilk.startyfy.api.PrivateMessageEvent;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.util.Compat;
 import me.tearsmilk.startyfy.util.Messages;
 import me.tearsmilk.startyfy.util.Records;
@@ -41,7 +42,7 @@ final class Letters {
     Letters(StartyFyPlugin plugin, BaseModule base) throws IOException {
         this.plugin = plugin;
         this.base = base;
-        key = new NamespacedKey(plugin, "ignored");
+        key = Brand.key("ignored");
         lists = new Records(new File(plugin.getDataFolder(), "data/ignored.txt"),
                 k -> plugin.getLogger().warning("data/ignored.txt: a wrong line for " + k));
     }

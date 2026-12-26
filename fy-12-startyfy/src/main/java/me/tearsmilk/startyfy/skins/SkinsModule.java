@@ -1,6 +1,7 @@
 package me.tearsmilk.startyfy.skins;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.command.Commands;
 import me.tearsmilk.startyfy.gui.Icons;
 import me.tearsmilk.startyfy.gui.Pages;
@@ -73,7 +74,7 @@ public final class SkinsModule extends Module implements Listener, Skins {
 
     public SkinsModule(StartyFyPlugin plugin) {
         super(plugin, "skins", "SkinsRestorer");
-        last = new NamespacedKey(plugin, "last_skins");
+        last = Brand.key("last_skins");
     }
 
     @Override

@@ -1,6 +1,7 @@
 package me.tearsmilk.startyfy.worlds;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.gui.Icons;
 import me.tearsmilk.startyfy.gui.Menu;
 import me.tearsmilk.startyfy.util.Compat;
@@ -149,7 +150,7 @@ final class WorldMenu {
             m.put(48, i.button(p, "world-edit", "rules", Material.BOOK), (x, t) -> rules(p, r, 0));
             m.put(49, i.button(p, "world-edit", "spawn", Material.COMPASS), (x, t) -> {
                 p.closeInventory();
-                p.performCommand("startyfy:world setspawn " + r.name);
+                p.performCommand(Brand.command("world setspawn ") + r.name);
             });
             m.put(50, i.button(p, "world-edit", "go", Material.ENDER_PEARL), (x, t) -> {
                 p.closeInventory();
@@ -162,7 +163,7 @@ final class WorldMenu {
         if (r.kind != null) {
             m.put(53, i.button(p, "world-edit", "delete", Material.LAVA_BUCKET), (x, t) -> {
                 p.closeInventory();
-                p.performCommand("startyfy:world delete " + r.name);
+                p.performCommand(Brand.command("world delete ") + r.name);
             });
         }
         plugin.menus().open(p, m);

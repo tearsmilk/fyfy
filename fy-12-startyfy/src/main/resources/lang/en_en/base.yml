@@ -122,7 +122,7 @@ do:
   hat-cursed: "&cThis helmet does not come off."
   see-forbidden: "&cYou may not look at the things of &f{player}&c."
   see-far: "&cOn Folia you have to be near the player. &7Go there: &f/tpto {player}"
-  top: "&aYou are at the top."
+  highest: "&aYou are at the top."
   near: "&7Near you: &f{list}"
   near-nobody: "&7Nobody within &f{blocks} &7blocks."
   broadcast: "&c[News] &f{text}"
@@ -137,6 +137,14 @@ gui:
     title: "Homes: {count} of {max}"
     home: {name: "&6{home}", lore: ["&7{place}", "", "&eClick &7- go there", "&eShift + right click &7- delete"]}
     add: {name: "&aSet a home here", lore: ["&7Type its name into the chat"]}
+  homes-of:
+    title: "&#334155Homes and claims: &#0369A1{player}"
+    home: {name: "&#E8A87C{home}", lore: ["&#94A3B8World and place: &#E2E8F0{place}", "", "&#38BDF8Right click &#94A3B8- teleport"]}
+    home-chain: {name: " ", lore: []}
+    claim: {name: "&#5FD3BC{claim}", lore: ["&#94A3B8World: &#E2E8F0{world}", "&#94A3B8Place: &#E2E8F0{x} {y} {z}", "&#94A3B8Owner: &#E2E8F0{owner}", "&#94A3B8Members: &#E2E8F0{members}", "", "&#38BDF8Right click &#94A3B8- teleport"]}
+    claim-chain: {name: " ", lore: []}
+    empty: {name: "&#94A3B8No homes and no claims", lore: []}
+    close: {name: "&#F87171Close", lore: ["&#94A3B8Page &#E2E8F0{page} &#94A3B8of &#E2E8F0{pages}"]}
   warps:
     title: "Warps"
     about: "&7{text}"
@@ -153,6 +161,7 @@ gui:
   kit-inside:
     title: "Kit: {kit}"
 usage:
+  homes: "{label} [player]"
   spawn: "{label} [player]"
   home: "{label} [name]"
   sethome: "{label} [name]"
@@ -192,7 +201,7 @@ help:
   setspawn: "put the spawn here"
   back: "to the last place"
   home: "go home"
-  homes: "menu of homes"
+  homes: "menu of homes; with a name - homes and claims of a player"
   sethome: "set a home"
   delhome: "delete a home"
   warp: "to a warp"
@@ -225,7 +234,7 @@ help:
   invsee: "things of a player"
   ecsee: "ender chest of a player"
   craft: "workbench"
-  top: "to the surface"
+  highest: "to the surface"
   near: "who is near"
   broadcast: "tell everybody"
   day: "make it day"

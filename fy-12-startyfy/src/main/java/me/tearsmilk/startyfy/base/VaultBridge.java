@@ -1,6 +1,7 @@
 package me.tearsmilk.startyfy.base;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.economy.BuiltInEconomy;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -66,7 +67,7 @@ final class VaultBridge {
             case "isEnabled":
                 return plugin.isEnabled() && money.available();
             case "getName":
-                return "StartyFy";
+                return Brand.NAME;
             case "fractionalDigits":
                 return 2;
             case "format":
@@ -87,7 +88,7 @@ final class VaultBridge {
             case "equals":
                 return self == a[0];
             case "toString":
-                return "StartyFy money";
+                return Brand.NAME + " money";
             default: // banks and names of the currency
                 Class<?> r = m.getReturnType();
                 return r == boolean.class ? (Object) false : r == String.class ? "" : r == java.util.List.class ? Collections.emptyList()

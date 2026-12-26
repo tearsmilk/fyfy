@@ -1,6 +1,7 @@
 package me.tearsmilk.startyfy.base;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.util.Clicks;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -39,7 +40,7 @@ final class Calls {
     Calls(StartyFyPlugin plugin, BaseModule base) {
         this.plugin = plugin;
         this.base = base;
-        closed = new NamespacedKey(plugin, "tpa_closed");
+        closed = Brand.key("tpa_closed");
     }
 
     void ask(Player p, String[] args, boolean here) {
@@ -65,8 +66,8 @@ final class Calls {
         his.put(p.getUniqueId(), new Call(p, here, now + base.callSeconds * 1000L));
         plugin.messages().send(p, "tpa.asked", "player", o.getName(), "time", plugin.messages().time(base.callSeconds));
         plugin.messages().send(o, here ? "tpa.question-here" : "tpa.question", "player", p.getName());
-        Clicks.send(o, plugin.messages().get("tpa.accept"), "/startyfy:tpaccept " + p.getName(), plugin.messages().get("tpa.accept-hint"),
-                "  ", plugin.messages().get("tpa.deny"), "/startyfy:tpdeny " + p.getName(), plugin.messages().get("tpa.deny-hint"));
+        Clicks.send(o, plugin.messages().get("tpa.accept"), "/" + Brand.command("tpaccept ") + p.getName(), plugin.messages().get("tpa.accept-hint"),
+                "  ", plugin.messages().get("tpa.deny"), "/" + Brand.command("tpdeny ") + p.getName(), plugin.messages().get("tpa.deny-hint"));
     }
 
     /** Takes the call out; the last one when no name is given. */

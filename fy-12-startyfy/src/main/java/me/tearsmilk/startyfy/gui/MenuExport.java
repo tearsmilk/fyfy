@@ -1,6 +1,7 @@
 package me.tearsmilk.startyfy.gui;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.module.Module;
 import me.tearsmilk.startyfy.util.Colors;
 import me.tearsmilk.startyfy.util.Messages;
@@ -36,7 +37,7 @@ public final class MenuExport {
             if (m != null && m.on()) {
                 List<String> lore = new ArrayList<>();
                 plugin.messages().rawList("export." + b[0] + ".lore").forEach(l -> lore.add(Colors.toAmpersand(Messages.format(null, l))));
-                item(out, deluxe, b[0], SLOTS[n++], b[1], amp(plugin, "export." + b[0] + ".name"), lore, "startyfy:" + b[2]);
+                item(out, deluxe, b[0], SLOTS[n++], b[1], amp(plugin, "export." + b[0] + ".name"), lore, Brand.command(b[2]));
             }
         }
         for (int slot = 0; slot < 27; slot++) {

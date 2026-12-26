@@ -1,6 +1,7 @@
 package me.tearsmilk.startyfy.npc;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.gui.Icons;
 import me.tearsmilk.startyfy.gui.Menu;
 import me.tearsmilk.startyfy.util.Compat;
@@ -80,7 +81,7 @@ final class NpcMenu {
 
     /** Runs the same code as a typed command and draws the menu again. */
     private void command(Player p, Npc n, String words) {
-        p.performCommand("startyfy:npc " + words);
+        p.performCommand(Brand.command("npc ") + words);
         edit(p, n);
     }
 

@@ -1,5 +1,6 @@
 package me.tearsmilk.startyfy.util;
 
+import me.tearsmilk.startyfy.brand.Brand;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Location;
@@ -144,7 +145,7 @@ public final class Compat {
             try {
                 return (CompletableFuture<Boolean>) teleportAsync.invoke(entity, to);
             } catch (java.lang.reflect.InvocationTargetException e) { // Folia has no plain teleport to fall back to
-                org.bukkit.Bukkit.getLogger().log(java.util.logging.Level.WARNING, "[StartyFy] The teleport of " + entity.getName() + " to " + to + " failed", e.getCause());
+                org.bukkit.Bukkit.getLogger().log(java.util.logging.Level.WARNING, "[" + Brand.NAME + "] The teleport of " + entity.getName() + " to " + to + " failed", e.getCause());
                 return CompletableFuture.completedFuture(false);
             } catch (ReflectiveOperationException ignored) {
                 // fall through to the plain teleport

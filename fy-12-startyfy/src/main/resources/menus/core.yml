@@ -20,3 +20,5 @@ starty:
   module-npc: ARMOR_STAND
   module-tab: OAK_SIGN
   module-motd: PAINTING
+  module-rubies: EMERALD
+  module-stats: BOOK

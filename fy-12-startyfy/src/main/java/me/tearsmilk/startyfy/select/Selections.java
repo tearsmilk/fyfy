@@ -3,6 +3,7 @@ package me.tearsmilk.startyfy.select;
 import me.tearsmilk.startyfy.StartyFyPlugin;
 import me.tearsmilk.startyfy.axe.Box;
 import me.tearsmilk.startyfy.axe.ServerBlocks;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.gui.Icons;
 import me.tearsmilk.startyfy.util.Compat;
 import org.bukkit.Bukkit;
@@ -67,7 +68,7 @@ public final class Selections implements Listener {
 
     private Selections(StartyFyPlugin plugin) {
         this.plugin = plugin;
-        this.key = new NamespacedKey(plugin, "wand");
+        this.key = Brand.key("wand");
     }
 
     /** Global thread. A module calls it in enable() and {@link #drop} in disable(). */

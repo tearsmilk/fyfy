@@ -128,7 +128,7 @@ public final class StartyCommand implements TabExecutor {
     private void menu(Player p) {
         Icons icons = plugin.icons();
         Menu menu = icons.menu(p, "starty", 5);
-        int[] slots = {11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 29, 33};
+        int[] slots = {11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 29, 30, 32, 33};
         int n = 0;
         for (Module m : plugin.modules().all()) {
             String look = icons.line("starty", "module-" + m.id, "PAPER");

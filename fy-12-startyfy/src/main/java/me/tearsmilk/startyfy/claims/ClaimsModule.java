@@ -202,7 +202,7 @@ public final class ClaimsModule extends Module implements Lands {
     }
 
     static ClaimInfo info(Claim c) {
-        return c == null ? null : new ClaimInfo(c.name, c.world, new int[] {c.box.x1, c.box.y1, c.box.z1}, new int[] {c.box.x2, c.box.y2, c.box.z2}, c.owners(), c.members());
+        return c == null ? null : new ClaimInfo(c.name, c.world, new int[] {c.box.x1, c.box.y1, c.box.z1}, new int[] {c.box.x2, c.box.y2, c.box.z2}, c.owners(), c.members(), c.home);
     }
 
     // ---------------------------------------------------------------- questions

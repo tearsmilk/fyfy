@@ -1,6 +1,7 @@
 package me.tearsmilk.startyfy.command;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
+import me.tearsmilk.startyfy.brand.Brand;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandMap;
@@ -50,7 +51,7 @@ public final class Commands {
             Map<String, Command> all = (Map<String, Command>) list.invoke(map);
             known = all;
         } catch (ReflectiveOperationException | ClassCastException e) {
-            plugin.trouble("The commands of this server cannot be reached, only /starty works", e);
+            plugin.trouble("The commands of this server cannot be reached, only /" + Brand.COMMAND + " works", e);
         }
     }
 
@@ -92,7 +93,8 @@ public final class Commands {
             }
             shell.cmd = cmd;
             shell.setPermission(cmd.permission);
-            known.put("startyfy:" + word, shell);
+            known.put(Brand.command(word), shell);
+            known.put(Brand.FIRST_ID + ":" + word, shell); // menus and npcs of the owner may still say so
             Command now = known.get(word);
             if (!take.contains(word) && (foreign.contains(word) || now != null && now != shell && !vanilla(now))) {
                 left.add(word);
@@ -173,14 +175,14 @@ public final class Commands {
 
     /** Runs a command of ours as if the player had typed it, without telling the server the line. On his thread. */
     public void dispatch(CommandSender sender, String label, String[] args) {
-        Shell shell = shells.get(label.toLowerCase(Locale.ROOT).replaceFirst("^startyfy:", ""));
+        Shell shell = shells.get(Brand.bare(label.toLowerCase(Locale.ROOT)));
         if (shell != null) {
             run(sender, shell.cmd, label, args);
         }
     }
 
     void run(CommandSender sender, Cmd cmd, String label, String[] args) {
-        String word = label.toLowerCase(Locale.ROOT).replaceFirst("^startyfy:", "");
+        String word = Brand.bare(label.toLowerCase(Locale.ROOT));
         if (running.get(cmd.name) != cmd) {
             plugin.messages().send(sender, "command.module-off", "module", cmd.module.id);
         } else if (!sender.hasPermission(cmd.permission)) {

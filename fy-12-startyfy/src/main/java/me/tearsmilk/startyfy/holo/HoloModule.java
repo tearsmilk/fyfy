@@ -1,6 +1,7 @@
 package me.tearsmilk.startyfy.holo;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.command.Cmd;
 import me.tearsmilk.startyfy.module.Module;
 import me.tearsmilk.startyfy.util.DataFile;
@@ -164,7 +165,7 @@ public final class HoloModule extends Module implements Listener {
     // ---------------------------------------------------------------- clicks
 
     private static NamespacedKey key(org.bukkit.plugin.Plugin plugin) {
-        return new NamespacedKey(plugin, "holo");
+        return Brand.key("holo");
     }
 
     static void mark(StartyFyPlugin plugin, Entity e, String name) {

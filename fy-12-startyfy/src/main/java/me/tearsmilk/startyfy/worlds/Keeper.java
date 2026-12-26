@@ -2,6 +2,7 @@ package me.tearsmilk.startyfy.worlds;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
 import me.tearsmilk.startyfy.api.PlayerReadyEvent;
+import me.tearsmilk.startyfy.brand.Brand;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -55,8 +56,8 @@ final class Keeper implements Listener {
     Keeper(WorldsModule worlds, StartyFyPlugin plugin) {
         this.worlds = worlds;
         this.plugin = plugin;
-        wings = new NamespacedKey(plugin, "world_wings");
-        modeBefore = new NamespacedKey(plugin, "world_mode_before");
+        wings = Brand.key("world_wings");
+        modeBefore = Brand.key("world_mode_before");
     }
 
     @EventHandler

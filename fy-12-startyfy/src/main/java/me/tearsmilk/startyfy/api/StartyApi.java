@@ -57,6 +57,11 @@ public final class StartyApi {
         plugin().travel().remember(player, from);
     }
 
+    /** The second currency. Never null; while its module is off nobody has anything. Changes: {@link RubiesChangeEvent}. */
+    public static RubiesApi rubies() {
+        return plugin().rubies();
+    }
+
     /** {value, signature} of the skin of a licence name; null inside when there is none. */
     public static CompletableFuture<String[]> skin(String licenceName) {
         return plugin().skins().find(licenceName).thenApply(StartyApi::pair);

@@ -28,7 +28,8 @@ public final class MineShop {
     public String money(Economy economy, double amount) {
         double shown = economy != null && economy.whole() ? Math.ceil(amount) : amount;
         String number = String.format(Locale.US, shown == Math.rint(shown) ? "%,.0f" : "%,.2f", shown).replace(',', ' ');
-        return plugin.getConfig().getString("economy.format." + (economy == null ? "vault" : economy.id()), "{amount}$").replace("{amount}", number);
+        String format = plugin.getConfig().getString("economy.format." + (economy == null ? "vault" : economy.id())); // an older file does not know all of them, the jar does
+        return (format == null ? "{amount}$" : format).replace("{amount}", number);
     }
 
     private boolean allowed(Player player, Mine m) {

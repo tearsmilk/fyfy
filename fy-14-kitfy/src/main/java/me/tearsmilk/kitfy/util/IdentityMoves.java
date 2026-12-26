@@ -30,7 +30,7 @@ public final class IdentityMoves implements Listener {
     }
 
     private static final String OWNER = "StartyFy";
-    private static final String API = "me.tearsmilk.kitfy.api.";
+    private static final String API = "me.tearsmilk.startyfy.api.";
     /** All plugins together have 8 seconds. What takes longer still goes on. */
     private static final long WAIT_SECONDS = 4L;
 

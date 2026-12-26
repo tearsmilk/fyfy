@@ -2,6 +2,7 @@ package me.tearsmilk.startyfy.service;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
 import me.tearsmilk.startyfy.api.PlayerReadyEvent;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.module.Module;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -24,7 +25,7 @@ public final class Gate implements Listener {
 
     /** The start failed: closed until it works. */
     public void broken(Throwable e) {
-        broken = "StartyFy did not start (" + e + ")";
+        broken = Brand.NAME + " did not start (" + e + ")";
         plugin.getLogger().severe("The server is closed for players: " + broken);
     }
 

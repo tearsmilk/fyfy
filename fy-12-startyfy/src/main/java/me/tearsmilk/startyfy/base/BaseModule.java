@@ -2,6 +2,7 @@ package me.tearsmilk.startyfy.base;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
 import me.tearsmilk.startyfy.api.PlayerReadyEvent;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.module.Module;
 import me.tearsmilk.startyfy.util.Clicks;
 import me.tearsmilk.startyfy.util.DataFile;
@@ -68,8 +69,8 @@ public final class BaseModule extends Module implements Listener {
     public BaseModule(StartyFyPlugin plugin) {
         super(plugin, "base", "Essentials", "CMI", "SunLight");
         money = new Money(plugin);
-        fresh = new NamespacedKey(plugin, "fresh");
-        fly = new NamespacedKey(plugin, "fly");
+        fresh = Brand.key("fresh");
+        fly = Brand.key("fly");
     }
 
     Cooldowns cooldowns() {
@@ -170,7 +171,7 @@ public final class BaseModule extends Module implements Listener {
             }
         });
         command("home", "h").everyone().player(homes::go).complete(homes::words);
-        command("homes").everyone().player((p, a) -> homes.menu(p, 0));
+        command("homes").everyone().player(homes::menu).complete((s, a) -> a.length == 1 && s.hasPermission(Homes.OTHERS) ? null : java.util.Collections.emptyList());
         command("sethome").everyone().player(homes::set).complete(homes::words);
         command("delhome").everyone().player(homes::delete).complete(homes::words);
         command("warp").everyone().run(warps::command).complete((s, a) -> a.length == 2 && s.hasPermission("startyfy.warp.others") ? null : warps.words(s, a));

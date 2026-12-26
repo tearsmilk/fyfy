@@ -1,6 +1,7 @@
 package me.tearsmilk.startyfy.axe;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.gui.Icons;
 import me.tearsmilk.startyfy.gui.Menu;
 import me.tearsmilk.startyfy.util.Messages;
@@ -72,7 +73,7 @@ final class AxeMenu {
     private void button(Menu m, Player p, int slot, String name, Material look, String command, boolean stay) {
         m.put(slot, plugin.icons().button(p, "axe", name, look), (pl, type) -> {
             pl.closeInventory();
-            pl.performCommand("startyfy:" + command);
+            pl.performCommand(Brand.command("") + command);
             if (stay) {
                 plugin.sched().entityLater(pl, () -> open(pl), 2L);
             }
@@ -87,7 +88,7 @@ final class AxeMenu {
             String n = names.get(page * 28 + i);
             m.put(10 + i / 7 * 9 + i % 7, icons.button(p, "axe-schem", "file", Material.FILLED_MAP, "name", n), (pl, type) -> {
                 pl.closeInventory();
-                pl.performCommand("startyfy:/schem load " + n);
+                pl.performCommand(Brand.command("/schem load ") + n);
             });
         }
         if (page > 0) {

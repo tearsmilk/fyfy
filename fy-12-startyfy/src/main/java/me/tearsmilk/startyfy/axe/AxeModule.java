@@ -414,24 +414,24 @@ public final class AxeModule extends Module implements Listener {
     /** {dx, dy, dz} of a word; "me" or null = where the player looks. Null when the word means nothing. */
     static int[] way(Player p, String word) {
         String w = word == null ? "me" : word.toLowerCase(java.util.Locale.ROOT);
-        if (w.equals("me") || w.equals("back") || w.equals("left") || w.equals("right") || w.equals("назад") || w.equals("влево") || w.equals("вправо")) {
+        if (w.equals("me") || w.equals("back") || w.equals("left") || w.equals("right")) {
             org.bukkit.util.Vector d = p.getLocation().getDirection();
             int[] look = Math.abs(d.getY()) > .8 && w.equals("me") ? new int[] {0, d.getY() > 0 ? 1 : -1, 0}
                     : Math.abs(d.getX()) > Math.abs(d.getZ()) ? new int[] {d.getX() > 0 ? 1 : -1, 0, 0} : new int[] {0, 0, d.getZ() > 0 ? 1 : -1};
             switch (w) {
-                case "back": case "назад": return new int[] {-look[0], 0, -look[2]};
-                case "right": case "вправо": return new int[] {-look[2], 0, look[0]};
-                case "left": case "влево": return new int[] {look[2], 0, -look[0]};
+                case "back": return new int[] {-look[0], 0, -look[2]};
+                case "right": return new int[] {-look[2], 0, look[0]};
+                case "left": return new int[] {look[2], 0, -look[0]};
                 default: return look;
             }
         }
         switch (w) {
-            case "north": case "n": case "север": return new int[] {0, 0, -1};
-            case "south": case "s": case "юг": return new int[] {0, 0, 1};
-            case "east": case "e": case "восток": return new int[] {1, 0, 0};
-            case "west": case "w": case "запад": return new int[] {-1, 0, 0};
-            case "up": case "u": case "вверх": return new int[] {0, 1, 0};
-            case "down": case "d": case "вниз": return new int[] {0, -1, 0};
+            case "north": case "n": return new int[] {0, 0, -1};
+            case "south": case "s": return new int[] {0, 0, 1};
+            case "east": case "e": return new int[] {1, 0, 0};
+            case "west": case "w": return new int[] {-1, 0, 0};
+            case "up": case "u": return new int[] {0, 1, 0};
+            case "down": case "d": return new int[] {0, -1, 0};
             default: return null;
         }
     }

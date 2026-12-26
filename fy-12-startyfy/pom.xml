@@ -12,7 +12,28 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
+        <!-- another name for the same plugin: mvn package -Dbrand.name=MyServer -Dbrand.id=myserver, see README -->
+        <brand.name>StartyFy</brand.name>
+        <brand.command>starty</brand.command>
+        <brand.aliases>[startyfy]</brand.aliases>
+        <brand.provides>[]</brand.provides>
     </properties>
+    <profiles>
+        <profile>
+            <id>first-name</id>
+            <activation><property><name>!brand.id</name></property></activation>
+            <properties><brand.id>startyfy</brand.id></properties>
+        </profile>
+        <profile>
+            <id>brand</id>
+            <activation><property><name>brand.id</name></property></activation>
+            <properties>
+                <brand.command>${brand.id}</brand.command>
+                <brand.aliases>[starty, startyfy]</brand.aliases>
+                <brand.provides>[StartyFy]</brand.provides>
+            </properties>
+        </profile>
+    </profiles>
     <repositories>
         <repository>
             <id>spigotmc-repo</id>
@@ -48,17 +69,17 @@
         </dependency>
     </dependencies>
     <build>
-        <finalName>StartyFy</finalName>
+        <finalName>${brand.name}</finalName>
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
                 <filtering>true</filtering>
-                <includes><include>plugin.yml</include></includes>
+                <includes><include>plugin.yml</include><include>brand.properties</include></includes>
             </resource>
             <resource>
                 <directory>src/main/resources</directory>
                 <filtering>false</filtering>
-                <excludes><exclude>plugin.yml</exclude></excludes>
+                <excludes><exclude>plugin.yml</exclude><exclude>brand.properties</exclude></excludes>
             </resource>
         </resources>
         <plugins>

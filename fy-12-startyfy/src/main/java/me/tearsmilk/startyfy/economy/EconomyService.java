@@ -11,10 +11,12 @@ public final class EconomyService {
 
     private final Map<String, Economy> all = new LinkedHashMap<>();
     private final BuiltInEconomy builtIn;
+    private final Economy rubies;
     private String preferred = "auto";
 
-    public EconomyService(File folder, Logger logger) {
+    public EconomyService(File folder, Logger logger, java.util.function.Supplier<me.tearsmilk.startyfy.api.RubiesApi> rubies) {
         this.builtIn = new BuiltInEconomy(folder, logger);
+        this.rubies = new RubiesEconomy(rubies);
         for (Economy e : new Economy[] {new VaultEconomy(), new CmiEconomy(), new PointsEconomy(), builtIn}) {
             all.put(e.id(), e);
         }
@@ -44,7 +46,7 @@ public final class EconomyService {
                 }
             }
         }
-        Economy e = all.get(id);
+        Economy e = id.equals(rubies.id()) ? rubies : all.get(id); // never by "auto"
         return e != null && e.available() ? e : null;
     }
 }

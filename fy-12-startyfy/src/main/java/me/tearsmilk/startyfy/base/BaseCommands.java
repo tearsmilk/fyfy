@@ -107,7 +107,7 @@ final class BaseCommands {
         make.apply("invsee", new String[0]).min(1).player((p, a) -> see(p, a[0], false)).complete(BaseModule::people);
         make.apply("ecsee", new String[0]).perm("startyfy.invsee").min(1).player((p, a) -> see(p, a[0], true)).complete(BaseModule::people);
         make.apply("craft", new String[] {"wb"}).player((p, a) -> p.openWorkbench(null, true));
-        make.apply("top", new String[0]).player((p, a) -> top(p));
+        make.apply("highest", new String[0]).player((p, a) -> highest(p));
         make.apply("near", new String[0]).player((p, a) -> near(p));
         make.apply("broadcast", new String[] {"bc"}).min(1).run((s, a) -> {
             String line = Messages.format(null, plugin.messages().raw("do.broadcast", "{text}"), "text", String.join(" ", a));
@@ -330,14 +330,14 @@ final class BaseCommands {
         p.openInventory(inv);
     }
 
-    private void top(Player p) {
+    private void highest(Player p) {
         Location at = p.getLocation();
         World w = at.getWorld();
         int from = w.getEnvironment() == World.Environment.NETHER ? 126 : w.getHighestBlockYAt(at) + 1;
         for (int y = from; y > Ground.min(w) + 1; y--) {
             Location l = new Location(w, at.getBlockX() + 0.5, y, at.getBlockZ() + 0.5, at.getYaw(), at.getPitch());
             if (Ground.stands(l) && !l.clone().subtract(0, 1, 0).getBlock().isPassable()) {
-                base.travels().move(p, l, () -> plugin.messages().send(p, "do.top"), () -> { });
+                base.travels().move(p, l, () -> plugin.messages().send(p, "do.highest"), () -> { });
                 return;
             }
         }

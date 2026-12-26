@@ -3,6 +3,7 @@ package me.tearsmilk.startyfy.chat;
 import me.tearsmilk.startyfy.StartyFyPlugin;
 import me.tearsmilk.startyfy.api.PlayerReadyEvent;
 import me.tearsmilk.startyfy.api.PrivateMessageEvent;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.hook.Ranks;
 import me.tearsmilk.startyfy.module.Module;
 import me.tearsmilk.startyfy.util.Clicks;
@@ -95,7 +96,7 @@ public final class ChatModule extends Module implements Listener {
 
     public ChatModule(StartyFyPlugin plugin) {
         super(plugin, "chat", "EssentialsChat", "ChatControl", "ChatControlRed", "VentureChat", "CarbonChat", "LPC");
-        spy = new NamespacedKey(plugin, "spy");
+        spy = Brand.key("spy");
     }
 
     @Override

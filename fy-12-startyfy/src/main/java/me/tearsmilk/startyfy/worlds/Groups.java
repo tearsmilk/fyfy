@@ -1,6 +1,7 @@
 package me.tearsmilk.startyfy.worlds;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.util.SafeFile;
 import org.bukkit.GameMode;
 import org.bukkit.NamespacedKey;
@@ -60,7 +61,7 @@ final class Groups implements Listener {
         this.worlds = worlds;
         this.plugin = plugin;
         folder = new File(plugin.getDataFolder(), "data/world-things");
-        key = new NamespacedKey(plugin, "world_group");
+        key = Brand.key("world_group");
     }
 
     String of(org.bukkit.World w) {

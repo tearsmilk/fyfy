@@ -1,6 +1,7 @@
 package me.tearsmilk.startyfy.holo;
 
 import me.tearsmilk.startyfy.StartyFyPlugin;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.gui.Icons;
 import me.tearsmilk.startyfy.gui.Menu;
 import me.tearsmilk.startyfy.util.Messages;
@@ -127,7 +128,7 @@ final class HoloMenu {
         });
         m.put(48, i.button(p, "holo-edit", "here", Material.ENDER_PEARL), (x, t) -> {
             p.closeInventory();
-            p.performCommand("startyfy:holo here " + h.name);
+            p.performCommand(Brand.command("holo here ") + h.name);
         });
         m.put(49, i.button(p, "holo-edit", "options", Material.COMPARATOR, "clicks", Messages.literal(h.clicks().isEmpty() ? "-" : String.join(", ", h.clicks())), "name", h.name), null);
         m.put(50, i.button(p, "holo-edit", "add-page", Material.BOOK), (x, t) -> {

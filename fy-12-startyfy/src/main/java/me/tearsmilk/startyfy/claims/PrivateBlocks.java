@@ -3,6 +3,7 @@ package me.tearsmilk.startyfy.claims;
 import me.tearsmilk.startyfy.StartyFyPlugin;
 import me.tearsmilk.startyfy.axe.Box;
 import me.tearsmilk.startyfy.axe.ServerBlocks;
+import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.gui.Icons;
 import me.tearsmilk.startyfy.util.Problems;
 import org.bukkit.GameMode;
@@ -64,7 +65,7 @@ final class PrivateBlocks implements Listener {
     PrivateBlocks(StartyFyPlugin plugin, ClaimsModule claims) {
         this.plugin = plugin;
         this.claims = claims;
-        this.key = new NamespacedKey(plugin, "private-block");
+        this.key = Brand.key("private-block");
     }
 
     void reload(ConfigurationSection s, Problems problems) {

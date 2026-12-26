@@ -1,5 +1,6 @@
 package me.tearsmilk.startyfy.tab;
 
+import me.tearsmilk.startyfy.util.Numbers;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.Test;
 
@@ -15,25 +16,26 @@ public class FactsTest {
 
     @Test
     public void numbers() {
-        assertEquals("412,626", Facts.number(412626, ","));
-        assertEquals("1 412 626", Facts.number(1412626, " "));
-        assertEquals("412626", Facts.number(412626, ""));
-        assertEquals("0", Facts.number(0, ","));
-        assertEquals("a separator that means something elsewhere", "1$000", Facts.number(1000, "$"));
+        assertEquals("412,626", Numbers.of(412626, ","));
+        assertEquals("1 412 626", Numbers.of(1412626, " "));
+        assertEquals("412626", Numbers.of(412626, ""));
+        assertEquals("0", Numbers.of(0, ","));
+        assertEquals("a separator that means something elsewhere", "1$000", Numbers.of(1000, "$"));
     }
 
     @Test
     public void playtime() {
         String[] u = {"\u0434.", "\u0447.", "\u043c\u0438\u043d."};
-        assertEquals("29\u0434. 4\u0447.", Facts.played(29 * 86400 + 4 * 3600 + 59 * 60, u));
-        assertEquals("4\u0447. 12\u043c\u0438\u043d.", Facts.played(4 * 3600 + 12 * 60 + 30, u));
-        assertEquals("29\u0434.", Facts.played(29 * 86400 + 5 * 60, u));
-        assertEquals("0\u043c\u0438\u043d.", Facts.played(59, u));
+        assertEquals("29\u0434. 4\u0447.", Numbers.played(29 * 86400 + 4 * 3600 + 59 * 60, u));
+        assertEquals("4\u0447. 12\u043c\u0438\u043d.", Numbers.played(4 * 3600 + 12 * 60 + 30, u));
+        assertEquals("29\u0434.", Numbers.played(29 * 86400 + 5 * 60, u));
+        assertEquals("0\u043c\u0438\u043d.", Numbers.played(59, u));
     }
 
     @Test
     public void onlyWhatIsUsed() {
         assertEquals(new LinkedHashSet<>(Arrays.asList("kills", "x")), Facts.used(Arrays.asList("a {kills}", null, "{x} {name}", "deaths")));
+        assertEquals(new LinkedHashSet<>(Arrays.asList("rubies", "top_balance_1_name", "rank_kills")), Facts.used(Arrays.asList("{rubies} {top_balance_1_name}", "{rank_kills}{topping}")));
         assertTrue(Facts.used(Arrays.asList("{ping}")).isEmpty());
     }
 
