@@ -4,8 +4,8 @@ name: "Еда"
 description: []
 # Раздел меню из config.yml.
 category: free
-# Предмет в меню: материал, nexo:id... "" = первый предмет кита.
-icon: COOKED_BEEF
+# Предмет в меню: материал, nexo:id... "" = мешочек, как у всех.
+icon: ""
 # Меньше - раньше в меню.
 order: 20
 enabled: true

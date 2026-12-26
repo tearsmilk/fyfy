@@ -52,7 +52,7 @@ public class FolderImportTest {
         assertEquals(false, k.settings.get("first-join"));
         assertEquals(Arrays.asList("old.kits.hero"), k.settings.get("permissions"));
         assertEquals("X", k.settings.get("bundle.badge"));
-        assertEquals("&c", k.settings.get("bundle.color"));
+        assertFalse("all bundles look the same", k.settings.containsKey("bundle.color"));
         assertFalse(k.settings.containsKey("bundle.name"));
         assertEquals(3, k.items.size());
         assertEquals("an empty place keeps the others where they were", 2, k.items.get(1).slot);

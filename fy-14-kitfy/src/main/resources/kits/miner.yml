@@ -4,8 +4,8 @@ name: "Шахтёр"
 description: []
 # Раздел меню из config.yml.
 category: donate
-# Предмет в меню: материал, nexo:id... "" = первый предмет кита.
-icon: IRON_PICKAXE
+# Предмет в меню: материал, nexo:id... "" = мешочек, как у всех.
+icon: ""
 # Меньше - раньше в меню.
 order: 30
 enabled: true

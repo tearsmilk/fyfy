@@ -1,5 +1,5 @@
 # Тексты KitFy на русском. Строку "" плагин не отправляет.
-texts-version: 1
+texts-version: 2
 # Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Киты</gradient> {#soft}» "
@@ -254,7 +254,7 @@ gui:
     price: {name: "{#main}Цена", lore: ["{#accent}{price}"]}
     limit: {name: "{#main}Лимит", lore: ["{#text}{limit}"]}
     category: {name: "{#main}Раздел", lore: ["{#text}{category}"]}
-    icon: {name: "{#main}Предмет в меню", lore: ["{#soft}Возьми предмет в руку и нажми.", "{#soft}Пустая рука - первый предмет кита."]}
+    icon: {name: "{#main}Предмет в меню", lore: ["{#soft}Возьми предмет в руку и нажми.", "{#soft}Пустая рука - обычный мешочек."]}
     enabled: {name: "{#main}Включён", lore: ["{enabled}"]}
     once: {name: "{#main}Один раз навсегда", lore: ["{once}"]}
     first: {name: "{#main}При первом входе", lore: ["{first}"]}

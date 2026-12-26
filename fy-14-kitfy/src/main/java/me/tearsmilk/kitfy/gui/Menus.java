@@ -204,16 +204,8 @@ public final class Menus {
 
     /** What the kit looks like in a list. */
     ItemStack look(Kit k) {
-        if (!k.icon.isEmpty()) {
-            return Icons.ref(k.icon, Material.CHEST);
-        }
-        for (Version.Entry e : k.version == null ? new ArrayList<Version.Entry>() : k.version.entries) {
-            ItemStack item = e.item();
-            if (item != null) {
-                return new ItemStack(item.getType());
-            }
-        }
-        return new ItemStack(Material.CHEST);
+        String bundle = k.bundle.material.isEmpty() ? plugin.getConfig().getString("bundles.material") : k.bundle.material;
+        return Icons.ref(k.icon.isEmpty() ? bundle : k.icon, Material.CHEST);
     }
 
     private ItemStack icon(Player p, Kit k) {

@@ -150,6 +150,7 @@ public final class Icons {
             meta.setDisplayName(title);
             meta.setLore(out);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+            Compat.hideMore(meta); // a bundle would say how full it is
             known.setItemMeta(meta);
             DONE.put(key, known);
         }

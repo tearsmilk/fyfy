@@ -1,5 +1,5 @@
 # English texts of KitFy. A line that is "" is not sent.
-texts-version: 1
+texts-version: 2
 # Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Your own work as well: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Kits</gradient> {#soft}» "
@@ -254,7 +254,7 @@ gui:
     price: {name: "{#main}Price", lore: ["{#accent}{price}"]}
     limit: {name: "{#main}Limit", lore: ["{#text}{limit}"]}
     category: {name: "{#main}Category", lore: ["{#text}{category}"]}
-    icon: {name: "{#main}Item in the menu", lore: ["{#soft}Take an item into your hand and click.", "{#soft}Empty hand is the first item of the kit."]}
+    icon: {name: "{#main}Item in the menu", lore: ["{#soft}Take an item into your hand and click.", "{#soft}Empty hand is the plain bundle."]}
     enabled: {name: "{#main}Enabled", lore: ["{enabled}"]}
     once: {name: "{#main}Only once", lore: ["{once}"]}
     first: {name: "{#main}On the first join", lore: ["{first}"]}

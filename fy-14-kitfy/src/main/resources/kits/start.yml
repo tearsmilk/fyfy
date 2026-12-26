@@ -4,8 +4,8 @@ name: "Старт"
 description: ["{#soft}Всё нужное на первое время"]
 # Раздел меню из config.yml.
 category: free
-# Предмет в меню: материал, nexo:id... "" = первый предмет кита.
-icon: STONE_SWORD
+# Предмет в меню: материал, nexo:id... "" = мешочек, как у всех.
+icon: ""
 # Меньше - раньше в меню.
 order: 10
 enabled: true

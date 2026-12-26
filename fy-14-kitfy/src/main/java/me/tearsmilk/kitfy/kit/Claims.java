@@ -134,6 +134,13 @@ public final class Claims {
         if (no != null) {
             return refuse(p, no, k);
         }
+        boolean free = paid || !first && p.hasPermission("kitfy.bypass.cooldown");
+        long now = Clock.now();
+        Desk desk = plugin.desk();
+        Desk.Answer a = free ? new Desk.Answer() : desk.look(p.getUniqueId(), k.rules, now);
+        if (a.no != null) { // before the money: nobody should save up for what he cannot have
+            return refuse(p, "kit." + a.no.name().toLowerCase(java.util.Locale.ROOT), k, "time", plugin.time(a.wait));
+        }
         double price = first || p.hasPermission("kitfy.bypass.price") ? 0 : buy ? k.bundle.price : k.price;
         Economy economy = price > 0 ? plugin.economy().resolve(k.currency) : null;
         double before = economy == null ? 0 : Payer.balance(economy, p);
@@ -144,9 +151,7 @@ public final class Claims {
         if (before < price) {
             return refuse(p, "kit.no-money", k, "price", plugin.money(economy, price), "balance", plugin.money(economy, before));
         }
-        Desk desk = plugin.desk();
-        long now = Clock.now();
-        Desk.Answer a = desk.reserve(p.getUniqueId(), p.getName(), id(), k.rules, kind, paid || !first && p.hasPermission("kitfy.bypass.cooldown"), now);
+        a = desk.reserve(p.getUniqueId(), p.getName(), id(), k.rules, kind, free, now);
         if (a.no != null) {
             return refuse(p, "kit." + a.no.name().toLowerCase(java.util.Locale.ROOT), k, "time", plugin.time(a.wait));
         }

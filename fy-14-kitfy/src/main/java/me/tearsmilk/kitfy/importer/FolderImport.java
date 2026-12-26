@@ -147,7 +147,7 @@ public final class FolderImport {
             Found.One k = out.kits.stream().filter(x -> x.id.equalsIgnoreCase(String.valueOf(id))).findFirst().orElse(null);
             Map<?, ?> m = look instanceof Map ? (Map<?, ?>) look : Collections.emptyMap();
             StringBuilder said = new StringBuilder();
-            for (String[] key : new String[][] {{"display-name", "name"}, {"color", "color"}, {"badge", "badge"}}) {
+            for (String[] key : new String[][] {{"display-name", "name"}, {"badge", "badge"}}) {
                 String value = m.get(key[0]) == null ? "" : String.valueOf(m.get(key[0]));
                 if (!value.isEmpty()) {
                     said.append(", ").append(key[1]).append(": ").append(value);

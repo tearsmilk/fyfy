@@ -8,6 +8,7 @@ import me.tearsmilk.kitfy.kit.Version;
 import me.tearsmilk.kitfy.util.SafeFile;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.io.IOException;
@@ -136,6 +137,33 @@ public final class Importer {
         mark("done");
     }
 
+    private ConfigurationSection table() {
+        return plugin.getConfig().isSet("import.categories") || plugin.getConfig().getDefaults() == null
+                ? plugin.getConfig().getConfigurationSection("import.categories") : plugin.getConfig().getDefaults().getConfigurationSection("import.categories");
+    }
+
+    /** Once, for kits the first version has taken over: it put all of them into "other" and showed its examples as tools. */
+    public synchronized void sort() {
+        File[] files = plugin.kits().file("x").getParentFile().listFiles((d, name) -> name.endsWith(".yml"));
+        int n = 0;
+        for (File f : files == null ? new File[0] : files) {
+            String id = f.getName().substring(0, f.getName().length() - 4);
+            try {
+                YamlConfiguration y = SafeFile.parse(SafeFile.read(f));
+                String category = category(table(), id);
+                if (y.getString("category", "other").equals("other") && !category.equals("other")) {
+                    n += plugin.edits().kit(id, "category", category) ? 1 : 0;
+                }
+                if (KitFyPlugin.EXAMPLES.contains(id) && Arrays.asList("STONE_SWORD", "COOKED_BEEF", "IRON_PICKAXE").contains(y.getString("icon"))) {
+                    plugin.edits().kit(id, "icon", "");
+                }
+            } catch (IOException | InvalidConfigurationException e) {
+                // named when the kits are read
+            }
+        }
+        plugin.getLogger().info(n + " kits are sorted into the categories of the menu (config.yml, import.categories)");
+    }
+
     /** The category of import.categories that names this kit. */
     static String category(ConfigurationSection table, String kit) {
         for (String id : table == null ? Collections.<String>emptySet() : table.getKeys(false)) {
@@ -159,8 +187,7 @@ public final class Importer {
         int taken = 0;
         int there = 0;
         int problems = found.notes.size();
-        ConfigurationSection table = plugin.getConfig().isSet("import.categories") || plugin.getConfig().getDefaults() == null
-                ? plugin.getConfig().getConfigurationSection("import.categories") : plugin.getConfig().getDefaults().getConfigurationSection("import.categories");
+        ConfigurationSection table = table();
         for (Found.One k : found.kits) {
             k.settings.put("category", category(table, k.id));
             boolean exists = plugin.kits().file(k.id).exists();

@@ -205,6 +205,18 @@ public class DeskTest {
         assertTrue(again(null, lines).unsure().isEmpty());
     }
 
+    /** Two starts after the crash: the payment is still open in the snapshot. */
+    @Test
+    public void anOpenPaymentInTheSnapshot() throws Exception {
+        give(claim(every(0), T - 5), T - 5);
+        desk.written(desk.reserve(A, "Ann", "c9", every(0), "kit", false, T).claim, 50, "", 200);
+        Desk after = again(copy(again(null, lines).snapshot(() -> "x")), new ArrayList<>());
+        assertEquals(1, after.unsure().size());
+        assertEquals(200, after.unsure().get(0).before, 0);
+        after.dropped(after.unsure().get(0));
+        assertEquals("the claim before it counts again", T - 5, after.claimed(A, "hero"));
+    }
+
     @Test
     public void snapshotAndLogMeet() throws Exception {
         Claim open = claim(every(16), T);

@@ -28,6 +28,7 @@ import me.tearsmilk.kitfy.util.Messages;
 import me.tearsmilk.kitfy.util.Palette;
 import me.tearsmilk.kitfy.util.SafeFile;
 import me.tearsmilk.kitfy.util.Sched;
+import me.tearsmilk.kitfy.util.Upgrade;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -96,6 +97,8 @@ public final class KitFyPlugin extends JavaPlugin {
     private boolean clean;
     /** The last one without a mistake. */
     private volatile FileConfiguration settings;
+    /** The kits here were made by the first version, see {@link Importer#sort}. */
+    private boolean firstJar;
 
     @Override
     public void onEnable() {
@@ -147,6 +150,9 @@ public final class KitFyPlugin extends JavaPlugin {
         read(() -> {
             try {
                 importer.auto();
+                if (firstJar) {
+                    importer.sort();
+                }
             } catch (RuntimeException | LinkageError e) {
                 getLogger().log(Level.SEVERE, "The kits of other plugins could not be taken over, try /kit import", e);
             }
@@ -444,7 +450,33 @@ public final class KitFyPlugin extends JavaPlugin {
         return settings;
     }
 
+    /** Files of an older version: the new ones with the changes of the owner in them. The jar has the old originals. */
+    private void upgrade() {
+        for (String name : new String[] {"config.yml", "messages_ru_ru.yml", "messages_en_en.yml"}) {
+            boolean texts = name.startsWith("messages");
+            List<String> lost = new ArrayList<>();
+            try {
+                File copy = Upgrade.file(new File(getDataFolder(), name), texts ? "texts-version" : "file-version", text("old/1/" + name), text(name), !texts, lost);
+                if (copy != null) {
+                    getLogger().info(name + " is brought up to date, your own changes are in it. The old file is " + copy.getName());
+                    if (!lost.isEmpty()) {
+                        getLogger().warning(name + ": these changes of yours found no place in the new file, please set them again: " + String.join(", ", lost));
+                    }
+                    if (!texts) {
+                        reloadConfig();
+                        firstJar = true;
+                    }
+                }
+            } catch (InvalidConfigurationException e) {
+                // reported when the file is read; it is brought up to date once it is correct
+            } catch (IOException e) {
+                getLogger().warning("Could not bring " + name + " up to date: " + e);
+            }
+        }
+    }
+
     private void loadFiles() {
+        upgrade();
         String language = getConfig().getString("language", "ru_ru").toLowerCase(Locale.ROOT);
         for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml", "menus.yml"}) {
             if (!new File(getDataFolder(), name).exists()) {

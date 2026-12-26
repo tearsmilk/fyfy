@@ -12,7 +12,7 @@
 # Почти всё меняется и в игре: /kit edit
 # Цвета в текстах: {#accent} из style.palette ниже, &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>, <rainbow>. Глифы: {glyph:имя}.
 
-file-version: 1
+file-version: 2
 
 # ru_ru или en_en. Свой язык: скопируй файл, назови messages_имя.yml и впиши имя сюда.
 language: ru_ru
@@ -66,8 +66,8 @@ first-join:
 
 # Любой кит приходит мешочком. Его можно носить с собой, передать или продать. Правый клик выдаёт предметы, мешочек исчезает.
 bundles:
-  # Берётся первый материал, который есть в этой версии игры. Можно nexo:id, oraxen:id, itemsadder:namespace:id.
-  material: ORANGE_BUNDLE|BUNDLE|ENDER_CHEST|CHEST
+  # Так выглядит мешочек и все киты в меню. Берётся первый материал, который есть в этой версии игры. Можно nexo:id, oraxen:id, itemsadder:namespace:id.
+  material: BUNDLE|ENDER_CHEST|CHEST
   glow: true
   # Shift + правый клик показывает, что внутри.
   preview: true

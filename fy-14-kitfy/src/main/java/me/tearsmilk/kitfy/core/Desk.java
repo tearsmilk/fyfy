@@ -581,7 +581,7 @@ public final class Desk {
             y.set("players." + id, DayLog.line(a.name, a.lastTime, a.first ? 1 : a.due ? 2 : 0, String.join(";", last), String.join(";", periods), Part.text(a.box)));
         });
         List<String> payments = new ArrayList<>();
-        unsure.values().forEach(c -> payments.add(DayLog.line(c.line(), c.oldLast, c.oldPeriod == null ? "" : c.oldPeriod[0] + "/" + c.oldPeriod[1])));
+        unsure.values().forEach(c -> payments.add(c.line() + "\t" + DayLog.line(c.oldLast, c.oldPeriod == null ? "" : c.oldPeriod[0] + "/" + c.oldPeriod[1])));
         y.set("unsettled", payments);
         List<String> doubts = new ArrayList<>();
         doubtful.values().forEach(list -> list.forEach(d -> doubts.add(d.line())));
