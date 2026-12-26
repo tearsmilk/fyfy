@@ -7,6 +7,7 @@ import me.tearsmilk.startyfy.chat.ChatModule;
 import me.tearsmilk.startyfy.claims.ClaimsModule;
 import me.tearsmilk.startyfy.holo.HoloModule;
 import me.tearsmilk.startyfy.module.Modules;
+import me.tearsmilk.startyfy.motd.MotdModule;
 import me.tearsmilk.startyfy.npc.NpcModule;
 import me.tearsmilk.startyfy.premium.PremiumModule;
 import me.tearsmilk.startyfy.skins.SkinsModule;
@@ -30,5 +31,6 @@ final class ModuleList {
         to.add(new HoloModule(plugin));
         to.add(new NpcModule(plugin));
         to.add(new TabModule(plugin));
+        to.add(new MotdModule(plugin));
     }
 }

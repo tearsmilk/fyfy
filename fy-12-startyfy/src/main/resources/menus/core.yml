@@ -19,3 +19,4 @@ starty:
   module-holo: NAME_TAG
   module-npc: ARMOR_STAND
   module-tab: OAK_SIGN
+  module-motd: PAINTING

@@ -1,0 +1,12 @@
+# Texts of the server list part. The lines for the list itself are in modules/motd.yml
+motd:
+  preview: "&7This is the server in the list. Players: &f{online}&7/{max}&7, version: &f{version}&7, icons: &f{icons}"
+  closed-now: "&eMaintenance is on, only the team gets in. &7End it: &f/motd maintenance off"
+  open-now: "&aThe server is open for everybody. &7Start maintenance: &f/motd maintenance on"
+  closed-log: "Maintenance is on, only the team gets in. End it: /motd maintenance off"
+  bad-icon: "The picture icons/{file} cannot be shown: {error}. PNG, JPG and GIF work"
+  no-limit: "this server cannot change the number of places while it runs, set max-players in server.properties"
+help:
+  motd: "the server in the list, maintenance"
+usage:
+  motd: "{label} [reload | maintenance <on|off>]"

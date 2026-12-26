@@ -49,6 +49,7 @@ module:
   holo: {name: "Голограммы", about: "висящий в воздухе текст"}
   npc: {name: "Персонажи", about: "НПС с командами"}
   tab: {name: "Таб", about: "список игроков и ники над головой"}
+  motd: {name: "Список серверов", about: "две строки, иконка, техработы"}
 log:
   aside: "Часть {module} не включена: её работу делает {plugin}. Включить всё равно: force: true в modules/{module}.yml"
   unable: "Часть {module} не включена: {why}"
