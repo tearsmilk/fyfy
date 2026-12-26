@@ -1,6 +1,12 @@
 # Таб (список игроков), ники над головой и доска сбоку
-# Во всех текстах: {name} {prefix} {suffix} {group} {ping} {online} {most} {world} и %placeholder% других плагинов.
-# {prefix}, {suffix} и {group} берутся из LuckPerms или Vault.
+# Во всех текстах:
+#   {name} {prefix} {suffix} {group} {ping} {world} {x} {y} {z}
+#   {kills} {deaths} {playtime} - убийства игроков, смерти, сколько наиграл (29д. 4ч.)
+#   {balance} {homes} {claims} - деньги, дома, приваты
+#   {online} {max} {most} - игроков сейчас, мест в списке серверов (modules/motd.yml), мест на самом деле
+#   {tps} {date} {time} - на Spigot вместо {tps} будет -
+# и %placeholder% других плагинов.
+# {prefix}, {suffix} и {group} берутся из LuckPerms или Vault, а без них из groups ниже.
 config-version: 1
 enabled: true
 # Если стоит плагин TAB или CMI, эта часть не включается. true = включить всё равно.
@@ -20,6 +26,20 @@ list:
 
 # Кто выше в списке. Группы, которых здесь нет, идут после.
 order: [owner, admin, moderator, helper, vip, default]
+
+# Группы для сервера без LuckPerms и Vault. Игрок получает первую, на которую у него есть право startyfy.group.<name>.
+# У операторов есть все права, поэтому им достаётся самая верхняя. Пример:
+#   groups:
+#     - {name: owner, title: "Владелец", prefix: "&#FF5555Владелец &f"}
+#     - {name: vip, title: "VIP", prefix: "&#FFD166VIP &f", suffix: ""}
+groups: []
+# Кто ни в одной группе.
+no-group: {title: "Игрок", prefix: "", suffix: ""}
+
+# Чем разделять тысячи в {balance}, {kills}, {deaths}: 412,626
+number-separator: ","
+date-format: "dd.MM.yyyy"
+time-format: "HH:mm"
 
 # Над головой
 names:

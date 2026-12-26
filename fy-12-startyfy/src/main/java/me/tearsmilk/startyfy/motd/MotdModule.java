@@ -299,6 +299,12 @@ public final class MotdModule extends Module implements Listener {
         return s.max < 0 ? online + 1 : s.max == 0 ? real : s.max;
     }
 
+    /** The number of places the list of servers shows now. Any thread. */
+    public int shownMax() {
+        Settings s = filled;
+        return max(s, Math.max(0, Bukkit.getOnlinePlayers().size() + s.add), Bukkit.getMaxPlayers());
+    }
+
     private void preview(CommandSender to) {
         Settings s = filled;
         int online = Math.max(0, Bukkit.getOnlinePlayers().size() + s.add);

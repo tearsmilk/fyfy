@@ -52,7 +52,9 @@ public final class TabModule extends Module implements Listener {
     }
 
     /** What the game of one player was told. Only on his thread. */
-    private static final class Told {
+    static final class Told {
+        String claims;
+        long claimsAt;
         final Map<UUID, Look> looks = new HashMap<>();
         String head = "";
         String list = "";
@@ -60,7 +62,23 @@ public final class TabModule extends Module implements Listener {
         List<String> lines = Collections.emptyList();
     }
 
+    /** A group of tab.yml, for servers without a plugin for groups. */
+    private static final class Group {
+        final String id;
+        final String title;
+        final String prefix;
+        final String suffix;
+
+        Group(String id, String title, String prefix, String suffix) {
+            this.id = id;
+            this.title = title;
+            this.prefix = prefix;
+            this.suffix = suffix;
+        }
+    }
+
     private static final String BOARD = "sf_board";
+    private static final String GROUP = "startyfy.group.";
 
     private final Map<UUID, Look> looks = new ConcurrentHashMap<>();
     private final Map<UUID, Told> told = new ConcurrentHashMap<>();
@@ -79,6 +97,9 @@ public final class TabModule extends Module implements Listener {
     private volatile List<String> lines = Collections.emptyList();
     private volatile Set<String> quiet = Collections.emptySet();
     private volatile int every;
+    private volatile List<Group> groups = Collections.emptyList();
+    private volatile Group nobody = new Group("", "", "", "");
+    private volatile Facts facts;
 
     public TabModule(StartyFyPlugin plugin) {
         super(plugin, "tab", "TAB", "CMI");
@@ -124,6 +145,42 @@ public final class TabModule extends Module implements Listener {
             lines = lines.subList(0, 15);
         }
         quiet = new HashSet<>(conf().getStringList("board.not-in"));
+        List<Group> g = new ArrayList<>();
+        for (Map<?, ?> one : conf().getMapList("groups")) {
+            String id = one.get("name") == null ? "" : String.valueOf(one.get("name")).toLowerCase(Locale.ROOT);
+            if (id.isEmpty()) {
+                problems.add("modules/tab.yml", "groups: name: ? " + one);
+            } else {
+                g.add(new Group(id, text(one, "title", id), text(one, "prefix", ""), text(one, "suffix", "")));
+            }
+        }
+        groups = g;
+        nobody = new Group("", conf().getString("no-group.title"), conf().getString("no-group.prefix"), conf().getString("no-group.suffix"));
+        List<String> texts = new ArrayList<>(headers);
+        for (List<String> more : Arrays.asList(footers, titles, lines, Arrays.asList(listName, namePrefix, nameSuffix))) {
+            texts.addAll(more);
+        }
+        String[] units = {plugin.messages().raw("tab.day", "d"), plugin.messages().raw("tab.hour", "h"), plugin.messages().raw("tab.minute", "m")};
+        try {
+            facts = new Facts(plugin, texts, conf().getString("number-separator"), units, conf().getString("date-format"), conf().getString("time-format"));
+        } catch (IllegalArgumentException e) {
+            problems.add("modules/tab.yml", "date-format, time-format: " + e.getMessage());
+            facts = new Facts(plugin, texts, conf().getString("number-separator"), units, "dd.MM.yyyy", "HH:mm");
+        }
+    }
+
+    private static String text(Map<?, ?> from, String key, String none) {
+        return from.get(key) == null ? none : String.valueOf(from.get(key));
+    }
+
+    /** The first group of the file he has the permission of. */
+    private Group group(Player p) {
+        for (Group g : groups) {
+            if (p.hasPermission(GROUP + g.id)) {
+                return g;
+            }
+        }
+        return nobody;
     }
 
     @Override
@@ -216,8 +273,11 @@ public final class TabModule extends Module implements Listener {
         }
         Told t = told.computeIfAbsent(p.getUniqueId(), x -> new Told());
         Ranks r = Ranks.of(p);
-        String[] v = {"name", Messages.literal(p.getName()), "prefix", r.prefix, "suffix", r.suffix, "group", r.group, "ping", String.valueOf(ping(p)),
-                "online", String.valueOf(Bukkit.getOnlinePlayers().size()), "most", String.valueOf(Bukkit.getMaxPlayers()), "world", p.getWorld().getName()};
+        Group g = r.group.isEmpty() && r.prefix.isEmpty() && r.suffix.isEmpty() ? group(p) : new Group(r.group, r.group, r.prefix, r.suffix);
+        List<String> all = new ArrayList<>(Arrays.asList("name", Messages.literal(p.getName()), "prefix", g.prefix, "suffix", g.suffix, "group", g.title, "ping", String.valueOf(ping(p)),
+                "online", String.valueOf(Bukkit.getOnlinePlayers().size()), "most", String.valueOf(Bukkit.getMaxPlayers()), "world", p.getWorld().getName()));
+        all.addAll(facts.of(p, t));
+        String[] v = all.toArray(new String[0]);
         long frame = step / every;
         String head = frame(headers, frame);
         String foot = frame(footers, frame);
@@ -238,7 +298,7 @@ public final class TabModule extends Module implements Listener {
             return;
         }
         String prefix = names ? Messages.format(p, namePrefix == null ? "" : namePrefix, v) : "";
-        looks.put(p.getUniqueId(), new Look(p.getName(), team(p, r.group), prefix, names ? Messages.format(p, nameSuffix == null ? "" : nameSuffix, v) : "", color(prefix)));
+        looks.put(p.getUniqueId(), new Look(p.getName(), team(p, g.id), prefix, names ? Messages.format(p, nameSuffix == null ? "" : nameSuffix, v) : "", color(prefix)));
         teach(p, t);
         board(p, t, v, frame);
     }
