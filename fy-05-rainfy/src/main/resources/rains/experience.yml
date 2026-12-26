@@ -1,0 +1,66 @@
+# Дождь опыта: пузырьки не попадают в инвентарь, опыт приходит сразу.
+name: "{lang:experience.name}"
+description: ["{lang:experience.description.line1}", "{lang:experience.description.line2}"]
+rarity: common
+weight: 10
+duration: 3m
+zones: []
+min-players: 1
+
+visual:
+  weather: rain
+  time: none
+  bossbar-color: GREEN
+  bossbar-style: SOLID
+  particles: {type: happy_villager, count: 5, radius: 10}
+
+drops:
+  rate: 2
+  radius: 9
+  height: 14
+  max-per-player: 20
+  max: 200
+  pickup-limit: 0
+  types:
+    bubble:
+      type: item
+      item: EXPERIENCE_BOTTLE
+      weight: 80
+      value: 5-15
+      name: "&#B6FF5C+{value}"
+      lifetime: 25s
+      score: 1
+    big:
+      type: item
+      item: {item: ENDER_EYE, glint: true}
+      weight: 18
+      value: 30-60
+      name: "&#5CFFB0+{value}"
+      lifetime: 25s
+      score: 3
+    core:
+      type: item
+      item: {item: EMERALD, glint: true}
+      weight: 2
+      value: 200-300
+      name: "&#5CE1FF&l+{value}"
+      glow: true
+      lifetime: 25s
+      score: 10
+
+triggers:
+  on-drop-pickup:
+    - "xp {value}"
+    - "sound entity.experience_orb.pickup 0.7 1.2"
+    - "actionbar {lang:experience.pickup}"
+  on-top-player:
+    - at: 1
+      do:
+        - "xp 300"
+        - "message {lang:experience.top}"
+
+shop:
+  sell: true
+  price: 4000
+  currency: default
+  icon: EXPERIENCE_BOTTLE

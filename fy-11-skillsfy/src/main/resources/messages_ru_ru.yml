@@ -1,0 +1,328 @@
+prefix: "&#8FD3F4SkillsFy &7» &f"
+time:
+  day: " д"
+  hour: " ч"
+  minute: " мин"
+  second: " сек"
+gui:
+  no-permission: "&cУ тебя нет права на это."
+  free: "бесплатно"
+  all-skills: "все навыки"
+  broken: "&cФайл игрока с ошибкой, менять его нельзя. Подробности в консоли."
+  ask:
+    late: "&7Время вышло, ничего не изменилось."
+    cancelled: "&7Отменено."
+    number: "&cНужно число. Попробуй ещё раз."
+  common:
+    previous: {name: "&f◀ Страница {page}", lore: ["", "&e▶ Нажми, чтобы перелистнуть"]}
+    next: {name: "&fСтраница {page} ▶", lore: ["", "&e▶ Нажми, чтобы перелистнуть"]}
+    back: {name: "&fВернуться", lore: []}
+  bar: {parts: 20, full: "&a■", empty: "&7■"}
+  profile:
+    title: "&8Навыки"
+    me:
+      name: "&b{player}"
+      lore:
+        - ""
+        - "&7Сила: &f{power}"
+        - "&7Место в топе: &f{rank}"
+        - "&7Очки перков: &e{points}"
+        - "{boosters}"
+    booster: "&dx{multiplier} &7опыта ({skill}&7), ещё &f{time}"
+    skill:
+      name: "{skill} &f{level}"
+      lore:
+        - "{description}"
+        - ""
+        - "{bar} &f{percent}%"
+        - "&7Опыт: &f{xp}&7/&f{need}"
+        - "&7Перков взято: &f{taken}&7/&f{perks}"
+        - "{available}"
+        - ""
+        - "&e▶ Нажми, чтобы открыть перки"
+    skill-max:
+      name: "{skill} &6{level} &7(предел)"
+      lore:
+        - "{description}"
+        - ""
+        - "{bar} &6максимум"
+        - "&7Перков взято: &f{taken}&7/&f{perks}"
+        - "{available}"
+        - ""
+        - "&e▶ Нажми, чтобы открыть перки"
+    available: "&aМожно взять перков: {count}"
+    no-skills: {name: "&cНавыков нет", lore: ["", "&7Они не настроены на этом сервере"]}
+    tops: {name: "&6Лучшие игроки", lore: ["", "&7По силе и по каждому навыку", "", "&e▶ Нажми, чтобы открыть"]}
+    shop: {name: "&aМагазин", lore: ["", "&7Ускорители, очки, сброс перков", "", "&e▶ Нажми, чтобы открыть"]}
+    claims: {name: "&6Награды", lore: ["", "&7Ждут тебя: &f{count}", "", "&e▶ Нажми, чтобы открыть"]}
+    settings: {name: "&bНастройки", lore: ["", "&7Полоса опыта, сообщения, звуки", "", "&e▶ Нажми, чтобы открыть"]}
+  tree:
+    title: "{skill}&8: перки"
+    title-pages: "{skill}&8: перки {page}/{pages}"
+    # Сам перк. {state} - одна из строк state ниже, {why} - чего не хватает.
+    perk:
+      name: "{colour}{perk} {level}"
+      lore:
+        - "{description}"
+        - ""
+        - "{active}"
+        - "{state}"
+        - "{why}"
+    level: "&7{have}/{max}"
+    # Цвет имени перка в каждом состоянии.
+    colour: {taken: "&a", open: "&e", locked: "&c"}
+    active: "&7Включается: &f{gesture}\n&7Перезарядка: &f{cooldown}&7, энергия: &f{energy}"
+    state:
+      full: "&a✔ Взят полностью"
+      open: "&e▶ Нажми, чтобы взять за {cost}"
+      upgrade: "&e▶ Нажми, чтобы улучшить за {cost}"
+      locked: "&c✘ Пока закрыт. Нужно:"
+    why:
+      level: "&c  {skill}: уровень {need} &7(сейчас {have})"
+      perk: "&c  перк «{perk}»"
+      perk-level: "&c  перк «{perk}» уровня {need} &7(сейчас {have})"
+      points: "&c  очки: {need} &7(есть {have})"
+      permission: "&c  особое право от сервера"
+      error: "&c  твои данные сейчас не читаются, сообщи администратору"
+    copy: "&7Продолжение ветки, сам перк на странице {page}"
+    points:
+      name: "&eОчки: {points}"
+      lore:
+        - ""
+        - "&7Даются за уровни навыков"
+        - "&7Потрачено: &f{spent}"
+    skill: {name: "{skill} &f{level}", lore: ["{description}", "", "{bar} &f{percent}%", "{progress}", "{rewards}"]}
+    xp: "&7Опыт: &f{xp}&7/&f{need}"
+    max: "&6Последний уровень"
+    rewards: "\n&7Впереди:"
+    reset: {name: "&cСбросить перки", lore: ["", "&7Вернутся очки: &f{spent}", "&7Цена: &f{price}", "", "&e▶ Нажми, спросим ещё раз"]}
+    top: {name: "&6Лучшие в навыке", lore: ["", "&e▶ Нажми, чтобы открыть"]}
+    no-perks: {name: "&cПерков пока нет", lore: ["", "&7Навык качается, но перки для него", "&7на этом сервере не настроены"]}
+  confirm:
+    title: "&8Сбросить перки?"
+    accept: {name: "&aДа, сбросить", lore: ["", "&7{skill}", "&7Вернутся очки: &f{spent}", "&7Цена: &f{price}"]}
+    deny: {name: "&fНет, вернуться", lore: []}
+  shop:
+    title: "&8Магазин навыков"
+    offer: {name: "{offer}", lore: ["{description}", "", "&7Цена: &f{price}", "", "&e▶ Нажми, чтобы купить"]}
+    offer-poor: {name: "{offer}", lore: ["{description}", "", "&7Цена: &f{price}", "", "&c✘ {why}"]}
+    balance: {name: "&fБаланс: &e{balance}", lore: []}
+    active: {name: "&dДействуют сейчас", lore: ["", "{boosters}"]}
+    no-boosters: "&7Ускорителей нет"
+    empty: {name: "&cТоваров нет", lore: []}
+  tops:
+    title: "&8Лучшие: {skill}"
+    power: "по силе"
+    place: {name: "&6{place}. &f{player}", lore: ["", "&7{what}: &f{value}"]}
+    place-me: {name: "&6{place}. &a{player} (ты)", lore: ["", "&7{what}: &f{value}"]}
+    what-power: "Сила"
+    what-level: "Уровень"
+    all: {name: "&bПо силе", lore: ["", "&7Сумма уровней всех навыков", "", "&e▶ Нажми, чтобы показать"]}
+    by: {name: "{skill}", lore: ["", "&e▶ Нажми, чтобы показать"]}
+    me: {name: "&aТвоё место: {place}", lore: ["", "&7{what}: &f{value}"]}
+    no-place: "нет"
+    nobody: {name: "&7Пока никого", lore: ["", "&7Список обновляется раз в несколько минут"]}
+  claims:
+    title: "&8Награды"
+    claim: "&e▶ Нажми, чтобы забрать"
+    from: "&7{skill}, уровень {level}"
+    from-shop: "&7Куплено в магазине"
+    all: {name: "&aЗабрать всё", lore: ["", "&7Что не поместится, останется здесь", "", "&e▶ Нажми, чтобы забрать"]}
+    nothing: {name: "&7Наград нет", lore: ["", "&7Сюда попадает то, что не поместилось", "&7в инвентарь при новом уровне"]}
+    unreadable: {name: "&cПредмет не читается", lore: ["", "&7Он не пропал и лежит здесь"]}
+  settings:
+    title: "&8Настройки навыков"
+    on-text: "&aвключено"
+    off-text: "&cвыключено"
+    bar: {name: "&bОпыт: &f{value}", lore: ["", "&7Где показывать полученный опыт", "", "&e▶ Нажми, чтобы сменить"]}
+    bar-values: {boss: "полоса сверху", action: "над быстрыми ячейками", none: "не показывать"}
+    level: {name: "&bНовый уровень: {value}", lore: ["", "&7Надпись на экране при новом уровне", "", "&e▶ Нажми, чтобы сменить"]}
+    sound: {name: "&bЗвуки: {value}", lore: ["", "&7Звук нового уровня и перков", "", "&e▶ Нажми, чтобы сменить"]}
+    gestures: {name: "&bУмения по жесту: {value}", lore: ["", "&7Выключи, если они мешают", "", "&e▶ Нажми, чтобы сменить"]}
+  editor:
+    title: "&8Редактор: {player}"
+    skill:
+      name: "{skill} &f{level}"
+      lore:
+        - "{bar} &f{percent}%"
+        - "&7Опыт: &f{xp}&7/&f{need}"
+        - ""
+        - "&7ЛКМ: &fопыт и уровень"
+        - "&7ПКМ: &fперки игрока"
+    skill-info: {name: "{skill} &f{level}", lore: ["{bar} &f{percent}%", "&7Опыт: &f{xp}&7/&f{need}", "", "&e▶ Нажми, чтобы открыть перки"]}
+    points-info: {name: "&eОчки: {points}", lore: []}
+    perk-state: "&7ЛКМ: &f+1  &7ПКМ: &f-1"
+    title-skill: "{skill}&8: {player}"
+    points: {name: "&eОчки: {points}", lore: ["", "&7ЛКМ: &f+1  &7ПКМ: &f-1", "&7Shift + клик: &fнаписать число"]}
+    xp: {name: "&bОпыт: {xp}", lore: ["", "&7ЛКМ: &fдобавить", "&7ПКМ: &fзабрать", "&7Число пишется в чат"]}
+    level: {name: "&bУровень: {level}", lore: ["", "&7ЛКМ: &f+1  &7ПКМ: &f-1", "&7Shift + клик: &fнаписать число"]}
+    reset: {name: "&cСбросить перки", lore: ["", "&7Очки вернутся игроку", "", "&e▶ Shift + клик, чтобы сбросить"]}
+    ask: "&7Напиши число в чат. &f- &7отменяет."
+bars:
+  boss: "{skill} &f{level}  &a+{gained} &7({xp}/{need})"
+  boss-max: "{skill} &6{level}  &a+{gained}"
+  action: "{skill} &f{level}  &a+{gained}  &7{percent}%"
+  action-max: "{skill} &6{level}  &a+{gained}"
+  level: {title: "{skill}", subtitle: "&fНовый уровень: &e{level}"}
+  level-chat: "&7{skill}&7: новый уровень &e{level}&7. Очки перков: &e{points}"
+  limit: "&7{skill}&7: лимит опыта на этот час исчерпан, дальше опыта будет меньше."
+
+# ---------------------------------------------------------------- команды, перки, магазин
+command:
+  unknown: "&cТакой команды нет. Список: &f/{label} help"
+  no-permission: "&cУ тебя нет права на это."
+  players-only: "&cЭта команда только для игрока."
+  no-player: "&cИгрок {player} не найден: он ещё не заходил на сервер."
+  no-skill: "&cНавыка «{skill}» нет."
+  no-perk: "&cПерка «{perk}» нет."
+data:
+  closed: "&cТвои данные сейчас нельзя изменить. Сообщи администратору."
+help:
+  skills:
+    title: "&fКоманды навыков:"
+    open: "&e/skills &7- твои навыки"
+    info: "&e/skills info <навык> &7- перки навыка"
+    top: "&e/skills top [навык] &7- лучшие игроки"
+    perk: "&e/skills perk <перк> [take] &7- что даёт перк, take - взять"
+    reset: "&e/skills reset <навык|all> &7- вернуть очки за перки"
+    shop: "&e/skills shop &7- магазин"
+    claim: "&e/skills claim [all] &7- забрать награды"
+    settings: "&e/skills settings &7- настройки"
+    help: "&e/skills help &7- эта подсказка"
+  skillsfy:
+    title: "&fКоманды администратора:"
+    edit: "&e/skillsfy edit [игрок] &7- редактор игрока"
+    info: "&e/skillsfy info <игрок> &7- уровни, очки, ускорители"
+    xp: "&e/skillsfy xp <give|take|set> <игрок> <навык> <число>"
+    level: "&e/skillsfy level set <игрок> <навык> <уровень>"
+    points: "&e/skillsfy points <give|take|set> <игрок> <число>"
+    perk: "&e/skillsfy perk set <игрок> <перк> <уровень> &7- 0 убирает"
+    reset: "&e/skillsfy reset <игрок> [навык] &7- сбросить перки бесплатно"
+    booster: "&e/skillsfy booster give <игрок> <навык|*> <множитель> <время>&7, &eglobal <навык|*> <множитель> <время>&7, &estop <игрок|global> [навык]"
+    item: "&e/skillsfy item give <игрок> <предмет> [число]&7, &esave <имя>&7, &edelete <имя>&7, &elist"
+    eco: "&e/skillsfy eco <balance|give|take|set> <игрок> [сумма] &7- своя валюта"
+    export: "&e/skillsfy export <deluxemenus|chestcommands> &7- меню для другого плагина"
+    reload: "&e/skillsfy reload &7- перечитать файлы"
+    help: "&e/skillsfy help &7- эта подсказка"
+perk:
+  gesture:
+    sneak-use: "присесть и нажать правую кнопку"
+    use: "правая кнопка"
+    sneak-attack: "присесть и ударить"
+    swap: "клавиша F"
+    sneak-swap: "присесть и нажать F"
+    double-jump: "второй прыжок в воздухе"
+  started: "{perk}&7: работает {time} с"
+  used: "{perk}"
+  over: "{perk}&7: действие кончилось"
+  waiting: "{perk}&7: ещё {time} с"
+  no-energy: "{perk}&7: нужно энергии {need}, есть {have}"
+  found: "&7Находка: &f{item}"
+  last-stand: "&7{perk}&7: на этот раз пронесло!"
+  sense: "&7Рядом: &f{count}"
+  sense-nothing: "&7Рядом ничего нет."
+  refund: "&7Чары вернули тебе уровни: &f{count}"
+  bonus-enchant: "&7Чары легли сильнее обычного."
+  taken: "&aВзят перк {perk}&a, уровень {level}. &7Осталось очков: &e{points}"
+  info: "{perk} &7(уровень {level} из {max})"
+  how: "&7Как включить: &f{gesture}&7. Перезарядка &f{cooldown} с&7, энергия &f{energy}"
+  can: "&aМожно взять: &f/skills perk {id} take &7(очки: {cost})"
+  why:
+    level: "&cНужен уровень {need} навыка {skill}&c, у тебя {have}."
+    perk: "&cНужен перк {perk}&c уровня {need}, у тебя {have}."
+    points: "&cНужно очков: {need}, у тебя {have}."
+    permission: "&cЭтот перк открыт не всем."
+    max: "&aПерк взят полностью."
+    error: "&cСейчас взять нельзя, сообщи администратору."
+booster:
+  all-skills: "все навыки"
+  server: "сервер"
+  everybody: "все игроки"
+  started: "&aУскоритель x{multiplier} &7({skill}&7) включён на &f{time}"
+  ended: "&7Ускоритель x{multiplier} ({skill}&7) закончился."
+  global-on: "&a{by} &fвключает ускоритель для всех: &ax{multiplier} &7({skill}&7) на &f{time}"
+  global-off: "&7Общий ускоритель x{multiplier} ({skill}&7) закончился."
+item:
+  gone: "&cЭтот предмет больше не действует: такого навыка нет."
+  max: "&cНавык {skill}&c уже прокачан до конца, свиток остался у тебя."
+  scroll:
+    name: "&fСвиток опыта: {skill}"
+    lore: ["&7Опыт: &f+{value}", "", "&eПравая кнопка, чтобы прочесть"]
+    used: "{skill}&7: опыт &a+{value}"
+  booster:
+    name: "&bУскоритель x{value}"
+    lore: ["&7Для чего: &f{skill}", "&7Время: &f{time}", "", "&eПравая кнопка, чтобы включить"]
+  global-booster:
+    name: "&dУскоритель для всех x{value}"
+    lore: ["&7Для чего: &f{skill}", "&7Время: &f{time}", "&7Работает у всего сервера", "", "&eПравая кнопка, чтобы включить"]
+  points:
+    name: "&eОчки перков: {value}"
+    lore: ["", "&eПравая кнопка, чтобы получить"]
+    used: "&7Очки перков: &a+{value}"
+shop:
+  free: "бесплатно"
+  gone: "&cТакого товара больше нет."
+  no-permission: "&cЭтот товар открыт не всем."
+  limit: "&cБольше {limit} раз это не купить."
+  no-money: "&cНе хватает денег, нужно {price}."
+  no-economy: "&cЭтой валюты на сервере нет."
+  refused: "&cОплата не прошла, деньги у тебя."
+  bought: "&aКуплено: {name} &7за &f{price}"
+reset:
+  ask: "&7Сбросить перки ({skill}&7)? Цена: &f{price}&7. Подтверди: &e{command}"
+  nothing: "&7Сбрасывать нечего: перков нет."
+  done: "&aПерки сброшены ({skill}&a), вернулись очки: &e{points}"
+claim:
+  waiting: "&7Тебя ждут награды: &e{count}&7. Забрать: &e/skills claim"
+  nothing: "&7Наград нет."
+  no-room: "&cНет места в инвентаре."
+  some: "&aЗабрано: {count}&7, ещё ждут: &e{left}&7. Освободи место."
+  done: "&aЗабрано: {count}"
+reward:
+  money: "&7{skill}&7, уровень {level}: &a+{money}"
+  next: "&7Уровень {level}: &f{what}"
+  and: "&7, &f"
+  points: "очки перков: {count}"
+  items: "предметы: {count}"
+work:
+  paid: "&7За работу: &a+{money}"
+top:
+  title: "&fЛучшие, {skill}&f:"
+  empty: "&7В этом списке пока никого."
+  line: "&6{place}. &f{player} &7- уровень {level}, опыт {xp}"
+admin:
+  number: "&cНужно число, не меньше нуля."
+  time: "&cНужно время: 30m, 1h30m, 2d."
+  broken: "&cФайл игрока {player} с ошибкой, менять его нельзя. Подробности в консоли."
+  xp: "&a{player}&7, {skill}&7: уровень &f{level}&7, всего опыта &f{xp}"
+  points: "&a{player}&7, очки перков: &f{points}"
+  perk: "&a{player}&7, {perk}&7: уровень &f{level}&7. Очки: &f{points}"
+  info:
+    title: "&f{player}&7: сила &f{power}&7, место &f{place}&7, очки &f{points}&7, ждут наград &f{claims}"
+    skill: " {skill}&7: уровень &f{level}&7, опыт &f{xp}"
+    booster: " &dx{multiplier} &7({skill}&7), ещё &f{time}"
+  booster:
+    given: "&aУскоритель x{multiplier} &7({skill}&7) на &f{time}&7: &f{player}"
+    multiplier: "&cМножитель должен быть больше 1."
+    stopped: "&7Выключено ускорителей: &f{count}"
+  item:
+    given: "&f{player}&7 получает: &f{name} &7x{count}"
+    saved: "&aПредмет сохранён. В наградах и магазине: &fsaved:{name}"
+    failed: "&cПредмет не сохранился, подробности в консоли."
+    deleted: "&7Предмет &f{name}&7 удалён."
+    unknown: "&cПредмета «{name}» нет."
+    wrong: "&cТак не получится: {why}"
+    name: "&cВ имени могут быть только буквы, цифры, - и _."
+    empty-hand: "&cВозьми предмет в руку."
+    none: "&7Сохранённых предметов нет. Сохранить: &f/skillsfy item save имя"
+    list: "&7Сохранённые предметы: &f{names}"
+  eco:
+    balance: "&7{player}: &f{money}"
+    failed: "&cНе получилось. У {player} сейчас {money}."
+    other: "&7Это своя валюта плагина, а в магазине сейчас работает &f{economy}&7."
+  export:
+    done: "&aГотово: &f{file}"
+    failed: "&cФайл не записался, подробности в консоли."
+  reload:
+    done: "&aВсё перечитано."
+    problems: "&eПеречитано, ошибок в файлах: {count}"

@@ -1,0 +1,809 @@
+# Texts of EventyFy. Colours: &a, &#RRGGBB, <gradient:#a:#b>text</gradient>, <rainbow>.
+# Glyphs: {glyph:name}. An empty string "" switches a message off. PlaceholderAPI placeholders work.
+# About the volcano: {kind} {world} {x} {y} {z} {phase} {time} {players} {player}
+prefix: "<gradient:#FFD66B:#FF7A3D>&lEvent</gradient> &7» &r"
+
+prefixes:
+  volcano: "<gradient:#FFB23D:#FF3D1F>&lVolcano</gradient> &7» &r"
+  tree: "<gradient:#8CF2B0:#2FA866>&lTree</gradient> &7» &r"
+
+# What the events are called in lists and menus.
+event:
+  volcano: "<gradient:#FFB347:#E0301E>Volcanoes</gradient>"
+  tree: "<gradient:#8CF2B0:#2FA866>Christmas trees</gradient>"
+
+time:
+  day: " d"
+  hour: " h"
+  minute: " min"
+  second: " s"
+
+# Names of the parts of the event.
+phase:
+  searching: "looks for a place"
+  countdown: "begins soon"
+  tremor: "the ground shakes"
+  growth: "the mountain grows"
+  rumble: "about to blow"
+  eruption: "eruption"
+  cooling: "cools down"
+  sinking: "sinks into the ground"
+  over: "over"
+  tree:
+    countdown: "coming soon"
+    tremor: "a snowstorm gathers"
+    growth: "the tree grows"
+    rumble: "the lights go on"
+    eruption: "gives out presents"
+    cooling: "the big present"
+    sinking: "melts away"
+
+# What is written in chat when a new part begins.
+announce:
+  countdown: "{kind} &7wakes up in &f{time}&7. {world}&7: &e{x} {y} {z}"
+  summoned: "&f{player} &7planted a volcano seed."
+  tremor: "&7The ground shakes at &e{x} {y} {z}&7. {kind} &7wakes up!"
+  growth: "&7The mountain grows! Step away from &e{x} {z}&7 unless you want to rise with it."
+  rumble: "&6The rumble gets louder. &7Eruption in &f{time}&7."
+  eruption: "{kind} &cerupts! &7Catch the loot at &e{x} {z}&7, take the hot one when it cools."
+  cooling: "&7The eruption is over. &6The heart of the volcano &7lies in the crater!"
+  sinking: "&7The volcano sinks into the ground."
+  cancelled: "&7The volcano did not wake up."
+  over: "{kind} &7is asleep. The most loot:"
+  over-nobody: "{kind} &7is asleep. Nobody took any loot."
+  tree:
+    countdown: "{kind} &7appears in &f{time}&7. {world}&7: &e{x} {y} {z}"
+    summoned: "&f{player} &7planted a tree seed."
+    tremor: "&bA snowstorm gathers &7at &e{x} {y} {z}&7. {kind} &7is coming."
+    growth: "&7The snowy mountain grows at &e{x} {z}&7. Whoever stands on it rises with it, it is safe."
+    rumble: "&eThe lights go on. &7First presents in &f{time}&7."
+    eruption: "&aPresents are falling! &7Walk in under the dome at &e{x} {z}&7. &cPvP is on under the dome."
+    cooling: "&7No more presents fall. &6The big present &7waits under the tree!"
+    sinking: "&7The party is over, the mountain melts. Everybody inside is put on the ground."
+    cancelled: "&7The tree did not appear."
+    over: "{kind} &7has melted. The most loot:"
+    over-nobody: "{kind} &7has melted. Nobody took any loot."
+
+result:
+  line: "&e{place}. &f{player} &7- {count}"
+  line-heart: "&e{place}. &f{player} &7- {count} &6+ the heart"
+  tree:
+    line: "&e{place}. &f{player} &7- {count}"
+    line-heart: "&e{place}. &f{player} &7- {count} &6+ the big present"
+
+title:
+  countdown: ["{kind}", "&7in {time}: &e{x} {z}"]
+  tremor: ["&6The ground shakes", "&e{x} {z}"]
+  eruption: ["&cEruption!", "{kind}"]
+  cooling: ["&6The heart is in the crater", "&7be the first to take it"]
+  tree:
+    countdown: ["{kind}", "&7in {time}: &e{x} {z}"]
+    tremor: ["&bA snowstorm gathers", "&e{x} {z}"]
+    eruption: ["&aPresents!", "&7PvP is on under the dome"]
+    cooling: ["&6The big present", "&7it is under the tree, break it in time"]
+
+bossbar:
+  countdown: "{kind} &7in &f{time}"
+  tremor: "{kind} &7| &6the ground shakes"
+  growth: "{kind} &7| &6the mountain grows"
+  rumble: "{kind} &7| &eeruption in &f{time}"
+  eruption: "{kind} &7| &ceruption &f{time}"
+  cooling: "{kind} &7| &6cools down &f{time}"
+  sinking: "{kind} &7| sinks into the ground"
+  tree:
+    countdown: "{kind} &7in &f{time}"
+    tremor: "{kind} &7| &ba snowstorm gathers"
+    growth: "{kind} &7| &fthe mountain grows"
+    rumble: "{kind} &7| &epresents in &f{time}"
+    eruption: "{kind} &7| &apresents, &f{time} &aleft"
+    cooling: "{kind} &7| &6the big present, &f{time} &6left"
+    sinking: "{kind} &7| melts away"
+arrow-tree: "&a{arrow} &f{distance} &7blocks to the tree"
+
+arrow: "&6{arrow} &f{distance} &7blocks to the volcano"
+
+teleport:
+  button: "&a[Go there]"
+  hover: "&7Click to teleport to the edge of the zone"
+  disabled: "&cTeleport to the event is switched off."
+  nothing: "&cThere is no event now."
+  already: "&cYou are there already."
+  tree:
+    done: "&aYou are at the tree. &7The way in under the dome is near. &cPvP is on inside."
+  combat: "&cNot now: you have just fought a player."
+  wait: "&7Do not move for &f{time}&7..."
+  moved: "&cYou moved, teleport cancelled."
+  no-spot: "&cNo safe spot was found. Try again."
+  done: "&aYou are at the volcano. &7Loot flies out of the crater, mind the lava bombs."
+
+info:
+  searching: "&7A new event is looking for a place."
+  countdown: "{kind} &7wakes up in &f{time}&7: {world}, &e{x} {y} {z}"
+  tremor: "{kind}&7: the ground shakes, {world}, &e{x} {y} {z}"
+  growth: "{kind}&7: the mountain grows, {world}, &e{x} {y} {z}"
+  rumble: "{kind}&7: eruption in &f{time}&7, {world}, &e{x} {y} {z}"
+  eruption: "{kind}&7: eruption, &f{time}&7 left, players nearby: {players}, {world}, &e{x} {y} {z}"
+  cooling: "{kind}&7: cools down, &f{time}&7 left, {world}, &e{x} {y} {z}"
+  sinking: "{kind}&7: sinks into the ground."
+  next: "&7Next event in &f{time}"
+  waiting: "&7The event waits for players, {count} needed."
+  none: "&7No event now, the schedule is off."
+  tree:
+    countdown: "{kind} &7appears in &f{time}&7: {world}, &e{x} {y} {z}"
+    tremor: "{kind}&7: a snowstorm gathers, {world}, &e{x} {y} {z}"
+    growth: "{kind}&7: the snowy mountain grows, {world}, &e{x} {y} {z}"
+    rumble: "{kind}&7: presents in &f{time}&7, {world}, &e{x} {y} {z}"
+    eruption: "{kind}&7: presents fall, &f{time}&7 left, players nearby: {players}, {world}, &e{x} {y} {z}"
+    cooling: "{kind}&7: the big present is under the tree, &f{time}&7 left, {world}, &e{x} {y} {z}"
+    sinking: "{kind}&7: melts away."
+
+list:
+  title: "{event}&7: &f{count}"
+  line: "{kind} &7({id})"
+
+command:
+  unknown: "&cNo such command. &7List: &e/{label} help"
+  no-permission: "&cNo permission."
+  players-only: "&cThis command is for a player."
+  no-kind: "&cNo event &f{id}&c. List: &e/event list"
+  no-player: "&cNo player &f{player}&c."
+
+start:
+  accepted: "&aLooking for a place..."
+  placed: "&aPlace found: &e{x} {y} {z}&a, {world}."
+  busy: "&cAn event is on already. Stop it: &e/event stop"
+  impossible: "&cNowhere or nothing to begin: check place and events in config.yml, volcanoes.yml and trees.yml."
+stop:
+  done: "&aThe event is stopped, the land comes back."
+  none: "&cThere is no event now."
+
+# Why a volcano did not begin.
+fail:
+  no-place: "&cNo suitable place was found."
+  stopped: "&cThe event was stopped."
+  changed: "&cSomething was built there during the countdown."
+  error: "&cAn error, see the console."
+  cancelled: "&cAnother plugin called the event off."
+  shutdown: "&cThe server is stopping."
+
+point:
+  added: "&aPoint added, total: &f{count}"
+  removed: "&aPoint removed."
+  unknown: "&cNo such point. List: &e/event point list"
+  none: "&7No points yet. Add the one you stand on: &e/event point add"
+  title: "&7Points: &f{count}"
+  in-air: "&cStand on the ground."
+
+reload:
+  done: "&aReloaded, kinds of events: &f{kinds}"
+  problems: "&eReloaded, kinds of events: &f{kinds}&e, mistakes in the files: &f{count}"
+
+help:
+  title: "<gradient:#FFB23D:#FF3D1F>&lCommands</gradient>"
+  menu: "&e/event &7menu. &e/volcano &7and &e/tree &7work the same way"
+  info: "&e/event info &7what is going on and when the next one is"
+  tp: "&e/event tp &7to the event"
+  top: "&e/event top [loot|hearts|presents|big|wins|kills|money] &7best players"
+  rewards: "&e/event rewards [take] &7take what did not fit"
+  list: "&e/event list &7all volcanoes and trees"
+  buy: "&e/event buy [kind|random] &7buy a seed"
+  start: "&e/event start [kind|random] [here|point [number]|random] &7start an event\n&e/volcano start random &7any volcano\n&e/tree start random &7any tree"
+  stop: "&e/event stop &7stop it, the land comes back"
+  point: "&e/event point add|remove <number>|list &7fixed points"
+  item: "&e/event item save|list|give|remove <name> &7own items from the hand"
+  seed: "&e/event seed give <player> [kind|random] [amount] &7give a seed"
+  loot: "&e/event loot [list|kind] &7loot editor"
+  eco: "&e/event eco give|take|set|balance <player> [sum] &7money of the plugin"
+  export: "&e/event export deluxemenus|chestcommands &7a ready menu"
+  reload: "&e/event reload &7read the files again"
+
+# ------------------------------------------------------------------ menus, shop, top. How items look: menus.yml
+# In short what goes on: the menu and %eventyfy_state%
+state:
+  countdown: "{kind} &fin {time}"
+  tremor: "{kind}&f: the ground shakes"
+  growth: "{kind}&f: the mountain rises"
+  rumble: "{kind}&f: erupts in {time}"
+  eruption: "{kind}&f: erupting, {time} left"
+  cooling: "{kind}&f: cooling down, {time} left"
+  sinking: "{kind}&f: sinks into the ground"
+  next: "&fThe next one in {time}"
+  waiting: "&fWaiting for players, {count} needed"
+  none: "&fA seed calls an event"
+  tree:
+    countdown: "{kind} &fin {time}"
+    tremor: "{kind}&f: a snowstorm gathers"
+    growth: "{kind}&f: the mountain grows"
+    rumble: "{kind}&f: presents in {time}"
+    eruption: "{kind}&f: presents, {time} left"
+    cooling: "{kind}&f: the big present, {time} left"
+    sinking: "{kind}&f: melts away"
+
+# Names of the counters.
+stats:
+  loot: "Loot collected"
+  hearts: "Volcano hearts"
+  money: "Money earned"
+  volcanoes: "Events with loot"
+  wins: "First places"
+  kills: "Players killed"
+  presents: "Presents broken"
+  big: "Big presents"
+
+# ------------------------------------------------------------------ presents
+present:
+  # Names by rarity: {tier}. A tier of your own from trees.yml: add its name here too.
+  tier:
+    common: "&fPresent"
+    rare: "&#5BC8FFRare present"
+    epic: "&#D98CFFEpic present"
+    big: "&#FFC94DBig present"
+  # Above the present.
+  look: ["{tier}", "&7Hit it: &fleft click"]
+  look-hit: ["{tier}", "{bar}"]
+  # Above the hotbar of those who hit it. {left} hits that are left, {hits} hits it had.
+  bar: "{tier} {bar} &7left: &f{left}"
+  burst: "{tier} &7is broken!"
+  # After a right click.
+  hint: "&eHit the present with &fleft click&e!"
+  # A wave of presents, above the hotbar of everybody near. "" = silent.
+  wave: "&aPresents have landed: &f{count}"
+  epic-landed: "&#D98CFFAn epic present &7has landed under the dome!"
+  # Where a thing comes from, for the menu of rewards.
+  source: "&7present from the tree"
+  rare-item: "&f{player} &7got from a present: {item}"
+  got: "&a+{amount} &f{item}"
+
+big:
+  # {hits} hits it takes.
+  landed: "&6The big present &7is under the tree! &fBeat it together&7, hits it takes: &f{hits}"
+  look: ["&#FFC94DBig present", "&7Hit it together: &fleft click"]
+  look-hit: ["&#FFC94DBig present", "{bar} &f{left}"]
+  warning: "&cThe mountain melts soon! &7The big present is still whole, &f{seconds} s &7left"
+  # {player} hit last and took the prizes, {top} hit the most: {hits} of {all}.
+  beaten: "&f{player} &7broke &6the big present&7: {prizes}&7. Most hits: &f{top}&7, {hits} of {all}"
+  beaten-nothing: "&f{player} &7broke &6the big present&7. Most hits: &f{top}&7, {hits} of {all}"
+  lost: "&7The big present melted, nobody broke it."
+  source: "&6the big present"
+
+dome:
+  enter: "&cYou are under the dome: PvP is on here."
+  leave: "&aYou have left the dome."
+  protected: "&#8CF2B0▲ &7Nothing can be broken or built here until the tree is gone."
+
+shop:
+  source: "&eshop"
+  bought: "&aBought: {seed} &afor &e{price}"
+  price-line: "&7Price: &e{price}"
+  no-money: "&cYou need &e{missing} &cmore"
+  no-economy: "&cNo money plugin is connected"
+  no-permission: "&cYou may not buy."
+  not-sold: "&cThis seed is not for sale."
+  not-for-sale: "&7not for sale"
+
+top:
+  line: "&e{place}. &f{player} &7- {stat}: &f{value}"
+  nobody: "&7Nobody yet."
+
+editor:
+  added: "&aAdded to the list &f{name}&a. The item is still yours."
+  removed: "&aThe line is removed."
+  changed: "&eSomebody else has just changed this list."
+  failed: "&cFailed: this list does not exist any more."
+  no-list: "&cThere is no list or event &f{id}"
+
+eco:
+  balance: "&7Balance of &f{player}&7: &e{balance}"
+  not-enough: "&cNot enough money. Balance of &f{player}&c: &e{balance}"
+  broken: "&cFailed: balances.yml has an error, the money of the plugin is off. Correct the file and run &e/event reload"
+  closed: "&cFailed: the entry of &f{player}&c in balances.yml cannot be read. Correct it and run &e/event reload&c or set the balance: &e/event eco set {player} <amount>"
+  bad-sum: "&cWrong amount."
+  not-used: "&7The money of the plugin is not the main one now: see economy.provider in config.yml"
+
+export:
+  done: "&aReady: &f{file}"
+  next-deluxemenus: "&7Copy the file to plugins/DeluxeMenus/gui_menus, name it in config.yml of DeluxeMenus (gui_menus) and run &e/dm reload"
+  next-chestcommands: "&7Copy the file to plugins/ChestCommands/menu and run &e/chestcommands reload"
+  shop-off: "&eThe shop is off (shop.enabled in config.yml), the buttons will sell nothing."
+  no-papi: "&eWithout PlaceholderAPI this menu cannot show what the event is doing."
+  failed: "&cCould not write the file, see the console."
+
+gui:
+  common:
+    back: {name: "&fBack"}
+    next: {name: "&fNext"}
+    previous: {name: "&fPrevious"}
+    me:
+      name: "&f{player}"
+      lore:
+        - "&7Balance: &e{balance}"
+        - ""
+        - "&7Loot collected: &f{loot}"
+        - "&7Volcano hearts: &f{hearts}"
+        - "&7Presents: &f{presents}&7, big ones: &f{big}"
+        - "&7First places: &f{wins}"
+        - "&7Players killed: &f{kills}"
+  main:
+    title: "<gradient:#FF9A3D:#D9402B>&lEvents</gradient>"
+    active:
+      leader: "&7In the lead: &f{name} &7({loot})"
+      go: "&aClick to go there"
+      stay: "&7You cannot teleport now"
+      name: "{kind}"
+      lore:
+        - "&7Now: {phase}"
+        - "&7Time left: &f{time}"
+        - "&7Place: &e{x} {y} {z}&7, {world}"
+        - "&7Players nearby: &f{players}"
+        - ""
+        - "&7Your loot: &f{loot}"
+        - "{leader}"
+        - ""
+        - "{action}"
+    quiet:
+      name: "&eAll is quiet"
+      lore:
+        - "{state}"
+        - ""
+        - "&7When an event begins, the chat"
+        - "&7and the bar at the top show where."
+    trees:
+      name: "<gradient:#8CF2B0:#2FA866>&lChristmas trees</gradient>"
+      lore:
+        - "&7Kinds: &f{count}"
+        - "&7A mountain under a dome, a tree, presents."
+        - "&7Inside, players fight for the loot."
+        - ""
+        - "&aClick to look"
+    catalog:
+      name: "<gradient:#FFB347:#E0301E>&lVolcanoes</gradient>"
+      lore:
+        - "&7Kinds: &f{count}"
+        - "&7What they are and what they throw out."
+        - ""
+        - "&aClick to look"
+    shop:
+      name: "<gradient:#FFE259:#FF7A18>&lSeeds</gradient>"
+      lore:
+        - "&7Plant a seed and call an event yourself."
+        - "&7Balance: &e{balance}"
+        - ""
+        - "&aClick to choose"
+    top:
+      name: "<gradient:#FFD65A:#FF9A2F>&lThe best</gradient>"
+      lore:
+        - "&7You have collected: &f{loot}"
+        - "&7Hearts: &f{hearts}&7, big presents: &f{big}"
+        - ""
+        - "&aClick to look"
+    rewards:
+      name: "<gradient:#9BFFB0:#2FBF71>&lYour rewards</gradient>"
+      lore:
+        - "&7Waiting: &f{rewards}"
+        - "&7Everything that did not fit"
+        - "&7into your inventory comes here."
+        - ""
+        - "&aClick to take"
+    loot:
+      name: "&eLoot editor"
+      lore:
+        - "&7What volcanoes and presents throw out."
+        - "&7Only you and other admins see this."
+  catalog:
+    title: "<gradient:#FFB347:#E0301E>&lVolcanoes</gradient>"
+    kind:
+      name: "{kind}"
+      lore:
+        - "{lore}"
+        - ""
+        - "&7Height: &f{height}&7, width: &f{width}"
+        - "&7Waves of loot: &f{waves}"
+        - "&7Seed: &e{price}"
+        - ""
+        - "&aClick to see the loot"
+    tree:
+      title: "<gradient:#8CF2B0:#2FA866>&lChristmas trees</gradient>"
+      kind:
+        name: "{kind}"
+        lore:
+          - "{lore}"
+          - ""
+          - "&7Height: &f{height}&7, width: &f{width}"
+          - "&7Waves of presents: &f{waves}"
+          - "&7Seed: &e{price}"
+          - ""
+          - "&aClick to see the loot"
+  kind:
+    title: "{kind}"
+    from-loot: "&7Chance for each piece of loot: &f{percent}%"
+    from-heart: "&6From the volcano heart: &f{percent}%"
+    amount: "&7Amount: &f{amount}"
+    rare: "&dRare loot"
+    info:
+      name: "{kind}"
+      lore:
+        - "{lore}"
+        - ""
+        - "&7Height: &f{height}&7, width: &f{width}"
+        - "&7Waves of loot: &f{waves}"
+        - ""
+        - "&7Below is all that may fly out."
+        - "&7The heart goes to the one who takes"
+        - "&7it from the crater at the end."
+    money: {name: "&e{money}"}
+    special: {name: "&d{what}"}
+    from-present: "{tier}&7: &f{percent}%"
+    from-big: "&6Big present: &f{percent}%"
+    tree:
+      title: "{kind}"
+      info:
+        name: "{kind}"
+        lore:
+          - "{lore}"
+          - ""
+          - "&7Height: &f{height}&7, width: &f{width}"
+          - "&7Waves of presents: &f{waves}"
+          - ""
+          - "&7Below is all that may be in the presents."
+          - "&7The big present comes at the end"
+          - "&7and takes the most hits."
+  shop:
+    title: "<gradient:#FFE259:#FF7A18>&lSeeds</gradient>"
+    can-buy: "&aClick to buy"
+    more: "&7Right click: what loot it has"
+    tab-volcano: {name: "<gradient:#FFB347:#E0301E>&lVolcano seeds</gradient>", lore: ["{action}"]}
+    tab-tree: {name: "<gradient:#8CF2B0:#2FA866>&lTree seeds</gradient>", lore: ["{action}"]}
+    tab-open: "&aClick to open"
+    tab-here: "&7You are here"
+    # The seed that calls any event.
+    both:
+      about: ["&7A volcano or a tree, up to chance."]
+      name: "{seed}"
+      lore:
+        - "&7A volcano or a tree,"
+        - "&7up to chance."
+        - ""
+        - "&7Price: &e{price}"
+        - "{action}"
+    tree:
+      title: "<gradient:#8CF2B0:#2FA866>&lTree seeds</gradient>"
+      random: {name: "&fRandom tree"}
+      any:
+        about: ["&7Which tree appears is up to chance."]
+        name: "{seed}"
+        lore:
+          - "&7Which tree appears"
+          - "&7is up to chance."
+          - ""
+          - "&7Price: &e{price}"
+          - "{action}"
+    too-expensive: "&cYou need &e{missing} &cmore"
+    random: {name: "&fRandom volcano"}
+    any:
+      about: ["&7Which volcano grows is up to chance."]
+      name: "{seed}"
+      lore:
+        - "&7Which volcano grows"
+        - "&7is up to chance."
+        - ""
+        - "&7Price: &e{price}"
+        - "{action}"
+    seed:
+      name: "{seed}"
+      lore:
+        - "{lore}"
+        - ""
+        - "&7Price: &e{price}"
+        - "{action}"
+        - "{more}"
+    help:
+      name: "&eHow to plant"
+      lore:
+        - "&7Take the seed in your hand and &fright click"
+        - "&7in the open, away from buildings."
+        - "&7The event begins close by."
+        - "&7No room for it: you keep the seed."
+  top:
+    title: "&6&l{stat}"
+    player:
+      name: "&e{place}. &f{player}"
+      lore: ["&7{stat}: &f{value}"]
+    nobody:
+      name: "&7Nobody yet"
+      lore: ["&7Be the first at the next event."]
+    presents: {name: "&ePresents broken", lore: ["&7You: &f{value}", "&7Your place: &f{place}"]}
+    big: {name: "&eBig presents", lore: ["&7You: &f{value}", "&7Your place: &f{place}"]}
+    loot: {name: "&eLoot collected", lore: ["&7You: &f{value}", "&7Your place: &f{place}"]}
+    hearts: {name: "&eVolcano hearts", lore: ["&7You: &f{value}", "&7Your place: &f{place}"]}
+    wins: {name: "&eFirst places", lore: ["&7The most loot at an event.", "&7You: &f{value}", "&7Your place: &f{place}"]}
+    kills: {name: "&ePlayers killed", lore: ["&7In the zone of an event.", "&7You: &f{value}", "&7Your place: &f{place}"]}
+    money: {name: "&eMoney earned", lore: ["&7You: &f{value}", "&7Your place: &f{place}"]}
+  rewards:
+    title: "<gradient:#9BFFB0:#2FBF71>&lYour rewards</gradient>"
+    item:
+      lore:
+        - ""
+        - "&7From: {source}"
+        - "&7Waiting for: &f{ago}"
+        - "&aClick to take"
+    empty:
+      name: "&7Nothing here"
+      lore: ["&7You have got everything."]
+    all:
+      name: "&aTake all"
+      lore: ["&7Rewards: &f{count}"]
+    money: {name: "&e{money}"}
+    special: {name: "&d{what}"}
+  export:
+    state: "&eEvent"
+  # -------------------------------------------------------- the loot editor
+  tables:
+    title: "&6&lLists of loot"
+    heart: "&7(heart)"
+    best: "&fprizes for the best"
+    nobody: "&7nobody"
+    table:
+      name: "&e{name}"
+      lore:
+        - "&7Name in the files: &f{id}"
+        - "&7Lines: &f{count}"
+        - "&7Who takes from here:"
+        - "&7- {users}"
+        - ""
+        - "&aClick to change"
+    help:
+      name: "&eWhat is this"
+      lore:
+        - "&7Volcanoes and presents take loot from lists."
+        - "&7Which from where: volcanoes.yml and trees.yml,"
+        - "&7the lines loot. A new list: loot.yml."
+    big: "&7(big present)"
+    present: "&7({tier}&7)"
+  table:
+    title: "&6&lLoot: &r{name}"
+    help:
+      name: "&e{name}"
+      lore:
+        - "&7Lines: &f{count}"
+        - ""
+        - "&7To add an item, click on it in"
+        - "&fyour own inventory &7below. All of it"
+        - "&7is kept: enchantments, name, model."
+        - "&7The item itself stays with you."
+        - "&7To change a line, click on it."
+    entry:
+      lore:
+        - ""
+        - "&7Weight &f{weight}&7, chance &f{chance}%"
+        - "&7Comes out in &f{percent}% &7of the cases"
+        - "&aClick to change"
+    money:
+      name: "&eAdd money"
+      lore: ["&7Makes a line of 100-300,", "&7change the sum there."]
+    inner:
+      name: "&eList: &f{name}"
+      lore: ["&7The item comes from the list &f{id}"]
+    unknown:
+      name: "&cNo such item"
+      lore: ["&7{item}", "&7This server does not know it."]
+  entry:
+    title: "&6&lLine: &r{name}"
+    is: "&ayes"
+    is-not: "&7no"
+    less: {name: "&c-{step}"}
+    more: {name: "&a+{step}"}
+    weight:
+      name: "&eWeight: &f{value}"
+      lore: ["&7The bigger the weight, the more often", "&7this line is picked. 0 = never."]
+    chance:
+      name: "&eChance: &f{value}%"
+      lore: ["&7When the line is picked, it comes out", "&7with this chance. Usually 100."]
+    min: {name: "&eNot less than: &f{value}"}
+    max: {name: "&eNot more than: &f{value}"}
+    money-min: {name: "&eSum from: &f{value}"}
+    money-max: {name: "&eSum to: &f{value}"}
+    rare:
+      name: "&dRare loot: {state}"
+      lore: ["&7Shines brighter, and everybody hears", "&7who has picked it up.", "", "&aClick to switch"]
+    remove:
+      name: "&cRemove the line"
+      lore: ["&7Click while holding &fShift"]
+
+# ------------------------------------------------------------------ loot, heart, seeds
+loot:
+  # Over the loot: {item} {amount} {seconds}
+  hot: "{item} &#FF9A3D{seconds} s"
+  ready: "{item} &fx{amount}"
+  ready-one: "{item}"
+  comma: "&7, "
+  # Over the hotbar.
+  still-hot: "{item} &#FF9A3Dcools down in {seconds} s"
+  got: "&a+{amount} &f{item}"
+  got-one: "&a+ &f{item}"
+  full: "&cYour inventory is full"
+  money: "&eMoney: {amount}"
+  surprise: "&dSurprise"
+  # Where a thing comes from, for the reward menu.
+  source: "&7volcano loot"
+  rare: "&f{player} &7caught from the volcano: {item}"
+
+heart:
+  appeared: "&6The heart of the volcano &7lies in the crater. &fCarry it off the mountain &7within {seconds} s to win."
+  appeared-hold: "&6The heart of the volcano &7lies in the crater. &fStay next to it &7and keep the others away."
+  hot: "&6Heart of the volcano &#FF9A3D{seconds} s"
+  ready: "&6Heart of the volcano &7carry it off the mountain: &f{seconds} s"
+  hold: "&6Heart of the volcano &7stay close"
+  holding: "&6Hold on for &f{seconds} s"
+  taken: "&f{player} &7has grabbed &6the heart of the volcano&7! Stop them."
+  # 15 seconds before the end: once in the chat and a countdown over the hotbar.
+  warning: "&cThe mountain is about to sink! &fCarry the heart out within {seconds} s&7 or it is lost. Blocks to go: &f{blocks}"
+  hurry: "&cCarry the heart out: &f{seconds} s&c, or it is lost! &7Blocks to go: {blocks}"
+  carrying: "&6You have the heart! &7Carry it away from the mountain, blocks to go: &f{blocks}"
+  dropped: "&f{player} &7has lost &6the heart&7. It lies at &e{x} {y} {z}"
+  too-heavy: "&cNot with the heart: on foot only."
+  won: "&f{player} &7took &6the heart of the volcano&7: {prizes}"
+  won-nothing: "&f{player} &7took &6the heart of the volcano&7."
+  lost: "&7The heart of the volcano went cold, nobody got it."
+  source: "&6heart of the volcano"
+
+best:
+  won: "&e{place}. &f{player} &7collected {loot} and gets: {prizes}"
+  source: "&eprize for the best collector"
+  tree:
+    won: "&e{place}. &f{player} &7collected {loot} and gets: {prizes}"
+    source: "&eprize for the best at the tree"
+
+danger:
+  # What to write when the volcano kills a player. "" = the usual message of the game.
+  death-bomb: "&f{player} &7did not dodge a lava bomb"
+  death-stream: "&f{player} &7was caught by a stream of lava"
+
+rewards:
+  nothing: "&7No rewards yet. Catch something at an event."
+  stored: "&7Not everything did fit. Waiting for you (&f{count}&7): &e/event rewards"
+  waiting: "&7Rewards wait for you: &f{count}&7. Take them: &e/event rewards"
+  full: "&cNot enough room. Rewards left: &f{count}"
+  special: "&dSpecial reward"
+  no-economy: "&cNo money paid: there is no currency {currency}. The reward is kept."
+
+seed:
+  name: "&#FFB347Seed: {kind}"
+  name-random: "&#FFB347Volcano seed"
+  # The seed of any event.
+  name-any: "&#FFD66BEvent seed"
+  lore-any:
+    - "&fRight click &7in the open:"
+    - "&7a volcano or a tree begins close by."
+    - "&7Which one is up to chance."
+  lore:
+    - "&fRight-click &7in an open place:"
+    - "&7{kind} &7will grow nearby"
+  lore-random:
+    - "&fRight-click &7in an open place:"
+    - "&7a volcano will grow nearby."
+    - "&7Which one is up to chance."
+  looking: "&7The seed went into the ground, looking for a place nearby..."
+  placed: "&aFound! {kind} &awill grow at &e{x} {y} {z}"
+  back: "{reason} &7You have your seed back."
+  busy: "&cAn event is on already. Wait for its end, you keep the seed."
+  wait: "&7Your seed is already looking for a place."
+  impossible: "&cNo volcano can grow here, you keep the seed."
+  unknown: "&cThis event does not exist any more."
+  tree:
+    name: "&#8CF2B0Seed: {kind}"
+    name-random: "&#8CF2B0Christmas tree seed"
+    lore:
+      - "&fRight click &7in the open:"
+      - "&7close by appears {kind}"
+    lore-random:
+      - "&fRight click &7in the open:"
+      - "&7a tree with presents appears close by."
+      - "&7Which one is up to chance."
+    placed: "&aFound! {kind} &aappears at &e{x} {y} {z}"
+    impossible: "&cA tree cannot appear here, you keep the seed."
+    source: "&eChristmas tree seed"
+  source: "&evolcano seed"
+
+# The command /event item
+item-cmd:
+  saved: "&aSaved. In loot.yml it is &fsaved:{name}"
+  saved-into: "&aSaved as &f{name} &aand added to the list &f{list}"
+  empty-hand: "&cTake an item in your hand."
+  no-list: "&cNo list &f{list}&c. There are: &f{lists}"
+  no-player: "&c&f{player} &cis not online."
+  removed: "&aRemoved: &f{name}"
+  unknown: "&cNo item &f{name}&c. List: &e/event item list"
+  none: "&7No saved items. Take an item in your hand and type &e/event item save name"
+  list: "&7Saved: &f{names}"
+  given: "&aGiven: &f{player} &7{item} &fx{amount}"
+  source: "&7from an admin"
+
+# Names of items. What is missing is written from its id: Iron ingot
+items:
+  IRON_INGOT: "Iron ingot"
+  GOLD_INGOT: "Gold ingot"
+  GOLD_NUGGET: "Gold nugget"
+  IRON_NUGGET: "Iron nugget"
+  COPPER_INGOT: "Copper ingot"
+  COAL: "Coal"
+  REDSTONE: "Redstone dust"
+  LAPIS_LAZULI: "Lapis lazuli"
+  OBSIDIAN: "Obsidian"
+  CRYING_OBSIDIAN: "Crying obsidian"
+  QUARTZ: "Nether quartz"
+  BLAZE_POWDER: "Blaze powder"
+  BLAZE_ROD: "Blaze rod"
+  MAGMA_CREAM: "Magma cream"
+  MAGMA_BLOCK: "Magma block"
+  DIAMOND: "Diamond"
+  DIAMOND_BLOCK: "Diamond block"
+  EMERALD: "Emerald"
+  EMERALD_BLOCK: "Emerald block"
+  IRON_BLOCK: "Iron block"
+  GOLD_BLOCK: "Gold block"
+  GOLDEN_APPLE: "Golden apple"
+  ENCHANTED_GOLDEN_APPLE: "Enchanted golden apple"
+  ENDER_PEARL: "Ender pearl"
+  EXPERIENCE_BOTTLE: "Bottle o' enchanting"
+  GHAST_TEAR: "Ghast tear"
+  NETHERITE_SCRAP: "Netherite scrap"
+  NETHERITE_INGOT: "Netherite ingot"
+  NETHERITE_BLOCK: "Netherite block"
+  ANCIENT_DEBRIS: "Ancient debris"
+  TOTEM_OF_UNDYING: "Totem of undying"
+  BASALT: "Basalt"
+  POLISHED_BASALT: "Polished basalt"
+  GILDED_BLACKSTONE: "Gilded blackstone"
+  AMETHYST_SHARD: "Amethyst shard"
+  CHORUS_FRUIT: "Chorus fruit"
+  NETHER_WART: "Nether wart"
+  NETHER_STAR: "Nether star"
+  GUNPOWDER: "Gunpowder"
+  GLOWSTONE_DUST: "Glowstone dust"
+  BLUE_ICE: "Blue ice"
+  PRISMARINE_CRYSTALS: "Prismarine crystals"
+  WITHER_SKELETON_SKULL: "Wither skeleton skull"
+  DIAMOND_SWORD: "Diamond sword"
+  DIAMOND_PICKAXE: "Diamond pickaxe"
+  DIAMOND_AXE: "Diamond axe"
+  DIAMOND_HELMET: "Diamond helmet"
+  DIAMOND_CHESTPLATE: "Diamond chestplate"
+  DIAMOND_LEGGINGS: "Diamond leggings"
+  DIAMOND_BOOTS: "Diamond boots"
+  NETHERITE_SWORD: "Netherite sword"
+  NETHERITE_PICKAXE: "Netherite pickaxe"
+  NETHERITE_AXE: "Netherite axe"
+  NETHERITE_HELMET: "Netherite helmet"
+  NETHERITE_CHESTPLATE: "Netherite chestplate"
+  NETHERITE_LEGGINGS: "Netherite leggings"
+  NETHERITE_BOOTS: "Netherite boots"
+  ELYTRA: "Elytra"
+  SHULKER_BOX: "Shulker box"
+  SHULKER_SHELL: "Shulker shell"
+  ENCHANTED_BOOK: "Enchanted book"
+  BOOK: "Book"
+  BOW: "Bow"
+  CROSSBOW: "Crossbow"
+  TRIDENT: "Trident"
+  SHIELD: "Shield"
+  ARROW: "Arrow"
+  SPAWNER: "Monster spawner"
+  BEACON: "Beacon"
+  TNT: "TNT"
+  SLIME_BALL: "Slime ball"
+  STRING: "String"
+  LEATHER: "Leather"
+  BREAD: "Bread"
+  COOKED_BEEF: "Steak"
+  APPLE: "Apple"
+  STONE: "Stone"
+  COBBLESTONE: "Cobblestone"
+  DIRT: "Dirt"
+  SAND: "Sand"
+  STICK: "Stick"
+  PAPER: "Paper"
+  SUNFLOWER: "Sunflower"
+  CHEST: "Chest"
+
+terrain:
+  protected: "&#FF6A2B▲ &7Nothing can be broken or built here until the volcano is gone."

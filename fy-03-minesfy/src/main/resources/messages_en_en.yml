@@ -1,0 +1,291 @@
+# MinesFy texts. Colours: &a, &#RRGGBB, <gradient:#a:#b>text</gradient>, <rainbow>. Glyphs: {glyph:name}.
+# PlaceholderAPI works too. An empty "" switches a message off.
+prefix: "<gradient:#8AD8FF:#4F7BFF>&lMinesFy</gradient> &8» &r"
+
+# Version of the texts, used when the plugin is updated. Leave it.
+texts-version: 5
+
+hologram:
+  # {mine} {id} {type} {rarity} {percent} {bar} {left} {total} {mined} {time} {next} {queue} {threshold}
+  # A line with {blocks} is repeated for every block.
+  lines:
+    - "{type} &7• {rarity}"
+    - "&7Resets in: &e{time}"
+    - "&7Next: {next} &7(queue: &f{queue}&7)"
+    - "&eBuy a spawn or a reset: &f/mines shop"
+
+info:
+  none: "&7none"
+  never: "only when mined out"
+  resetting: "resetting"
+  random: "&frandom"
+  by-rarity: "by rarity"
+  bar-full: "&a"
+  bar-empty: "&7"
+  block: "{block} &f{percent}%"
+  kind-fill: "mine"
+  kind-lumber: "lumber"
+  mode-random: "random, by chance"
+  mode-sequence: "one after another"
+  look-lines: "lines"
+  look-panel: "panel"
+  look-cube: "panel and cube"
+  turn-follow: "faces the player"
+  turn-static: "stands still"
+  turn-spin: "spins"
+  region-builtin: "built-in"
+  region-worldguard: "WorldGuard"
+  region-none: "off"
+  enabled: "&aon"
+  disabled: "&coff"
+  line: "&f{mine} &8({id}) &7{type} &8• {rarity} &8• &f{percent}% &8• &7reset: &e{time}"
+  type-line: "&f{id} &8- {type} &8• {rarity}"
+
+mine:
+  unnamed: "Mine {id}"
+  no-permission: "&cYou may not dig in {mine}."
+  no-spawn: "&cThe mine has no teleport point and no free place beside it. Tell the staff."
+  teleported: "&aYou are at &f{mine}&a."
+
+reset:
+  soon: "&f{mine}&e resets in &f{time} &es."
+  done: "&f{mine}&a was reset. Now here: {type} &7({rarity}&7)"
+  done-paid: "&f{mine}&a was reset. Now here: {type} &7({rarity}&7)&a. Ordered by &f{player}"
+  moved: "&7The mine is resetting, you were moved out."
+
+shop:
+  price-line: "&7Price: &#FFD447{price}"
+  bought-type: "&aBought: {type}&a for &#FFD447{price}&a. Place in the queue: &f{position}"
+  bought-reset: "&f{mine}&a is resetting, &#FFD447{price}&a paid"
+  announce-type: "&f{player} &7ordered {type} &7({rarity}&7) for &f{mine}"
+  announce-reset: "&f{player} &7bought a reset of &f{mine}"
+  refunded: "&eThe order for &f{mine}&e was cancelled, &#FFD447{price}&e returned"
+  closed: "&cThe shop of this mine is closed."
+  no-economy: "&cNo economy available. Tell the staff."
+  no-money: "&cNot enough money: {price} needed, you have {balance}."
+  failed: "&cPayment failed, no money was taken."
+  not-sold: "&cThis type is not sold here."
+  queue-full: "&cThe queue is full ({limit}), no money was taken."
+  own-limit: "&cYou already have enough orders in the queue."
+  reset-cooldown: "&cA reset can be bought in {time} s."
+  reset-busy: "&cThe mine cannot be reset right now."
+
+buyer:
+  category-title: "<gradient:#1FA855:#0E7A3B>&l{category}</gradient>"
+  categories:
+    earth: "&#E0B07AEarth and sand"
+    stone: "&#D6DADFStone"
+    ores: "&#FFD98AOres and metals"
+    gems: "&#A8FFF6Gems"
+    nether: "&#FF9A8ANether and End"
+    ocean: "&#8DF5E4Ocean"
+    wood: "&#D9B77CWood"
+    other: "&fOther"
+  npc-name: "<gradient:#7CFFB2:#1FA855>&lResource buyer</gradient>"
+  sold: "&aSold: &f{amount} pcs.&a for &#FFD447{price}"
+  usage: "&cUsage: /mines sell [all|hand]"
+  nothing: "&cNothing to sell."
+  too-little: "&cToo little: less than one coin."
+  failed: "&cPayment failed, you keep the items."
+
+wand:
+  name: "<gradient:#FFE36E:#FF9A1A>&lMine axe</gradient>"
+  lore: ["&7Left click a block: first corner", "&7Right click a block: second corner", "&e/mines create <id> [name]"]
+  given: "&aSelect two corners with the axe, then &e/mines create <id> [name]"
+  first: "&aFirst corner: &f{x} {y} {z} &8(blocks: {volume})"
+  second: "&aSecond corner: &f{x} {y} {z} &8(blocks: {volume})"
+
+edit:
+  renamed: "&aThe mine &f{id}&a is now called &f{mine}"
+  rename-usage: "&e/mines rename <id> <name>"
+  created: "&aMine created. Id: &f{id}&a, name in chat: &f{mine}&a. Change the name: &e/mines rename {id} <name>"
+  redefined: "&aThe borders of &f{mine}&a were changed."
+  deleted: "&aDeleted: &f{mine}&a. Its blocks stay."
+  exists: "&cA mine with this name exists. New borders: /mines redefine <name>"
+  overlaps: "&cThe area overlaps another mine: &f{mine}&c."
+  too-big: "&cToo big, the limit is {limit} blocks (max-volume)."
+  no-selection: "&cSelect two corners first: /mines wand"
+  bad-id: "&cId: latin letters, digits, _ and -, up to 32 characters. The name goes after the id and may be anything."
+  no-types: "&cThe mine has no types. Add one: /mines edit"
+  no-worldguard: "&cWorldGuard is missing or refused. Protection is off."
+  reset-started: "&aResetting: &f{mine}"
+  queued: "&aAdded to the queue of &f{mine}&a: {type}"
+  type-added: "&aAdded to &f{mine}&a: {type}"
+  type-exists: "&cThis type already exists."
+  type-deleted: "&aType &f{type}&a deleted."
+  not-a-block: "&cThat is not a block."
+  already-there: "&cThis block is already there, or the list is full."
+  bad-number: "&cA number is needed."
+  ask-name: "&eType the mine's name in chat, players will see it (colours allowed)."
+  ask-cancel: "&8Type &7cancel&8 to stop"
+  cancelled: "&7Cancelled."
+  no-displays: "&cPanels and cubes need 1.19.4, this server only has lines."
+  other-world: "&cStand in the world of this mine."
+  ask-type: "&eType the id of the new type in chat, for example &fcrystal"
+  ask-percent: "&eType the share in percent in chat, for example &f12.5"
+  ask-price: "&eType the spawn price in chat. &7-1 uses the rarity's price."
+
+eco:
+  balance: "&7Balance of {player}: &#FFD447{balance}"
+  usage: "&cUsage: /mines eco <give|take|set|balance> <player> [amount] (built-in economy)"
+  refused: "&cRefused: wrong amount or not enough money. Balance of &f{player}&c: &f{balance}"
+  closed: "&cThe balance of &f{player}&c is closed: balances.yml has an error. See the console."
+
+export:
+  done: "&aMenu written: &f{file}"
+  usage: "&cUsage: /mines export <deluxemenus|chestcommands|economyshopgui> <mine>"
+
+general:
+  no-permission: "&cYou don't have permission."
+  player-only: "&cPlayers only."
+  no-player: "&cPlayer not found."
+  no-mine: "&cNo such mine. See /mines"
+  no-type: "&cNo such type. See /mines type list"
+  no-world: "&cThe world of the mine is not loaded."
+  reloaded: "&aReloaded. Mines: {mines}, types: {types}"
+  error: "&cCould not write the file, see the console."
+
+gui:
+  common:
+    previous: {name: "&ePrevious", lore: []}
+    next: {name: "&eNext", lore: []}
+    back: {name: "&eBack", lore: []}
+    close: {name: "&cClose", lore: []}
+  mines:
+    title: "<gradient:#2563EB:#1E3A8A>&lMines</gradient>"
+    mine:
+      name: "&#8AD8FF&l{mine}"
+      lore: ["{type} &8• {rarity}", "{bar} &f{percent}%", "&8• &7{blocks}", "&7Resets in: &e{time}", "", "&aLeft click: teleport", "&aRight click: shop"]
+    mine-admin:
+      name: "&#8AD8FF&l{mine} &8({id})"
+      lore: ["{type} &8• {rarity}", "{bar} &f{percent}%", "&8• &7{blocks}", "&7Resets in: &e{time}", "", "&aLeft click: teleport", "&aRight click: shop", "&6Shift + click: settings"]
+  shop:
+    title: "<gradient:#3B82F6:#1E40AF>&lMine shop</gradient> &8{mine}"
+    type:
+      name: "{type}"
+      lore: ["{rarity} &7• {kind}", "", "&7Blocks:", "   &7{blocks}", "", "&#7CC7FF▪ &7Price: &#FFD447{price}", "&#7CC7FF▪ &7Status: {state}", "", "{action}"]
+    reset:
+      name: "&#FF7A5C&lReset the mine now"
+      lore: ["", "&7The mine is filled again at once", "&#7CC7FF▪ &7Blocks left: &f{percent}%", "&#7CC7FF▪ &7Price: &#FFD447{price}", "", "{action}"]
+    buyer: {name: "&#7CFFB2&lResource buyer", lore: ["", "&7Sell what you have mined", "", "&a▶ Click to open"]}
+    info:
+      name: "&#8AD8FF{mine}"
+      lore: ["", "{bar} &f{percent}%", "", "&#7CC7FF▪ &7Now: {type}", "&#7CC7FF▪ &7Next: {next}", "&#7CC7FF▪ &7In the queue: &f{queue}", "&#7CC7FF▪ &7Reset: &e{time}"]
+    balance:
+      name: "&#FFD447Balance: &f{balance}"
+      lore: ["", "&7The mine you buy comes", "&7with the next reset"]
+    state-now: "&#7CFFB2in the mine now"
+    state-queued: "&#FFD447already in the queue"
+    state-free: "&favailable"
+    can-buy: "&a▶ Click to buy"
+    too-expensive: "&c✘ You need {missing} more"
+  buyer:
+    title: "<gradient:#1FA855:#0E7A3B>&lResource buyer</gradient>"
+    item:
+      name: "&f&l{item}"
+      lore: ["", "&#7CFFB2▪ &7Price each: &#FFD447{price}", "&#7CFFB2▪ &7You have: &f{count} pcs.", "&#7CFFB2▪ &7You get: &#FFD447{sum}", "", "&a▶ Click to sell"]
+    category:
+      name: "{category}"
+      lore: ["", "&#7CFFB2▪ &7Resources: &f{kinds}", "&#7CFFB2▪ &7You have: &f{count} pcs.", "&#7CFFB2▪ &7You get: &#FFD447{sum}", "{blocks}", "", "&a▶ Left click &7open", "&e▶ Shift + left click &7sell the whole section"]
+      have: "   &7{item} &fx{count}"
+      more: "   &7and more kinds: &f{count}"
+    sell-category:
+      name: "&a&lSell this section"
+      lore: ["", "&7Section: {category}", "&#7CFFB2▪ &7You have: &f{count} pcs.", "&#7CFFB2▪ &7You get: &#FFD447{sum}", "", "&a▶ Click to sell"]
+    all:
+      name: "&#FFD447&lSell everything"
+      lore: ["", "&7All resources you carry", "&#7CFFB2▪ &7You have: &f{count} pcs.", "&#7CFFB2▪ &7You get: &#FFD447{sum}", "", "&a▶ Click to sell"]
+    balance:
+      name: "&#FFD447Balance: &f{balance}"
+      lore: ["", "&#7CFFB2▪ &7Price multiplier: &fx{multiplier}"]
+    info:
+      name: "&#8AD8FFHow it works"
+      lore: ["", "&7Dig in the mine and sell resources here.", "&7Renamed and enchanted items are never", "&7bought, you keep them."]
+  edit:
+    title: "&8Settings: {mine}"
+    types: {name: "&#8AD8FFTypes and blocks", lore: ["&7{chances}", "", "&aClick to choose types and blocks"]}
+    mode: {name: "&#8AD8FFOrder: &f{mode}", lore: ["&7How the next mine is chosen", "", "&aClick to switch"]}
+    interval: {name: "&#8AD8FFReset every: &f{interval}", lore: ["&aLeft/right click: plus/minus a minute", "&aShift: 10 minutes", "&7Zero switches the timer off"]}
+    threshold: {name: "&#8AD8FFReset when left: &f{threshold}%", lore: ["&aLeft/right click: plus/minus 1%", "&aShift: 10%", "&7Zero switches this off"]}
+    region: {name: "&#8AD8FFProtection: &f{region}", lore: ["&aClick to switch", "&7built-in, WorldGuard or none"]}
+    permission: {name: "&#8AD8FFNeeds permission: {permission}", lore: ["&7Permission: &fminesfy.mine.{id}", "", "&aClick to switch"]}
+    shop: {name: "&#8AD8FFMine shop: {shop}", lore: ["&aClick to switch"]}
+    hologram: {name: "&#8AD8FFHologram: {hologram}", lore: ["&aLeft click: place it where you stand", "&aRight click: remove"]}
+    hologram-type: {name: "&#8AD8FFHologram look: &f{hologram-type}", lore: ["&7lines, a panel with a background", "&7or a panel with a cube of the mine", "", "&aClick to switch"]}
+    hologram-turn: {name: "&#8AD8FFTurning: &f{hologram-turn}", lore: ["&7For the panel and the cube:", "&7faces the player, stands still or spins", "", "&aLeft click: switch", "&aRight click: turn by 45°", "&aShift + right click: by 15°"]}
+    buyer: {name: "&#8AD8FFBuyer: {buyer}", lore: ["&aLeft click: place it where you stand", "&aRight click: remove"]}
+    multiplier: {name: "&#8AD8FFBuyer multiplier: &fx{multiplier}", lore: ["&aLeft/right click: plus/minus 0.1"]}
+    spawn: {name: "&#8AD8FFTeleport point", lore: ["&aLeft click: where you stand", "&aRight click: clear (beside the mine)"]}
+    name: {name: "&#8AD8FFName: &f{mine}", lore: ["&7Players see it in chat and menus", "&7Id for commands: &f{id}", "", "&aClick to change the name"]}
+    reset: {name: "&#FF7A5CReset now", lore: ["&7Size: &f{size}"]}
+    delete: {name: "&cDelete the mine", lore: ["&cShift + right click to delete"]}
+  types:
+    title: "&8Types: {mine}"
+    added: {name: "&a✔ {type}", lore: ["{rarity} &8• &7{kind}", "&8• &7{blocks}", "", "&7Chance: &f{chance}% &8({weight})", "&aLeft click: remove", "&aRight click: own chance +1, Shift + right: -1", "&6Shift + left click: edit blocks"]}
+    available: {name: "&7✘ {type}", lore: ["{rarity} &8• &7{kind}", "&8• &7{blocks}", "", "&aLeft click: add", "&6Shift + left click: edit blocks"]}
+    create: {name: "&aNew type", lore: ["&7Create your own mine type"]}
+  blocks:
+    title: "&8Blocks: {type} &8{sum}%"
+    block: {name: "&f{block}: &a{percent}%", lore: ["&7Real chance: &f{real}%", "", "&aLeft/right click: plus/minus 1", "&aShift: 10", "&aF: type a number in chat", "&cQ: remove"]}
+    unknown: {name: "&c{block}: {percent}%", lore: ["&7Not in this game version", "", "&cQ: remove"]}
+    rarity: {name: "&7Rarity: {rarity}", lore: ["&aClick to switch"]}
+    kind: {name: "&7Kind: &f{kind}", lore: ["&7A mine fills the whole area,", "&7lumber places tree trunks", "", "&aClick to switch"]}
+    help: {name: "&eHow to add a block", lore: ["&7Take a block on the cursor and put it here,", "&7or Shift + left click it in your inventory.", "&7The block is not used up.", "", "&7Sum of shares: &f{sum}%", "&7It may be anything, the chances", "&7are recalculated."]}
+    normalize: {name: "&7Make the sum 100%", lore: ["&7Now: &f{sum}%"]}
+    price: {name: "&7Spawn price: &#FFD447{price}", lore: ["&aClick to change"]}
+
+help:
+  player:
+    - "&e/mines &8- &7list of mines"
+    - "&e/mines shop [mine] &8- &7buy a spawn or a reset"
+    - "&e/mines buyer, /mines sell [all|hand] &8- &7sell resources"
+    - "&e/mines tp <mine>, info [mine], balance"
+  admin:
+    - "&6/mines wand &8- &7selection axe"
+    - "&6/mines create <id> [types|all] [name] &8- &7create a mine"
+    - "&6/mines rename <id> <name> &8- &7name of the mine for chat and menus"
+    - "&6/mines edit [mine] &8- &7settings menu"
+    - "&6/mines redefine, delete <mine> &8- &7new borders, removal"
+    - "&6/mines reset <mine> [type], resetall"
+    - "&6/mines queue <mine> <type> [player] &8- &7free order"
+    - "&6/mines buy <mine> <type> [player], buyreset <mine> [player]"
+    - "&6/mines type <list|create|edit|delete> <type>, addtype <mine> <type> [chance]"
+    - "&6/mines eco, export, reload"
+
+rarities:
+  common: "&#B8C0C8Common"
+  rare: "&#4FA8FFRare"
+  epic: "&#B44DFFEpic"
+  mythic: "<gradient:#FF4D6D:#FF8A3D>Mythic</gradient>"
+  legendary: "<gradient:#FFE36E:#FF9A1A>&lLegendary</gradient>"
+
+# Names of the mine types
+types:
+  quarry: "<gradient:#C9CDD2:#8A9199>Old Quarry</gradient>"
+  gravel_pit: "<gradient:#B9AFA6:#90867C>Gravel Pit</gradient>"
+  dwarven: "<gradient:#9FD8FF:#4D90CB>Dwarven Mine</gradient>"
+  mossy: "<gradient:#B6E37C:#5C9A3B>Mossy Mine</gradient>"
+  azure: "<gradient:#A7B8FF:#7582E7>Azure Grotto</gradient>"
+  amethyst: "<gradient:#E3B5FF:#AF71E6>Amethyst Cave</gradient>"
+  inferno: "<gradient:#FFB25C:#EA6D58>Infernal Vein</gradient>"
+  sunken: "<gradient:#8DF5E4:#21A0A0>Sunken Temple</gradient>"
+  dragon: "<gradient:#FFE36E:#FF7A1A>Dragon Hoard</gradient>"
+  end_heart: "<gradient:#F3C6FF:#9974FF>Heart of the End</gradient>"
+  earth: "<gradient:#C79A6B:#A58167>Dirt Mine</gradient>"
+  stone: "<gradient:#D6DADF:#9AA1A9>Stone Mine</gradient>"
+  ores: "<gradient:#FFD98A:#C98A2B>Ore Mine</gradient>"
+  sand: "<gradient:#FFF0B8:#D9B463>Sand Mine</gradient>"
+  coal: "<gradient:#A6A9AE:#83868B>Coal Mine</gradient>"
+  copper: "<gradient:#FFB68A:#CF7753>Copper Mine</gradient>"
+  iron: "<gradient:#F3E3D6:#C0A08A>Iron Mine</gradient>"
+  gold: "<gradient:#FFF07A:#E0A81E>Gold Mine</gradient>"
+  redstone: "<gradient:#FF9A8A:#E26E66>Redstone Mine</gradient>"
+  lapis: "<gradient:#9DB6FF:#6E86E1>Lapis Mine</gradient>"
+  emerald: "<gradient:#9CFFB8:#17B24A>Emerald Mine</gradient>"
+  diamond: "<gradient:#A8FFF6:#27B9C9>Diamond Mine</gradient>"
+  lumber_oak: "<gradient:#D9B77C:#A18255>Oak Grove</gradient>"
+  lumber_taiga: "<gradient:#A9C48A:#758F6C>Dark Thicket</gradient>"
+  lumber_nether: "<gradient:#FF9FB2:#CE7084>Crimson Forest</gradient>"
+
+# Block names; anything missing is written from its id: Diamond Ore
+materials: {}

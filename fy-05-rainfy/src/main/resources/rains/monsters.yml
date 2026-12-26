@@ -1,0 +1,65 @@
+# Дождь монстров. Мобы не сохраняются в мир, без дропа, исчезают вместе с дождём. Награда идёт прямо убийце.
+name: "{lang:monsters.name}"
+description: ["{lang:monsters.description.line1}", "{lang:monsters.description.line2}"]
+rarity: epic
+weight: 10
+duration: 3m
+zones: []
+min-players: 1
+
+visual:
+  weather: rain
+  time: night
+  bossbar-color: RED
+  bossbar-style: SEGMENTED_10
+  particles: {type: large_smoke, count: 4, radius: 9}
+
+drops:
+  rate: 0.3
+  radius: 12
+  height: 12
+  max-per-player: 6        # живых мобов на игрока одновременно
+  max: 60
+  types:
+    zombie: {type: mob, mob: ZOMBIE, baby: false, weight: 35, value: 15-30, score: 1, lifetime: 60s}
+    skeleton: {type: mob, mob: SKELETON, weight: 25, value: 20-40, score: 2, lifetime: 60s, equipment: {hand: BOW}}
+    spider: {type: mob, mob: SPIDER, weight: 20, value: 15-30, score: 1, lifetime: 60s}
+    husk: {type: mob, mob: HUSK, baby: false, weight: 12, value: 20-40, score: 2, lifetime: 60s}
+    # Взрыв крипера блоки не ломает.
+    creeper: {type: mob, mob: CREEPER, weight: 8, value: 40-60, score: 3, lifetime: 60s}
+    # weight 0: сам не падает, его вызывает spawn-drop ниже.
+    leader:
+      type: mob
+      mob: ZOMBIE
+      baby: false
+      weight: 0
+      health: 50
+      glow: true
+      name: "{lang:monsters.leader}"
+      value: 300-500
+      score: 15
+      equipment: {head: IRON_HELMET, chest: IRON_CHESTPLATE, hand: IRON_SWORD}
+
+triggers:
+  on-drop-land:
+    - "particles poof 8 0.4"
+  on-mob-kill:
+    - "money {value} | if rain-mob"
+    - "xp 5-10 | if rain-mob"
+    - "actionbar {lang:monsters.reward} | if rain-mob"
+    - "item GOLDEN_APPLE 1 | if drop leader"
+  on-phase:
+    - at: 50
+      do:
+        - "spawn-drop leader 1 8 | to wet"
+        - "title \"{lang:monsters.leader}\" \"{lang:monsters.leader-comes}\""
+        - "sound entity.ender_dragon.growl 0.6 1"
+  on-top-player:
+    - at: 1
+      do: ["money 500", "message {lang:monsters.top}"]
+
+shop:
+  sell: true
+  price: 7000
+  currency: default
+  icon: ZOMBIE_HEAD

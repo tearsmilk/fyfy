@@ -1,0 +1,275 @@
+# English texts of KitFy. A line that is "" is not sent.
+texts-version: 2
+# Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
+# Your own work as well: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
+prefix: "<gradient:{#title}:{#title-end}>Kits</gradient> {#soft}» "
+
+general:
+  no-permission: "{#bad}You may not do that."
+  only-players: "{#bad}This command is for players."
+  no-player: "{#bad}This player has never been here."
+
+# Short words for time: days, hours, minutes, seconds.
+time:
+  units: "d h min s"
+  date: "yyyy-MM-dd HH:mm"
+
+kit:
+  loading: "{#main}The kits are still loading, try again in a few seconds."
+  unknown: "{#bad}There is no such kit. {#soft}All kits: {#text}/kit"
+  none: "{#soft}There are no kits yet."
+  broken: "{#bad}The file of this kit has an error, please tell an admin."
+  not-now: "{#bad}Not now."
+  world: "{#bad}Kits do not work in this world."
+  no-permission: "{#bad}The kit {#text}{kit} {#bad}is not available to you."
+  playtime: "{#main}The kit {#text}{kit} {#main}opens once you have played another {#text}{playtime}"
+  cooldown: "{#main}The kit {#text}{kit} {#main}is ready in {#text}{time}"
+  once: "{#bad}The kit {#text}{kit} {#bad}is given only once, you have had it."
+  limit: "{#main}You have had the kit {#text}{kit} {#main}as often as possible. Again in {#text}{time}"
+  no-money: "{#bad}Not enough money: it costs {#accent}{price}{#bad}, you have {#accent}{balance}"
+  no-economy: "{#bad}The economy does not work right now."
+  not-paid: "{#bad}The payment failed."
+  unfinished: "{#main}The payment is being checked, wait a minute."
+  cancelled: "{#bad}This kit cannot be claimed right now."
+  failed: "{#bad}That did not work, please try again."
+  usage-preview: "{#soft}Look into it: {#text}/kit preview <kit>"
+
+box:
+  rest: "{#main}No room in your inventory, the bundle waits for you: {#text}/kit box {#dark}({count} pcs)"
+  waiting: "{#main}Items from kits are waiting for you: {#text}/kit box {#dark}({count} pcs)"
+  empty: "{#soft}There is nothing here."
+  full: "{#bad}Make room in your inventory. {#soft}Waiting: {#text}{count} pcs"
+  taken: "{#good}You have taken everything."
+  some: "{#good}Taken what did fit. {#soft}Left: {#text}{count} pcs"
+
+bundle:
+  claimed: "{#good}You have got a bundle of the kit {#text}{kit}{#good}, right click opens it"
+  claimed-paid: "{#good}You have got a bundle of the kit {#text}{kit} {#good}for {#accent}{price}{#good}, right click opens it"
+  bought: "{#good}The bundle {#text}{kit} {#good}is yours. {#soft}Right click opens it."
+  bought-paid: "{#good}The bundle {#text}{kit} {#good}is yours for {#accent}{price}{#good}. {#soft}Right click opens it."
+  received: "{#good}You were given a bundle. {#soft}Right click opens it."
+  opened: "{#good}You have opened the bundle {#text}{kit}"
+  opened-mystery: "{#good}The kit {#text}{kit} {#good}was in the bundle"
+  no-room: "{#bad}No room in your inventory: free slots needed: {#text}{need}{#bad}, you have {#text}{free}"
+  no-room-worn: "{#bad}No room in your inventory: free slots needed: {#text}{need}{#bad}, you have {#text}{free}{#bad}. {#soft}Taking off your armour and emptying the off hand helps."
+  not-sold: "{#soft}This kit is not sold as a bundle."
+  unknown: "{#bad}This bundle is not from our server."
+  used: "{#bad}This bundle was opened before."
+  expired: "{#bad}This bundle has expired."
+  not-yours: "{#bad}This bundle belongs to somebody else."
+  # The item itself. Words: {kit} {color} {badge} {count} {contents} {until} {owner}
+  name: "<gradient:{#title}:{#title-end}>&lBundle</gradient> {color}{kit}"
+  lore:
+    - "{badge}"
+    - "{#dark}&m                              "
+    - "{#soft}Items inside: {#text}{count}"
+    - "{contents}"
+    - "{owner}"
+    - "{until}"
+    - "{#dark}&m                              "
+    - "{#dark}▸ {#main}Right click {#dark}- {#soft}open"
+    - "{#dark}▸ {#main}Shift + right click {#dark}- {#soft}look inside"
+  mystery-name: "<gradient:{#title}:{#title-end}>&lBundle</gradient> {color}{kit}"
+  mystery-lore:
+    - "{badge}"
+    - "{#dark}&m                              "
+    - "{#soft}A random kit is inside"
+    - "{owner}"
+    - "{until}"
+    - "{#dark}&m                              "
+    - "{#dark}▸ {#main}Right click {#dark}- {#soft}open"
+    - "{#dark}▸ {#main}Shift + right click {#dark}- {#soft}chances"
+  item-line: "{#dark}• {#text}{item} {#soft}×{amount}"
+  more-line: "{#dark}• {#soft}and {count} more"
+  until-line: "{#soft}Valid until {#text}{time}"
+  owner-line: "{#soft}Only for {#text}{player}"
+
+list:
+  title: "{#soft}Kits:"
+  ready: "{#dark}▸ {#text}{id} {#soft}{kit} {#dark}- {#good}ready"
+  wait: "{#dark}▸ {#text}{id} {#soft}{kit} {#dark}- {#main}in {time}"
+  once: "{#dark}▸ {#text}{id} {#soft}{kit} {#dark}- {#soft}claimed"
+  locked: "{#dark}▸ {#text}{id} {#soft}{kit} {#dark}- {#bad}locked"
+
+help:
+  player:
+    - "{#text}/kit {#soft}- the menu"
+    - "{#text}/kit <kit> {#soft}- claim a kit"
+    - "{#text}/kit preview <kit> {#soft}- look inside"
+    - "{#text}/kit box {#soft}- get what did not fit"
+    - "{#text}/kit list {#soft}- all kits"
+  admin:
+    - "{#text}/kit create <name> {#soft}- a new kit from your inventory"
+    - "{#text}/kit edit [kit] {#soft}- settings in a menu"
+    - "{#text}/kit set <kit> <setting> <value>"
+    - "{#text}/kit give <player> <kit> {#soft}- without a cooldown"
+    - "{#text}/kit bundle <kit> [amount] [player] {#soft}- a bundle"
+    - "{#text}/kit mystery <list> [amount] [player] {#soft}- a bundle with a random kit"
+    - "{#text}/kit reset <player> [kit] {#soft}- end cooldowns"
+    - "{#text}/kit delete <kit> confirm {#soft}- delete, a copy stays in old"
+    - "{#text}/kit import [plugin] [dry, replace] {#soft}- kits of another plugin"
+    - "{#text}/kit eco <give, take, set, get> <player> [sum], info [player], reload"
+
+ask:
+  name: "{#main}Type the name of the kit, small latin letters, for example {#text}hero{#main}. Everything you carry becomes the items of the kit."
+  kit-name: "{#main}Type the title. Colours work: {#text}&#7CC7FFHero"
+  cooldown: "{#main}Type the cooldown: {#text}30m{#main}, {#text}16h{#main}, {#text}1d 4h {#main}or {#text}0"
+  price: "{#main}Type the price, {#text}0 {#main}is free"
+  limit: "{#main}Type how often in what time: {#text}3/7d{#main}. {#text}0 {#main}is no limit"
+  category: "{#main}Type a category of config.yml, for example {#text}donate"
+  cancel: "{#soft}Changed your mind? Type {#text}cancel"
+  cancelled: "{#soft}Cancelled."
+
+admin:
+  reloaded: "{#good}The files are read."
+  not-saved: "{#bad}Not saved, the console says why."
+  not-understood: "{#bad}This value was not understood, nothing has changed."
+  created: "{#good}The kit {#text}{kit} {#good}is created, items: {#text}{count}"
+  deleted: "{#good}The kit {#text}{kit} {#good}is deleted, a copy is in the folder old."
+  confirm: "{#main}Really delete it? {#text}/kit delete {kit} confirm"
+  items-saved: "{#good}The items of the kit {#text}{kit} {#good}are saved: {#text}{count}"
+  exists: "{#bad}The kit {#text}{kit} {#bad}exists already. {#soft}Change it: {#text}/kit edit {kit}"
+  bad-name: "{#bad}The name of a kit: small latin letters, digits, _ + and -, up to 32."
+  given: "{#good}Given: {#text}{kit} {#soft}→ {#text}{player}"
+  given-box: "{#good}{player} is not here, {#text}{kit} {#good}waits in his box."
+  reset: "{#good}The cooldowns of {#text}{player} {#good}are gone."
+  reset-one: "{#good}The cooldown of the kit {#text}{kit} {#good}is gone for {#text}{player}"
+  set: "{#good}{kit}: {#text}{setting} {#soft}= {#text}{value}"
+  unknown-setting: "{#bad}There is no setting {#text}{setting}{#bad}. {#soft}There are: {list}"
+  eco: "{#good}Balance of {#text}{player}{#good}: {#accent}{sum}"
+  eco-failed: "{#bad}That did not work. Balance of {#text}{player}{#bad}: {#accent}{sum}"
+  usage-create: "{#soft}A new kit: {#text}/kit create <name>"
+  usage-delete: "{#soft}Delete: {#text}/kit delete <kit>"
+  usage-give: "{#soft}Give: {#text}/kit give <player> <kit>"
+  usage-reset: "{#soft}End cooldowns: {#text}/kit reset <player> [kit]"
+  usage-bundle: "{#soft}A bundle: {#text}/kit bundle <kit> [1-64] [player]"
+  usage-mystery: "{#soft}A bundle with a random kit: {#text}/kit mystery <list> [1-64] [player]"
+  usage-set: "{#soft}Change a setting: {#text}/kit set <kit> <setting> <value>"
+  usage-eco: "{#soft}The own economy: {#text}/kit eco <give, take, set, get> <player> [sum]"
+
+import:
+  none: "{#soft}There are no kits in the folder plugins that I can read."
+  list: "{#soft}Kits can be taken from: {#text}{list}{#soft}. Check first: {#text}/kit import <plugin> dry"
+  usage: "{#soft}{#text}/kit import <plugin> [dry, replace]{#soft}. dry is only the report, replace also replaces kits that exist here"
+  started: "{#soft}Reading the kits of {#text}{source}{#soft}..."
+  not-found: "{#bad}There are no kits in {#text}{path}"
+  sum: "{#good}{line}"
+  line: "{#soft}{line}"
+  dry: "{#main}This was only a check, nothing is written. The whole report is in the console."
+  done: "{#good}Done. {#soft}The old files are as they were. The report is in the folder KitFy."
+
+placeholder:
+  ready: "ready"
+  once: "claimed"
+  "yes": "yes"
+  no-word: "no"
+
+# Categories of the menu.
+categories:
+  free: "Free"
+  donate: "For ranks"
+  media: "Media"
+  special: "Special"
+  event: "Holidays"
+  other: "Others"
+
+gui:
+  # For all menus.
+  common:
+    previous: {name: "{#main}← Back", lore: ["{#soft}Page {#text}{page} {#soft}of {#text}{pages}"]}
+    next: {name: "{#main}Next →", lore: ["{#soft}Page {#text}{page} {#soft}of {#text}{pages}"]}
+    back: {name: "{#main}← Back"}
+    me:
+      name: "<gradient:{#title}:{#title-end}>&lYour account</gradient>"
+      lore: ["{#soft}Balance: {#accent}{balance}", "{#soft}Kits you can claim: {#text}{count}"]
+    box: {name: "{#accent}&lItems are waiting", lore: ["{#soft}Did not fit into the inventory: {#text}{count} pcs", "{#dark}▸ {#main}Click to get them"]}
+    box-empty: {name: "<gradient:{#title}:{#title-end}>&lBox</gradient>", lore: ["{#soft}What does not fit", "{#soft}into your inventory comes here.", "{#soft}It is empty."]}
+    admin: {name: "<gradient:{#title}:{#title-end}>&lSettings</gradient>", lore: ["{#soft}Kits, items, cooldowns"]}
+  # The main page: categories.
+  main:
+    title: "<gradient:{#deep}:{#dark}>&lKits</gradient>"
+    category:
+      name: "<gradient:{#title}:{#title-end}>&l{name}</gradient>"
+      # A line that is only one {word} disappears when there is nothing to say.
+      lore:
+        - "{#dark}&m                              "
+        - "{#soft}Kits: {#text}{count}"
+        - "{ready}"
+        - "{#dark}&m                              "
+        - "{#dark}▸ {#main}Click to open"
+    ready-line: "{#good}Ready: {ready}"
+    empty: {name: "{#soft}There are no kits yet"}
+  # The kits of a category.
+  kits:
+    title: "<gradient:{#deep}:{#dark}>&l{category}</gradient>"
+    back: {name: "{#main}← Categories"}
+    kit:
+      name: "<gradient:{#title}:{#title-end}>&l{name}</gradient>"
+      lore:
+        - "{description}"
+        - "{#dark}&m                              "
+        - "{state}"
+        - "{#soft}Items: {#text}{count}"
+        - "{price}"
+        - "{cooldown}"
+        - "{#dark}&m                              "
+        - "{#dark}▸ {#main}Left click {#dark}- {#soft}claim"
+        - "{#dark}▸ {#main}Right click {#dark}- {#soft}look inside"
+        - "{bundle}"
+    description-line: "{#soft}{line}"
+    ready: "{#good}Ready"
+    wait: "{#main}Ready in {#text}{time}"
+    once: "{#soft}Claimed"
+    limit: "{#main}Limit, again in {#text}{time}"
+    locked: "{#bad}Locked"
+    playtime: "{#main}Play another {#text}{time}"
+    closed: "{#bad}Not now"
+    price-line: "{#soft}Price: {#accent}{price}"
+    cooldown-line: "{#soft}Once in {#text}{time}"
+    once-line: "{#soft}Only once"
+    bundle-line: "{#dark}▸ {#main}Shift + left click {#dark}- {#soft}buy a bundle for {#accent}{price}"
+  # What is in a kit.
+  preview:
+    title: "<gradient:{#deep}:{#dark}>&l{name}</gradient>"
+    back: {name: "{#main}← Kits"}
+    claim: {name: "{#good}Claim the kit"}
+  mystery:
+    title: "<gradient:{#deep}:{#dark}>&lWhat can be inside</gradient>"
+    kit: {name: "<gradient:{#title}:{#title-end}>&l{name}</gradient>", lore: ["{#soft}Chance: {#accent}{chance}%", "{#dark}▸ {#main}Click to look"]}
+  admin:
+    title: "<gradient:{#deep}:{#dark}>&lKits</gradient>"
+    state-on: "{#good}yes"
+    state-off: "{#bad}no"
+    one:
+      name: "{#text}{name}"
+      lore: ["{#soft}File: {#text}{id}", "{#soft}Category: {#text}{category}", "{#soft}Cooldown: {#text}{cooldown}", "{#soft}Enabled: {enabled}", "", "{#main}Left click {#soft}settings", "{#main}Right click {#soft}items"]
+    one-look:
+      name: "{#text}{name}"
+      lore: ["{#soft}File: {#text}{id}", "{#soft}Permission: {#text}{permission}"]
+    create: {name: "{#good}New kit", lore: ["{#soft}From everything you carry.", "{#soft}You keep your items."]}
+    reload: {name: "{#main}Read the files again"}
+    items: {name: "{#main}Items", lore: ["{#soft}Now: {#text}{count}"]}
+    name: {name: "{#main}Title", lore: ["{#text}{name}"]}
+    cooldown: {name: "{#main}Cooldown", lore: ["{#text}{cooldown}"]}
+    price: {name: "{#main}Price", lore: ["{#accent}{price}"]}
+    limit: {name: "{#main}Limit", lore: ["{#text}{limit}"]}
+    category: {name: "{#main}Category", lore: ["{#text}{category}"]}
+    icon: {name: "{#main}Item in the menu", lore: ["{#soft}Take an item into your hand and click.", "{#soft}Empty hand is the plain bundle."]}
+    enabled: {name: "{#main}Enabled", lore: ["{enabled}"]}
+    once: {name: "{#main}Only once", lore: ["{once}"]}
+    first: {name: "{#main}On the first join", lore: ["{first}"]}
+    permission: {name: "{#main}Needs a permission", lore: ["{#text}{permission}"]}
+    sell: {name: "{#main}Bundle is sold in the menu", lore: ["{sell}"]}
+    bundle-price: {name: "{#main}Price of the bundle", lore: ["{#accent}{bundle-price}"]}
+    bundle: {name: "{#main}Get a bundle"}
+    preview: {name: "{#main}As a player sees it"}
+    delete: {name: "{#bad}Delete the kit", lore: ["{#soft}A copy stays in the folder old.", "{#main}Shift + click"]}
+    free: {name: "{#soft}Free place"}
+    free-armour: {name: "{#soft}Place for armour"}
+    free-hand: {name: "{#soft}Off hand"}
+    unknown: {name: "{#bad}This version of the game does not have this item", lore: ["{#soft}It stays in the file unless you remove it."]}
+    discard: {name: "{#main}← Back without saving"}
+    carried: {name: "{#main}Take everything I carry", lore: ["{#soft}Copies of your items replace those of the kit."]}
+    save: {name: "{#good}Save", lore: ["{#soft}Items: {#text}{count}", "", "{#soft}Click an item of yours to add a copy.", "{#soft}Left click on two places swaps them.", "{#soft}Right click removes."]}
+  admin-edit: {title: "<gradient:{#deep}:{#dark}>&lKit {kit}</gradient>"}
+  admin-items: {title: "<gradient:{#deep}:{#dark}>&lItems of {kit}</gradient>"}

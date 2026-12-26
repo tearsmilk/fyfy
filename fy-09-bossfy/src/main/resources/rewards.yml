@@ -1,0 +1,138 @@
+# Награды BossFy. Делятся только между теми, кто нанёс не меньше rewards.min-percent урона (config.yml).
+# Каждый раздел (money, items, everyone, top, last-hit) берётся целиком из первого места, где он написан:
+#   1) loot у самого босса в bosses.yml   2) его тема ниже (themes)   3) default
+#
+# Строка награды: ровно одно из item / money / command / core, остальное по желанию:
+#   {item: DIAMOND, amount: "1-3", weight: 10, chance: 50}     A|B = первый, который есть в этой версии
+#   {item: "nexo:id"}  {item: "oraxen:id"}  {item: "itemsadder:pack:id"}
+#   {item: "saved:имя"}                       предмет, сохранённый командой /boss item save <имя>, со всеми данными
+#   {item: DIAMOND_SWORD, name: "&cКлинок", lore: ["&7Строка"], enchants: {sharpness: 5}}
+#   {money: "100-500", currency: default}     currency: vault | cmi | playerpoints | builtin
+#   {command: "crate give {player} boss 1", label: "&dКлюч от кейса"}   label увидят в меню и в чате
+#   {core: random}                            ядро: random, own (этого босса), theme (его темы), theme:<тема>, <босс>
+#   broadcast: true                           написать всем, кому это досталось
+default:
+  # Деньги на всех, делятся по урону: pool + per-fighter за каждого участника после первого, но не больше max.
+  money: {pool: 1500, per-fighter: 700, max: 12000, currency: default}
+  # Всего попыток: rolls + per-fighter за каждого после первого. Они тоже делятся по урону.
+  # Попытка выбирает строку по весу (weight), потом проверяется её шанс (chance).
+  items:
+    rolls: 6
+    per-fighter: 3
+    list:
+      - {item: DIAMOND, weight: 20, amount: "1-3"}
+      - {item: EMERALD, weight: 20, amount: "2-5"}
+      - {item: GOLD_INGOT, weight: 20, amount: "4-10"}
+      - {item: EXPERIENCE_BOTTLE, weight: 15, amount: "4-12"}
+      - {item: GOLDEN_APPLE, weight: 12, amount: "1-2"}
+      - {item: ENDER_PEARL, weight: 10, amount: "2-6"}
+      - {item: NETHERITE_SCRAP, weight: 5}
+  # Каждый участник пробует каждую строку отдельно, по её шансу.
+  everyone:
+    - {item: EXPERIENCE_BOTTLE, amount: "3-6"}
+    - {core: random, chance: 3, broadcast: true}
+  # Дополнительно за места. Можно написать и 4, 5 и дальше.
+  top:
+    1:
+      - {item: DIAMOND, amount: "4-6"}
+      - {item: ENCHANTED_GOLDEN_APPLE, chance: 15, broadcast: true}
+    2:
+      - {item: DIAMOND, amount: "2-4"}
+    3:
+      - {item: DIAMOND, amount: "1-2"}
+  # Тому, кто нанёс последний удар.
+  last-hit:
+    - {item: TOTEM_OF_UNDYING, chance: 10}
+    - {money: 200}
+
+themes:
+  elements:
+    items:
+      rolls: 6
+      per-fighter: 3
+      list:
+        - {item: BLAZE_ROD, weight: 20, amount: "2-5"}
+        - {item: PRISMARINE_CRYSTALS, weight: 15, amount: "4-10"}
+        - {item: DIAMOND, weight: 20, amount: "1-3"}
+        - {item: GOLD_INGOT, weight: 20, amount: "4-10"}
+        - {item: "ENCHANTED_BOOK", weight: 6, enchants: {flame: 1}}
+        - {item: "ENCHANTED_BOOK", weight: 6, enchants: {frost_walker: 2}}
+        - {item: NETHERITE_SCRAP, weight: 6}
+  beasts:
+    items:
+      rolls: 6
+      per-fighter: 3
+      list:
+        - {item: LEATHER, weight: 20, amount: "6-14"}
+        - {item: GOLDEN_CARROT, weight: 20, amount: "6-16"}
+        - {item: RABBIT_FOOT, weight: 10, amount: "1-3"}
+        - {item: DIAMOND, weight: 20, amount: "1-3"}
+        - {item: SADDLE, weight: 8}
+        - {item: DIAMOND_HORSE_ARMOR, weight: 6}
+        - {item: NETHERITE_SCRAP, weight: 5}
+  undead:
+    items:
+      rolls: 6
+      per-fighter: 3
+      list:
+        - {item: BONE_BLOCK, weight: 15, amount: "6-12"}
+        - {item: EXPERIENCE_BOTTLE, weight: 20, amount: "6-14"}
+        - {item: DIAMOND, weight: 20, amount: "1-3"}
+        - {item: ENDER_PEARL, weight: 15, amount: "3-6"}
+        - {item: "ENCHANTED_BOOK", weight: 8, enchants: {smite: 5}}
+        - {item: WITHER_SKELETON_SKULL, weight: 4}
+        - {item: NETHERITE_SCRAP, weight: 6}
+  duelists:
+    items:
+      rolls: 6
+      per-fighter: 3
+      list:
+        - {item: GOLDEN_APPLE, weight: 20, amount: "1-3"}
+        - {item: DIAMOND, weight: 20, amount: "1-3"}
+        - {item: ARROW, weight: 15, amount: "16-32"}
+        - {item: SHIELD, weight: 8, enchants: {unbreaking: 3}}
+        - {item: "ENCHANTED_BOOK", weight: 8, enchants: {sharpness: 5}}
+        - {item: "ENCHANTED_BOOK", weight: 8, enchants: {power: 5}}
+        - {item: NETHERITE_SCRAP, weight: 6}
+  machines:
+    items:
+      rolls: 6
+      per-fighter: 3
+      list:
+        - {item: IRON_BLOCK, weight: 20, amount: "2-4"}
+        - {item: REDSTONE_BLOCK, weight: 20, amount: "3-8"}
+        - {item: "COPPER_BLOCK|GOLD_BLOCK", weight: 12, amount: "1-4"}
+        - {item: DIAMOND, weight: 20, amount: "1-3"}
+        - {item: HOPPER, weight: 10, amount: "2-6"}
+        - {item: ANVIL, weight: 6}
+        - {item: NETHERITE_SCRAP, weight: 7}
+  titans:
+    money: {pool: 2500, per-fighter: 1000, max: 20000, currency: default}
+    items:
+      rolls: 8
+      per-fighter: 4
+      list:
+        - {item: DIAMOND, weight: 20, amount: "2-5"}
+        - {item: EMERALD_BLOCK, weight: 14, amount: "1-2"}
+        - {item: OBSIDIAN, weight: 12, amount: "8-16"}
+        - {item: GOLDEN_APPLE, weight: 14, amount: "2-4"}
+        - {item: "ENCHANTED_BOOK", weight: 8, enchants: {protection: 4}}
+        - {item: NETHERITE_SCRAP, weight: 10, amount: "1-2"}
+        - {item: SHULKER_SHELL, weight: 8}
+  pirates:
+    items:
+      rolls: 6
+      per-fighter: 3
+      list:
+        - {item: GOLD_INGOT, weight: 20, amount: "6-14"}
+        - {item: EMERALD, weight: 20, amount: "2-6"}
+        - {item: DIAMOND, weight: 20, amount: "1-3"}
+        - {item: TNT, weight: 10, amount: "2-6"}
+        - {item: NAUTILUS_SHELL, weight: 10, amount: "1-3"}
+        - {item: "ENCHANTED_BOOK", weight: 6, enchants: {loyalty: 3}}
+        - {item: "ENCHANTED_BOOK", weight: 6, enchants: {luck_of_the_sea: 3}}
+        - {item: HEART_OF_THE_SEA, weight: 3}
+        - {item: NETHERITE_SCRAP, weight: 6}
+
+# Версия файла для обновлений плагина. Не менять.
+config-version: 2

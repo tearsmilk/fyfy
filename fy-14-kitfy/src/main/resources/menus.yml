@@ -1,0 +1,43 @@
+# Предметы-кнопки. item: материал, nexo:id, oraxen:id или itemsadder:namespace:id.
+# slot - место в меню от 0 до 53, -1 - убрать кнопку.
+# Можно добавить custom-model-data: 1 и item-model: namespace:id (1.21.4+).
+# Тексты и заголовки меню лежат в messages_<язык>.yml (gui.*), туда же вставляются глифы фона: {glyph:имя}.
+# Предметы разделов меняются в config.yml (categories, icon), предмет кита - в его файле.
+file-version: 1
+
+# Рамка вокруг меню и её углы.
+filler: {enabled: true, item: GRAY_STAINED_GLASS_PANE}
+corner: {enabled: true, item: LIGHT_BLUE_STAINED_GLASS_PANE}
+
+common:
+  previous: {item: ARROW}
+  next: {item: ARROW}
+  back: {item: ARROW}
+
+# Главная страница: выбор раздела.
+main:
+  # Места разделов по порядку. [] - плагин сам ставит их по центру, до 21 на странице.
+  tiles: []
+  me: {item: EMERALD, slot: 47}
+  previous: {item: ARROW, slot: 48}
+  # Предметы, которым не хватило места в инвентаре.
+  box: {item: CHEST_MINECART, slot: 49}
+  box-empty: {item: MINECART, slot: 49}
+  next: {item: ARROW, slot: 50}
+  admin: {item: COMPARATOR, slot: 51}
+  empty: {item: BARRIER, slot: 22}
+
+# Киты раздела.
+kits:
+  back: {item: ARROW, slot: 45}
+  me: {item: EMERALD, slot: 47}
+  previous: {item: ARROW, slot: 48}
+  box: {item: CHEST_MINECART, slot: 49}
+  box-empty: {item: MINECART, slot: 49}
+  next: {item: ARROW, slot: 50}
+  admin: {item: COMPARATOR, slot: 51}
+
+# Что внутри кита.
+preview:
+  back: {item: ARROW, slot: 45}
+  claim: {item: LIME_DYE, slot: 49}

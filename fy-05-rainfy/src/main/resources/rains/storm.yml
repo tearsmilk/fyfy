@@ -1,0 +1,49 @@
+# Гроза: перед молнией сверху летят искры, есть около секунды, чтобы отойти. Воздух заряжен и ускоряет.
+name: "{lang:storm.name}"
+description: ["{lang:storm.description.line1}", "{lang:storm.description.line2}"]
+rarity: epic
+weight: 10
+duration: 2m
+zones: []
+min-players: 1
+
+visual:
+  weather: rain
+  time: 14000
+  bossbar-color: BLUE
+  bossbar-style: SEGMENTED_10
+  particles: {type: dust, color: "#7FC8FF", count: 8, radius: 9}
+
+protection:
+  helmet: false
+  items: [umbrella]
+  wear: 1
+
+drops:
+  rate: 0.5
+  radius: 10
+  height: 16
+  max-per-player: 5
+  max: 60
+  types:
+    bolt:
+      type: particle
+      particle: electric_spark
+      aim: 35              # процент молний, метящих прямо в игрока
+      fall-speed: 0.3
+      on-land:
+        - "lightning"      # только вид и звук, без пожара
+        - {do: ["damage 5", "launch 0.5", "actionbar {lang:storm.hit}"], to: nearby 2.5, if: ["wet"]}
+
+triggers:
+  on-player-wet:
+    every: 3s
+    do:
+      - "potion speed 2 5s particles=false"
+      - "potion haste 2 5s particles=false"
+
+shop:
+  sell: true
+  price: 5000
+  currency: default
+  icon: TRIDENT

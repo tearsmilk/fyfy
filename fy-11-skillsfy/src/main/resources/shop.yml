@@ -1,0 +1,54 @@
+# Магазин навыков: /skills shop. После правок: /skillsfy reload
+#
+#   kind         booster (ускоритель покупателю), global-booster (всему серверу), points (очки перков),
+#                item (предметы, как в rewards.yml), commands (команды консоли, {player} и {uuid})
+#   price        500 или "500 playerpoints" (vault, cmi, playerpoints, builtin)
+#   limit        сколько раз можно купить одному игроку за всё время, 0 или без строки = сколько угодно
+#   permission   право, без которого не купить
+#   skill, multiplier, time   для ускорителей: навык или "*", множитель, время 30m, 1h30m, 2d
+# В name и lore подставится {skill} {multiplier} {time} {points}
+# Такой же ускоритель, купленный ещё раз, продлевает время.
+
+offers:
+  spark:
+    kind: booster
+    name: "&bИскра усердия"
+    lore: ["&7Опыт всех навыков &fx{multiplier}", "&7на &f{time}"]
+    icon: "GLOWSTONE_DUST"
+    price: 1500
+    skill: "*"
+    multiplier: 1.5
+    time: 1h
+  bonfire:
+    kind: booster
+    name: "&6Костёр усердия"
+    lore: ["&7Опыт всех навыков &fx{multiplier}", "&7на &f{time}"]
+    icon: "CAMPFIRE"
+    price: 4000
+    skill: "*"
+    multiplier: 2
+    time: 1h
+  feast:
+    kind: global-booster
+    name: "&dПраздник для всех"
+    lore: ["&7Опыт &fx{multiplier} &7всему серверу", "&7на &f{time}"]
+    icon: "CAKE"
+    price: 15000
+    skill: "*"
+    multiplier: 1.5
+    time: 30m
+  stored-spark:
+    kind: item
+    name: "&eИскра про запас"
+    lore: ["&7Ускоритель предметом: включи, когда", "&7нужно, или подари другу"]
+    icon: "EXPERIENCE_BOTTLE glow"
+    price: 1800
+    items: ["booster:*:1.5:1h"]
+  insight:
+    kind: points
+    name: "&eОзарение"
+    lore: ["&7Очки перков: &f+{points}", "&7Не больше трёх раз"]
+    icon: "ENCHANTED_BOOK"
+    price: 10000
+    points: 1
+    limit: 3

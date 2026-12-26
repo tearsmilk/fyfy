@@ -1,0 +1,65 @@
+# Таб (список игроков), ники над головой и доска сбоку
+# Во всех текстах:
+#   {name} {prefix} {suffix} {group} {ping} {world} {x} {y} {z}
+#   {kills} {deaths} {playtime} - убийства игроков, смерти, сколько наиграл (29д. 4ч.)
+#   {balance} {homes} {claims} - деньги, дома, приваты
+#   {online} {max} {most} - игроков сейчас, мест в списке серверов (modules/motd.yml), мест на самом деле
+#   {tps} {date} {time} - на Spigot вместо {tps} будет -
+# и %placeholder% других плагинов.
+# {prefix}, {suffix} и {group} берутся из LuckPerms или Vault, а без них из groups ниже.
+config-version: 1
+enabled: true
+# Если стоит плагин TAB или CMI, эта часть не включается. true = включить всё равно.
+force: false
+
+# Как часто обновлять, в тиках (20 = секунда). С каждым обновлением показывается следующий кадр.
+refresh-ticks: 20
+
+list:
+  # Кадры по очереди. Один кадр = один список строк.
+  header:
+    - ["", "<gradient:#38BDF8:#818CF8><bold>Мой сервер</bold></gradient>", ""]
+  footer:
+    - ["", "&7Игроков: &f{online}&7/{most}   &7Пинг: &f{ping}", ""]
+  # Строка игрока. Пусто = как в игре.
+  name: "{prefix}{name}{suffix}"
+
+# Кто выше в списке. Группы, которых здесь нет, идут после.
+order: [owner, admin, moderator, helper, vip, default]
+
+# Группы для сервера без LuckPerms и Vault. Игрок получает первую, на которую у него есть право startyfy.group.<name>.
+# У операторов есть все права, поэтому им достаётся самая верхняя. Пример:
+#   groups:
+#     - {name: owner, title: "Владелец", prefix: "&#FF5555Владелец &f"}
+#     - {name: vip, title: "VIP", prefix: "&#FFD166VIP &f", suffix: ""}
+groups: []
+# Кто ни в одной группе.
+no-group: {title: "Игрок", prefix: "", suffix: ""}
+
+# Чем разделять тысячи в {balance}, {kills}, {deaths}: 412,626
+number-separator: ","
+date-format: "dd.MM.yyyy"
+time-format: "HH:mm"
+
+# Над головой
+names:
+  enabled: true
+  # Цвет ника = последний цвет приставки.
+  prefix: "{prefix}"
+  suffix: "{suffix}"
+
+# Доска справа. Игрок убирает её себе командой /board
+board:
+  enabled: false
+  title:
+    - "<gradient:#38BDF8:#818CF8><bold>Мой сервер</bold></gradient>"
+  # До 15 строк.
+  lines:
+    - ""
+    - "&7Ник: &f{name}"
+    - "&7Группа: &f{group}"
+    - ""
+    - "&7Игроков: &f{online}"
+    - "&7Пинг: &f{ping}"
+  # В этих мирах доски нет.
+  not-in: []

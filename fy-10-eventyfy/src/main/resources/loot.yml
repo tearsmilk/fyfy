@@ -1,0 +1,254 @@
+# Добыча вулканов и подарков. Менять можно здесь (потом /volcano reload) или в игре: /volcano loot
+# Какой список у какого вулкана: volcanoes.yml, у какого подарка: trees.yml, строки loot.
+#
+# Из списка каждый раз выбирается одна строка: чем больше weight (вес), тем чаще.
+# В строке ровно одно из четырёх:
+#   item: DIAMOND              предмет. NETHERITE_SCRAP|DIAMOND = второй для старых версий.
+#                              nexo:id, oraxen:id, itemsadder:pack:id, saved:имя (/volcano item save имя)
+#   money: 100-300             деньги
+#   command: "give {player} stone 1"   команда от консоли, без слэша
+#   table: rare                взять из другого списка
+# Ещё можно:
+#   amount: 2-5      сколько штук
+#   weight: 10       вес строки
+#   chance: 50       если строка выпала, сработает только в стольких процентах случаев
+#   rare: true       светится ярче, о находке узнают все в мире
+#   name, lore       своё имя и описание;  enchants: {sharpness: 5}
+#   label: "Флаг"    как назвать команду или предмет в тексте над добычей
+#   icon: PAPER      что лежит на земле вместо денег или команды
+#   currency: playerpoints   другая валюта для money
+tables:
+
+  # ---- общие списки, из них собраны остальные
+  common:
+    name: {ru_ru: "Обычная добыча", en_en: "Common loot"}
+    entries:
+      - {item: IRON_INGOT, amount: 3-8, weight: 22}
+      - {item: GOLD_INGOT, amount: 2-6, weight: 18}
+      - {item: COAL, amount: 6-16, weight: 14}
+      - {item: REDSTONE, amount: 6-14, weight: 12}
+      - {item: LAPIS_LAZULI, amount: 4-10, weight: 12}
+      - {item: OBSIDIAN, amount: 2-5, weight: 10}
+      - {item: QUARTZ, amount: 6-14, weight: 10}
+      - {item: BLAZE_POWDER, amount: 2-5, weight: 8}
+      - {item: MAGMA_CREAM, amount: 1-4, weight: 6}
+      - {item: COPPER_INGOT|IRON_NUGGET, amount: 5-12, weight: 6}
+  valuable:
+    name: {ru_ru: "Ценная добыча", en_en: "Valuable loot"}
+    entries:
+      - {item: DIAMOND, amount: 1-3, weight: 26}
+      - {item: EMERALD, amount: 2-5, weight: 22}
+      - {item: GOLDEN_APPLE, amount: 1-2, weight: 14}
+      - {item: ENDER_PEARL, amount: 2-4, weight: 12}
+      - {item: EXPERIENCE_BOTTLE, amount: 6-14, weight: 14}
+      - {item: BLAZE_ROD, amount: 2-5, weight: 10}
+      - {item: GHAST_TEAR, amount: 1-2, weight: 6}
+  rare:
+    name: {ru_ru: "Редкая добыча", en_en: "Rare loot"}
+    entries:
+      - {item: NETHERITE_SCRAP, amount: 1-2, weight: 34, rare: true}
+      - {item: ANCIENT_DEBRIS, weight: 18, rare: true}
+      - {item: DIAMOND_BLOCK, weight: 16, rare: true}
+      - {item: TOTEM_OF_UNDYING, weight: 10, rare: true}
+      - {item: ENCHANTED_GOLDEN_APPLE, weight: 8, rare: true}
+      - item: DIAMOND_PICKAXE
+        weight: 8
+        rare: true
+        name: {ru_ru: "&#FF8A3DКирка из жерла", en_en: "&#FF8A3DVent Pickaxe"}
+        enchants: {efficiency: 5, fortune: 3, unbreaking: 3}
+      - item: DIAMOND_BOOTS
+        weight: 6
+        rare: true
+        name: {ru_ru: "&#FF8A3DПепельные ботинки", en_en: "&#FF8A3DAsh Boots"}
+        enchants: {fire_protection: 4, feather_falling: 4, unbreaking: 3}
+  money:
+    name: {ru_ru: "Деньги", en_en: "Money"}
+    entries:
+      - {money: 50-150, weight: 60}
+      - {money: 150-400, weight: 30, icon: GOLD_NUGGET}
+      - {money: 400-1000, weight: 8, icon: GOLD_INGOT}
+      - {money: 2000-3000, weight: 2, icon: GOLD_BLOCK, rare: true}
+
+  # ---- списки вулканов
+  stratus:
+    name: {ru_ru: "Старый Стратус", en_en: "Old Stratus"}
+    entries:
+      - {table: common, weight: 62}
+      - {table: valuable, weight: 20}
+      - {table: money, weight: 15}
+      - {table: rare, weight: 3}
+  shield:
+    name: {ru_ru: "Широкий Щит", en_en: "Broad Shield"}
+    entries:
+      - {table: common, weight: 50}
+      - {item: BASALT, amount: 12-32, weight: 10}
+      - {item: MAGMA_BLOCK, amount: 6-16, weight: 10}
+      - {table: valuable, weight: 16}
+      - {table: money, weight: 12}
+      - {table: rare, weight: 2}
+  caldera:
+    name: {ru_ru: "Чёрный Котёл", en_en: "Black Cauldron"}
+    entries:
+      - {table: common, weight: 40}
+      - {item: GILDED_BLACKSTONE, amount: 4-10, weight: 12}
+      - {item: OBSIDIAN, amount: 6-14, weight: 10}
+      - {table: valuable, weight: 22}
+      - {table: money, weight: 12}
+      - {table: rare, weight: 4}
+  twins:
+    name: {ru_ru: "Два Брата", en_en: "Two Brothers"}
+    entries:
+      - {table: common, weight: 46}
+      - {item: GOLD_INGOT, amount: 6-14, weight: 14}
+      - {table: valuable, weight: 20}
+      - {table: money, weight: 17}
+      - {table: rare, weight: 3}
+  needle:
+    name: {ru_ru: "Игла", en_en: "The Needle"}
+    entries:
+      - {table: common, weight: 34}
+      - {item: ENDER_PEARL, amount: 2-6, weight: 14}
+      - {item: AMETHYST_SHARD|CHORUS_FRUIT, amount: 4-10, weight: 10}
+      - {table: valuable, weight: 26}
+      - {table: money, weight: 12}
+      - {table: rare, weight: 4}
+  rift:
+    name: {ru_ru: "Разлом", en_en: "The Rift"}
+    entries:
+      - {table: common, weight: 40}
+      - {item: NETHER_WART, amount: 4-10, weight: 10}
+      - {item: BLAZE_ROD, amount: 2-6, weight: 12}
+      - {table: valuable, weight: 20}
+      - {table: money, weight: 14}
+      - {table: rare, weight: 4}
+  causeway:
+    name: {ru_ru: "Каменный Орган", en_en: "Stone Organ"}
+    entries:
+      - {table: common, weight: 44}
+      - {item: POLISHED_BASALT, amount: 16-32, weight: 10}
+      - {item: IRON_BLOCK, amount: 1-3, weight: 14}
+      - {table: valuable, weight: 18}
+      - {table: money, weight: 11}
+      - {table: rare, weight: 3}
+  geyser:
+    name: {ru_ru: "Серный Гейзер", en_en: "Sulphur Geyser"}
+    entries:
+      - {table: common, weight: 38}
+      - {item: GUNPOWDER, amount: 6-16, weight: 16}
+      - {item: GLOWSTONE_DUST, amount: 6-16, weight: 12}
+      - {item: EXPERIENCE_BOTTLE, amount: 8-20, weight: 12}
+      - {table: valuable, weight: 10}
+      - {table: money, weight: 9}
+      - {table: rare, weight: 3}
+  glacier:
+    name: {ru_ru: "Ледяной Кратер", en_en: "Ice Crater"}
+    entries:
+      - {table: common, weight: 24}
+      - {item: BLUE_ICE, amount: 6-16, weight: 12}
+      - {item: PRISMARINE_CRYSTALS, amount: 6-14, weight: 8}
+      - {item: DIAMOND, amount: 2-5, weight: 16}
+      - {table: valuable, weight: 22}
+      - {table: money, weight: 11}
+      - {table: rare, weight: 7}
+  soul:
+    name: {ru_ru: "Вулкан Душ", en_en: "Soul Volcano"}
+    entries:
+      - {table: common, weight: 14}
+      - {item: CRYING_OBSIDIAN, amount: 4-10, weight: 10}
+      - {item: WITHER_SKELETON_SKULL, weight: 5, rare: true}
+      - {item: GHAST_TEAR, amount: 1-3, weight: 9}
+      - {table: valuable, weight: 34}
+      - {table: money, weight: 14}
+      - {table: rare, weight: 14}
+
+  # ---- подарки с ёлки
+  tree_common:
+    name: {ru_ru: "Обычный подарок", en_en: "Common present"}
+    entries:
+      - {item: COOKIE, amount: 6-16, weight: 14}
+      - {item: PUMPKIN_PIE, amount: 2-6, weight: 12}
+      - {item: SWEET_BERRIES, amount: 6-14, weight: 8}
+      - {item: IRON_INGOT, amount: 4-10, weight: 18}
+      - {item: GOLD_INGOT, amount: 3-8, weight: 16}
+      - {item: SPECTRAL_ARROW, amount: 6-14, weight: 8}
+      - {item: EXPERIENCE_BOTTLE, amount: 3-8, weight: 12}
+      - {item: FIREWORK_ROCKET, amount: 6-16, weight: 8}
+      - {money: 50-200, weight: 14}
+  tree_rare:
+    name: {ru_ru: "Редкий подарок", en_en: "Rare present"}
+    entries:
+      - {item: DIAMOND, amount: 1-4, weight: 26}
+      - {item: EMERALD, amount: 3-8, weight: 20}
+      - {item: GOLDEN_APPLE, amount: 1-3, weight: 16}
+      - {item: ENDER_PEARL, amount: 2-6, weight: 12}
+      - {item: EXPERIENCE_BOTTLE, amount: 8-18, weight: 12}
+      - {item: BLUE_ICE, amount: 6-16, weight: 6}
+      - {money: 250-700, weight: 16, icon: GOLD_INGOT}
+      - item: DIAMOND_BOOTS
+        weight: 5
+        rare: true
+        name: {ru_ru: "&#5BC8FFВаленки-скороходы", en_en: "&#5BC8FFQuick Felt Boots"}
+        enchants: {frost_walker: 2, feather_falling: 4, unbreaking: 3}
+  tree_epic:
+    name: {ru_ru: "Эпический подарок", en_en: "Epic present"}
+    entries:
+      - {item: DIAMOND_BLOCK, amount: 1-2, weight: 22, rare: true}
+      - {item: NETHERITE_SCRAP, amount: 1-3, weight: 22, rare: true}
+      - {item: TOTEM_OF_UNDYING, weight: 12, rare: true}
+      - {item: ENCHANTED_GOLDEN_APPLE, weight: 10, rare: true}
+      - {money: 1000-2500, weight: 18, icon: GOLD_BLOCK, rare: true}
+      - item: DIAMOND_AXE
+        weight: 8
+        rare: true
+        name: {ru_ru: "&#D98CFFТопор ледоруба", en_en: "&#D98CFFIcebreaker Axe"}
+        enchants: {sharpness: 5, efficiency: 5, unbreaking: 3}
+      - item: BOW
+        weight: 8
+        rare: true
+        name: {ru_ru: "&#D98CFFЛук зимней охоты", en_en: "&#D98CFFWinter Hunt Bow"}
+        enchants: {power: 5, punch: 2, infinity: 1, unbreaking: 3}
+  tree_big:
+    name: {ru_ru: "Главный подарок", en_en: "Big present"}
+    entries:
+      - {money: 2000-5000, weight: 26, icon: GOLD_BLOCK}
+      - {item: NETHERITE_INGOT, amount: 1-2, weight: 20, rare: true}
+      - {item: DIAMOND_BLOCK, amount: 2-5, weight: 18, rare: true}
+      - {item: ENCHANTED_GOLDEN_APPLE, amount: 1-2, weight: 14, rare: true}
+      - {item: TOTEM_OF_UNDYING, weight: 10, rare: true}
+      - item: DIAMOND_CHESTPLATE
+        weight: 7
+        rare: true
+        name: {ru_ru: "<gradient:#FFE9A8:#D7263D>Праздничный кафтан</gradient>", en_en: "<gradient:#FFE9A8:#D7263D>Holiday Kaftan</gradient>"}
+        enchants: {protection: 5, thorns: 2, unbreaking: 4}
+      - item: DIAMOND_SWORD
+        weight: 7
+        rare: true
+        name: {ru_ru: "<gradient:#D6F4FF:#3A7BD5>Осколок звезды</gradient>", en_en: "<gradient:#D6F4FF:#3A7BD5>Star Splinter</gradient>"}
+        enchants: {sharpness: 6, looting: 3, unbreaking: 4}
+
+  # ---- награды в конце
+  heart:
+    name: {ru_ru: "Сердце вулкана", en_en: "Heart of the volcano"}
+    entries:
+      - {money: 1500-3500, weight: 26}
+      - {item: NETHERITE_INGOT, amount: 1-2, weight: 18, rare: true}
+      - {item: DIAMOND_BLOCK, amount: 2-4, weight: 18, rare: true}
+      - {item: ENCHANTED_GOLDEN_APPLE, amount: 1-2, weight: 14, rare: true}
+      - {item: TOTEM_OF_UNDYING, weight: 12, rare: true}
+      - item: DIAMOND_SWORD
+        weight: 7
+        rare: true
+        name: {ru_ru: "<gradient:#FFB23D:#FF3D1F>Клык вулкана</gradient>", en_en: "<gradient:#FFB23D:#FF3D1F>Volcano Fang</gradient>"}
+        enchants: {sharpness: 5, fire_aspect: 2, looting: 3, unbreaking: 3}
+      - item: DIAMOND_CHESTPLATE
+        weight: 5
+        rare: true
+        name: {ru_ru: "<gradient:#FFB23D:#FF3D1F>Лавовый панцирь</gradient>", en_en: "<gradient:#FFB23D:#FF3D1F>Lava Shell</gradient>"}
+        enchants: {protection: 4, fire_protection: 4, unbreaking: 3}
+  best:
+    name: {ru_ru: "Лучшим собирателям", en_en: "For the best collectors"}
+    entries:
+      - {money: 500-1200, weight: 40}
+      - {item: DIAMOND, amount: 4-8, weight: 30}
+      - {item: GOLDEN_APPLE, amount: 2-4, weight: 20}
+      - {item: NETHERITE_SCRAP, amount: 1-2, weight: 10}

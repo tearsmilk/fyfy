@@ -1,0 +1,3183 @@
+# Боссы BossFy: 56 штук, 7 тем по 8. Подробное описание всех настроек есть в README.
+# Каждая строка в "abilities" это один приём (type) со своими числами. Общие для всех приёмов настройки:
+#   cooldown, first-delay, weight, min-range, max-range, min-players, on-enter, say,
+#   target: nearest | farthest | random | top | weakest
+# "looks" это внешний вид: aura (частицы), orbit (блоки или предметы по кругу), part (блок или предмет на теле).
+# loot: только особые предметы босса; остальная награда берётся из его темы в rewards.yml.
+# Тексты: одна строка или {ru_ru: "...", en_en: "..."}. Время в секундах. Звуки: ключи игры.
+# Новый моб с запасным для старых версий: "WARDEN|RAVAGER".
+themes:
+  elements: {ru_ru: "<gradient:#FF7A2F:#4FC3FF>Стихии</gradient>", en_en: "<gradient:#FF7A2F:#4FC3FF>Elements</gradient>"}
+  beasts: {ru_ru: "<gradient:#C98B4A:#7FBF5A>Звери</gradient>", en_en: "<gradient:#C98B4A:#7FBF5A>Beasts</gradient>"}
+  undead: {ru_ru: "<gradient:#8FD6A8:#4A7F6B>Нежить</gradient>", en_en: "<gradient:#8FD6A8:#4A7F6B>Undead</gradient>"}
+  duelists: {ru_ru: "<gradient:#F2D16B:#E0576B>Дуэлянты</gradient>", en_en: "<gradient:#F2D16B:#E0576B>Duelists</gradient>"}
+  machines: {ru_ru: "<gradient:#C9D2DA:#E08A3C>Механизмы</gradient>", en_en: "<gradient:#C9D2DA:#E08A3C>Machines</gradient>"}
+  titans: {ru_ru: "<gradient:#B06BFF:#FF4F7B>Титаны</gradient>", en_en: "<gradient:#B06BFF:#FF4F7B>Titans</gradient>"}
+  pirates: {ru_ru: "<gradient:#E8C36A:#2B6CB0>Пираты</gradient>", en_en: "<gradient:#E8C36A:#2B6CB0>Pirates</gradient>"}
+
+bosses:
+  # ---------------------------------------------------------------- стихии / elements
+  cinder_smith:
+    theme: elements
+    name: {ru_ru: "<gradient:#FFB03A:#E0341F>&lПепельный Кузнец</gradient>", en_en: "<gradient:#FFB03A:#E0341F>&lCinder Smith</gradient>"}
+    description:
+      ru_ru: ["Бьёт молотом по земле и мечет угли.", "Уходи из круга, не стой в его лучах."]
+      en_en: ["Hits the ground with a hammer and throws embers.", "Leave the circle, do not stand in his aim."]
+    icon: MAGMA_BLOCK
+    entity: WITHER_SKELETON
+    size: 1.4
+    color: "#FF6A2A"
+    health: {base: 400, per-fighter: 220, max: 20000}
+    armor: 6
+    speed: 0.3
+    attack: {damage: 7, reach: 2.8, cooldown: 1.2, knockback: 0.4}
+    equipment: {hand: GOLDEN_AXE glow, head: "LEATHER_HELMET #401208", chest: "LEATHER_CHESTPLATE #7A1E0A"}
+    sounds: {spawn: entity.blaze.ambient, hurt: block.anvil.place, death: entity.blaze.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fГорн разожжён. Кто ляжет на наковальню?", en_en: "{boss}&7: &fThe forge is lit. Who lies on the anvil first?"}
+      death: {ru_ru: "{boss}&7: &fГорн... остыл...", en_en: "{boss}&7: &fThe forge... is cold..."}
+    looks:
+      - {type: orbit, block: MAGMA_BLOCK, count: 3, scale: 0.35, radius: 0.9, height: 0.7, speed: 80, spin: 60, bob: 0.1}
+      - {type: aura, shape: steps, particle: flame, count: 3, every: 0.3}
+    weight: 10
+    core: {price: 5000}
+    loot:
+      everyone:
+        - {item: "IRON_INGOT", amount: "8-16", chance: 80}
+        - {item: "NETHERITE_SCRAP", amount: "1", chance: 8}
+    phases:
+      - at: 100
+        name: {ru_ru: "Закалка", en_en: "Tempering"}
+        bar: yellow
+        pause: 2.5
+        abilities:
+          - {type: slam, cooldown: 7, max-range: 7, radius: 5, warn: 1.5, damage: 12, push: 1}
+          - {type: volley, cooldown: 9, min-range: 5, shots: 4, damage: 5, fire: 2}
+      - at: 50
+        name: {ru_ru: "Белый жар", en_en: "White heat"}
+        say: {ru_ru: "{boss}&7: &fЖарче!", en_en: "{boss}&7: &fHotter!"}
+        bar: red
+        speed: 1.2
+        immune: 2
+        pause: 1.5
+        abilities:
+          - {type: slam, cooldown: 6, shape: cone, radius: 9, angle: 100, warn: 1.2, damage: 14, push: 1.2, weight: 15}
+          - {type: slam, cooldown: 8, at: target, target: random, radius: 3.5, warn: 1.2, damage: 12}
+          - {type: volley, cooldown: 7, shots: 8, every: 0.2, spread: 12, damage: 5, fire: 3}
+
+  tide_matron:
+    theme: elements
+    name: {ru_ru: "<gradient:#5CE1E6:#1E6FD9>&lХозяйка Приливов</gradient>", en_en: "<gradient:#5CE1E6:#1E6FD9>&lTide Matron</gradient>"}
+    description:
+      ru_ru: ["Поднимает волны одну за другой.", "Прыгай через низкие, в высоких ищи проход."]
+      en_en: ["Raises one wave after another.", "Jump the low ones, find the gap in the high ones."]
+    icon: PRISMARINE_CRYSTALS
+    entity: DROWNED
+    size: 1.4
+    color: "#5CE1E6"
+    health: {base: 600, per-fighter: 330, max: 30000}
+    armor: 4
+    speed: 0.27
+    attack: {damage: 7, reach: 2.8, cooldown: 1.2}
+    equipment: {hand: TRIDENT glow, head: "LEATHER_HELMET #1E6FD9", chest: "LEATHER_CHESTPLATE #2BB5C9", legs: "LEATHER_LEGGINGS #14507F"}
+    sounds: {spawn: entity.elder_guardian.ambient, hurt: entity.drowned.hurt_water, death: entity.elder_guardian.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fСлышите? Это не ветер. Это я.", en_en: "{boss}&7: &fHear that? It is not the wind. It is me."}
+      death: {ru_ru: "{boss}&7: &fВода... вспомнит...", en_en: "{boss}&7: &fThe water... will remember..."}
+    looks:
+      - {type: aura, shape: ring, particle: splash, count: 8, every: 0.1, radius: 0.7}
+      - {type: orbit, block: PRISMARINE, count: 4, scale: 0.3, radius: 1.1, height: 0.35, speed: -70, tilt: 20}
+    weight: 10
+    core: {price: 6000}
+    loot:
+      everyone:
+        - {item: "PRISMARINE_CRYSTALS", amount: "8-20", chance: 80}
+        - {item: "HEART_OF_THE_SEA", amount: "1", chance: 10}
+    phases:
+      - at: 100
+        name: {ru_ru: "Прибой", en_en: "Surf"}
+        bar: blue
+        pause: 2
+        abilities:
+          - {type: wave, cooldown: 7, radius: 16, speed: 0.45, warn: 1, damage: 10, push: 0.8, first-delay: 2}
+          - {type: slam, cooldown: 8, shape: cone, radius: 7, angle: 80, warn: 1.1, damage: 11, sound: entity.player.splash.high_speed, particle: splash}
+      - at: 65
+        name: {ru_ru: "Отлив", en_en: "Ebb"}
+        say: {ru_ru: "{boss}&7: &fМоре уходит, чтобы вернуться.", en_en: "{boss}&7: &fThe sea leaves only to come back."}
+        bar: blue
+        pause: 2
+        abilities:
+          - {type: pull, cooldown: 14, mode: out, time: 2.5, strength: 0.45, radius: 25}
+          - {type: wave, cooldown: 8, count: 3, every: 1.1, radius: 16, speed: 0.45, damage: 10, weight: 15}
+          - {type: curtain, cooldown: 16, low: true, count: 2, every: 2, speed: 0.4, damage: 9}
+      - at: 30
+        name: {ru_ru: "Девятый вал", en_en: "Ninth wave"}
+        say: {ru_ru: "{boss}&7: &fДевятый!", en_en: "{boss}&7: &fThe ninth!"}
+        bar: purple
+        pause: 1.5
+        speed: 1.15
+        abilities:
+          - {type: wave, cooldown: 9, height: 2, gaps: 3, gap-angle: 50, radius: 18, speed: 0.35, warn: 1.4, damage: 14, push: 1.4}
+          - {type: curtain, cooldown: 15, count: 2, gaps: 3, gap: 4.5, speed: 0.3, damage: 13}
+          - {type: wave, cooldown: 7, count: 2, every: 0.9, damage: 10}
+
+  frost_oracle:
+    theme: elements
+    name: {ru_ru: "<gradient:#E6FAFF:#6FA8DC>&lЛедяная Вещунья</gradient>", en_en: "<gradient:#E6FAFF:#6FA8DC>&lFrost Oracle</gradient>"}
+    description:
+      ru_ru: ["По её колокольчику замри и не шевелись.", "Пол покрывается льдом клетка за клеткой."]
+      en_en: ["When her bell rings, freeze and do not move.", "Ice takes the floor tile by tile."]
+    icon: BLUE_ICE
+    entity: STRAY
+    size: 1.35
+    color: "#A8E4FF"
+    health: {base: 560, per-fighter: 300, max: 28000}
+    armor: 4
+    speed: 0.25
+    attack: {damage: 7, reach: 2.8, cooldown: 1.2}
+    equipment: {hand: BOW glow, head: "LEATHER_HELMET #E6FAFF", chest: "LEATHER_CHESTPLATE #BFE3F5", legs: "LEATHER_LEGGINGS #8FB9D6"}
+    sounds: {spawn: block.beacon.ambient, hurt: block.glass.hit, death: block.glass.break}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fЯ видела ваш конец. В нём было очень тихо.", en_en: "{boss}&7: &fI have seen how you end. It was very quiet."}
+      death: {ru_ru: "{boss}&7: &fЭтого... я не видела...", en_en: "{boss}&7: &fThis... I did not see..."}
+    looks:
+      - {type: aura, shape: helix, particle: snowflake, count: 2, every: 0.1}
+      - {type: orbit, block: ICE, count: 5, scale: 0.28, radius: 0.8, height: 1, speed: 60, bob: 0.15, spin: 90}
+    weight: 10
+    core: {price: 6000}
+    loot:
+      everyone:
+        - {item: "BLUE_ICE", amount: "4-12", chance: 70}
+        - {item: "DIAMOND", amount: "1-3", chance: 35}
+    phases:
+      - at: 100
+        name: {ru_ru: "Первый иней", en_en: "First frost"}
+        bar: white
+        pause: 2
+        abilities:
+          - {type: volley, cooldown: 7, shots: 3, every: 0.4, spread: 3, speed: 0.7, damage: 5, sound: block.glass.break}
+          - {type: hush, cooldown: 14, warn: 1.8, time: 2, damage: 7, effect: slowness, effect-time: 3, first-delay: 5, title: {ru_ru: "&bЗамри!", en_en: "&bFreeze!"}}
+      - at: 60
+        name: {ru_ru: "Гололёд", en_en: "Black ice"}
+        say: {ru_ru: "{boss}&7: &fКаждый шаг я услышу.", en_en: "{boss}&7: &fI will hear every step."}
+        bar: blue
+        pause: 2
+        abilities:
+          - {type: tiles, cooldown: 13, size: 4, rounds: 3, warn: 1.7, damage: 11, effect: slowness, effect-time: 2, block: BLUE_ICE, sound: block.glass.break, particle: snowflake}
+          - {type: hush, cooldown: 12, warn: 1.5, time: 2.5, damage: 8, effect: slowness, effect-time: 3, title: {ru_ru: "&bЗамри!", en_en: "&bFreeze!"}}
+          - {type: volley, cooldown: 7, shots: 5, spread: 8, damage: 5}
+      - at: 25
+        name: {ru_ru: "Глухая зима", en_en: "Dead winter"}
+        say: {ru_ru: "{boss}&7: &fТише. Ещё тише.", en_en: "{boss}&7: &fQuiet. Quieter still."}
+        bar: purple
+        pause: 1.5
+        abilities:
+          - {type: hush, cooldown: 11, warn: 1.3, time: 3, damage: 9, title: {ru_ru: "&bЗамри!", en_en: "&bFreeze!"}}
+          - {type: tiles, cooldown: 12, size: 3, rounds: 4, warn: 1.4, damage: 12, block: BLUE_ICE, sound: block.glass.break, particle: snowflake}
+          - {type: rain, cooldown: 9, count: 14, every: 0.2, radius: 1.6, damage: 8, block: PACKED_ICE, scale: 0.7, sound: block.glass.break, particle: snowflake}
+
+  storm_herald:
+    theme: elements
+    name: {ru_ru: "<gradient:#FFF27A:#7A6BFF>&lВестник Грозы</gradient>", en_en: "<gradient:#FFF27A:#7A6BFF>&lStorm Herald</gradient>"}
+    description:
+      ru_ru: ["Молния прыгает от игрока к игроку.", "Держитесь порознь и дальше от него в миг удара."]
+      en_en: ["His lightning jumps from player to player.", "Stand apart, and away from him when it strikes."]
+    icon: LIGHTNING_ROD|END_ROD
+    entity: BREEZE|BLAZE
+    size: 1.6
+    color: "#FFF27A"
+    health: {base: 620, per-fighter: 340, max: 31000}
+    armor: 3
+    speed: 0.22
+    movement: hover
+    hover-height: 0.8
+    attack: {damage: 6, reach: 3.2, cooldown: 1.3}
+    sounds: {spawn: entity.lightning_bolt.thunder, death: entity.lightning_bolt.impact}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fСчитайте секунды между вспышкой и громом.", en_en: "{boss}&7: &fCount the seconds between flash and thunder."}
+      death: {ru_ru: "{boss}&7: &fГроза... прошла стороной...", en_en: "{boss}&7: &fThe storm... has passed..."}
+    looks:
+      - {type: aura, shape: cloud, particle: electric_spark, count: 3, every: 0.15}
+      - {type: orbit, block: WHITE_WOOL, count: 5, scale: 0.4, radius: 0.7, height: 1.1, speed: 40, bob: 0.1}
+    weight: 10
+    core: {price: 6500}
+    loot:
+      everyone:
+        - {item: "COPPER_INGOT|IRON_INGOT", amount: "8-20", chance: 80}
+        - {item: "TRIDENT", amount: "1", chance: 4}
+    phases:
+      - at: 100
+        name: {ru_ru: "Духота", en_en: "Still air"}
+        bar: yellow
+        pause: 2
+        abilities:
+          - {type: arc, cooldown: 8, range: 8, jump: 5, damage: 9, grow: 30, first-delay: 2}
+          - {type: volley, cooldown: 7, shots: 6, every: 0.15, spread: 10, damage: 4}
+      - at: 60
+        name: {ru_ru: "Гром", en_en: "Thunder"}
+        say: {ru_ru: "{boss}&7: &fНебо выбрало вас всех.", en_en: "{boss}&7: &fThe sky has chosen you all."}
+        bar: yellow
+        pause: 1.8
+        speed: 1.15
+        abilities:
+          - {type: brand, cooldown: 14, count: 2, time: 4, radius: 4.5, damage: 13, title: {ru_ru: "&eЗаряд на тебе!", en_en: "&eYou are charged!"}}
+          - {type: arc, cooldown: 8, range: 10, jump: 6, damage: 10, grow: 30, weight: 14}
+          - {type: rain, cooldown: 11, count: 10, every: 0.3, radius: 2, damage: 9, sound: entity.lightning_bolt.impact, particle: electric_spark}
+      - at: 25
+        name: {ru_ru: "Глаз бури", en_en: "Eye of the storm"}
+        say: {ru_ru: "{boss}&7: &fРядом со мной тихо. Рискнёшь?", en_en: "{boss}&7: &fIt is calm beside me. Do you dare?"}
+        bar: purple
+        pause: 1.5
+        speed: 1.2
+        abilities:
+          - {type: slam, cooldown: 9, shape: ring, inner: 4, radius: 16, warn: 1.8, damage: 14, sound: entity.lightning_bolt.thunder, particle: electric_spark}
+          - {type: arc, cooldown: 7, range: 11, jump: 6, damage: 11, grow: 35, min-range: 5}
+          - {type: brand, cooldown: 12, count: 3, time: 3.5, damage: 14, title: {ru_ru: "&eЗаряд на тебе!", en_en: "&eYou are charged!"}}
+
+  stone_sleeper:
+    theme: elements
+    name: {ru_ru: "<gradient:#C2B8A3:#6E6558>&lСпящий Утёс</gradient>", en_en: "<gradient:#C2B8A3:#6E6558>&lSleeping Crag</gradient>"}
+    description:
+      ru_ru: ["Каменная кора ломается только числом ударов.", "Когда последняя плита упадёт, бей изо всех сил."]
+      en_en: ["Its bark of stone breaks by the number of hits.", "When the last plate falls, strike with all you have."]
+    icon: COBBLED_DEEPSLATE|COBBLESTONE
+    entity: IRON_GOLEM
+    size: 1.3
+    color: "#C2B8A3"
+    health: {base: 700, per-fighter: 380, max: 35000}
+    armor: 12
+    speed: 0.22
+    attack: {damage: 9, reach: 3, cooldown: 1.6, knockback: 0.8}
+    sounds: {spawn: entity.iron_golem.repair, hurt: block.stone.hit, death: entity.iron_golem.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fТысячу лет... никто... не шумел...", en_en: "{boss}&7: &fA thousand years... and nobody... made a noise..."}
+      death: {ru_ru: "{boss}&7: &fНаконец... тишина...", en_en: "{boss}&7: &fAt last... silence..."}
+    looks:
+      - {type: part, block: COBBLESTONE, scale: 0.9, up: 2.6, forward: -0.7, yaw: 20}
+      - {type: part, block: MOSS_BLOCK|MOSSY_COBBLESTONE, scale: 0.7, up: 2.2, forward: -0.8, right: 0.7, yaw: 45}
+      - {type: part, block: STONE, scale: 0.6, up: 2.9, forward: -0.4, right: -0.6, yaw: 10}
+    weight: 10
+    core: {price: 6500}
+    loot:
+      everyone:
+        - {item: "IRON_BLOCK", amount: "2-5", chance: 70}
+        - {item: "DIAMOND", amount: "2-4", chance: 35}
+    phases:
+      - at: 100
+        name: {ru_ru: "Каменный сон", en_en: "Stone sleep"}
+        bar: white
+        pause: 2.5
+        abilities:
+          - {type: plating, on-enter: true, plates: 10, taken: 15, time: 60, stun: 4, exposed: 1.6}
+          - {type: slam, cooldown: 6, max-range: 7, radius: 5, warn: 1.6, damage: 13, push: 1.2, sound: entity.iron_golem.damage}
+          - {type: rain, cooldown: 10, count: 6, every: 0.4, radius: 2.4, damage: 10, block: COBBLESTONE, scale: 1.2, sound: block.stone.break}
+      - at: 60
+        name: {ru_ru: "Осыпь", en_en: "Rockslide"}
+        say: {ru_ru: "{boss}&7: &fКто... топчет... мою спину?", en_en: "{boss}&7: &fWho... tramples... my back?"}
+        bar: yellow
+        pause: 2
+        abilities:
+          - {type: plating, cooldown: 34, plates: 10, taken: 15, time: 24, stun: 4, exposed: 1.6, first-delay: 6}
+          - {type: leap, cooldown: 10, times: 2, radius: 4.5, warn: 1.3, damage: 14}
+          - {type: rampart, cooldown: 20, shape: pillars, count: 5, time: 12, block: COBBLED_DEEPSLATE|STONE}
+      - at: 25
+        name: {ru_ru: "Обвал", en_en: "Collapse"}
+        bar: red
+        pause: 1.5
+        speed: 1.25
+        abilities:
+          - {type: leap, cooldown: 9, times: 3, radius: 4, warn: 1, damage: 14}
+          - {type: plating, cooldown: 30, plates: 14, taken: 10, time: 20, stun: 5, exposed: 1.8, first-delay: 4}
+          - {type: rain, cooldown: 8, count: 14, every: 0.2, radius: 2.2, damage: 11, block: COBBLESTONE, scale: 1.2, sound: block.stone.break}
+
+  mire_sporeling:
+    theme: elements
+    name: {ru_ru: "<gradient:#B6E05C:#5E7A2E>&lБолотный Споровик</gradient>", en_en: "<gradient:#B6E05C:#5E7A2E>&lMire Sporeling</gradient>"}
+    description:
+      ru_ru: ["Отравляет пол под ногами.", "Уводи лужи к стене, не то станет негде стоять."]
+      en_en: ["Poisons the floor under your feet.", "Lead the puddles to the wall, or no place is left."]
+    icon: BROWN_MUSHROOM_BLOCK
+    entity: BOGGED|STRAY
+    size: 1.4
+    color: "#B6E05C"
+    health: {base: 560, per-fighter: 300, max: 28000}
+    armor: 3
+    speed: 0.24
+    attack: {damage: 7, reach: 2.8, cooldown: 1.2}
+    equipment: {hand: BOW, head: BROWN_MUSHROOM_BLOCK, chest: "LEATHER_CHESTPLATE #5E7A2E"}
+    sounds: {spawn: block.fungus.break, death: entity.puffer_fish.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fВы уже дышите мной.", en_en: "{boss}&7: &fYou are breathing me already."}
+      death: {ru_ru: "{boss}&7: &fСпоры... всё равно... прорастут...", en_en: "{boss}&7: &fThe spores... will grow... anyway..."}
+    looks:
+      - {type: aura, shape: cloud, color: "#B6E05C", count: 3, every: 0.2}
+      - {type: orbit, block: RED_MUSHROOM, count: 4, scale: 0.4, radius: 0.6, height: 0.8, speed: 30, bob: 0.2}
+    weight: 10
+    core: {price: 5500}
+    loot:
+      everyone:
+        - {item: "SLIME_BALL", amount: "6-14", chance: 75}
+        - {item: "GOLDEN_APPLE", amount: "1-3", chance: 45}
+    phases:
+      - at: 100
+        name: {ru_ru: "Грибница", en_en: "Mycelium"}
+        bar: green
+        pause: 2
+        abilities:
+          - {type: pools, cooldown: 7, count: 2, radius: 2.5, time: 12, damage: 4, effect: poison, effect-time: 2, block: MYCELIUM, first-delay: 1}
+          - {type: slam, cooldown: 8, shape: line, radius: 10, width: 3, warn: 1.2, damage: 10, particle: happy_villager, sound: block.fungus.break}
+      - at: 60
+        name: {ru_ru: "Споры", en_en: "Spores"}
+        say: {ru_ru: "{boss}&7: &fДышите глубже.", en_en: "{boss}&7: &fBreathe deeper."}
+        bar: green
+        pause: 2
+        abilities:
+          - {type: bombers, cooldown: 16, entity: SILVERFISH, count: 4, health: 8, radius: 3, damage: 9, effect: poison, effect-time: 3, name: {ru_ru: "&aСпора", en_en: "&aSpore"}}
+          - {type: pools, cooldown: 7, count: 3, radius: 2.8, time: 13, damage: 4, effect: poison, effect-time: 2, block: MYCELIUM}
+      - at: 25
+        name: {ru_ru: "Цветение", en_en: "Bloom"}
+        bar: purple
+        pause: 1.5
+        abilities:
+          - {type: pools, cooldown: 9, at: arena, count: 8, radius: 2.4, time: 9, damage: 5, effect: poison, effect-time: 2, block: MYCELIUM}
+          - {type: spiral, cooldown: 11, arms: 4, shots: 24, turn: 11, damage: 5, sound: block.fungus.place}
+          - {type: bombers, cooldown: 15, entity: SILVERFISH, count: 6, health: 8, damage: 9, name: {ru_ru: "&aСпора", en_en: "&aSpore"}}
+
+  ember_dancer:
+    theme: elements
+    name: {ru_ru: "<gradient:#FFD36B:#FF4F5E>&lИскра-Плясунья</gradient>", en_en: "<gradient:#FFD36B:#FF4F5E>&lEmber Dancer</gradient>"}
+    description:
+      ru_ru: ["Пускает огни рядами, ни в кого не целясь.", "Ходи вместе с узором, между рядами."]
+      en_en: ["Throws fires in rows, aimed at nobody.", "Walk with the pattern, between the rows."]
+    icon: BLAZE_POWDER
+    entity: BLAZE
+    size: 1.3
+    color: "#FF8A3C"
+    health: {base: 540, per-fighter: 290, max: 27000}
+    armor: 2
+    speed: 0.24
+    movement: hover
+    hover-height: 1
+    attack: {damage: 5, reach: 2.8, cooldown: 1.2}
+    sounds: {spawn: entity.blaze.ambient, hurt: entity.blaze.hurt, death: entity.blaze.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fМузыку! И не наступайте мне на пламя.", en_en: "{boss}&7: &fMusic! And do not step on my flames."}
+      death: {ru_ru: "{boss}&7: &fКакой был... танец...", en_en: "{boss}&7: &fWhat a dance... it was..."}
+    looks:
+      - {type: aura, shape: wings, color: "#FF8A3C", count: 9, every: 0.15, radius: 1.6}
+      - {type: orbit, item: BLAZE_POWDER, count: 4, scale: 0.5, radius: 0.9, height: 0.4, speed: 200, tilt: 25}
+    weight: 10
+    core: {price: 6000}
+    loot:
+      everyone:
+        - {item: "BLAZE_ROD", amount: "4-10", chance: 80}
+        - {item: "DIAMOND", amount: "1-3", chance: 35}
+    phases:
+      - at: 100
+        name: {ru_ru: "Медленный танец", en_en: "Slow dance"}
+        bar: yellow
+        pause: 2
+        abilities:
+          - {type: spiral, cooldown: 9, arms: 3, shots: 30, every: 0.2, turn: 12, speed: 0.33, damage: 6, fire: 1, sound: entity.blaze.shoot, first-delay: 1}
+          - {type: slam, cooldown: 7, max-range: 6, radius: 4, warn: 1.1, damage: 10, fire: 2, particle: flame}
+      - at: 60
+        name: {ru_ru: "Кружение", en_en: "Whirl"}
+        say: {ru_ru: "{boss}&7: &fБыстрее, партнёр!", en_en: "{boss}&7: &fFaster, partner!"}
+        bar: red
+        pause: 1.8
+        abilities:
+          - {type: spiral, cooldown: 9, arms: 5, shots: 32, every: 0.2, turn: -8, speed: 0.35, damage: 6, fire: 1, sound: entity.blaze.shoot}
+          - {type: spiral, cooldown: 12, arms: 4, shots: 36, every: 0.15, turn: 9, waver: true, damage: 6, sound: entity.blaze.shoot}
+          - {type: curtain, cooldown: 15, gaps: 3, gap: 4, speed: 0.3, damage: 11, fire: 3}
+      - at: 25
+        name: {ru_ru: "Последний вальс", en_en: "Last waltz"}
+        bar: purple
+        pause: 1.2
+        abilities:
+          - {type: spiral, cooldown: 7, arms: 7, shots: 26, every: 0.25, turn: 7, speed: 0.33, damage: 7, fire: 2, sound: entity.blaze.shoot}
+          - {type: trail, cooldown: 14, time: 6, stay: 5, damage: 4, fire: 2, speed: 1.5}
+          - {type: curtain, cooldown: 14, count: 2, gaps: 3, gap: 4, speed: 0.32, damage: 12, fire: 3}
+
+  dusk_prism:
+    theme: elements
+    name: {ru_ru: "<gradient:#FF9DE2:#6BD6FF>&lСумеречная Призма</gradient>", en_en: "<gradient:#FF9DE2:#6BD6FF>&lDusk Prism</gradient>"}
+    description:
+      ru_ru: ["Лучи кружат по арене, их останавливает камень.", "Когда грани светятся, не бей: удар вернётся."]
+      en_en: ["Its rays sweep the arena, stone stops them.", "Do not strike while its sides shine: hits come back."]
+    icon: AMETHYST_SHARD|PRISMARINE_SHARD
+    entity: GUARDIAN
+    size: 1.7
+    color: "#FF9DE2"
+    health: {base: 580, per-fighter: 310, max: 29000}
+    armor: 4
+    speed: 0.12
+    movement: hover
+    hover-height: 1.2
+    attack: {damage: 6, reach: 3, cooldown: 1.5}
+    sounds: {spawn: block.beacon.activate, hurt: block.glass.hit, death: block.beacon.deactivate}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fПосмотрим, какого вы цвета внутри.", en_en: "{boss}&7: &fLet us see what colour you are inside."}
+      death: {ru_ru: "{boss}&7: &fСвет... рассыпался...", en_en: "{boss}&7: &fThe light... is scattered..."}
+    looks:
+      - {type: orbit, block: PINK_STAINED_GLASS, count: 3, scale: 0.45, radius: 1, height: 0.5, speed: 90, tilt: 40, spin: 120}
+      - {type: orbit, block: LIGHT_BLUE_STAINED_GLASS, count: 3, scale: 0.45, radius: 1.4, height: 0.5, speed: -70, tilt: 60, spin: -120}
+    weight: 10
+    core: {price: 6500}
+    loot:
+      everyone:
+        - {item: "AMETHYST_SHARD|PRISMARINE_SHARD", amount: "8-20", chance: 80}
+        - {item: "DIAMOND", amount: "2-4", chance: 40}
+    phases:
+      - at: 100
+        name: {ru_ru: "Преломление", en_en: "Refraction"}
+        bar: pink
+        pause: 2
+        abilities:
+          - {type: beam, cooldown: 11, beams: 2, turn: 45, time: 5, length: 18, damage: 8, first-delay: 2}
+          - {type: mirror, cooldown: 16, warn: 1.2, time: 3.5, share: 60, max: 10, first-delay: 8}
+      - at: 60
+        name: {ru_ru: "Спектр", en_en: "Spectrum"}
+        say: {ru_ru: "{boss}&7: &fБелый свет был только маской.", en_en: "{boss}&7: &fWhite light was only a mask."}
+        bar: purple
+        pause: 2
+        abilities:
+          - {type: rampart, on-enter: true, shape: pillars, count: 6, radius: 12, time: 60, block: AMETHYST_BLOCK|PURPUR_BLOCK}
+          - {type: beam, cooldown: 12, beams: 4, turn: 35, time: 6, length: 20, damage: 8, weight: 15}
+          - {type: mirror, cooldown: 15, time: 4, share: 70, max: 12}
+          - {type: volley, cooldown: 8, shots: 5, every: 0.2, homing: 0.06, speed: 0.55, damage: 5}
+      - at: 25
+        name: {ru_ru: "Полная тьма", en_en: "Full dark"}
+        bar: blue
+        pause: 1.5
+        abilities:
+          - {type: glare, cooldown: 16, warn: 4, cover: 5, damage: 18, block: AMETHYST_BLOCK|PURPUR_BLOCK, first-delay: 2}
+          - {type: beam, cooldown: 12, beams: 3, turn: 60, time: 6, length: 20, damage: 9}
+          - {type: beam, cooldown: 13, beams: 6, low: true, turn: 30, time: 5, length: 20, damage: 8}
+
+  # ---------------------------------------------------------------- звери / beasts
+  thorn_boar:
+    theme: beasts
+    name: {ru_ru: "<gradient:#D98E4A:#7A3B1E>&lКолючий Секач</gradient>", en_en: "<gradient:#D98E4A:#7A3B1E>&lThorn Boar</gradient>"}
+    description:
+      ru_ru: ["Несётся напролом и не умеет тормозить.", "Замани его в стену или в пень: он оглушит сам себя."]
+      en_en: ["Runs straight and cannot stop.", "Lure it into a wall or a stump: it knocks itself out."]
+    icon: PORKCHOP
+    entity: HOGLIN
+    size: 1.5
+    color: "#D98E4A"
+    health: {base: 700, per-fighter: 380, max: 35000}
+    armor: 8
+    speed: 0.3
+    attack: {damage: 8, reach: 2.6, cooldown: 1.3, knockback: 0.8}
+    sounds: {spawn: entity.hoglin.angry, hurt: entity.hoglin.hurt, death: entity.hoglin.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fЗемля гудит. Кто-то очень большой бежит сюда.", en_en: "{boss}&7: &fThe ground hums. Something very big is running here."}
+      death: {ru_ru: "{boss}&7: &fХ-р-р... ф-ф...", en_en: "{boss}&7: &fHrr... fff..."}
+    looks:
+      - {type: part, item: STICK, scale: 0.9, up: 1.7, forward: -0.3, pitch: -60}
+      - {type: part, item: STICK, scale: 0.9, up: 1.7, forward: -0.7, right: 0.3, pitch: -60, yaw: 30}
+      - {type: part, item: STICK, scale: 0.9, up: 1.7, forward: -0.7, right: -0.3, pitch: -60, yaw: -30}
+    weight: 10
+    core: {price: 6000}
+    loot:
+      everyone:
+        - {item: "LEATHER", amount: "8-16", chance: 80}
+        - {item: "DIAMOND", amount: "1-4", chance: 40}
+    phases:
+      - at: 100
+        name: {ru_ru: "Разгон", en_en: "Run-up"}
+        bar: yellow
+        pause: 1.5
+        abilities:
+          - {type: charge, cooldown: 7, length: 18, warn: 1.1, speed: 0.9, damage: 13, push: 1.4, stun: 3.5, exposed: 1.7, first-delay: 1}
+          - {type: slam, cooldown: 7, max-range: 5, shape: cone, radius: 5, angle: 120, warn: 0.9, damage: 10, sound: entity.hoglin.attack}
+      - at: 60
+        name: {ru_ru: "Бурелом", en_en: "Windfall"}
+        say: {ru_ru: "{boss}&7: &fХр-р-р!", en_en: "{boss}&7: &fHrrr!"}
+        bar: yellow
+        pause: 1.5
+        abilities:
+          - {type: rampart, on-enter: true, shape: pillars, count: 6, radius: 12, height: 2, time: 90, block: STRIPPED_OAK_LOG}
+          - {type: charge, cooldown: 9, times: 2, length: 20, warn: 0.9, speed: 1, damage: 13, push: 1.4, stun: 4, exposed: 1.8, weight: 16}
+          - {type: rampart, cooldown: 30, shape: pillars, count: 3, radius: 12, height: 2, time: 30, block: STRIPPED_OAK_LOG, first-delay: 20}
+          - {type: wave, cooldown: 12, damage: 9}
+      - at: 25
+        name: {ru_ru: "Бешенство", en_en: "Rabid"}
+        bar: red
+        pause: 1
+        speed: 1.2
+        abilities:
+          - {type: charge, cooldown: 8, times: 3, length: 20, warn: 0.8, speed: 1.1, damage: 14, push: 1.5, stun: 4, exposed: 1.8}
+          - {type: frenzy, cooldown: 15, time: 5, speed: 1.4, damage: 9, taken: 140}
+
+  night_alpha:
+    theme: beasts
+    name: {ru_ru: "<gradient:#9FB4D8:#2E3A66>&lВожак Полуночи</gradient>", en_en: "<gradient:#9FB4D8:#2E3A66>&lMidnight Alpha</gradient>"}
+    description:
+      ru_ru: ["Пока жива стая, он сам почти не подходит.", "Перебей волков, потом берись за вожака."]
+      en_en: ["While his pack lives he keeps away.", "Put down the wolves first, then take the leader."]
+    icon: BONE
+    entity: WOLF
+    size: 2
+    color: "#9FB4D8"
+    health: {base: 560, per-fighter: 300, max: 28000}
+    armor: 4
+    speed: 0.36
+    attack: {damage: 6, reach: 2.4, cooldown: 0.9}
+    sounds: {spawn: entity.wolf.ambient, hurt: entity.wolf.hurt, death: entity.wolf.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fЛуна взошла. Стая голодна.", en_en: "{boss}&7: &fThe moon is up. The pack is hungry."}
+      death: {ru_ru: "{boss}&7: &fСтая... найдёт... другого...", en_en: "{boss}&7: &fThe pack... will find... another..."}
+    looks:
+      - {type: aura, shape: steps, particle: large_smoke, count: 2, every: 0.2}
+      - {type: aura, shape: ring, color: "#9FB4D8", count: 3, every: 0.1, radius: 0.5}
+    weight: 10
+    core: {price: 6000}
+    loot:
+      everyone:
+        - {item: "BONE", amount: "8-20", chance: 80}
+        - {item: "DIAMOND", amount: "1-3", chance: 35}
+    phases:
+      - at: 100
+        name: {ru_ru: "Вой", en_en: "Howl"}
+        bar: blue
+        pause: 2
+        abilities:
+          - {type: guards, on-enter: true, entity: WOLF, count: 4, health: 14, damage: 4, shield: true, name: {ru_ru: "&#9FB4D8Волк стаи", en_en: "&#9FB4D8Wolf of the pack"}}
+          - {type: blink, cooldown: 9, warn: 0.8, damage: 10, behind: 2}
+      - at: 55
+        name: {ru_ru: "Охота", en_en: "Hunt"}
+        say: {ru_ru: "{boss}&7: &fСамый слабый отстанет первым.", en_en: "{boss}&7: &fThe weakest will fall behind first."}
+        bar: blue
+        pause: 1.6
+        speed: 1.15
+        abilities:
+          - {type: guards, cooldown: 24, entity: WOLF, count: 3, health: 14, damage: 4, first-delay: 6, name: {ru_ru: "&#9FB4D8Волк стаи", en_en: "&#9FB4D8Wolf of the pack"}}
+          - {type: blink, cooldown: 9, times: 3, warn: 0.7, damage: 10, target: farthest}
+          - {type: tether, cooldown: 15, mode: drain, length: 11, time: 6, damage: 4, target: weakest}
+      - at: 20
+        name: {ru_ru: "Полная луна", en_en: "Full moon"}
+        say: {ru_ru: "{boss}&7: &fА-у-у-у!", en_en: "{boss}&7: &fAwoooo!"}
+        bar: white
+        pause: 1.2
+        speed: 1.3
+        abilities:
+          - {type: frenzy, cooldown: 11, time: 6, speed: 1.4, every: 1.1, damage: 9, taken: 135}
+          - {type: blink, cooldown: 7, times: 2, warn: 0.6, damage: 11, target: random}
+
+  silk_widow:
+    theme: beasts
+    name: {ru_ru: "<gradient:#F0F0F0:#8E2B4B>&lШёлковая Вдова</gradient>", en_en: "<gradient:#F0F0F0:#8E2B4B>&lSilk Widow</gradient>"}
+    description:
+      ru_ru: ["Замыкает жертву в кокон с узлом внутри.", "Попал в кокон, рви узел. Не давай ей пить кровь."]
+      en_en: ["Shuts her prey in a cocoon with a knot inside.", "Caught? Tear the knot. Do not let her drink."]
+    icon: COBWEB
+    entity: SPIDER
+    size: 1.8
+    color: "#E8B8C8"
+    health: {base: 600, per-fighter: 330, max: 30000}
+    armor: 4
+    speed: 0.3
+    attack: {damage: 6, reach: 2.4, cooldown: 1, knockback: 0.2}
+    sounds: {spawn: entity.spider.ambient, hurt: entity.spider.hurt, death: entity.spider.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fКакие гости. И все без сетей.", en_en: "{boss}&7: &fSuch guests. And none of them wrapped yet."}
+      death: {ru_ru: "{boss}&7: &fНить... оборвалась...", en_en: "{boss}&7: &fThe thread... has snapped..."}
+    looks:
+      - {type: part, block: RED_WOOL, scale: 0.5, up: 1.2, forward: -0.6, yaw: 45}
+      - {type: aura, shape: cloud, color: "#F0F0F0", count: 2, every: 0.3}
+    weight: 10
+    core: {price: 6000}
+    loot:
+      everyone:
+        - {item: "STRING", amount: "10-30", chance: 85}
+        - {item: "DIAMOND", amount: "1-3", chance: 30}
+    phases:
+      - at: 100
+        name: {ru_ru: "Паутина", en_en: "Web"}
+        bar: white
+        pause: 2
+        abilities:
+          - {type: cage, cooldown: 14, target: random, time: 6, health: 22, damage: 13, block: WHITE_STAINED_GLASS, first-delay: 3, name: {ru_ru: "&fУзел", en_en: "&fKnot"}}
+          - {type: volley, cooldown: 7, shots: 4, speed: 0.7, damage: 4, effect: slowness, effect-time: 2, sound: entity.spider.step}
+      - at: 60
+        name: {ru_ru: "Нити", en_en: "Threads"}
+        say: {ru_ru: "{boss}&7: &fНе дёргайся, я уже считаю лапками.", en_en: "{boss}&7: &fHold still, I am counting on my legs."}
+        bar: pink
+        pause: 1.8
+        abilities:
+          - {type: tether, cooldown: 14, mode: drain, length: 12, time: 7, damage: 4, target: random}
+          - {type: cage, cooldown: 15, target: farthest, time: 5.5, health: 24, damage: 14, block: WHITE_STAINED_GLASS, name: {ru_ru: "&fУзел", en_en: "&fKnot"}}
+          - {type: leap, cooldown: 9, radius: 3.5, warn: 1, damage: 11}
+      - at: 25
+        name: {ru_ru: "Кладка", en_en: "Brood"}
+        bar: red
+        pause: 1.5
+        speed: 1.15
+        abilities:
+          - {type: bombers, cooldown: 14, entity: CAVE_SPIDER, count: 5, health: 8, damage: 9, name: {ru_ru: "&fПаучонок", en_en: "&fSpiderling"}}
+          - {type: tether, cooldown: 13, mode: leash, length: 5, time: 6, damage: 7, target: top}
+          - {type: leap, cooldown: 8, times: 3, radius: 3.5, warn: 0.9, damage: 11}
+
+  dune_burrower:
+    theme: beasts
+    name: {ru_ru: "<gradient:#F2CF7A:#B0713A>&lБарханный Рытник</gradient>", en_en: "<gradient:#F2CF7A:#B0713A>&lDune Burrower</gradient>"}
+    description:
+      ru_ru: ["Ныряет под пол и всплывает под ногами.", "Следи за бегущим следом и отходи, когда он встал."]
+      en_en: ["Dives under the floor and comes up below you.", "Watch the running trace and step away when it stops."]
+    icon: SAND
+    entity: SNIFFER|RAVAGER
+    size: 1
+    color: "#F2CF7A"
+    health: {base: 720, per-fighter: 390, max: 36000}
+    armor: 8
+    speed: 0.24
+    attack: {damage: 8, reach: 3, cooldown: 1.4, knockback: 0.7}
+    sounds: {spawn: block.sand.break, hurt: block.sand.hit, death: entity.ravager.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fПол арены просел. Под ним кто-то есть.", en_en: "{boss}&7: &fThe floor sinks. Something is below it."}
+      death: {ru_ru: "{boss}&7: &fПесок сомкнулся.", en_en: "{boss}&7: &fThe sand closes over it."}
+    looks:
+      - {type: aura, shape: steps, color: "#F2CF7A", count: 5, every: 0.15}
+      - {type: part, block: SANDSTONE, scale: 0.7, up: 1.9, forward: -0.3, yaw: 15}
+    weight: 10
+    core: {price: 6500}
+    loot:
+      everyone:
+        - {item: "GOLD_INGOT", amount: "6-14", chance: 75}
+        - {item: "DIAMOND", amount: "2-4", chance: 40}
+    phases:
+      - at: 100
+        name: {ru_ru: "Зыбучий песок", en_en: "Quicksand"}
+        bar: yellow
+        pause: 2
+        abilities:
+          - {type: burrow, cooldown: 11, time: 3, speed: 0.28, radius: 3.5, warn: 1, damage: 13, first-delay: 2}
+          - {type: slam, cooldown: 7, max-range: 7, shape: cone, radius: 7, angle: 90, warn: 1.1, damage: 10, sound: block.sand.break}
+      - at: 60
+        name: {ru_ru: "Кладка в песке", en_en: "Eggs in the sand"}
+        say: {ru_ru: "{boss}&7: &fПесок шевелится.", en_en: "{boss}&7: &fThe sand is moving."}
+        bar: yellow
+        pause: 1.8
+        abilities:
+          - {type: mines, cooldown: 18, count: 9, time: 14, damage: 10, block: SANDSTONE, scale: 0.45, first-delay: 1}
+          - {type: burrow, cooldown: 12, times: 2, time: 2.5, speed: 0.3, damage: 13, weight: 15}
+          - {type: pull, cooldown: 15, mode: in, time: 3, strength: 0.4, blast-radius: 5, damage: 14, sound: block.sand.fall}
+      - at: 25
+        name: {ru_ru: "Самум", en_en: "Simoom"}
+        bar: red
+        pause: 1.4
+        speed: 1.2
+        abilities:
+          - {type: burrow, cooldown: 12, times: 4, time: 1.8, speed: 0.33, warn: 0.8, damage: 13}
+          - {type: pull, cooldown: 12, mode: aside, time: 4, strength: 0.4}
+          - {type: mines, cooldown: 16, count: 10, time: 12, damage: 11, chain: true, block: SANDSTONE, scale: 0.45}
+
+  sky_tyrant:
+    theme: beasts
+    name: {ru_ru: "<gradient:#A9D7FF:#40508F>&lТиран Поднебесья</gradient>", en_en: "<gradient:#A9D7FF:#40508F>&lSky Tyrant</gradient>"}
+    description:
+      ru_ru: ["Пикирует на отмеченное место и сдувает ветром.", "Держись дальше от опасных пятен, пока дует."]
+      en_en: ["Dives at marked places and blows you aside.", "Keep clear of danger while the wind blows."]
+    icon: PHANTOM_MEMBRANE
+    entity: PHANTOM
+    size: 2
+    color: "#A9D7FF"
+    health: {base: 560, per-fighter: 300, max: 28000}
+    armor: 3
+    speed: 0.3
+    movement: hover
+    hover-height: 1.2
+    attack: {damage: 6, reach: 3, cooldown: 1.2}
+    sounds: {spawn: entity.phantom.swoop, hurt: entity.phantom.hurt, death: entity.phantom.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fТень накрыла арену.", en_en: "{boss}&7: &fA shadow covers the arena."}
+      death: {ru_ru: "{boss}&7: &fНебо... пустеет...", en_en: "{boss}&7: &fThe sky... is empty..."}
+    looks:
+      - {type: aura, shape: cloud, particle: cloud, count: 2, every: 0.2}
+    weight: 10
+    core: {price: 6500}
+    loot:
+      everyone:
+        - {item: "PHANTOM_MEMBRANE", amount: "3-8", chance: 80}
+        - {item: "ELYTRA", amount: "1", chance: 2}
+    phases:
+      - at: 100
+        name: {ru_ru: "Круги", en_en: "Circling"}
+        bar: blue
+        pause: 1.8
+        abilities:
+          - {type: leap, cooldown: 8, radius: 4, warn: 1.1, damage: 12, first-delay: 1, sound: entity.phantom.bite}
+          - {type: disc, cooldown: 8, item: FEATHER, count: 3, angle: 25, distance: 13, damage: 7}
+      - at: 60
+        name: {ru_ru: "Шквал", en_en: "Squall"}
+        say: {ru_ru: "{boss}&7: &fВетер помнит, кто здесь хозяин.", en_en: "{boss}&7: &fThe wind knows who rules here."}
+        bar: blue
+        pause: 1.6
+        abilities:
+          - {type: pull, cooldown: 13, mode: aside, time: 4, strength: 0.42}
+          - {type: pools, cooldown: 13, at: arena, count: 6, radius: 2.4, time: 8, damage: 5, sound: entity.phantom.flap}
+          - {type: leap, cooldown: 9, times: 3, radius: 3.8, warn: 0.9, damage: 12, target: random}
+      - at: 25
+        name: {ru_ru: "Падение", en_en: "The fall"}
+        bar: purple
+        pause: 1.3
+        speed: 1.3
+        abilities:
+          - {type: leap, cooldown: 9, times: 5, radius: 3.8, warn: 0.8, damage: 12, target: random}
+          - {type: disc, cooldown: 8, item: FEATHER, count: 5, angle: 30, distance: 14, damage: 8}
+          - {type: pull, cooldown: 14, mode: out, time: 3, strength: 0.5}
+
+  mire_toad:
+    theme: beasts
+    name: {ru_ru: "<gradient:#9BD15A:#3F6B3A>&lТопяной Обжора</gradient>", en_en: "<gradient:#9BD15A:#3F6B3A>&lBog Glutton</gradient>"}
+    description:
+      ru_ru: ["Втягивает всех к пасти и хлопает ею.", "Беги от него, пока тянет, и гляди под ноги."]
+      en_en: ["Sucks everybody to its mouth and snaps.", "Run away while it pulls and mind the puddles."]
+    icon: SLIME_BALL
+    entity: FROG|SLIME
+    size: 2.6
+    color: "#9BD15A"
+    health: {base: 680, per-fighter: 370, max: 34000}
+    armor: 3
+    speed: 0.26
+    attack: {damage: 7, reach: 2.6, cooldown: 1.3}
+    sounds: {spawn: entity.slime.squish, hurt: entity.slime.hurt, death: entity.slime.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fКв-а-а-а. Обед пришёл сам.", en_en: "{boss}&7: &fCro-o-oak. Lunch came by itself."}
+      death: {ru_ru: "{boss}&7: &fКв... а...", en_en: "{boss}&7: &fCro... ak..."}
+    looks:
+      - {type: aura, shape: steps, color: "#9BD15A", count: 4, every: 0.2}
+    weight: 10
+    core: {price: 6000}
+    loot:
+      everyone:
+        - {item: "SLIME_BALL", amount: "8-24", chance: 85}
+        - {item: "EMERALD", amount: "4-10", chance: 45}
+    phases:
+      - at: 100
+        name: {ru_ru: "Глоток", en_en: "Gulp"}
+        bar: green
+        pause: 2
+        abilities:
+          - {type: pull, cooldown: 11, time: 3, strength: 0.38, blast-radius: 4.5, damage: 15, first-delay: 2, sound: entity.slime.squish}
+          - {type: leap, cooldown: 8, radius: 4, warn: 1.2, damage: 11, sound: entity.slime.jump}
+      - at: 60
+        name: {ru_ru: "Сытость", en_en: "Digestion"}
+        say: {ru_ru: "{boss}&7: &fЕщё-о-о...", en_en: "{boss}&7: &fMo-o-ore..."}
+        bar: green
+        pause: 1.8
+        abilities:
+          - {type: motes, cooldown: 18, count: 6, heal: 2, damage: 1, block: SLIME_BLOCK, say: {ru_ru: "&aОн тянет к себе еду. Перехвати!", en_en: "&aIt draws food to itself. Step in the way!"}}
+          - {type: pools, cooldown: 10, count: 3, radius: 2.6, time: 10, damage: 4, effect: slowness, block: SLIME_BLOCK}
+          - {type: pull, cooldown: 12, time: 3, strength: 0.4, blast-radius: 5, damage: 15, sound: entity.slime.squish}
+      - at: 25
+        name: {ru_ru: "Несварение", en_en: "Indigestion"}
+        bar: red
+        pause: 1.4
+        speed: 1.2
+        abilities:
+          - {type: leap, cooldown: 9, times: 4, radius: 4, warn: 1, damage: 12, sound: entity.slime.jump}
+          - {type: spiral, cooldown: 11, arms: 6, shots: 14, every: 0.4, turn: 30, damage: 6, sound: entity.slime.squish}
+          - {type: pull, cooldown: 11, time: 2.6, strength: 0.45, blast-radius: 5.5, damage: 16, sound: entity.slime.squish}
+
+  spiral_shell:
+    theme: beasts
+    name: {ru_ru: "<gradient:#7FD0B5:#4A6B57>&lВитой Панцирник</gradient>", en_en: "<gradient:#7FD0B5:#4A6B57>&lSpiral Shell</gradient>"}
+    description:
+      ru_ru: ["Спереди и с боков его не пробить.", "Зайди за спину: она открыта, а вертится он медленно."]
+      en_en: ["Nothing goes through the front or the sides.", "Get behind it: the back is open and it turns slowly."]
+    icon: TURTLE_EGG
+    entity: TURTLE
+    size: 2.4
+    color: "#7FD0B5"
+    health: {base: 620, per-fighter: 340, max: 31000}
+    armor: 14
+    speed: 0.2
+    attack: {damage: 6, reach: 2.4, cooldown: 1.4}
+    sounds: {spawn: entity.turtle.ambient_land, hurt: entity.turtle.shamble, death: entity.turtle.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fСто лет сюда полз. Начнём не спеша.", en_en: "{boss}&7: &fIt took a hundred years to crawl here. No rush."}
+      death: {ru_ru: "{boss}&7: &fДом... пустеет...", en_en: "{boss}&7: &fThe house... is empty..."}
+    looks:
+      - {type: part, block: DARK_PRISMARINE, scale: 1.1, up: 1.3, yaw: 45}
+      - {type: part, block: PRISMARINE_BRICKS, scale: 0.7, up: 1.9, yaw: 20}
+      - {type: part, block: SEA_LANTERN, scale: 0.35, up: 2.3, spin: 60}
+    weight: 10
+    core: {price: 6000}
+    loot:
+      everyone:
+        - {item: "SCUTE|TURTLE_SCUTE", amount: "1-4", chance: 60}
+        - {item: "DIAMOND", amount: "2-4", chance: 35}
+    phases:
+      - at: 100
+        name: {ru_ru: "В панцире", en_en: "In the shell"}
+        bar: green
+        pause: 1.5
+        abilities:
+          - {type: bulwark, cooldown: 11, time: 8, angle: 220, turn: 40, back-damage: 1.5, first-delay: 1}
+          - {type: slam, cooldown: 7, max-range: 6, radius: 4.5, warn: 1.2, damage: 11}
+          - {type: volley, cooldown: 8, min-range: 4, shots: 6, speed: 0.6, damage: 4, sound: entity.puffer_fish.blow_out}
+      - at: 55
+        name: {ru_ru: "Волчок", en_en: "Spinning top"}
+        say: {ru_ru: "{boss}&7: &fТоропиться некуда. Вам.", en_en: "{boss}&7: &fThere is no hurry. For you."}
+        bar: green
+        pause: 1.4
+        abilities:
+          - {type: charge, cooldown: 10, times: 3, length: 14, warn: 0.8, speed: 0.8, damage: 12, stun: 2.5, exposed: 1.5}
+          - {type: bulwark, cooldown: 14, time: 7, angle: 250, turn: 50, back-damage: 1.6}
+          - {type: saws, cooldown: 16, block: PRISMARINE_BRICKS, scale: 0.8, count: 3, time: 8, damage: 8}
+      - at: 20
+        name: {ru_ru: "Трещина", en_en: "The crack"}
+        bar: yellow
+        pause: 1.2
+        abilities:
+          - {type: plating, on-enter: true, plates: 12, taken: 10, time: 60, stun: 5, exposed: 2}
+          - {type: wave, cooldown: 8, count: 3, every: 1, damage: 10}
+          - {type: charge, cooldown: 9, times: 3, length: 14, warn: 0.7, speed: 0.9, damage: 12, stun: 2.5}
+
+  hive_queen:
+    theme: beasts
+    name: {ru_ru: "<gradient:#FFD84A:#D9822B>&lЦарица Роя</gradient>", en_en: "<gradient:#FFD84A:#D9822B>&lHive Queen</gradient>"}
+    description:
+      ru_ru: ["Пчёлы несут ей мёд, и она лечится.", "Стань на пути у капель мёда, роевиков бей на лету."]
+      en_en: ["Her bees bring honey and she heals.", "Stand in the way of the honey, kill the swarm in flight."]
+    icon: HONEYCOMB
+    entity: BEE
+    size: 3
+    color: "#FFD84A"
+    health: {base: 560, per-fighter: 300, max: 28000}
+    armor: 2
+    speed: 0.26
+    movement: hover
+    hover-height: 1
+    attack: {damage: 5, reach: 2.8, cooldown: 1.1}
+    sounds: {spawn: entity.bee.loop_aggressive, hurt: entity.bee.hurt, death: entity.bee.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fКто тронул мой улей?", en_en: "{boss}&7: &fWho touched my hive?"}
+      death: {ru_ru: "{boss}&7: &fРой... улетает...", en_en: "{boss}&7: &fThe swarm... flies away..."}
+    looks:
+      - {type: part, item: GOLDEN_HELMET, scale: 1, up: 2.1, forward: 0.4}
+      - {type: orbit, block: HONEYCOMB_BLOCK, count: 4, scale: 0.3, radius: 1, height: 0.6, speed: 110, bob: 0.2}
+    weight: 10
+    core: {price: 6000}
+    loot:
+      everyone:
+        - {item: "HONEYCOMB", amount: "6-16", chance: 80}
+        - {item: "DIAMOND", amount: "1-3", chance: 30}
+    phases:
+      - at: 100
+        name: {ru_ru: "Медосбор", en_en: "Honey flow"}
+        bar: yellow
+        pause: 2
+        abilities:
+          - {type: motes, cooldown: 15, count: 5, every: 1, heal: 2, damage: 1, cure: 2, block: HONEY_BLOCK, first-delay: 3}
+          - {type: volley, cooldown: 7, shots: 5, every: 0.2, spread: 6, damage: 4, effect: poison, effect-time: 2, sound: entity.bee.sting}
+      - at: 60
+        name: {ru_ru: "Рой", en_en: "Swarm"}
+        say: {ru_ru: "{boss}&7: &fДети мои, к столу!", en_en: "{boss}&7: &fChildren, dinner!"}
+        bar: yellow
+        pause: 1.8
+        abilities:
+          - {type: bombers, cooldown: 15, entity: BEE, count: 5, health: 6, speed: 0.4, damage: 9, effect: poison, effect-time: 2, name: {ru_ru: "&eРоевик", en_en: "&eSwarmer"}}
+          - {type: motes, cooldown: 16, count: 7, every: 0.8, heal: 2, damage: 1, cure: 2, block: HONEY_BLOCK}
+          - {type: brand, cooldown: 15, count: 2, damage: 12, title: {ru_ru: "&eОни летят на тебя!", en_en: "&eThey are after you!"}}
+      - at: 25
+        name: {ru_ru: "Гнев улья", en_en: "Wrath of the hive"}
+        bar: red
+        pause: 1.4
+        speed: 1.25
+        abilities:
+          - {type: totem, cooldown: 22, count: 2, health: 26, heal: 0.8, time: 16, first-delay: 1, name: {ru_ru: "&6Сота", en_en: "&6Honeycomb"}}
+          - {type: spiral, cooldown: 10, arms: 6, shots: 20, turn: 10, damage: 5, sound: entity.bee.sting}
+          - {type: bombers, cooldown: 14, entity: BEE, count: 6, health: 6, speed: 0.4, damage: 9, name: {ru_ru: "&eРоевик", en_en: "&eSwarmer"}}
+
+  # ---------------------------------------------------------------- нежить / undead
+  grave_marshal:
+    theme: undead
+    name: {ru_ru: "<gradient:#A8F0C6:#3F7A66>&lМогильный Маршал</gradient>", en_en: "<gradient:#A8F0C6:#3F7A66>&lGrave Marshal</gradient>"}
+    description:
+      ru_ru: ["Командует мёртвым отрядом.", "Пока стража жива, он неуязвим."]
+      en_en: ["Leads a dead squad.", "While his guards live he cannot be hurt."]
+    icon: IRON_SWORD
+    entity: ZOMBIE
+    size: 1.3
+    color: "#7FE0B0"
+    health: {base: 350, per-fighter: 190, max: 17500}
+    armor: 10
+    speed: 0.26
+    attack: {damage: 6, reach: 2.5, cooldown: 1}
+    equipment: {hand: IRON_SWORD glow, off-hand: SHIELD, head: CHAINMAIL_HELMET, chest: IRON_CHESTPLATE, legs: CHAINMAIL_LEGGINGS, feet: IRON_BOOTS}
+    sounds: {spawn: entity.wither_skeleton.ambient, death: entity.zombie_villager.converted}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fОтряд, подъём!", en_en: "{boss}&7: &fSquad, rise!"}
+      death: {ru_ru: "{boss}&7: &fОтряд... вольно...", en_en: "{boss}&7: &fSquad... at ease..."}
+    looks:
+      - {type: part, block: GREEN_BANNER, scale: 1.1, up: 2, forward: -0.45}
+      - {type: aura, shape: steps, color: "#7FE0B0", count: 2, every: 0.3}
+    weight: 10
+    core: {price: 4000}
+    loot:
+      everyone:
+        - {item: "IRON_INGOT", amount: "8-20", chance: 80}
+        - {item: "DIAMOND", amount: "1-2", chance: 25}
+    phases:
+      - at: 100
+        name: {ru_ru: "Смотр", en_en: "Parade"}
+        bar: green
+        abilities:
+          - {type: slam, cooldown: 6, shape: line, radius: 10, width: 3, warn: 1.3, damage: 10, push: 0.6}
+          - {type: slam, cooldown: 10, shape: ring, inner: 4, radius: 9, warn: 1.6, damage: 11}
+      - at: 60
+        name: {ru_ru: "Стража", en_en: "Guard duty"}
+        say: {ru_ru: "{boss}&7: &fСтража, ко мне!", en_en: "{boss}&7: &fGuards, to me!"}
+        bar: blue
+        abilities:
+          - {type: guards, on-enter: true, entity: SKELETON, count: 3, health: 24, damage: 3, shield: true, hand: IRON_SWORD, name: {ru_ru: "&#7FE0B0Стражник", en_en: "&#7FE0B0Guard"}}
+          - {type: slam, cooldown: 6, shape: line, radius: 12, width: 3, warn: 1.1, damage: 11, push: 0.6}
+
+  bone_choirmaster:
+    theme: undead
+    name: {ru_ru: "<gradient:#F5EBD0:#8C7B6B>&lКостяной Хормейстер</gradient>", en_en: "<gradient:#F5EBD0:#8C7B6B>&lBone Choirmaster</gradient>"}
+    description:
+      ru_ru: ["Правит боем как хором: то пляши, то замри.", "Слушай, что он велел, и делай сразу."]
+      en_en: ["Leads the fight like a choir: now dance, now freeze.", "Listen to what he orders and do it at once."]
+    icon: NOTE_BLOCK
+    entity: SKELETON
+    size: 1.3
+    color: "#F5EBD0"
+    health: {base: 560, per-fighter: 300, max: 28000}
+    armor: 5
+    speed: 0.24
+    attack: {damage: 7, reach: 2.8, cooldown: 1.2}
+    equipment: {hand: BONE glow, head: "LEATHER_HELMET #F5EBD0", chest: "LEATHER_CHESTPLATE #2B2B2B", legs: "LEATHER_LEGGINGS #2B2B2B"}
+    sounds: {spawn: block.note_block.bell, hurt: entity.skeleton.hurt, death: entity.skeleton.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fТишина в зале! Вы сегодня вторые голоса.", en_en: "{boss}&7: &fSilence in the hall! Tonight you sing second."}
+      death: {ru_ru: "{boss}&7: &fБез... бис...", en_en: "{boss}&7: &fNo... encore..."}
+    looks:
+      - {type: aura, shape: cloud, particle: note, count: 2, every: 0.4}
+      - {type: orbit, item: BONE, count: 5, scale: 0.6, radius: 0.9, height: 0.6, speed: 100, spin: 180}
+    weight: 10
+    core: {price: 6000}
+    loot:
+      everyone:
+        - {item: "BONE_BLOCK", amount: "4-10", chance: 75}
+        - {item: "MUSIC_DISC_CAT", amount: "1", chance: 15}
+    phases:
+      - at: 100
+        name: {ru_ru: "Распевка", en_en: "Warm-up"}
+        bar: white
+        pause: 2
+        abilities:
+          - {type: hush, cooldown: 11, mode: dance, warn: 1.6, time: 3, damage: 6, sound: block.note_block.xylophone, first-delay: 2, title: {ru_ru: "&eДвигайся!", en_en: "&eMove!"}}
+          - {type: wave, cooldown: 9, count: 2, every: 1, damage: 9, sound: block.note_block.basedrum}
+      - at: 65
+        name: {ru_ru: "Канон", en_en: "Canon"}
+        say: {ru_ru: "{boss}&7: &fБасы, громче!", en_en: "{boss}&7: &fBasses, louder!"}
+        bar: white
+        pause: 1.6
+        abilities:
+          - {type: hush, cooldown: 12, mode: dance, warn: 1.4, time: 3, damage: 7, sound: block.note_block.xylophone, title: {ru_ru: "&eДвигайся!", en_en: "&eMove!"}}
+          - {type: hush, cooldown: 12, mode: still, warn: 1.4, time: 2, damage: 7, first-delay: 5, title: {ru_ru: "&bЗамри!", en_en: "&bFreeze!"}}
+          - {type: wave, cooldown: 9, count: 3, every: 0.9, damage: 9, sound: block.note_block.basedrum}
+      - at: 30
+        name: {ru_ru: "Реквием", en_en: "Requiem"}
+        say: {ru_ru: "{boss}&7: &fИ последний куплет.", en_en: "{boss}&7: &fAnd the last verse."}
+        bar: purple
+        pause: 1.2
+        abilities:
+          - {type: hush, cooldown: 9, mode: dance, warn: 1.1, time: 3, damage: 8, sound: block.note_block.xylophone, title: {ru_ru: "&eДвигайся!", en_en: "&eMove!"}}
+          - {type: hush, cooldown: 9, mode: still, warn: 1.1, time: 2, damage: 8, first-delay: 3, title: {ru_ru: "&bЗамри!", en_en: "&bFreeze!"}}
+          - {type: tiles, cooldown: 12, size: 4, rounds: 4, warn: 1.2, damage: 11, sound: block.note_block.basedrum}
+          - {type: spiral, cooldown: 12, arms: 4, shots: 24, every: 0.25, turn: 15, damage: 5, sound: block.note_block.flute}
+
+  plague_nurse:
+    theme: undead
+    name: {ru_ru: "<gradient:#C7E36B:#6B8F3A>&lЧумная Сиделка</gradient>", en_en: "<gradient:#C7E36B:#6B8F3A>&lPlague Nurse</gradient>"}
+    description:
+      ru_ru: ["Ставит капельницы и лечит себя.", "Сначала разбей флаконы, потом бей её."]
+      en_en: ["Sets up drips and heals herself.", "Break the flasks first, then her."]
+    icon: BREWING_STAND
+    entity: WITCH
+    size: 1.3
+    color: "#C7E36B"
+    health: {base: 600, per-fighter: 330, max: 30000}
+    armor: 3
+    speed: 0.25
+    attack: {damage: 7, reach: 2.8, cooldown: 1.2}
+    equipment: {hand: GLASS_BOTTLE glow}
+    sounds: {spawn: entity.witch.ambient, hurt: entity.witch.hurt, death: entity.witch.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fКто следующий на приём?", en_en: "{boss}&7: &fWho is next in line?"}
+      death: {ru_ru: "{boss}&7: &fВремя... смерти...", en_en: "{boss}&7: &fTime... of death..."}
+    looks:
+      - {type: orbit, item: POTION, count: 4, scale: 0.6, radius: 0.8, height: 0.7, speed: 60, bob: 0.15}
+      - {type: aura, shape: cloud, particle: witch, count: 2, every: 0.3}
+    weight: 10
+    core: {price: 6000}
+    loot:
+      everyone:
+        - {item: "GLASS_BOTTLE", amount: "4-10", chance: 60}
+        - {item: "DIAMOND", amount: "1-3", chance: 30}
+    phases:
+      - at: 100
+        name: {ru_ru: "Осмотр", en_en: "Check-up"}
+        bar: green
+        pause: 2
+        abilities:
+          - {type: totem, cooldown: 20, count: 1, health: 24, heal: 0.8, time: 14, first-delay: 4, name: {ru_ru: "&aФлакон", en_en: "&aFlask"}}
+          - {type: pools, cooldown: 9, count: 2, radius: 2.4, time: 9, damage: 4, effect: weakness, effect-time: 3}
+      - at: 60
+        name: {ru_ru: "Процедуры", en_en: "Treatment"}
+        say: {ru_ru: "{boss}&7: &fСейчас будет немного больно.", en_en: "{boss}&7: &fThis will hurt a little."}
+        bar: green
+        pause: 1.8
+        abilities:
+          - {type: totem, cooldown: 22, count: 3, health: 20, heal: 0.6, time: 16, first-delay: 1, name: {ru_ru: "&aФлакон", en_en: "&aFlask"}}
+          - {type: volley, cooldown: 7, shots: 3, every: 0.5, gravity: 0.02, speed: 0.8, size: 0.7, damage: 6, effect: poison, effect-time: 3, sound: entity.witch.throw}
+          - {type: tether, cooldown: 16, mode: drain, length: 11, time: 6, damage: 4, target: random}
+      - at: 25
+        name: {ru_ru: "Реанимация", en_en: "Resuscitation"}
+        say: {ru_ru: "{boss}&7: &fПациент буйный. Удвоить дозу!", en_en: "{boss}&7: &fThe patient is violent. Double the dose!"}
+        bar: red
+        pause: 1.5
+        abilities:
+          - {type: channel, cooldown: 24, time: 8, need: 6, heal: 12, damage: 12, first-delay: 2, title: {ru_ru: "&cСбей лечение!", en_en: "&cStop her cure!"}}
+          - {type: totem, cooldown: 24, count: 2, health: 22, heal: 0.8, time: 14, first-delay: 12, name: {ru_ru: "&aФлакон", en_en: "&aFlask"}}
+          - {type: pools, cooldown: 9, count: 4, radius: 2.4, time: 8, damage: 5, effect: poison}
+
+  drowned_ringer:
+    theme: undead
+    name: {ru_ru: "<gradient:#7FB8C9:#2F4858>&lУтопший Звонарь</gradient>", en_en: "<gradient:#7FB8C9:#2F4858>&lDrowned Ringer</gradient>"}
+    description:
+      ru_ru: ["С ударом колокола арену заливает.", "Беги в зелёный круг, пока звон не стих."]
+      en_en: ["When the bell strikes the arena is flooded.", "Run to a green circle before the ringing stops."]
+    icon: BELL
+    entity: DROWNED
+    size: 1.5
+    color: "#7FB8C9"
+    health: {base: 620, per-fighter: 340, max: 31000}
+    armor: 6
+    speed: 0.23
+    attack: {damage: 8, reach: 2.8, cooldown: 1.5, knockback: 0.7}
+    equipment: {hand: IRON_SHOVEL glow, chest: "LEATHER_CHESTPLATE #2F4858", legs: "LEATHER_LEGGINGS #22333F"}
+    sounds: {spawn: block.bell.resonate, hurt: entity.drowned.hurt, death: block.bell.use}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fКолокол утонул. А звон остался.", en_en: "{boss}&7: &fThe bell has drowned. The ringing stayed."}
+      death: {ru_ru: "{boss}&7: &fПоследний... удар...", en_en: "{boss}&7: &fThe last... stroke..."}
+    looks:
+      - {type: part, block: BELL, scale: 1, up: 3.1, bob: 0.1}
+      - {type: aura, shape: cloud, particle: splash, count: 5, every: 0.2}
+    weight: 10
+    core: {price: 6500}
+    loot:
+      everyone:
+        - {item: "BELL", amount: "1", chance: 40}
+        - {item: "NAUTILUS_SHELL", amount: "1-3", chance: 35}
+    phases:
+      - at: 100
+        name: {ru_ru: "Первый удар", en_en: "First stroke"}
+        bar: blue
+        pause: 2
+        abilities:
+          - {type: safe, cooldown: 16, count: 3, radius: 3, warn: 3.5, damage: 16, sound: block.bell.use, particle: splash, first-delay: 4}
+          - {type: slam, cooldown: 7, at: target, radius: 3, warn: 1.1, damage: 10, sound: block.bell.use}
+      - at: 60
+        name: {ru_ru: "Набат", en_en: "Alarm bell"}
+        say: {ru_ru: "{boss}&7: &fЗвонит по вам.", en_en: "{boss}&7: &fIt tolls for you."}
+        bar: blue
+        pause: 1.8
+        abilities:
+          - {type: safe, cooldown: 15, count: 2, radius: 3, warn: 3.2, damage: 17, sound: block.bell.use, particle: splash}
+          - {type: burden, cooldown: 16, target: random, radius: 3.5, warn: 3, damage: 24, first-delay: 7, sound: block.bell.use, title: {ru_ru: "&eВ жёлтый круг, вместе!", en_en: "&eInto the yellow circle, together!"}}
+          - {type: wave, cooldown: 9, count: 2, damage: 9}
+      - at: 25
+        name: {ru_ru: "Потоп", en_en: "The flood"}
+        bar: purple
+        pause: 1.4
+        abilities:
+          - {type: safe, cooldown: 13, count: 1, radius: 3.5, warn: 3.2, damage: 18, sound: block.bell.use, particle: splash}
+          - {type: curtain, cooldown: 14, count: 2, low: true, speed: 0.38, damage: 10}
+          - {type: burden, cooldown: 15, target: random, radius: 3.5, warn: 2.8, damage: 24, sound: block.bell.use, title: {ru_ru: "&eВ жёлтый круг, вместе!", en_en: "&eInto the yellow circle, together!"}}
+
+  faceless_mourner:
+    theme: undead
+    name: {ru_ru: "<gradient:#EDEDF5:#7D7A9C>&lБезликая Плакальщица</gradient>", en_en: "<gradient:#EDEDF5:#7D7A9C>&lFaceless Mourner</gradient>"}
+    description:
+      ru_ru: ["Прячется среди своих двойников.", "Настоящую выдаёт редкий блеск. В лицо не смотри."]
+      en_en: ["Hides among her own copies.", "A rare glint gives the real one away. Do not look at her."]
+    icon: GHAST_TEAR
+    entity: SKELETON
+    size: 1.25
+    color: "#EDEDF5"
+    health: {base: 560, per-fighter: 300, max: 28000}
+    armor: 2
+    speed: 0.25
+    attack: {damage: 7, reach: 2.8, cooldown: 1.2}
+    equipment: {head: WHITE_CARPET, chest: "LEATHER_CHESTPLATE #EDEDF5", legs: "LEATHER_LEGGINGS #EDEDF5", feet: "LEATHER_BOOTS #EDEDF5"}
+    sounds: {spawn: entity.ghast.ambient, hurt: entity.ghast.hurt, death: entity.ghast.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fЯ оплакиваю вас. Заранее.", en_en: "{boss}&7: &fI mourn for you. In advance."}
+      death: {ru_ru: "{boss}&7: &fНаконец... слёзы...", en_en: "{boss}&7: &fAt last... tears..."}
+    looks:
+      - {type: aura, shape: cloud, color: "#EDEDF5", count: 2, every: 0.3}
+    weight: 10
+    core: {price: 6500}
+    loot:
+      everyone:
+        - {item: "GHAST_TEAR", amount: "2-5", chance: 70}
+        - {item: "DIAMOND", amount: "1-3", chance: 35}
+    phases:
+      - at: 100
+        name: {ru_ru: "Вуаль", en_en: "Veil"}
+        bar: white
+        pause: 2
+        abilities:
+          - {type: clones, cooldown: 18, count: 3, time: 9, damage: 9, stun: 2.5, exposed: 1.6, first-delay: 4}
+          - {type: blink, cooldown: 8, warn: 0.8, damage: 10, sound: entity.ghast.scream}
+      - at: 60
+        name: {ru_ru: "Плач", en_en: "Lament"}
+        say: {ru_ru: "{boss}&7: &fПочему вы не плачете?", en_en: "{boss}&7: &fWhy do you not weep?"}
+        bar: purple
+        pause: 1.7
+        abilities:
+          - {type: gaze, cooldown: 12, warn: 2.4, damage: 12, effect: blindness, effect-time: 3, sound: entity.ghast.scream, title: {ru_ru: "&dНе смотри на неё!", en_en: "&dDo not look at her!"}}
+          - {type: clones, cooldown: 17, count: 5, time: 8, damage: 9, stun: 2.5, exposed: 1.6}
+          - {type: volley, cooldown: 8, shots: 4, homing: 0.08, speed: 0.45, life: 5, damage: 6, sound: entity.ghast.ambient}
+      - at: 25
+        name: {ru_ru: "Лица нет", en_en: "No face"}
+        bar: purple
+        pause: 1.3
+        abilities:
+          - {type: gaze, cooldown: 9, warn: 2, damage: 13, effect: blindness, effect-time: 3, sound: entity.ghast.scream, title: {ru_ru: "&dНе смотри на неё!", en_en: "&dDo not look at her!"}}
+          - {type: clones, cooldown: 15, count: 7, time: 7, damage: 10, stun: 3, exposed: 1.7}
+          - {type: blink, cooldown: 8, times: 3, warn: 0.7, damage: 10, target: random}
+
+  soul_reaper:
+    theme: undead
+    name: {ru_ru: "<gradient:#9CF5F0:#1F5F6B>&lЖнец Чужих Лет</gradient>", en_en: "<gradient:#9CF5F0:#1F5F6B>&lReaper of Years</gradient>"}
+    description:
+      ru_ru: ["Тянет жизнь по нити и собирает души.", "Беги, пока нить не лопнет, и лови души раньше него."]
+      en_en: ["Drinks life through a thread and gathers souls.", "Run until the thread snaps, catch the souls before he does."]
+    icon: SOUL_LANTERN
+    entity: WITHER_SKELETON
+    size: 1.35
+    color: "#9CF5F0"
+    health: {base: 620, per-fighter: 340, max: 31000}
+    armor: 6
+    speed: 0.27
+    attack: {damage: 8, reach: 3.2, cooldown: 1.3}
+    equipment: {hand: IRON_HOE glow, head: "LEATHER_HELMET #0F2D33", chest: "LEATHER_CHESTPLATE #12363D", legs: "LEATHER_LEGGINGS #12363D"}
+    sounds: {spawn: particle.soul_escape, hurt: entity.wither_skeleton.hurt, death: entity.wither_skeleton.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fПора. У меня записано.", en_en: "{boss}&7: &fIt is time. I have it written down."}
+      death: {ru_ru: "{boss}&7: &fМеня... в списке не было...", en_en: "{boss}&7: &fI was not... on the list..."}
+    looks:
+      - {type: orbit, block: SOUL_LANTERN, count: 3, scale: 0.6, radius: 1, height: 0.6, speed: 50, bob: 0.2}
+      - {type: aura, shape: steps, particle: soul, count: 2, every: 0.3}
+    weight: 10
+    core: {price: 6500}
+    loot:
+      everyone:
+        - {item: "SOUL_SAND", amount: "8-20", chance: 70}
+        - {item: "WITHER_SKELETON_SKULL", amount: "1", chance: 20}
+    phases:
+      - at: 100
+        name: {ru_ru: "Прополка", en_en: "Weeding"}
+        bar: blue
+        pause: 2
+        abilities:
+          - {type: tether, cooldown: 12, mode: drain, length: 12, time: 7, damage: 4, target: random, first-delay: 3}
+          - {type: slam, cooldown: 6, max-range: 6, shape: cone, radius: 6, angle: 160, warn: 1.1, damage: 11, sound: entity.player.attack.sweep, particle: sweep_attack}
+      - at: 60
+        name: {ru_ru: "Жатва", en_en: "Harvest"}
+        say: {ru_ru: "{boss}&7: &fВаши годы созрели.", en_en: "{boss}&7: &fYour years are ripe."}
+        bar: blue
+        pause: 1.8
+        abilities:
+          - {type: motes, cooldown: 16, count: 7, every: 0.7, heal: 2.5, damage: 2, block: SOUL_SAND, scale: 0.35}
+          - {type: disc, cooldown: 9, item: IRON_HOE glow, count: 2, angle: 40, distance: 15, damage: 9, scale: 1.8}
+          - {type: tether, cooldown: 12, mode: drain, length: 13, time: 7, damage: 5, target: weakest}
+      - at: 25
+        name: {ru_ru: "Последний сноп", en_en: "Last sheaf"}
+        bar: purple
+        pause: 1.4
+        speed: 1.2
+        abilities:
+          - {type: combo, cooldown: 9, steps: [{shape: cone, angle: 180, radius: 6, warn: 0.8, damage: 10}, {shape: cone, angle: 180, radius: 6, turn: 180, warn: 0.6, damage: 10, aim: false}, {shape: ring, inner: 3, radius: 8, warn: 0.9, damage: 13}]}
+          - {type: disc, cooldown: 9, item: IRON_HOE glow, count: 4, angle: 45, distance: 15, damage: 9, scale: 1.8}
+          - {type: motes, cooldown: 16, count: 9, every: 0.6, heal: 2.5, damage: 2, block: SOUL_SAND, scale: 0.35}
+
+  crypt_keymaster:
+    theme: undead
+    name: {ru_ru: "<gradient:#E0C27A:#5C4A2E>&lКлючник Склепа</gradient>", en_en: "<gradient:#E0C27A:#5C4A2E>&lCrypt Keymaster</gradient>"}
+    description:
+      ru_ru: ["Запирает людей в клетки и ставит решётки.", "Ломай замок изнутри, помогай соседу снаружи."]
+      en_en: ["Locks people in cages and raises bars.", "Break the lock from inside, help others from outside."]
+    icon: IRON_BARS
+    entity: HUSK
+    size: 1.4
+    color: "#E0C27A"
+    health: {base: 640, per-fighter: 350, max: 32000}
+    armor: 9
+    speed: 0.24
+    attack: {damage: 8, reach: 2.6, cooldown: 1.3}
+    equipment: {hand: TRIPWIRE_HOOK glow, head: IRON_HELMET, chest: "LEATHER_CHESTPLATE #5C4A2E", legs: CHAINMAIL_LEGGINGS}
+    sounds: {spawn: block.iron_door.open, hurt: entity.husk.hurt, death: block.iron_door.close}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fСвободных мест много. Проходите.", en_en: "{boss}&7: &fPlenty of free cells. Come in."}
+      death: {ru_ru: "{boss}&7: &fКлюч... под... ковриком...", en_en: "{boss}&7: &fThe key... is under... the mat..."}
+    looks:
+      - {type: orbit, item: TRIPWIRE_HOOK, count: 6, scale: 0.6, radius: 0.7, height: 0.45, speed: 70, tilt: 10}
+    weight: 10
+    core: {price: 6000}
+    loot:
+      everyone:
+        - {item: "IRON_BLOCK", amount: "2-5", chance: 70}
+        - {item: "NAME_TAG", amount: "1-2", chance: 30}
+    phases:
+      - at: 100
+        name: {ru_ru: "Опись", en_en: "Inventory"}
+        bar: yellow
+        pause: 2
+        abilities:
+          - {type: cage, cooldown: 13, target: nearest, time: 6, health: 24, damage: 14, first-delay: 2, name: {ru_ru: "&6Замок", en_en: "&6Lock"}}
+          - {type: slam, cooldown: 7, max-range: 6, shape: line, radius: 8, width: 3.5, warn: 1.1, damage: 11, sound: block.chain.break}
+      - at: 60
+        name: {ru_ru: "Решётки", en_en: "Bars"}
+        say: {ru_ru: "{boss}&7: &fВсе двери ведут в одну камеру.", en_en: "{boss}&7: &fAll doors lead to one cell."}
+        bar: yellow
+        pause: 1.8
+        abilities:
+          - {type: rampart, cooldown: 22, shape: cross, radius: 14, opening: 5, time: 11, height: 3, block: IRON_BARS|COBBLESTONE_WALL, first-delay: 1}
+          - {type: cage, cooldown: 14, target: random, time: 5.5, health: 26, damage: 15, name: {ru_ru: "&6Замок", en_en: "&6Lock"}}
+          - {type: rain, cooldown: 10, count: 9, every: 0.3, radius: 2, damage: 9, block: CHAIN|IRON_BARS, sound: block.chain.place}
+      - at: 25
+        name: {ru_ru: "Связка ключей", en_en: "Bunch of keys"}
+        say: {ru_ru: "{boss}&7: &fНи один ключ не подойдёт!", en_en: "{boss}&7: &fNo key will fit!"}
+        bar: red
+        pause: 1.4
+        speed: 1.15
+        abilities:
+          - {type: pylons, on-enter: true, count: 3, health: 26, time: 24, damage: 14, stun: 5, name: {ru_ru: "&6Засов", en_en: "&6Bolt"}}
+          - {type: cage, cooldown: 14, target: random, time: 5, health: 26, damage: 15, name: {ru_ru: "&6Замок", en_en: "&6Lock"}}
+          - {type: slam, cooldown: 6, shape: cone, radius: 7, angle: 110, warn: 0.9, damage: 12}
+
+  pale_steed:
+    theme: undead
+    name: {ru_ru: "<gradient:#DDF7E3:#5F8F7B>&lБледный Скакун</gradient>", en_en: "<gradient:#DDF7E3:#5F8F7B>&lPale Steed</gradient>"}
+    description:
+      ru_ru: ["Скачет через всю арену, за ним тлеет след.", "Отступай вбок и не дай следам тебя запереть."]
+      en_en: ["Gallops across the arena, its tracks smoulder.", "Step aside and do not let the tracks lock you in."]
+    icon: SADDLE
+    entity: ZOMBIE_HORSE|SKELETON_HORSE
+    size: 1.4
+    color: "#DDF7E3"
+    health: {base: 580, per-fighter: 310, max: 29000}
+    armor: 5
+    speed: 0.34
+    attack: {damage: 7, reach: 2.4, cooldown: 1.2, knockback: 0.8}
+    sounds: {spawn: entity.zombie_horse.ambient, hurt: entity.zombie_horse.hurt, death: entity.zombie_horse.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fИз тумана вышел конь. Седло пустое.", en_en: "{boss}&7: &fA horse steps out of the mist. The saddle is empty."}
+      death: {ru_ru: "{boss}&7: &fКопыта стихли.", en_en: "{boss}&7: &fThe hoofbeats fall silent."}
+    looks:
+      - {type: aura, shape: steps, particle: soul_fire_flame, count: 3, every: 0.1}
+    weight: 10
+    core: {price: 6000}
+    loot:
+      everyone:
+        - {item: "SADDLE", amount: "1", chance: 50}
+        - {item: "GOLDEN_HORSE_ARMOR|DIAMOND_HORSE_ARMOR", amount: "1", chance: 30}
+    phases:
+      - at: 100
+        name: {ru_ru: "Рысь", en_en: "Trot"}
+        bar: white
+        pause: 1.6
+        abilities:
+          - {type: trail, cooldown: 13, time: 9, stay: 5, damage: 4, effect: wither, effect-time: 1.5, speed: 1.3, first-delay: 1}
+          - {type: charge, cooldown: 8, length: 20, warn: 1, speed: 1.1, damage: 11, stun: 2}
+      - at: 60
+        name: {ru_ru: "Галоп", en_en: "Gallop"}
+        say: {ru_ru: "{boss}&7: &fСтук копыт всё ближе.", en_en: "{boss}&7: &fThe hoofbeats come closer."}
+        bar: white
+        pause: 1.4
+        speed: 1.15
+        abilities:
+          - {type: charge, cooldown: 9, times: 3, length: 22, warn: 0.8, speed: 1.2, damage: 11, stun: 1.5, target: random, weight: 15}
+          - {type: trail, cooldown: 14, time: 9, stay: 6, damage: 5, effect: wither, effect-time: 1.5, speed: 1.4}
+          - {type: slam, cooldown: 9, max-range: 5, radius: 4.5, warn: 1, damage: 11}
+      - at: 25
+        name: {ru_ru: "Без всадника", en_en: "Riderless"}
+        bar: purple
+        pause: 1.1
+        speed: 1.3
+        abilities:
+          - {type: charge, cooldown: 9, times: 5, length: 22, warn: 0.7, speed: 1.3, damage: 11, stun: 2, target: random}
+          - {type: curtain, cooldown: 14, count: 2, gaps: 2, gap: 5, speed: 0.4, damage: 11}
+          - {type: trail, cooldown: 14, time: 8, stay: 6, damage: 5, effect: wither, effect-time: 1.5, speed: 1.4}
+
+  # ---------------------------------------------------------------- дуэлянты / duelists
+  crimson_fencer:
+    theme: duelists
+    name: {ru_ru: "<gradient:#FF6B6B:#8C1C2F>&lАлый Фехтовальщик</gradient>", en_en: "<gradient:#FF6B6B:#8C1C2F>&lCrimson Fencer</gradient>"}
+    description:
+      ru_ru: ["Подставляется нарочно: ударишь в стойке, ответит со спины.", "Скрестил клинки, жди. Не дождётся удара и откроется."]
+      en_en: ["He invites your blow: strike his stance and he answers from behind.", "Blades crossed? Wait. Nobody strikes and he is open."]
+    icon: IRON_SWORD
+    entity: VINDICATOR
+    size: 1.15
+    color: "#FF6B6B"
+    health: {base: 560, per-fighter: 300, max: 28000}
+    armor: 6
+    speed: 0.33
+    attack: {damage: 6, reach: 2.8, cooldown: 0.9, knockback: 0.2}
+    equipment: {hand: IRON_SWORD glow, off-hand: IRON_SWORD, chest: "LEATHER_CHESTPLATE #8C1C2F"}
+    sounds: {spawn: item.trident.return, hurt: entity.vindicator.hurt, death: entity.vindicator.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fИмя? Впрочем, не нужно. Я запомню почерк.", en_en: "{boss}&7: &fYour name? Never mind. I will remember your hand."}
+      death: {ru_ru: "{boss}&7: &fТуше...", en_en: "{boss}&7: &fTouche..."}
+    looks:
+      - {type: part, block: RED_BANNER, scale: 0.9, up: 1.7, forward: -0.35}
+      - {type: aura, shape: cloud, color: "#FF6B6B", count: 1, every: 0.3}
+    weight: 10
+    core: {price: 6500}
+    loot:
+      everyone:
+        - {item: "IRON_SWORD glow", amount: "1", chance: 30}
+    phases:
+      - at: 100
+        name: {ru_ru: "Приветствие", en_en: "Salute"}
+        bar: red
+        pause: 1.6
+        abilities:
+          - {type: parry, cooldown: 11, warn: 0.8, time: 2.5, damage: 12, stun: 3, exposed: 1.8, first-delay: 3}
+          - {type: combo, cooldown: 7, max-range: 9, steps: [{dash: 4, shape: line, radius: 6, width: 2, warn: 0.7, damage: 9}, {shape: cone, radius: 5, angle: 120, warn: 0.6, damage: 10}]}
+      - at: 60
+        name: {ru_ru: "Вторая кровь", en_en: "Second blood"}
+        say: {ru_ru: "{boss}&7: &fНеплохо. Теперь по-настоящему.", en_en: "{boss}&7: &fNot bad. Now for real."}
+        bar: red
+        pause: 1.3
+        speed: 1.1
+        abilities:
+          - {type: parry, cooldown: 9, warn: 0.6, time: 2.3, damage: 13, stun: 3, exposed: 1.8}
+          - {type: combo, cooldown: 7, steps: [{dash: 6, shape: line, radius: 7, width: 2, warn: 0.6, damage: 9}, {dash: 6, shape: line, radius: 7, width: 2, warn: 0.5, damage: 9}, {shape: circle, radius: 4.5, warn: 0.9, damage: 12}]}
+          - {type: blink, cooldown: 10, warn: 0.7, damage: 11, target: farthest}
+      - at: 25
+        name: {ru_ru: "До конца", en_en: "To the end"}
+        bar: purple
+        pause: 1
+        speed: 1.2
+        abilities:
+          - {type: parry, cooldown: 8, warn: 0.5, time: 2, damage: 14, stun: 2.5, exposed: 2}
+          - {type: combo, cooldown: 8, steps: [{dash: 6, shape: line, radius: 7, width: 2, warn: 0.5, damage: 9}, {shape: cone, radius: 5, angle: 170, warn: 0.5, damage: 10}, {shape: cone, radius: 5, angle: 170, turn: 180, aim: false, warn: 0.5, damage: 10}, {dash: 8, shape: line, radius: 9, width: 2.5, warn: 0.7, damage: 13}]}
+
+  moonfaced_dame:
+    theme: duelists
+    name: {ru_ru: "<gradient:#DCE6FF:#7B6FD0>&lЛуноликая Дама</gradient>", en_en: "<gradient:#DCE6FF:#7B6FD0>&lMoonfaced Dame</gradient>"}
+    description:
+      ru_ru: ["Меняется с тобой местами и бросает серпы.", "После обмена сразу уходи, под ногами рванёт."]
+      en_en: ["Trades places with you and throws crescents.", "Leave at once after the swap, the spot blows up."]
+    icon: CLOCK
+    entity: EVOKER
+    size: 1.2
+    color: "#DCE6FF"
+    health: {base: 540, per-fighter: 290, max: 27000}
+    armor: 4
+    speed: 0.27
+    attack: {damage: 6, reach: 2.8, cooldown: 1.1}
+    equipment: {hand: CLOCK}
+    sounds: {spawn: block.beacon.activate, hurt: entity.evoker.hurt, death: entity.evoker.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fНочь длинная. А вы нет.", en_en: "{boss}&7: &fThe night is long. You are not."}
+      death: {ru_ru: "{boss}&7: &fСветает...", en_en: "{boss}&7: &fDawn is coming..."}
+    looks:
+      - {type: orbit, block: SEA_LANTERN, count: 1, scale: 0.6, radius: 0.8, height: 1.1, speed: 45, spin: 40}
+      - {type: aura, shape: ring, color: "#DCE6FF", count: 5, every: 0.15}
+    weight: 10
+    core: {price: 6500}
+    loot:
+      everyone:
+        - {item: "CLOCK", amount: "1", chance: 40}
+        - {item: "TOTEM_OF_UNDYING", amount: "1", chance: 8}
+    phases:
+      - at: 100
+        name: {ru_ru: "Новолуние", en_en: "New moon"}
+        bar: white
+        pause: 1.8
+        abilities:
+          - {type: swap, cooldown: 11, target: random, warn: 1, fuse: 1, radius: 4, damage: 12, first-delay: 3}
+          - {type: disc, cooldown: 7, count: 2, angle: 35, distance: 14, damage: 8, item: IRON_AXE glow}
+      - at: 60
+        name: {ru_ru: "Полумесяц", en_en: "Half moon"}
+        say: {ru_ru: "{boss}&7: &fПоменяемся?", en_en: "{boss}&7: &fShall we trade?"}
+        bar: blue
+        pause: 1.6
+        abilities:
+          - {type: swap, cooldown: 9, target: farthest, warn: 0.8, fuse: 0.9, radius: 4.5, damage: 13}
+          - {type: disc, cooldown: 8, count: 4, angle: 30, distance: 15, damage: 8, item: IRON_AXE glow}
+          - {type: slam, cooldown: 9, shape: ring, inner: 3.5, radius: 10, warn: 1.4, damage: 12}
+      - at: 25
+        name: {ru_ru: "Затмение", en_en: "Eclipse"}
+        say: {ru_ru: "{boss}&7: &fТемнеет. Самое время.", en_en: "{boss}&7: &fIt grows dark. High time."}
+        bar: purple
+        pause: 1.3
+        abilities:
+          - {type: swap, cooldown: 7, target: random, warn: 0.7, fuse: 0.8, radius: 4.5, damage: 13}
+          - {type: disc, cooldown: 8, count: 6, angle: 60, distance: 13, damage: 8, item: IRON_AXE glow}
+          - {type: safe, cooldown: 17, count: 2, radius: 3, warn: 3, damage: 16, first-delay: 5}
+
+  quiet_blade:
+    theme: duelists
+    name: {ru_ru: "<gradient:#9AA5B8:#1F2430>&lТихий Клинок</gradient>", en_en: "<gradient:#9AA5B8:#1F2430>&lQuiet Blade</gradient>"}
+    description:
+      ru_ru: ["Исчезает и бьёт в спину по нескольку раз.", "Видишь дым за собой, шагай в сторону."]
+      en_en: ["Vanishes and strikes your back, again and again.", "Smoke behind you? Step aside."]
+    icon: NETHERITE_SCRAP
+    entity: STRAY
+    size: 1.05
+    color: "#C3CCDB"
+    health: {base: 500, per-fighter: 270, max: 25000}
+    armor: 4
+    speed: 0.34
+    attack: {damage: 6, reach: 2.6, cooldown: 0.8, knockback: 0.1}
+    equipment: {hand: NETHERITE_SWORD, head: "LEATHER_HELMET #1F2430", chest: "LEATHER_CHESTPLATE #1F2430", legs: "LEATHER_LEGGINGS #1F2430", feet: "LEATHER_BOOTS #1F2430"}
+    sounds: {spawn: entity.enderman.teleport, hurt: entity.stray.hurt, death: entity.stray.death, attack: entity.player.attack.sweep}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &f...", en_en: "{boss}&7: &f..."}
+      death: {ru_ru: "{boss}&7: &fУслышали... всё-таки...", en_en: "{boss}&7: &fYou heard me... after all..."}
+    looks:
+      - {type: aura, shape: steps, particle: large_smoke, count: 1, every: 0.2}
+    weight: 10
+    core: {price: 6500}
+    loot:
+      everyone:
+        - {item: "ENDER_PEARL", amount: "4-10", chance: 70}
+        - {item: "NETHERITE_SCRAP", amount: "1", chance: 12}
+    phases:
+      - at: 100
+        name: {ru_ru: "Шаги", en_en: "Footsteps"}
+        bar: white
+        pause: 1.6
+        abilities:
+          - {type: blink, cooldown: 7, times: 2, warn: 0.8, damage: 10, target: random, first-delay: 2}
+          - {type: disc, cooldown: 8, item: FLINT, count: 3, angle: 12, distance: 14, speed: 0.9, damage: 6, scale: 0.8}
+      - at: 60
+        name: {ru_ru: "Без шагов", en_en: "No footsteps"}
+        say: {ru_ru: "{boss}&7: &fНе оборачивайся.", en_en: "{boss}&7: &fDo not turn round."}
+        bar: white
+        pause: 1.4
+        speed: 1.1
+        abilities:
+          - {type: burrow, cooldown: 14, time: 2.5, speed: 0.34, warn: 0.8, radius: 3, damage: 13, particle: large_smoke, sound: entity.player.attack.crit}
+          - {type: blink, cooldown: 8, times: 4, warn: 0.7, damage: 10, target: random}
+          - {type: mines, cooldown: 18, count: 8, time: 12, radius: 2, damage: 9, item: FLINT, scale: 0.5}
+      - at: 25
+        name: {ru_ru: "Тени", en_en: "Shadows"}
+        bar: purple
+        pause: 1
+        speed: 1.2
+        abilities:
+          - {type: clones, cooldown: 16, count: 4, time: 6, damage: 9, stun: 2.5, exposed: 1.6}
+          - {type: blink, cooldown: 7, times: 6, warn: 0.6, damage: 10, target: random}
+          - {type: burrow, cooldown: 13, times: 2, time: 1.8, speed: 0.36, warn: 0.7, radius: 3, damage: 13, particle: large_smoke, sound: entity.player.attack.crit}
+
+  oathbound_guardian:
+    theme: duelists
+    name: {ru_ru: "<gradient:#F7E6A0:#B8892E>&lСтраж Обета</gradient>", en_en: "<gradient:#F7E6A0:#B8892E>&lOathbound Guardian</gradient>"}
+    description:
+      ru_ru: ["Закрыт щитом спереди, поворачивается за целью.", "Один держит его взгляд, остальные бьют сзади."]
+      en_en: ["A shield covers his front and follows his target.", "One holds his eye, the others strike from behind."]
+    icon: SHIELD
+    entity: PIGLIN_BRUTE|ZOMBIFIED_PIGLIN
+    size: 1.3
+    color: "#F7E6A0"
+    health: {base: 680, per-fighter: 370, max: 34000}
+    armor: 14
+    speed: 0.25
+    attack: {damage: 8, reach: 2.8, cooldown: 1.3, knockback: 0.6}
+    equipment: {hand: GOLDEN_SWORD glow, off-hand: SHIELD, chest: GOLDEN_CHESTPLATE, legs: GOLDEN_LEGGINGS, feet: GOLDEN_BOOTS}
+    sounds: {spawn: item.armor.equip_gold, hurt: item.shield.block, death: item.shield.break}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fЯ поклялся стоять. Поклянитесь дойти.", en_en: "{boss}&7: &fI swore to stand. Swear to reach me."}
+      death: {ru_ru: "{boss}&7: &fОбет... исполнен...", en_en: "{boss}&7: &fThe oath... is kept..."}
+    looks:
+      - {type: aura, shape: ring, color: "#F7E6A0", count: 4, every: 0.15}
+    weight: 10
+    core: {price: 7000}
+    loot:
+      everyone:
+        - {item: "SHIELD", amount: "1", chance: 40}
+    phases:
+      - at: 100
+        name: {ru_ru: "Клятва", en_en: "The oath"}
+        bar: yellow
+        pause: 1.6
+        abilities:
+          - {type: bulwark, cooldown: 13, time: 9, angle: 180, turn: 45, back-damage: 1.4, target: nearest, first-delay: 1}
+          - {type: slam, cooldown: 7, max-range: 7, shape: cone, radius: 7, angle: 80, warn: 1, damage: 12}
+      - at: 60
+        name: {ru_ru: "Бремя", en_en: "The burden"}
+        say: {ru_ru: "{boss}&7: &fОбет даётся всеми сразу.", en_en: "{boss}&7: &fAn oath is taken by all at once."}
+        bar: yellow
+        pause: 1.6
+        abilities:
+          - {type: burden, cooldown: 14, target: random, radius: 3.5, warn: 3, damage: 26, title: {ru_ru: "&eВ жёлтый круг, вместе!", en_en: "&eInto the yellow circle, together!"}}
+          - {type: bulwark, cooldown: 14, time: 8, angle: 200, turn: 55, back-damage: 1.5}
+          - {type: charge, cooldown: 10, length: 12, warn: 0.9, damage: 13, stun: 2}
+      - at: 25
+        name: {ru_ru: "Расплата", en_en: "Reckoning"}
+        bar: red
+        pause: 1.2
+        speed: 1.15
+        abilities:
+          - {type: bulwark, cooldown: 12, time: 7, angle: 230, turn: 65, back-damage: 1.7}
+          - {type: combo, cooldown: 8, steps: [{shape: cone, radius: 6, angle: 90, warn: 0.8, damage: 11}, {shape: cone, radius: 6, angle: 90, turn: 90, aim: false, warn: 0.6, damage: 11}, {shape: cone, radius: 6, angle: 90, turn: -90, aim: false, warn: 0.6, damage: 11}, {shape: circle, radius: 6, warn: 1.1, damage: 14}]}
+          - {type: burden, cooldown: 14, target: random, radius: 3.5, warn: 2.6, damage: 28, title: {ru_ru: "&eВ жёлтый круг, вместе!", en_en: "&eInto the yellow circle, together!"}}
+
+  chain_dancer:
+    theme: duelists
+    name: {ru_ru: "<gradient:#C9D1D9:#6B4B8A>&lЦепной Плясун</gradient>", en_en: "<gradient:#C9D1D9:#6B4B8A>&lChain Dancer</gradient>"}
+    description:
+      ru_ru: ["Сажает на цепь: дальше её длины не уйти.", "На цепи дерись рядом с крюком, не рвись."]
+      en_en: ["Puts you on a chain: you cannot leave its length.", "On the chain fight close to the hook, do not strain."]
+    icon: CHAIN|IRON_CHAIN|IRON_BARS
+    entity: VINDICATOR
+    size: 1.2
+    color: "#C9D1D9"
+    health: {base: 600, per-fighter: 330, max: 30000}
+    armor: 6
+    speed: 0.29
+    attack: {damage: 7, reach: 3, cooldown: 1.1}
+    equipment: {hand: CHAIN|IRON_CHAIN|LEAD, chest: CHAINMAIL_CHESTPLATE, legs: CHAINMAIL_LEGGINGS, feet: CHAINMAIL_BOOTS, head: CHAINMAIL_HELMET}
+    sounds: {spawn: block.chain.place, hurt: block.chain.hit, death: block.chain.break}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fЗвенья к звеньям, шаг к шагу.", en_en: "{boss}&7: &fLink to link, step to step."}
+      death: {ru_ru: "{boss}&7: &fЦепь... кончилась...", en_en: "{boss}&7: &fThe chain... has ended..."}
+    looks:
+      - {type: orbit, block: CHAIN|IRON_CHAIN|IRON_BARS, count: 6, scale: 0.5, radius: 0.9, height: 0.55, speed: 160, tilt: 15}
+    weight: 10
+    core: {price: 6500}
+    loot:
+      everyone:
+        - {item: "IRON_INGOT", amount: "10-24", chance: 80}
+        - {item: "DIAMOND", amount: "1-4", chance: 40}
+    phases:
+      - at: 100
+        name: {ru_ru: "Разминка", en_en: "Limbering up"}
+        bar: white
+        pause: 1.7
+        abilities:
+          - {type: tether, cooldown: 13, mode: leash, length: 5.5, time: 7, damage: 7, first-delay: 2, target: random}
+          - {type: slam, cooldown: 7, shape: ring, inner: 3, radius: 7, warn: 1.3, damage: 11, sound: block.chain.break}
+      - at: 60
+        name: {ru_ru: "Карусель", en_en: "Carousel"}
+        say: {ru_ru: "{boss}&7: &fТанцуем в паре!", en_en: "{boss}&7: &fWe dance in pairs!"}
+        bar: white
+        pause: 1.5
+        abilities:
+          - {type: tether, cooldown: 12, mode: leash, length: 5, time: 7, damage: 8, target: farthest}
+          - {type: rain, cooldown: 10, count: 10, every: 0.3, radius: 1.8, damage: 9, spread: 4, block: CHAIN|IRON_BARS, sound: block.chain.place}
+          - {type: pull, cooldown: 12, time: 2.2, strength: 0.5, blast-radius: 4.5, damage: 13, sound: block.chain.hit}
+      - at: 25
+        name: {ru_ru: "Оборванная цепь", en_en: "Broken chain"}
+        bar: purple
+        pause: 1.2
+        speed: 1.2
+        abilities:
+          - {type: bond, cooldown: 13, mode: far, distance: 9, time: 4.5, damage: 13, title: {ru_ru: "&cРазойдитесь!", en_en: "&cMove apart!"}}
+          - {type: tether, cooldown: 12, mode: leash, length: 4.5, time: 6, damage: 8, target: random}
+          - {type: combo, cooldown: 8, steps: [{shape: ring, inner: 3, radius: 7, warn: 0.9, damage: 11}, {shape: circle, radius: 4, warn: 0.7, damage: 11}, {shape: ring, inner: 4, radius: 9, warn: 0.8, damage: 12}]}
+
+  dawn_archer:
+    theme: duelists
+    name: {ru_ru: "<gradient:#FFD9A0:#F2789F>&lЛучница Рассвета</gradient>", en_en: "<gradient:#FFD9A0:#F2789F>&lDawn Archer</gradient>"}
+    description:
+      ru_ru: ["Держит дистанцию и ставит самострелы.", "Прячься за камни, когда она тянет большую стрелу."]
+      en_en: ["Keeps her distance and sets crossbow posts.", "Hide behind the stones when she draws the great arrow."]
+    icon: BOW
+    entity: PILLAGER
+    size: 1.1
+    color: "#FFD9A0"
+    health: {base: 520, per-fighter: 280, max: 26000}
+    armor: 4
+    speed: 0.25
+    attack: {damage: 4, reach: 2.5, cooldown: 1.2, knockback: 1}
+    equipment: {hand: CROSSBOW glow, chest: "LEATHER_CHESTPLATE #F2789F"}
+    sounds: {spawn: item.crossbow.loading_end, hurt: entity.pillager.hurt, death: entity.pillager.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fБегите. Так интереснее.", en_en: "{boss}&7: &fRun. It is more fun that way."}
+      death: {ru_ru: "{boss}&7: &fМимо... себя...", en_en: "{boss}&7: &fI missed... myself..."}
+    looks:
+      - {type: part, item: ARROW, scale: 0.8, up: 1.6, forward: -0.35, pitch: 45}
+      - {type: part, item: ARROW, scale: 0.8, up: 1.6, forward: -0.35, right: 0.2, pitch: 45, yaw: 20}
+      - {type: aura, shape: ring, color: "#FFD9A0", count: 3, every: 0.2}
+    weight: 10
+    core: {price: 6500}
+    loot:
+      everyone:
+        - {item: "SPECTRAL_ARROW", amount: "16-48", chance: 80}
+        - {item: "DIAMOND", amount: "1-4", chance: 40}
+    phases:
+      - at: 100
+        name: {ru_ru: "Пристрелка", en_en: "Ranging shots"}
+        bar: yellow
+        pause: 1.5
+        abilities:
+          - {type: volley, cooldown: 5, shots: 5, every: 0.25, spread: 4, speed: 1.1, damage: 5, sound: entity.arrow.shoot}
+          - {type: turrets, cooldown: 18, count: 2, health: 16, time: 14, every: 1.8, damage: 5, first-delay: 4, name: {ru_ru: "&eСамострел", en_en: "&eCrossbow post"}}
+      - at: 60
+        name: {ru_ru: "Залп", en_en: "Salvo"}
+        say: {ru_ru: "{boss}&7: &fСолнце у меня за спиной.", en_en: "{boss}&7: &fThe sun is at my back."}
+        bar: yellow
+        pause: 1.4
+        abilities:
+          - {type: rain, cooldown: 9, count: 18, every: 0.12, radius: 1.5, warn: 1, damage: 8, item: SPECTRAL_ARROW, sound: entity.arrow.hit}
+          - {type: glare, cooldown: 17, warn: 3.8, cover: 4, damage: 19, first-delay: 5, block: SANDSTONE, sound: item.crossbow.shoot}
+          - {type: volley, cooldown: 6, shots: 8, every: 0.15, spread: 10, speed: 1.1, damage: 5, sound: entity.arrow.shoot}
+          - {type: blink, cooldown: 11, max-range: 4, behind: 9, warn: 0.8, shape: line, radius: 12, width: 2, damage: 10}
+      - at: 25
+        name: {ru_ru: "Зенит", en_en: "Zenith"}
+        bar: red
+        pause: 1.2
+        abilities:
+          - {type: glare, cooldown: 14, warn: 3.2, cover: 3, damage: 20, block: SANDSTONE, sound: item.crossbow.shoot}
+          - {type: turrets, cooldown: 18, count: 4, health: 16, time: 14, every: 1.8, damage: 5, name: {ru_ru: "&eСамострел", en_en: "&eCrossbow post"}}
+          - {type: rain, cooldown: 9, count: 26, every: 0.1, radius: 1.5, warn: 1, damage: 8, item: SPECTRAL_ARROW, sound: entity.arrow.hit}
+
+  coin_judge:
+    theme: duelists
+    name: {ru_ru: "<gradient:#FFE066:#A8741A>&lСудья Монет</gradient>", en_en: "<gradient:#FFE066:#A8741A>&lJudge of Coins</gradient>"}
+    description:
+      ru_ru: ["Судит парами: одним сойтись, другим разойтись.", "Читай приговор на экране и смотри на цвет нити."]
+      en_en: ["Judges in pairs: some must meet, others must part.", "Read the sentence and watch the colour of the thread."]
+    icon: GOLD_INGOT
+    entity: PIGLIN|ZOMBIFIED_PIGLIN
+    size: 1.25
+    color: "#FFE066"
+    health: {base: 620, per-fighter: 340, max: 31000}
+    armor: 8
+    speed: 0.25
+    attack: {damage: 7, reach: 2.6, cooldown: 1.2}
+    equipment: {hand: GOLDEN_AXE glow, head: GOLDEN_HELMET, chest: "LEATHER_CHESTPLATE #2B2118"}
+    sounds: {spawn: entity.piglin.admiring_item, hurt: entity.piglin.hurt, death: entity.piglin.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fСуд идёт. Залог не принимается.", en_en: "{boss}&7: &fThe court is in session. No bail."}
+      death: {ru_ru: "{boss}&7: &fДело... закрыто...", en_en: "{boss}&7: &fCase... closed..."}
+    looks:
+      - {type: orbit, item: GOLD_NUGGET, count: 8, scale: 0.5, radius: 0.9, height: 0.6, speed: 90, bob: 0.2, spin: 360}
+    weight: 10
+    core: {price: 7000}
+    loot:
+      everyone:
+        - {item: "GOLD_INGOT", amount: "12-32", chance: 90}
+        - {item: "NETHERITE_SCRAP", amount: "1", chance: 10}
+    phases:
+      - at: 100
+        name: {ru_ru: "Слушание", en_en: "Hearing"}
+        bar: yellow
+        pause: 1.8
+        abilities:
+          - {type: bond, cooldown: 13, mode: near, distance: 4, time: 5, damage: 12, first-delay: 2, title: {ru_ru: "&aСойдитесь!", en_en: "&aCome together!"}}
+          - {type: slam, cooldown: 7, max-range: 6, radius: 4.5, warn: 1.2, damage: 11, sound: block.anvil.land}
+          - {type: volley, cooldown: 8, shots: 6, every: 0.15, spread: 14, damage: 4, sound: entity.item.pickup}
+      - at: 60
+        name: {ru_ru: "Приговор", en_en: "Sentence"}
+        say: {ru_ru: "{boss}&7: &fМонета встала на ребро.", en_en: "{boss}&7: &fThe coin stands on its edge."}
+        bar: yellow
+        pause: 1.6
+        abilities:
+          - {type: bond, cooldown: 14, mode: near, distance: 4, time: 4.5, damage: 13, title: {ru_ru: "&aСойдитесь!", en_en: "&aCome together!"}}
+          - {type: bond, cooldown: 14, mode: far, distance: 10, time: 4.5, damage: 13, first-delay: 7, title: {ru_ru: "&cРазойдитесь!", en_en: "&cMove apart!"}}
+          - {type: burden, cooldown: 18, target: random, radius: 3.5, warn: 3, damage: 25, title: {ru_ru: "&eВ жёлтый круг, вместе!", en_en: "&eInto the yellow circle, together!"}}
+      - at: 25
+        name: {ru_ru: "Взыскание", en_en: "Collection"}
+        say: {ru_ru: "{boss}&7: &fПлатите чем есть!", en_en: "{boss}&7: &fPay with what you have!"}
+        bar: red
+        pause: 1.3
+        abilities:
+          - {type: brand, cooldown: 13, count: 3, time: 4, radius: 4.5, damage: 13, stun: 2.5, title: {ru_ru: "&6Долг на тебе!", en_en: "&6You owe!"}}
+          - {type: bond, cooldown: 12, mode: far, distance: 10, time: 4, damage: 14, title: {ru_ru: "&cРазойдитесь!", en_en: "&cMove apart!"}}
+          - {type: rain, cooldown: 9, count: 16, every: 0.2, radius: 1.8, damage: 9, block: GOLD_BLOCK, scale: 0.7, sound: block.anvil.land}
+
+  two_stance_master:
+    theme: duelists
+    name: {ru_ru: "<gradient:#8AD0FF:#FF8A5C>&lМастер Двух Стоек</gradient>", en_en: "<gradient:#8AD0FF:#FF8A5C>&lMaster of Two Stances</gradient>"}
+    description:
+      ru_ru: ["Одна стойка отражает мечи, другая стрелы.", "Меняй оружие вместе с ним."]
+      en_en: ["One stance returns blades, the other arrows.", "Change your weapon when he changes his."]
+    icon: DIAMOND_SWORD
+    entity: ZOMBIFIED_PIGLIN
+    size: 1.25
+    color: "#8AD0FF"
+    health: {base: 600, per-fighter: 330, max: 30000}
+    armor: 7
+    speed: 0.29
+    attack: {damage: 7, reach: 2.8, cooldown: 1}
+    equipment: {hand: DIAMOND_SWORD glow, off-hand: BOW, chest: "LEATHER_CHESTPLATE #8AD0FF", legs: "LEATHER_LEGGINGS #FF8A5C"}
+    sounds: {spawn: entity.zombified_piglin.angry, hurt: entity.zombified_piglin.hurt, death: entity.zombified_piglin.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fВыбирайте оружие. Потом выберете ещё раз.", en_en: "{boss}&7: &fChoose your weapon. Then choose again."}
+      death: {ru_ru: "{boss}&7: &fТретьей... не выучил...", en_en: "{boss}&7: &fA third... I never learned..."}
+    looks:
+      - {type: orbit, item: DIAMOND_SWORD, count: 1, scale: 0.9, radius: 0.9, height: 0.6, speed: 80, bob: 0.2}
+      - {type: orbit, item: BOW, count: 1, scale: 0.9, radius: 0.9, height: 0.6, speed: -80, bob: 0.2}
+    weight: 10
+    core: {price: 7000}
+    loot:
+      everyone:
+        - {item: "DIAMOND", amount: "3-6", chance: 60}
+        - {item: "BOW glow", amount: "1", chance: 25}
+    phases:
+      - at: 100
+        name: {ru_ru: "Стойка железа", en_en: "Stance of iron"}
+        bar: blue
+        pause: 1.5
+        abilities:
+          - {type: mirror, on-enter: true, against: melee, warn: 1.5, time: 14, share: 70, max: 9, taken: 10, say: {ru_ru: "&bМечи отскочат. Бей издали!", en_en: "&bBlades will bounce. Strike from afar!"}}
+          - {type: mirror, cooldown: 26, against: melee, warn: 1.5, time: 11, share: 70, max: 9, taken: 10, first-delay: 24, say: {ru_ru: "&bМечи отскочат. Бей издали!", en_en: "&bBlades will bounce. Strike from afar!"}}
+          - {type: charge, cooldown: 8, length: 12, warn: 0.9, damage: 11}
+          - {type: combo, cooldown: 7, max-range: 7, steps: [{shape: cone, radius: 5, angle: 120, warn: 0.8, damage: 10}, {shape: circle, radius: 4, warn: 0.7, damage: 11}]}
+      - at: 60
+        name: {ru_ru: "Стойка ветра", en_en: "Stance of wind"}
+        bar: yellow
+        pause: 1.4
+        abilities:
+          - {type: mirror, on-enter: true, against: ranged, warn: 1.5, time: 14, share: 70, max: 9, taken: 10, say: {ru_ru: "&6Стрелы вернутся. Подходи ближе!", en_en: "&6Arrows will return. Come closer!"}}
+          - {type: mirror, cooldown: 26, against: ranged, warn: 1.5, time: 11, share: 70, max: 9, taken: 10, first-delay: 24, say: {ru_ru: "&6Стрелы вернутся. Подходи ближе!", en_en: "&6Arrows will return. Come closer!"}}
+          - {type: slam, cooldown: 8, shape: ring, inner: 4, radius: 12, warn: 1.4, damage: 12}
+          - {type: disc, cooldown: 8, count: 3, angle: 25, damage: 8, item: DIAMOND_SWORD}
+      - at: 25
+        name: {ru_ru: "Обе стойки", en_en: "Both stances"}
+        say: {ru_ru: "{boss}&7: &fДве руки, одна мысль.", en_en: "{boss}&7: &fTwo hands, one thought."}
+        bar: purple
+        pause: 1.1
+        speed: 1.15
+        abilities:
+          - {type: mirror, cooldown: 16, against: melee, warn: 1.2, time: 6, share: 80, max: 10, taken: 10, first-delay: 1, say: {ru_ru: "&bМечи отскочат. Бей издали!", en_en: "&bBlades will bounce. Strike from afar!"}}
+          - {type: mirror, cooldown: 16, against: ranged, warn: 1.2, time: 6, share: 80, max: 10, taken: 10, first-delay: 9, say: {ru_ru: "&6Стрелы вернутся. Подходи ближе!", en_en: "&6Arrows will return. Come closer!"}}
+          - {type: combo, cooldown: 7, steps: [{dash: 5, shape: line, radius: 7, width: 2.5, warn: 0.6, damage: 11}, {shape: ring, inner: 3, radius: 8, warn: 0.9, damage: 12}]}
+
+  # ---------------------------------------------------------------- механизмы / machines
+  saw_foreman:
+    theme: machines
+    name: {ru_ru: "<gradient:#F2B36B:#8F5A2B>&lБригадир Лесопилки</gradient>", en_en: "<gradient:#F2B36B:#8F5A2B>&lSawmill Foreman</gradient>"}
+    description:
+      ru_ru: ["Пускает пилы, они отскакивают от стен.", "Следи за полом больше, чем за ним."]
+      en_en: ["Releases saws that bounce off the walls.", "Watch the floor more than the boss."]
+    icon: STONECUTTER
+    entity: IRON_GOLEM
+    size: 1.15
+    color: "#F2B36B"
+    health: {base: 760, per-fighter: 410, max: 38000}
+    armor: 12
+    speed: 0.23
+    attack: {damage: 9, reach: 3, cooldown: 1.5, knockback: 0.8}
+    sounds: {spawn: block.grindstone.use, hurt: entity.iron_golem.hurt, death: entity.iron_golem.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fКаски надели? Уже не поможет.", en_en: "{boss}&7: &fHelmets on? Too late to help."}
+      death: {ru_ru: "{boss}&7: &fСмена... окончена...", en_en: "{boss}&7: &fThe shift... is over..."}
+    looks:
+      - {type: part, block: STONECUTTER, scale: 0.8, up: 2, forward: 0.8, spin: 360}
+      - {type: part, block: OAK_LOG, scale: 0.6, up: 2.5, forward: -0.6, yaw: 90}
+    weight: 10
+    core: {price: 7000}
+    loot:
+      everyone:
+        - {item: "OAK_LOG", amount: "32-64", chance: 80}
+        - {item: "DIAMOND", amount: "2-4", chance: 40}
+    phases:
+      - at: 100
+        name: {ru_ru: "Первая смена", en_en: "First shift"}
+        bar: yellow
+        pause: 2
+        abilities:
+          - {type: saws, cooldown: 14, count: 3, time: 11, speed: 0.38, damage: 8, first-delay: 1}
+          - {type: slam, cooldown: 7, max-range: 6, shape: cone, radius: 6, angle: 110, warn: 1.2, damage: 12, sound: entity.iron_golem.attack}
+      - at: 60
+        name: {ru_ru: "Сверхурочные", en_en: "Overtime"}
+        say: {ru_ru: "{boss}&7: &fКто заказывал доски?", en_en: "{boss}&7: &fWho ordered planks?"}
+        bar: yellow
+        pause: 1.8
+        abilities:
+          - {type: saws, cooldown: 16, count: 5, time: 12, speed: 0.4, damage: 8}
+          - {type: curtain, cooldown: 14, gaps: 3, gap: 4, speed: 0.32, damage: 12, sound: block.grindstone.use}
+          - {type: disc, cooldown: 9, block: STONECUTTER, count: 2, angle: 50, distance: 15, damage: 9}
+      - at: 25
+        name: {ru_ru: "Аврал", en_en: "Rush job"}
+        bar: red
+        pause: 1.4
+        speed: 1.2
+        abilities:
+          - {type: saws, cooldown: 15, count: 8, time: 11, speed: 0.42, damage: 9}
+          - {type: frenzy, cooldown: 16, time: 6, speed: 1.35, damage: 10}
+          - {type: disc, cooldown: 8, block: STONECUTTER, count: 4, angle: 45, distance: 15, damage: 9}
+
+  clock_regent:
+    theme: machines
+    name: {ru_ru: "<gradient:#FFE9A8:#B87333>&lРегент Часов</gradient>", en_en: "<gradient:#FFE9A8:#B87333>&lClock Regent</gradient>"}
+    description:
+      ru_ru: ["Стрелки кружат по полу, через них прыгают.", "На каждый бой часов взрывается половина плиток."]
+      en_en: ["The hands sweep the floor, jump over them.", "With every chime half the tiles go off."]
+    icon: CLOCK
+    entity: EVOKER
+    size: 1.5
+    color: "#FFE9A8"
+    health: {base: 720, per-fighter: 390, max: 36000}
+    armor: 8
+    speed: 0
+    movement: static
+    attack: {damage: 7, reach: 3, cooldown: 1.2, knockback: 1}
+    sounds: {spawn: block.bell.use, hurt: block.anvil.hit, death: block.beacon.deactivate}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fВы опоздали. Все опаздывают.", en_en: "{boss}&7: &fYou are late. Everybody is."}
+      death: {ru_ru: "{boss}&7: &fСтрелки... стоят...", en_en: "{boss}&7: &fThe hands... stand still..."}
+    looks:
+      - {type: part, item: CLOCK, scale: 2.2, up: 3.4, spin: 45}
+      - {type: orbit, block: CUT_COPPER|GOLD_BLOCK, count: 12, scale: 0.25, radius: 1.5, height: 0.05, speed: 30}
+    weight: 10
+    core: {price: 7000}
+    loot:
+      everyone:
+        - {item: "CLOCK", amount: "1-2", chance: 50}
+        - {item: "DIAMOND", amount: "2-4", chance: 40}
+    phases:
+      - at: 100
+        name: {ru_ru: "Полдень", en_en: "Noon"}
+        bar: yellow
+        pause: 2
+        abilities:
+          - {type: beam, cooldown: 13, beams: 2, low: true, turn: 50, time: 7, length: 20, damage: 8, sound: block.note_block.hat, first-delay: 1}
+          - {type: slam, cooldown: 8, at: target, radius: 3, warn: 1.1, damage: 10, sound: block.note_block.bell}
+      - at: 65
+        name: {ru_ru: "Без пяти", en_en: "Five to"}
+        say: {ru_ru: "{boss}&7: &fТик.", en_en: "{boss}&7: &fTick."}
+        bar: yellow
+        pause: 1.8
+        abilities:
+          - {type: tiles, cooldown: 14, size: 4, rounds: 4, warn: 1.5, damage: 12, sound: block.note_block.bell}
+          - {type: beam, cooldown: 14, beams: 3, low: true, turn: 60, time: 7, length: 20, damage: 8, sound: block.note_block.hat}
+          - {type: wave, cooldown: 10, count: 2, every: 1, damage: 10}
+      - at: 30
+        name: {ru_ru: "Полночь", en_en: "Midnight"}
+        say: {ru_ru: "{boss}&7: &fТак.", en_en: "{boss}&7: &fTock."}
+        bar: purple
+        pause: 1.5
+        abilities:
+          - {type: beam, cooldown: 14, beams: 4, low: true, turn: 75, time: 7, length: 20, damage: 9, sound: block.note_block.hat}
+          - {type: tiles, cooldown: 13, size: 3, rounds: 6, warn: 1.1, damage: 12, sound: block.note_block.bell}
+          - {type: channel, cooldown: 26, time: 8, need: 6, damage: 20, first-delay: 6, title: {ru_ru: "&cОстанови часы!", en_en: "&cStop the clock!"}}
+
+  powder_keg:
+    theme: machines
+    name: {ru_ru: "<gradient:#B8F28A:#D94F3D>&lХодячий Порох</gradient>", en_en: "<gradient:#B8F28A:#D94F3D>&lWalking Powder</gradient>"}
+    description:
+      ru_ru: ["Засыпает пол минами, они рвут друг друга.", "Донеси заряд до него самого, и он оглохнет."]
+      en_en: ["Covers the floor with mines that set each other off.", "Bring a charge back to him and he is stunned."]
+    icon: TNT
+    entity: CREEPER
+    size: 1.5
+    color: "#B8F28A"
+    health: {base: 640, per-fighter: 350, max: 32000}
+    armor: 3
+    speed: 0.27
+    attack: {damage: 5, reach: 2.4, cooldown: 1.2}
+    sounds: {spawn: entity.creeper.primed, hurt: entity.creeper.hurt, death: entity.generic.explode}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fШ-ш-ш. Это я не вам. Это фитиль.", en_en: "{boss}&7: &fSssh. Not you. That is the fuse."}
+      death: {ru_ru: "{boss}&7: &fОсечка...", en_en: "{boss}&7: &fA dud..."}
+    looks:
+      - {type: part, block: TNT, scale: 0.7, up: 1.6, forward: -0.5}
+      - {type: part, block: TNT, scale: 0.5, up: 1.1, forward: -0.6, right: 0.5, yaw: 25}
+      - {type: aura, shape: cloud, particle: smoke, count: 2, every: 0.15}
+    weight: 10
+    core: {price: 6500}
+    loot:
+      everyone:
+        - {item: "GUNPOWDER", amount: "8-24", chance: 85}
+        - {item: "DIAMOND", amount: "1-4", chance: 40}
+    phases:
+      - at: 100
+        name: {ru_ru: "Фитиль", en_en: "Fuse"}
+        bar: green
+        pause: 1.8
+        abilities:
+          - {type: mines, cooldown: 14, count: 8, time: 13, radius: 2.5, damage: 11, first-delay: 1}
+          - {type: brand, cooldown: 14, count: 1, time: 4.5, radius: 4.5, damage: 13, stun: 4, exposed: 1.7, first-delay: 5, title: {ru_ru: "&cТы с зарядом! Неси к боссу", en_en: "&cYou carry a charge! Bring it to the boss"}}
+      - at: 60
+        name: {ru_ru: "Искры", en_en: "Sparks"}
+        say: {ru_ru: "{boss}&7: &fНе курить!", en_en: "{boss}&7: &fNo smoking!"}
+        bar: yellow
+        pause: 1.6
+        abilities:
+          - {type: mines, cooldown: 14, count: 12, time: 13, chain: true, radius: 2.6, damage: 11}
+          - {type: brand, cooldown: 13, count: 2, time: 4.2, radius: 4.5, damage: 14, stun: 4, exposed: 1.7, title: {ru_ru: "&cТы с зарядом! Неси к боссу", en_en: "&cYou carry a charge! Bring it to the boss"}}
+          - {type: volley, cooldown: 8, shots: 3, every: 0.5, gravity: 0.025, speed: 0.9, size: 0.8, damage: 9, sound: entity.tnt.primed}
+      - at: 25
+        name: {ru_ru: "Короткое замыкание", en_en: "Short circuit"}
+        bar: red
+        pause: 1.3
+        speed: 1.2
+        abilities:
+          - {type: channel, cooldown: 24, time: 7, need: 6, damage: 22, first-delay: 4, title: {ru_ru: "&cОбезвредь его!", en_en: "&cDefuse him!"}}
+          - {type: mines, cooldown: 13, count: 14, time: 11, chain: true, radius: 2.6, damage: 11}
+          - {type: leap, cooldown: 9, times: 2, radius: 4.5, warn: 1, damage: 13}
+
+  copper_spire:
+    theme: machines
+    name: {ru_ru: "<gradient:#F0A878:#5FC9B0>&lМедный Шпиль</gradient>", en_en: "<gradient:#F0A878:#5FC9B0>&lCopper Spire</gradient>"}
+    description:
+      ru_ru: ["Пока работают катушки, шпиль неуязвим.", "Разбей их все, потом бей его, но не стойте кучей."]
+      en_en: ["While its coils run the spire cannot be hurt.", "Break them all, then the spire, and do not bunch up."]
+    icon: LIGHTNING_ROD|END_ROD
+    entity: SHULKER
+    size: 1.8
+    color: "#F0A878"
+    health: {base: 700, per-fighter: 380, max: 35000}
+    armor: 6
+    speed: 0
+    movement: static
+    attack: {damage: 6, reach: 2.5, cooldown: 1.3, knockback: 1.2}
+    sounds: {spawn: block.beacon.activate, hurt: entity.shulker.hurt, death: entity.shulker.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fГудит медь. Волосы встают дыбом.", en_en: "{boss}&7: &fThe copper hums. Your hair stands on end."}
+      death: {ru_ru: "{boss}&7: &fЩёлк. И темно.", en_en: "{boss}&7: &fA click. And dark."}
+    looks:
+      - {type: part, block: COPPER_BLOCK|GOLD_BLOCK, scale: 1, up: 2.4, spin: 30}
+      - {type: part, block: CUT_COPPER|GOLD_BLOCK, scale: 0.7, up: 3.2, spin: -45}
+      - {type: part, block: LIGHTNING_ROD|END_ROD, scale: 1, up: 4}
+      - {type: aura, shape: ring, particle: electric_spark, count: 3, every: 0.1, radius: 0.6}
+    weight: 10
+    core: {price: 7000}
+    loot:
+      everyone:
+        - {item: "COPPER_BLOCK|IRON_BLOCK", amount: "4-12", chance: 80}
+        - {item: "DIAMOND", amount: "2-4", chance: 40}
+    phases:
+      - at: 100
+        name: {ru_ru: "Накачка", en_en: "Charging"}
+        bar: yellow
+        pause: 1.8
+        abilities:
+          - {type: pylons, on-enter: true, count: 3, health: 22, time: 25, damage: 14, stun: 5, exposed: 1.4, name: {ru_ru: "&6Катушка", en_en: "&6Coil"}}
+          - {type: arc, cooldown: 8, range: 10, jump: 5, damage: 9, grow: 30}
+          - {type: pylons, cooldown: 45, count: 3, health: 22, time: 25, damage: 14, stun: 5, exposed: 1.4, first-delay: 40, name: {ru_ru: "&6Катушка", en_en: "&6Coil"}}
+      - at: 55
+        name: {ru_ru: "Пробой", en_en: "Breakdown"}
+        say: {ru_ru: "{boss}&7: &fНапряжение растёт.", en_en: "{boss}&7: &fThe voltage is rising."}
+        bar: yellow
+        pause: 1.6
+        abilities:
+          - {type: pylons, on-enter: true, count: 4, health: 24, time: 27, damage: 16, stun: 6, exposed: 1.4, name: {ru_ru: "&6Катушка", en_en: "&6Coil"}}
+          - {type: arc, cooldown: 8, range: 11, jump: 6, damage: 10, grow: 30}
+          - {type: beam, cooldown: 14, beams: 2, turn: 40, time: 6, length: 20, damage: 8, first-delay: 5}
+          - {type: rain, cooldown: 10, count: 12, every: 0.25, radius: 1.8, damage: 9, sound: entity.lightning_bolt.impact, particle: electric_spark}
+      - at: 20
+        name: {ru_ru: "Перегрузка", en_en: "Overload"}
+        bar: red
+        pause: 1.3
+        abilities:
+          - {type: tiles, cooldown: 13, size: 4, rounds: 4, warn: 1.4, damage: 12, sound: entity.lightning_bolt.impact, particle: electric_spark}
+          - {type: arc, cooldown: 7, range: 12, jump: 6, damage: 11, grow: 30}
+          - {type: spiral, cooldown: 11, arms: 4, shots: 24, turn: 14, damage: 6}
+
+  lodestone_heart:
+    theme: machines
+    name: {ru_ru: "<gradient:#B0B8D0:#C0392B>&lСердце Магнита</gradient>", en_en: "<gradient:#B0B8D0:#C0392B>&lLodestone Heart</gradient>"}
+    description:
+      ru_ru: ["То притягивает, то отталкивает.", "Синий тянет, красный толкает: держись нужной стороны от пил."]
+      en_en: ["Now it pulls, now it pushes.", "Use the pull and the push to stay clear of the saws."]
+    icon: LODESTONE
+    entity: IRON_GOLEM
+    size: 1.1
+    color: "#B0B8D0"
+    health: {base: 760, per-fighter: 410, max: 38000}
+    armor: 13
+    speed: 0.18
+    attack: {damage: 9, reach: 3, cooldown: 1.6, knockback: 0.2}
+    sounds: {spawn: block.beacon.activate, hurt: block.anvil.hit, death: block.beacon.deactivate}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fСнимайте железо. Или я сниму сам.", en_en: "{boss}&7: &fTake off your iron. Or I will."}
+      death: {ru_ru: "{boss}&7: &fСтрелка... не дрожит...", en_en: "{boss}&7: &fThe needle... no longer trembles..."}
+    looks:
+      - {type: orbit, block: BLUE_CONCRETE, count: 2, scale: 0.45, radius: 1.1, height: 0.7, speed: 100, spin: 90}
+      - {type: orbit, block: RED_CONCRETE, count: 2, scale: 0.45, radius: 1.1, height: 0.4, speed: -100, spin: 90}
+    weight: 10
+    core: {price: 7000}
+    loot:
+      everyone:
+        - {item: "IRON_BLOCK", amount: "3-8", chance: 80}
+        - {item: "NETHERITE_SCRAP", amount: "1", chance: 12}
+    phases:
+      - at: 100
+        name: {ru_ru: "Притяжение", en_en: "Attraction"}
+        bar: blue
+        pause: 1.8
+        abilities:
+          - {type: pull, cooldown: 11, mode: in, time: 3.5, strength: 0.38, blast-radius: 5, damage: 14, first-delay: 2, sound: block.beacon.ambient}
+          - {type: saws, cooldown: 16, count: 3, time: 11, damage: 8, block: IRON_BLOCK, scale: 0.6}
+          - {type: slam, cooldown: 8, max-range: 6, radius: 4.5, warn: 1.2, damage: 12}
+      - at: 60
+        name: {ru_ru: "Отталкивание", en_en: "Repulsion"}
+        say: {ru_ru: "{boss}&7: &fПолюс сменился.", en_en: "{boss}&7: &fThe pole has flipped."}
+        bar: red
+        pause: 1.6
+        abilities:
+          - {type: pull, cooldown: 12, mode: out, time: 3.5, strength: 0.45, first-delay: 1, sound: block.beacon.ambient}
+          - {type: pull, cooldown: 12, mode: in, time: 3, strength: 0.42, blast-radius: 5.5, damage: 15, first-delay: 7, sound: block.beacon.ambient}
+          - {type: curtain, cooldown: 15, gaps: 3, gap: 4.5, speed: 0.3, damage: 11}
+          - {type: saws, cooldown: 16, count: 4, time: 11, damage: 8, block: IRON_BLOCK, scale: 0.6}
+      - at: 25
+        name: {ru_ru: "Оба полюса", en_en: "Both poles"}
+        bar: purple
+        pause: 1.3
+        abilities:
+          - {type: bond, cooldown: 14, mode: far, distance: 9, time: 4.5, damage: 13, title: {ru_ru: "&cОдин полюс! Разойдитесь", en_en: "&cSame pole! Move apart"}}
+          - {type: pull, cooldown: 10, mode: in, time: 2.6, strength: 0.48, blast-radius: 6, damage: 16, sound: block.beacon.ambient}
+          - {type: rain, cooldown: 9, count: 14, every: 0.2, radius: 2, damage: 10, block: IRON_BLOCK, scale: 0.8, sound: block.anvil.land}
+
+  harbor_crane:
+    theme: machines
+    name: {ru_ru: "<gradient:#FFC94A:#3F5873>&lПортовый Кран</gradient>", en_en: "<gradient:#FFC94A:#3F5873>&lHarbor Crane</gradient>"}
+    description:
+      ru_ru: ["Роняет грузы, самый тяжёлый держат вместе.", "Жёлтый круг пустым не оставляй."]
+      en_en: ["Drops cargo, the heaviest is caught together.", "Never leave the yellow circle empty."]
+    icon: ANVIL
+    entity: RAVAGER
+    size: 1
+    color: "#FFC94A"
+    health: {base: 820, per-fighter: 450, max: 41000}
+    armor: 11
+    speed: 0.2
+    attack: {damage: 9, reach: 2.8, cooldown: 1.6, knockback: 1}
+    sounds: {spawn: block.piston.extend, hurt: entity.ravager.hurt, death: entity.ravager.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fГруз не застрахован. Вы тоже.", en_en: "{boss}&7: &fThe cargo is not insured. Neither are you."}
+      death: {ru_ru: "{boss}&7: &fКонец... смены...", en_en: "{boss}&7: &fEnd... of the line..."}
+    looks:
+      - {type: part, block: BARREL, scale: 0.9, up: 2.7, forward: -0.3}
+      - {type: part, block: CHEST, scale: 0.7, up: 2.6, forward: -0.9, yaw: 90}
+      - {type: part, block: ANVIL, scale: 0.8, up: 3.4, forward: 1.6, bob: 0.3}
+    weight: 10
+    core: {price: 7000}
+    loot:
+      everyone:
+        - {item: "IRON_BLOCK", amount: "3-8", chance: 75}
+        - {item: "ANVIL", amount: "1", chance: 35}
+    phases:
+      - at: 100
+        name: {ru_ru: "Разгрузка", en_en: "Unloading"}
+        bar: yellow
+        pause: 2
+        abilities:
+          - {type: rain, cooldown: 9, count: 9, every: 0.35, radius: 2.3, warn: 1.3, damage: 11, block: BARREL, scale: 1.1, sound: block.wood.break}
+          - {type: burden, cooldown: 16, target: random, radius: 3.5, warn: 3.2, damage: 24, first-delay: 6, title: {ru_ru: "&eДержите груз вместе!", en_en: "&eCatch the cargo together!"}}
+          - {type: slam, cooldown: 8, max-range: 7, shape: cone, radius: 7, angle: 80, warn: 1.1, damage: 12}
+      - at: 60
+        name: {ru_ru: "Контейнеры", en_en: "Containers"}
+        say: {ru_ru: "{boss}&7: &fВира помалу.", en_en: "{boss}&7: &fHoist away."}
+        bar: yellow
+        pause: 1.8
+        abilities:
+          - {type: rampart, cooldown: 24, shape: ring, radius: 9, opening: 4, height: 3, time: 13, block: IRON_BLOCK, first-delay: 1}
+          - {type: rain, cooldown: 9, count: 14, every: 0.25, radius: 2.3, warn: 1.2, damage: 11, block: ANVIL, sound: block.anvil.land}
+          - {type: burden, cooldown: 15, target: random, radius: 3.5, warn: 3, damage: 26, title: {ru_ru: "&eДержите груз вместе!", en_en: "&eCatch the cargo together!"}}
+      - at: 25
+        name: {ru_ru: "Обрыв троса", en_en: "Snapped cable"}
+        say: {ru_ru: "{boss}&7: &fМайна!", en_en: "{boss}&7: &fLook out below!"}
+        bar: red
+        pause: 1.4
+        speed: 1.15
+        abilities:
+          - {type: charge, cooldown: 10, times: 2, length: 16, warn: 0.9, speed: 0.9, damage: 13, stun: 3}
+          - {type: rain, cooldown: 8, count: 22, every: 0.15, radius: 2.2, warn: 1.1, damage: 11, block: ANVIL, sound: block.anvil.land}
+          - {type: burden, cooldown: 14, target: random, radius: 3.5, warn: 2.6, damage: 28, title: {ru_ru: "&eДержите груз вместе!", en_en: "&eCatch the cargo together!"}}
+
+  mending_swarm:
+    theme: machines
+    name: {ru_ru: "<gradient:#8CF0FF:#4A90A4>&lРемонтный Рой</gradient>", en_en: "<gradient:#8CF0FF:#4A90A4>&lMending Swarm</gradient>"}
+    description:
+      ru_ru: ["Чинит себя и строит пушки.", "Ломай всё, что он поставил, иначе бою нет конца."]
+      en_en: ["Repairs itself and builds guns.", "Break whatever it builds, or the fight never ends."]
+    icon: REDSTONE_TORCH
+    entity: VEX
+    size: 2
+    color: "#8CF0FF"
+    health: {base: 560, per-fighter: 300, max: 28000}
+    armor: 4
+    speed: 0.24
+    movement: hover
+    hover-height: 1.2
+    attack: {damage: 5, reach: 2.8, cooldown: 1.1}
+    sounds: {spawn: block.piston.extend, hurt: entity.vex.hurt, death: entity.vex.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fОбнаружены лишние детали. Это вы.", en_en: "{boss}&7: &fSpare parts detected. That is you."}
+      death: {ru_ru: "{boss}&7: &fНет... запчастей...", en_en: "{boss}&7: &fNo... spare parts..."}
+    looks:
+      - {type: orbit, block: IRON_BLOCK, count: 6, scale: 0.3, radius: 0.7, height: 0.6, speed: 120, tilt: 30, spin: 90}
+      - {type: orbit, block: REDSTONE_BLOCK, count: 3, scale: 0.25, radius: 1, height: 0.6, speed: -90, tilt: 50, spin: 90}
+    weight: 10
+    core: {price: 7000}
+    loot:
+      everyone:
+        - {item: "REDSTONE", amount: "16-48", chance: 85}
+        - {item: "DIAMOND", amount: "2-4", chance: 40}
+    phases:
+      - at: 100
+        name: {ru_ru: "Сборка", en_en: "Assembly"}
+        bar: blue
+        pause: 1.8
+        abilities:
+          - {type: turrets, cooldown: 16, count: 2, health: 18, time: 15, every: 1.6, damage: 5, first-delay: 1, name: {ru_ru: "&bТурель", en_en: "&bTurret"}}
+          - {type: volley, cooldown: 7, shots: 6, every: 0.15, homing: 0.05, speed: 0.6, damage: 4}
+      - at: 60
+        name: {ru_ru: "Починка", en_en: "Repairs"}
+        say: {ru_ru: "{boss}&7: &fНеисправность устранена. Почти.", en_en: "{boss}&7: &fFault repaired. Almost."}
+        bar: blue
+        pause: 1.6
+        abilities:
+          - {type: totem, cooldown: 20, count: 2, health: 20, heal: 0.7, time: 15, first-delay: 1, name: {ru_ru: "&aРемблок", en_en: "&aRepair unit"}}
+          - {type: turrets, cooldown: 17, count: 3, health: 18, time: 14, every: 1.6, damage: 5, name: {ru_ru: "&bТурель", en_en: "&bTurret"}}
+          - {type: beam, cooldown: 13, mode: follow, turn: 40, time: 5, length: 16, damage: 7}
+      - at: 25
+        name: {ru_ru: "Самосборка", en_en: "Self-assembly"}
+        bar: purple
+        pause: 1.4
+        abilities:
+          - {type: plating, on-enter: true, plates: 14, taken: 10, time: 60, stun: 5, exposed: 1.8}
+          - {type: totem, cooldown: 22, count: 3, health: 20, heal: 0.6, time: 15, first-delay: 8, name: {ru_ru: "&aРемблок", en_en: "&aRepair unit"}}
+          - {type: turrets, cooldown: 18, count: 4, health: 18, time: 14, every: 1.8, damage: 5, name: {ru_ru: "&bТурель", en_en: "&bTurret"}}
+
+  overheated_boiler:
+    theme: machines
+    name: {ru_ru: "<gradient:#FF9A5C:#5A2A27>&lПерегретый Котёл</gradient>", en_en: "<gradient:#FF9A5C:#5A2A27>&lOverheated Boiler</gradient>"}
+    description:
+      ru_ru: ["Копит пар. Не собьёшь его уроном, рванёт на всех.", "Береги силы и бей вместе, когда он гудит."]
+      en_en: ["Builds up steam. Not enough damage, and it bursts on all.", "Save your strength and strike together when it hums."]
+    icon: BLAST_FURNACE
+    entity: MAGMA_CUBE
+    size: 2
+    color: "#FF9A5C"
+    health: {base: 760, per-fighter: 410, max: 38000}
+    armor: 8
+    speed: 0
+    movement: static
+    attack: {damage: 7, reach: 2.4, cooldown: 1.2, knockback: 1}
+    sounds: {spawn: block.furnace.fire_crackle, hurt: block.lava.pop, death: block.fire.extinguish}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fДавление в норме. Пока.", en_en: "{boss}&7: &fPressure is normal. For now."}
+      death: {ru_ru: "{boss}&7: &fП-ш-ш-ш...", en_en: "{boss}&7: &fPshhh..."}
+    looks:
+      - {type: part, block: BLAST_FURNACE, scale: 1, up: 2.6, spin: 20}
+      - {type: part, block: CAMPFIRE, scale: 0.8, up: 3.4}
+      - {type: aura, shape: cloud, particle: cloud, count: 3, every: 0.2}
+    weight: 10
+    core: {price: 7500}
+    loot:
+      everyone:
+        - {item: "COAL_BLOCK", amount: "4-12", chance: 80}
+        - {item: "NETHERITE_SCRAP", amount: "1-2", chance: 15}
+    phases:
+      - at: 100
+        name: {ru_ru: "Растопка", en_en: "Firing up"}
+        bar: yellow
+        pause: 1.8
+        abilities:
+          - {type: channel, cooldown: 24, time: 9, need: 5, damage: 18, stun: 4, exposed: 1.6, first-delay: 7, title: {ru_ru: "&cСбейте давление!", en_en: "&cBring the pressure down!"}}
+          - {type: pools, cooldown: 9, count: 3, radius: 2.4, time: 9, damage: 4, fire: 1, block: MAGMA_BLOCK}
+          - {type: volley, cooldown: 7, shots: 5, spread: 8, damage: 5, fire: 2}
+      - at: 60
+        name: {ru_ru: "Клапан", en_en: "Valve"}
+        say: {ru_ru: "{boss}&7: &fСтрелка в красном!", en_en: "{boss}&7: &fThe needle is in the red!"}
+        bar: red
+        pause: 1.6
+        abilities:
+          - {type: channel, cooldown: 23, time: 8.5, need: 6, damage: 20, stun: 4, exposed: 1.6, first-delay: 5, title: {ru_ru: "&cСбейте давление!", en_en: "&cBring the pressure down!"}}
+          - {type: beam, cooldown: 12, beams: 3, turn: 45, time: 5, length: 14, damage: 7, fire: 2, sound: block.fire.extinguish}
+          - {type: pools, cooldown: 9, count: 4, radius: 2.5, time: 9, damage: 5, fire: 1, block: MAGMA_BLOCK}
+      - at: 25
+        name: {ru_ru: "Красная черта", en_en: "Red line"}
+        bar: purple
+        pause: 1.3
+        abilities:
+          - {type: channel, cooldown: 20, time: 8, need: 7, damage: 22, stun: 5, exposed: 1.8, first-delay: 4, title: {ru_ru: "&cСбейте давление!", en_en: "&cBring the pressure down!"}}
+          - {type: wave, cooldown: 8, count: 3, every: 1, damage: 10, fire: 2}
+          - {type: pools, cooldown: 9, at: arena, count: 8, radius: 2.5, time: 8, damage: 5, fire: 1, block: MAGMA_BLOCK}
+
+  # ---------------------------------------------------------------- титаны / titans
+  world_root:
+    theme: titans
+    name: {ru_ru: "<gradient:#8FD16A:#5B3A1E>&lКорень Мира</gradient>", en_en: "<gradient:#8FD16A:#5B3A1E>&lRoot of the World</gradient>"}
+    description:
+      ru_ru: ["Стоит на месте, бьёт корнями из-под земли.", "Руби почки, что его питают, и не стой на месте."]
+      en_en: ["It never moves and strikes with roots from below.", "Cut the buds that feed it and keep moving."]
+    icon: OAK_SAPLING
+    entity: CREAKING|IRON_GOLEM
+    size: 1.9
+    color: "#A6E36B"
+    health: {base: 1300, per-fighter: 710, max: 65000}
+    armor: 8
+    speed: 0
+    movement: static
+    attack: {damage: 10, reach: 3.4, cooldown: 1.5, knockback: 1.2}
+    sounds: {spawn: block.wood.break, hurt: block.wood.hit, death: entity.ender_dragon.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fВы стоите на мне. Все. Всегда.", en_en: "{boss}&7: &fYou are standing on me. All of you. Always."}
+      death: {ru_ru: "{boss}&7: &fСемя... уже... в земле...", en_en: "{boss}&7: &fThe seed... is already... in the ground..."}
+    looks:
+      - {type: orbit, block: OAK_LEAVES, count: 8, scale: 0.7, radius: 0.9, height: 1.05, speed: 12, bob: 0.1}
+      - {type: part, block: OAK_LEAVES, scale: 1.4, up: 5.4, spin: 10}
+      - {type: aura, shape: ring, particle: happy_villager, count: 4, every: 0.3, radius: 1.5}
+    weight: 5
+    core: {price: 12000}
+    loot:
+      everyone:
+        - {item: "GOLDEN_APPLE", amount: "3-8", chance: 80}
+        - {item: "ENCHANTED_GOLDEN_APPLE", amount: "1", chance: 10}
+    phases:
+      - at: 100
+        name: {ru_ru: "Почки", en_en: "Buds"}
+        bar: green
+        pause: 1.8
+        abilities:
+          - {type: rain, cooldown: 7, count: 12, every: 0.25, radius: 2, warn: 1.2, damage: 11, sound: block.wood.break, particle: poof, first-delay: 1}
+          - {type: totem, cooldown: 24, count: 2, health: 26, heal: 0.6, time: 16, first-delay: 6, name: {ru_ru: "&aПочка", en_en: "&aBud"}}
+          - {type: slam, cooldown: 7, max-range: 7, radius: 6, warn: 1.4, damage: 14, push: 1.6}
+      - at: 70
+        name: {ru_ru: "Чаща", en_en: "Thicket"}
+        say: {ru_ru: "{boss}&7: &fЛес растёт быстрее, чем вы бежите.", en_en: "{boss}&7: &fThe forest grows faster than you run."}
+        bar: green
+        pause: 1.7
+        abilities:
+          - {type: rampart, cooldown: 26, shape: ring, radius: 8, opening: 4, height: 3, time: 14, block: OAK_LOG, first-delay: 1}
+          - {type: cage, cooldown: 15, target: random, time: 6, health: 26, damage: 15, block: OAK_LEAVES, name: {ru_ru: "&aКорешок", en_en: "&aRootlet"}}
+          - {type: rain, cooldown: 7, count: 16, every: 0.2, radius: 2, warn: 1.1, damage: 11, sound: block.wood.break, particle: poof}
+      - at: 40
+        name: {ru_ru: "Крона", en_en: "Crown"}
+        bar: yellow
+        pause: 1.5
+        abilities:
+          - {type: motes, cooldown: 18, count: 9, every: 0.6, heal: 1.5, damage: 2, block: SHROOMLIGHT, scale: 0.35}
+          - {type: wave, cooldown: 9, count: 3, every: 1, radius: 20, damage: 11}
+          - {type: totem, cooldown: 24, count: 3, health: 26, heal: 0.6, time: 16, name: {ru_ru: "&aПочка", en_en: "&aBud"}}
+          - {type: tether, cooldown: 14, mode: leash, length: 5, time: 6, damage: 8, target: random}
+      - at: 15
+        name: {ru_ru: "Листопад", en_en: "Leaf fall"}
+        say: {ru_ru: "{boss}&7: &fЯ помню... первое... солнце...", en_en: "{boss}&7: &fI remember... the first... sun..."}
+        bar: red
+        pause: 1.2
+        abilities:
+          - {type: rain, cooldown: 8, count: 30, every: 0.1, radius: 2, warn: 1.1, damage: 12, sound: block.wood.break, particle: poof}
+          - {type: safe, cooldown: 16, count: 2, radius: 3, warn: 3.2, damage: 20, first-delay: 4}
+
+  ashen_giant:
+    theme: titans
+    name: {ru_ru: "<gradient:#D9CFC7:#6E3B2E>&lПепельный Исполин</gradient>", en_en: "<gradient:#D9CFC7:#6E3B2E>&lAshen Giant</gradient>"}
+    description:
+      ru_ru: ["Каждый шаг его руки как обвал.", "Прыгай через волны, вставай в зелёный круг."]
+      en_en: ["Every move of his hand is a landslide.", "Jump the waves and stand in the green circle."]
+    icon: GRAY_CONCRETE_POWDER
+    entity: GIANT
+    size: 0.6
+    color: "#D9CFC7"
+    health: {base: 1400, per-fighter: 770, max: 70000}
+    armor: 6
+    speed: 0
+    movement: static
+    attack: {damage: 12, reach: 3, cooldown: 1.8, knockback: 1.4}
+    equipment: {hand: NETHERITE_AXE|DIAMOND_AXE glow, chest: "LEATHER_CHESTPLATE #4A4543", legs: "LEATHER_LEGGINGS #3A3635"}
+    sounds: {spawn: entity.ravager.roar, hurt: entity.iron_golem.hurt, death: entity.ender_dragon.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fМелко. Как же мелко.", en_en: "{boss}&7: &fSmall. How very small."}
+      death: {ru_ru: "{boss}&7: &fПепел... к пеплу...", en_en: "{boss}&7: &fAsh... to ash..."}
+    looks:
+      - {type: aura, shape: cloud, particle: campfire_cosy_smoke, count: 3, every: 0.3, radius: 1.5}
+      - {type: orbit, block: MAGMA_BLOCK, count: 4, scale: 0.7, radius: 1.6, height: 0.5, speed: 40, spin: 60}
+    weight: 5
+    core: {price: 12000}
+    loot:
+      everyone:
+        - {item: "NETHERITE_SCRAP", amount: "1-3", chance: 45}
+        - {item: "DIAMOND_BLOCK", amount: "1-2", chance: 30}
+    phases:
+      - at: 100
+        name: {ru_ru: "Поступь", en_en: "Tread"}
+        bar: white
+        pause: 2
+        abilities:
+          - {type: slam, cooldown: 7, at: target, radius: 5, warn: 1.6, damage: 15, push: 1.4, first-delay: 1}
+          - {type: wave, cooldown: 9, count: 2, every: 1.2, radius: 20, damage: 11}
+      - at: 70
+        name: {ru_ru: "Пепел", en_en: "Ash"}
+        say: {ru_ru: "{boss}&7: &fПод пеплом тепло. Ложитесь.", en_en: "{boss}&7: &fIt is warm under the ash. Lie down."}
+        bar: white
+        pause: 1.8
+        abilities:
+          - {type: safe, cooldown: 17, count: 3, radius: 3.2, warn: 3.5, damage: 19, first-delay: 2}
+          - {type: rain, cooldown: 9, count: 14, every: 0.25, radius: 2.6, warn: 1.3, damage: 12, block: GRAY_CONCRETE_POWDER, scale: 1.4}
+          - {type: wave, cooldown: 9, count: 3, every: 1.1, radius: 20, damage: 11}
+      - at: 40
+        name: {ru_ru: "Угли", en_en: "Embers"}
+        bar: red
+        pause: 1.6
+        abilities:
+          - {type: beam, cooldown: 14, beams: 2, low: true, turn: 40, time: 8, length: 24, width: 1.6, damage: 10, fire: 2}
+          - {type: burden, cooldown: 15, target: random, radius: 4, warn: 3, damage: 32, title: {ru_ru: "&eВ жёлтый круг, вместе!", en_en: "&eInto the yellow circle, together!"}}
+          - {type: pools, cooldown: 11, at: arena, count: 7, radius: 3, time: 9, damage: 5, fire: 2, block: MAGMA_BLOCK}
+      - at: 15
+        name: {ru_ru: "Извержение", en_en: "Eruption"}
+        say: {ru_ru: "{boss}&7: &fГора проснулась!", en_en: "{boss}&7: &fThe mountain is awake!"}
+        bar: red
+        pause: 1.3
+        abilities:
+          - {type: safe, cooldown: 13, count: 2, radius: 3.2, warn: 3, damage: 21}
+          - {type: wave, cooldown: 8, count: 4, every: 0.9, radius: 20, damage: 12, fire: 2}
+          - {type: slam, cooldown: 6, at: target, target: random, radius: 5, warn: 1.3, damage: 16}
+
+  void_leviathan:
+    theme: titans
+    name: {ru_ru: "<gradient:#7FE3D4:#2A1F5C>&lЛевиафан Бездны</gradient>", en_en: "<gradient:#7FE3D4:#2A1F5C>&lAbyss Leviathan</gradient>"}
+    description:
+      ru_ru: ["Затягивает в бездну и ловит взгляд.", "Беги от пасти, отворачивайся по сигналу."]
+      en_en: ["Draws you into the abyss and catches your gaze.", "Run from its maw, look away on the signal."]
+    icon: ENDER_EYE
+    entity: ELDER_GUARDIAN
+    size: 1.3
+    color: "#7FE3D4"
+    health: {base: 1300, per-fighter: 710, max: 65000}
+    armor: 6
+    speed: 0.14
+    movement: hover
+    hover-height: 0.8
+    attack: {damage: 9, reach: 3, cooldown: 1.4}
+    sounds: {spawn: entity.elder_guardian.curse, hurt: entity.elder_guardian.hurt, death: entity.elder_guardian.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fБездна не глубокая. Она голодная.", en_en: "{boss}&7: &fThe abyss is not deep. It is hungry."}
+      death: {ru_ru: "{boss}&7: &fТише... море...", en_en: "{boss}&7: &fHush... sea..."}
+    looks:
+      - {type: orbit, block: CRYING_OBSIDIAN|OBSIDIAN, count: 5, scale: 0.5, radius: 1, height: 0.5, speed: 50, tilt: 25, spin: 60}
+      - {type: aura, shape: cloud, particle: portal, count: 8, every: 0.2}
+    weight: 5
+    core: {price: 12000}
+    loot:
+      everyone:
+        - {item: "HEART_OF_THE_SEA", amount: "1", chance: 30}
+    phases:
+      - at: 100
+        name: {ru_ru: "Глубина", en_en: "Depth"}
+        bar: blue
+        pause: 1.8
+        abilities:
+          - {type: pull, cooldown: 12, time: 3.5, strength: 0.4, radius: 30, blast-radius: 6, damage: 16, first-delay: 2, sound: entity.elder_guardian.ambient}
+          - {type: volley, cooldown: 7, shots: 6, every: 0.25, homing: 0.07, speed: 0.5, life: 5, damage: 6, sound: entity.guardian.attack}
+      - at: 70
+        name: {ru_ru: "Око", en_en: "The eye"}
+        say: {ru_ru: "{boss}&7: &fЯ уже вижу вас изнутри.", en_en: "{boss}&7: &fI see you from within already."}
+        bar: purple
+        pause: 1.6
+        abilities:
+          - {type: gaze, cooldown: 12, warn: 2.4, damage: 14, effect: blindness, effect-time: 4, title: {ru_ru: "&dНе смотри на него!", en_en: "&dDo not look at it!"}}
+          - {type: spiral, cooldown: 11, arms: 5, shots: 32, turn: 9, damage: 7}
+          - {type: pull, cooldown: 13, time: 3, strength: 0.44, radius: 30, blast-radius: 6, damage: 16, sound: entity.elder_guardian.ambient}
+      - at: 40
+        name: {ru_ru: "Течение", en_en: "Current"}
+        bar: blue
+        pause: 1.5
+        abilities:
+          - {type: pull, cooldown: 14, mode: aside, time: 5, strength: 0.42, radius: 40}
+          - {type: mines, cooldown: 17, count: 12, time: 13, damage: 12, block: CRYING_OBSIDIAN|OBSIDIAN, scale: 0.45}
+          - {type: beam, cooldown: 13, beams: 3, turn: 45, time: 6, length: 22, damage: 9}
+          - {type: gaze, cooldown: 13, warn: 2.2, damage: 14, effect: blindness, effect-time: 4, title: {ru_ru: "&dНе смотри на него!", en_en: "&dDo not look at it!"}}
+      - at: 15
+        name: {ru_ru: "Дно", en_en: "The bottom"}
+        say: {ru_ru: "{boss}&7: &fГлубже... некуда...", en_en: "{boss}&7: &fNo deeper... to go..."}
+        bar: red
+        pause: 1.2
+        abilities:
+          - {type: channel, cooldown: 22, time: 8, need: 5, damage: 24, first-delay: 3, title: {ru_ru: "&cНе дай ему вдохнуть!", en_en: "&cDo not let it breathe in!"}}
+          - {type: spiral, cooldown: 9, arms: 7, shots: 28, turn: -8, damage: 7}
+          - {type: pull, cooldown: 11, time: 3, strength: 0.48, radius: 30, blast-radius: 6.5, damage: 17, sound: entity.elder_guardian.ambient}
+
+  star_eater:
+    theme: titans
+    name: {ru_ru: "<gradient:#FFF6C2:#4B2E83>&lПожиратель Звёзд</gradient>", en_en: "<gradient:#FFF6C2:#4B2E83>&lStar Eater</gradient>"}
+    description:
+      ru_ru: ["Роняет звёзды и гасит всё, что видит.", "Прячься за упавшими камнями и уходи из-под звёзд."]
+      en_en: ["Drops stars and puts out all it can see.", "Hide behind fallen stones and leave the star marks."]
+    icon: NETHER_STAR
+    entity: WITHER
+    size: 1
+    color: "#FFF6C2"
+    health: {base: 1400, per-fighter: 770, max: 70000}
+    armor: 5
+    speed: 0.16
+    movement: hover
+    hover-height: 0.6
+    attack: {damage: 9, reach: 3, cooldown: 1.4}
+    sounds: {spawn: entity.wither.spawn, hurt: entity.wither.hurt, death: entity.wither.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fЗагадывайте желание. Быстро.", en_en: "{boss}&7: &fMake a wish. Quickly."}
+      death: {ru_ru: "{boss}&7: &fСветло...", en_en: "{boss}&7: &fSo bright..."}
+    looks:
+      - {type: orbit, item: NETHER_STAR, count: 6, scale: 0.7, radius: 1.4, height: 0.7, speed: 45, tilt: 30, bob: 0.2}
+      - {type: aura, shape: cloud, particle: end_rod, count: 2, every: 0.2, radius: 1.2}
+    weight: 5
+    core: {price: 13000}
+    loot:
+      everyone:
+        - {item: "NETHER_STAR", amount: "1", chance: 30}
+    phases:
+      - at: 100
+        name: {ru_ru: "Созвездие", en_en: "Constellation"}
+        bar: white
+        pause: 1.8
+        abilities:
+          - {type: rain, cooldown: 8, count: 14, every: 0.25, radius: 2.2, warn: 1.2, damage: 12, block: GLOWSTONE, first-delay: 1}
+          - {type: volley, cooldown: 7, shots: 3, every: 0.5, speed: 0.6, size: 0.8, damage: 9, sound: entity.wither.shoot}
+      - at: 70
+        name: {ru_ru: "Затмение", en_en: "Eclipse"}
+        say: {ru_ru: "{boss}&7: &fЕщё одна погасла.", en_en: "{boss}&7: &fAnother one goes out."}
+        bar: purple
+        pause: 1.7
+        abilities:
+          - {type: glare, cooldown: 17, warn: 4, cover: 5, damage: 22, block: END_STONE, first-delay: 2, sound: entity.wither.break_block}
+          - {type: rain, cooldown: 9, at: arena, count: 26, every: 0.12, radius: 2.2, warn: 1.2, damage: 12, block: GLOWSTONE, spread: 18}
+          - {type: disc, cooldown: 9, item: NETHER_STAR, count: 5, angle: 40, distance: 16, damage: 10}
+      - at: 40
+        name: {ru_ru: "Сверхновая", en_en: "Supernova"}
+        bar: yellow
+        pause: 1.5
+        abilities:
+          - {type: pylons, on-enter: true, count: 4, health: 28, time: 28, damage: 20, stun: 6, exposed: 1.5, name: {ru_ru: "&eОсколок звезды", en_en: "&eStar shard"}}
+          - {type: spiral, cooldown: 11, arms: 6, shots: 30, turn: 10, damage: 7}
+          - {type: rain, cooldown: 9, count: 18, every: 0.2, radius: 2.2, warn: 1.1, damage: 12, block: GLOWSTONE}
+          - {type: glare, cooldown: 18, warn: 3.6, cover: 4, damage: 22, block: END_STONE, sound: entity.wither.break_block, first-delay: 12}
+      - at: 15
+        name: {ru_ru: "Чёрная дыра", en_en: "Black hole"}
+        say: {ru_ru: "{boss}&7: &fПоследней погаснет моя.", en_en: "{boss}&7: &fMine will be the last to go out."}
+        bar: red
+        pause: 1.2
+        abilities:
+          - {type: pull, cooldown: 11, time: 3.5, strength: 0.48, radius: 40, blast-radius: 7, damage: 18}
+          - {type: glare, cooldown: 15, warn: 3.2, cover: 3, damage: 24, block: END_STONE, first-delay: 5, sound: entity.wither.break_block}
+          - {type: spiral, cooldown: 9, arms: 8, shots: 24, turn: 7, damage: 7}
+
+  sun_tsar:
+    theme: titans
+    name: {ru_ru: "<gradient:#FFE34D:#FF5A1F>&lЦарь-Солнце</gradient>", en_en: "<gradient:#FFE34D:#FF5A1F>&lTsar of the Sun</gradient>"}
+    description:
+      ru_ru: ["Четыре луча режут арену, пол вспыхивает плитками.", "Иди вместе с лучом и помни о следующей плитке."]
+      en_en: ["Four rays cut the arena, the floor flares tile by tile.", "Walk with the ray and mind the next tile."]
+    icon: SUNFLOWER
+    entity: BLAZE
+    size: 2.4
+    color: "#FFE34D"
+    health: {base: 1250, per-fighter: 680, max: 62500}
+    armor: 5
+    speed: 0.18
+    movement: hover
+    hover-height: 0.6
+    attack: {damage: 9, reach: 3.2, cooldown: 1.3}
+    sounds: {spawn: entity.blaze.ambient, hurt: entity.blaze.hurt, death: entity.blaze.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fНа меня смотрят только один раз.", en_en: "{boss}&7: &fOne looks at me only once."}
+      death: {ru_ru: "{boss}&7: &fТемнеет...", en_en: "{boss}&7: &fIt is getting dark..."}
+    looks:
+      - {type: orbit, block: GOLD_BLOCK, count: 8, scale: 0.4, radius: 1.4, height: 0.6, speed: 35, spin: 60}
+      - {type: orbit, block: SHROOMLIGHT, count: 4, scale: 0.55, radius: 0.8, height: 0.9, speed: -60, spin: -60}
+      - {type: aura, shape: ring, particle: flame, count: 6, every: 0.1, radius: 1.8}
+    weight: 5
+    core: {price: 12000}
+    loot:
+      everyone:
+        - {item: "BLAZE_ROD", amount: "8-20", chance: 80}
+        - {item: "ENCHANTED_GOLDEN_APPLE", amount: "1", chance: 10}
+    phases:
+      - at: 100
+        name: {ru_ru: "Восход", en_en: "Sunrise"}
+        bar: yellow
+        pause: 1.8
+        abilities:
+          - {type: beam, cooldown: 13, beams: 4, turn: 28, time: 7, length: 24, damage: 9, fire: 2, first-delay: 1, sound: entity.blaze.burn}
+          - {type: volley, cooldown: 7, shots: 8, every: 0.15, spread: 12, damage: 5, fire: 2}
+      - at: 70
+        name: {ru_ru: "Полдень", en_en: "Noon"}
+        say: {ru_ru: "{boss}&7: &fТени больше нет.", en_en: "{boss}&7: &fThere is no more shade."}
+        bar: yellow
+        pause: 1.6
+        abilities:
+          - {type: tiles, cooldown: 14, size: 4, rounds: 5, warn: 1.4, damage: 13, fire: 2, block: MAGMA_BLOCK, particle: flame}
+          - {type: beam, cooldown: 14, beams: 4, turn: 35, time: 7, length: 24, damage: 9, fire: 2, sound: entity.blaze.burn}
+          - {type: brand, cooldown: 14, count: 2, damage: 15, title: {ru_ru: "&6Ты горишь! Отойди от всех", en_en: "&6You are burning! Get away from others"}}
+      - at: 40
+        name: {ru_ru: "Засуха", en_en: "Drought"}
+        bar: red
+        pause: 1.5
+        abilities:
+          - {type: glare, cooldown: 17, warn: 3.8, cover: 5, damage: 22, block: RED_SANDSTONE, first-delay: 2, sound: entity.blaze.shoot}
+          - {type: trail, cooldown: 15, time: 7, stay: 6, damage: 5, fire: 2, block: MAGMA_BLOCK}
+          - {type: spiral, cooldown: 11, arms: 6, shots: 30, turn: 11, damage: 7, fire: 1, sound: entity.blaze.shoot}
+          - {type: curtain, cooldown: 15, count: 2, gaps: 3, gap: 4.5, speed: 0.32, damage: 13, fire: 3}
+      - at: 15
+        name: {ru_ru: "Закат", en_en: "Sunset"}
+        say: {ru_ru: "{boss}&7: &fПосле меня только ночь!", en_en: "{boss}&7: &fAfter me only night!"}
+        bar: purple
+        pause: 1.2
+        abilities:
+          - {type: beam, cooldown: 12, beams: 6, turn: 24, time: 7, length: 24, damage: 10, fire: 2, sound: entity.blaze.burn}
+          - {type: safe, cooldown: 15, count: 2, radius: 3, warn: 3, damage: 21, first-delay: 4, particle: flame}
+
+  deaf_colossus:
+    theme: titans
+    name: {ru_ru: "<gradient:#4FE0E0:#12303A>&lГлухой Колосс</gradient>", en_en: "<gradient:#4FE0E0:#12303A>&lDeaf Colossus</gradient>"}
+    description:
+      ru_ru: ["Не видит, но чувствует каждый шаг.", "Замирай по сигналу, от крика прячься за камнем."]
+      en_en: ["It cannot see, but it feels every step.", "Freeze on the signal, hide from its cry behind stone."]
+    icon: SCULK|OBSIDIAN
+    entity: WARDEN|RAVAGER
+    size: 1.3
+    color: "#4FE0E0"
+    health: {base: 1500, per-fighter: 820, max: 75000}
+    armor: 10
+    speed: 0.25
+    attack: {damage: 12, reach: 3, cooldown: 1.6, knockback: 1}
+    sounds: {spawn: entity.ravager.roar, hurt: entity.iron_golem.hurt, death: entity.ravager.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fЗемля прислушалась.", en_en: "{boss}&7: &fThe ground is listening."}
+      death: {ru_ru: "{boss}&7: &fТихо... наконец...", en_en: "{boss}&7: &fQuiet... at last..."}
+    looks:
+      - {type: aura, shape: ring, color: "#4FE0E0", count: 5, every: 0.1}
+      - {type: orbit, block: SCULK|OBSIDIAN, count: 4, scale: 0.4, radius: 0.8, height: 0.9, speed: 40, bob: 0.15}
+    weight: 5
+    core: {price: 13000}
+    loot:
+      everyone:
+        - {item: "ECHO_SHARD|ENDER_EYE", amount: "1-4", chance: 55}
+        - {item: "NETHERITE_SCRAP", amount: "1-3", chance: 40}
+    phases:
+      - at: 100
+        name: {ru_ru: "Слух", en_en: "Hearing"}
+        bar: blue
+        pause: 1.8
+        abilities:
+          - {type: hush, cooldown: 13, warn: 1.8, time: 2.5, damage: 9, first-delay: 2, title: {ru_ru: "&bЗамри!", en_en: "&bFreeze!"}}
+          - {type: slam, cooldown: 7, max-range: 7, shape: cone, radius: 8, angle: 90, warn: 1.2, damage: 15, push: 1.4}
+      - at: 70
+        name: {ru_ru: "Крик", en_en: "The cry"}
+        say: {ru_ru: "{boss}&7: &f...слышу...", en_en: "{boss}&7: &f...I hear..."}
+        bar: blue
+        pause: 1.7
+        abilities:
+          - {type: glare, cooldown: 16, warn: 3.8, cover: 4, damage: 23, block: DEEPSLATE_BRICKS|BLACKSTONE, first-delay: 2}
+          - {type: hush, cooldown: 13, warn: 1.6, time: 2.8, damage: 9, title: {ru_ru: "&bЗамри!", en_en: "&bFreeze!"}}
+          - {type: leap, cooldown: 10, times: 2, radius: 5, warn: 1.2, damage: 15}
+      - at: 40
+        name: {ru_ru: "Темнота", en_en: "Darkness"}
+        bar: purple
+        pause: 1.5
+        abilities:
+          - {type: burrow, cooldown: 14, times: 2, time: 2.6, speed: 0.3, radius: 4, damage: 16}
+          - {type: hush, cooldown: 12, warn: 1.4, time: 3, damage: 10, effect: blindness, effect-time: 3, title: {ru_ru: "&bЗамри!", en_en: "&bFreeze!"}}
+          - {type: wave, cooldown: 9, count: 3, every: 1, radius: 20, damage: 12}
+      - at: 15
+        name: {ru_ru: "Гул", en_en: "The rumble"}
+        say: {ru_ru: "{boss}&7: &fГРОМКО!", en_en: "{boss}&7: &fLOUD!"}
+        bar: red
+        pause: 1.2
+        speed: 1.2
+        abilities:
+          - {type: glare, cooldown: 14, warn: 3, cover: 3, damage: 24, block: DEEPSLATE_BRICKS|BLACKSTONE}
+          - {type: frenzy, cooldown: 14, time: 6, speed: 1.35, damage: 11}
+          - {type: wave, cooldown: 8, count: 4, every: 0.9, radius: 20, damage: 12}
+
+  mountain_heart:
+    theme: titans
+    name: {ru_ru: "<gradient:#E8D5B5:#B0413E>&lСердце Горы</gradient>", en_en: "<gradient:#E8D5B5:#B0413E>&lHeart of the Mountain</gradient>"}
+    description:
+      ru_ru: ["Броня слоями, под ней живой огонь.", "Снимай плиты числом ударов, под обвалом стойте вместе."]
+      en_en: ["Armour in layers, living fire below.", "Strip the plates by number of hits, share the rockfall."]
+    icon: GILDED_BLACKSTONE
+    entity: IRON_GOLEM
+    size: 1.8
+    color: "#E8D5B5"
+    health: {base: 1500, per-fighter: 820, max: 75000}
+    armor: 16
+    speed: 0.21
+    attack: {damage: 12, reach: 3.2, cooldown: 1.8, knockback: 1.2}
+    sounds: {spawn: entity.iron_golem.repair, hurt: block.stone.hit, death: entity.iron_golem.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fЯ не гора. Я то, что она прячет.", en_en: "{boss}&7: &fI am not the mountain. I am what it hides."}
+      death: {ru_ru: "{boss}&7: &fБьётся... тише...", en_en: "{boss}&7: &fIt beats... softer..."}
+    looks:
+      - {type: part, block: GILDED_BLACKSTONE, scale: 1.2, up: 4.6, forward: -0.6, yaw: 30}
+      - {type: part, block: BLACKSTONE, scale: 1, up: 4, forward: -1, right: 1, yaw: 15}
+      - {type: part, block: BLACKSTONE, scale: 1, up: 4, forward: -1, right: -1, yaw: -15}
+      - {type: part, block: MAGMA_BLOCK, scale: 0.7, up: 3.1, forward: 0.9, bob: 0.05}
+    weight: 5
+    core: {price: 13000}
+    loot:
+      everyone:
+        - {item: "NETHERITE_SCRAP", amount: "1-4", chance: 50}
+        - {item: "DIAMOND_BLOCK", amount: "1-3", chance: 35}
+    phases:
+      - at: 100
+        name: {ru_ru: "Гранит", en_en: "Granite"}
+        bar: white
+        pause: 1.9
+        abilities:
+          - {type: plating, on-enter: true, plates: 16, taken: 12, time: 90, stun: 6, exposed: 1.6}
+          - {type: leap, cooldown: 10, times: 2, radius: 5, warn: 1.3, damage: 15, first-delay: 2}
+          - {type: rampart, cooldown: 24, shape: arc, radius: 6, height: 3, time: 10, block: POLISHED_BLACKSTONE_BRICKS}
+      - at: 70
+        name: {ru_ru: "Руда", en_en: "Ore"}
+        say: {ru_ru: "{boss}&7: &fГлубже. Там ещё слой.", en_en: "{boss}&7: &fDeeper. There is another layer."}
+        bar: yellow
+        pause: 1.7
+        abilities:
+          - {type: plating, on-enter: true, plates: 16, taken: 12, time: 90, stun: 6, exposed: 1.6}
+          - {type: burden, cooldown: 15, target: random, radius: 4, warn: 3, damage: 32, title: {ru_ru: "&eПод обвал, вместе!", en_en: "&eShare the rockfall!"}}
+          - {type: rain, cooldown: 9, count: 16, every: 0.25, radius: 2.4, damage: 12, block: BLACKSTONE, scale: 1.2, sound: block.stone.break}
+          - {type: charge, cooldown: 10, length: 14, warn: 1, speed: 0.8, damage: 15, stun: 3}
+      - at: 40
+        name: {ru_ru: "Жила", en_en: "Vein"}
+        bar: red
+        pause: 1.5
+        abilities:
+          - {type: plating, on-enter: true, plates: 18, taken: 10, time: 90, stun: 7, exposed: 1.7}
+          - {type: pools, cooldown: 10, at: arena, count: 8, radius: 2.8, time: 9, damage: 5, fire: 2, block: MAGMA_BLOCK}
+          - {type: leap, cooldown: 10, times: 3, radius: 5, warn: 1.1, damage: 15}
+          - {type: curtain, cooldown: 16, count: 2, gaps: 3, gap: 4.5, speed: 0.3, damage: 13}
+      - at: 15
+        name: {ru_ru: "Ядро", en_en: "Core"}
+        say: {ru_ru: "{boss}&7: &fГорит! Всё ещё горит!", en_en: "{boss}&7: &fIt burns! It still burns!"}
+        bar: purple
+        pause: 1.2
+        speed: 1.25
+        abilities:
+          - {type: frenzy, cooldown: 13, time: 7, speed: 1.4, damage: 12, taken: 150}
+          - {type: rain, cooldown: 8, count: 24, every: 0.15, radius: 2.4, damage: 13, block: MAGMA_BLOCK, scale: 1.2}
+          - {type: wave, cooldown: 9, count: 3, every: 1, radius: 20, damage: 12, fire: 2}
+
+  arena_king:
+    theme: titans
+    name: {ru_ru: "<gradient:#FFD700:#B22BD9>&lКороль Всех Арен</gradient>", en_en: "<gradient:#FFD700:#B22BD9>&lKing of All Arenas</gradient>"}
+    description:
+      ru_ru: ["Помнит приёмы всех, кого здесь побеждали.", "Вспоминай и ты: стойка, цепь, двойники, последний танец."]
+      en_en: ["Knows the tricks of all who ever fell here.", "Remember them too: stance, chain, copies, last dance."]
+    icon: GOLDEN_HELMET
+    entity: WITHER_SKELETON
+    size: 1.6
+    color: "#FFD700"
+    health: {base: 1500, per-fighter: 820, max: 75000}
+    armor: 12
+    speed: 0.29
+    attack: {damage: 10, reach: 3.2, cooldown: 1.1, knockback: 0.5}
+    equipment: {hand: GOLDEN_SWORD glow, off-hand: SHIELD, head: GOLDEN_HELMET glow, chest: GOLDEN_CHESTPLATE glow, legs: NETHERITE_LEGGINGS, feet: NETHERITE_BOOTS}
+    sounds: {spawn: ui.toast.challenge_complete, hurt: entity.wither_skeleton.hurt, death: entity.wither.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fКаждый камень здесь знает моё имя.", en_en: "{boss}&7: &fEvery stone here knows my name."}
+      death: {ru_ru: "{boss}&7: &fДа здравствует... новый...", en_en: "{boss}&7: &fLong live... the new one..."}
+    looks:
+      - {type: orbit, block: GOLD_BLOCK, count: 6, scale: 0.28, radius: 0.35, height: 1.12, speed: 60, spin: 60}
+      - {type: aura, shape: wings, color: "#FFD700", count: 10, every: 0.15, radius: 2.2}
+      - {type: part, block: PURPLE_BANNER, scale: 1.2, up: 2.4, forward: -0.5}
+    weight: 3
+    core: {price: 15000}
+    loot:
+      everyone:
+        - {item: "NETHERITE_INGOT", amount: "1", chance: 25}
+    phases:
+      - at: 100
+        name: {ru_ru: "Урок фехтования", en_en: "Fencing lesson"}
+        bar: yellow
+        pause: 1.5
+        abilities:
+          - {type: parry, cooldown: 12, warn: 0.7, time: 2.4, damage: 15, stun: 3, exposed: 1.7, first-delay: 4}
+          - {type: combo, cooldown: 7, steps: [{dash: 6, shape: line, radius: 7, width: 2.5, warn: 0.7, damage: 11}, {shape: cone, radius: 6, angle: 150, warn: 0.6, damage: 12}, {shape: ring, inner: 3, radius: 8, warn: 0.9, damage: 14}]}
+          - {type: charge, cooldown: 10, length: 16, warn: 0.9, damage: 14, stun: 3}
+      - at: 75
+        name: {ru_ru: "Урок страха", en_en: "Lesson in fear"}
+        say: {ru_ru: "{boss}&7: &fТрибуны полны. Не слышите?", en_en: "{boss}&7: &fThe stands are full. Can you not hear?"}
+        bar: purple
+        pause: 1.5
+        abilities:
+          - {type: guards, on-enter: true, entity: WITHER_SKELETON, count: 3, health: 28, damage: 5, shield: true, hand: GOLDEN_SWORD, name: {ru_ru: "&6Чемпион прошлых лет", en_en: "&6Champion of old"}}
+          - {type: clones, cooldown: 19, count: 4, time: 8, damage: 11, stun: 3, first-delay: 14}
+          - {type: gaze, cooldown: 13, warn: 2.2, damage: 14, effect: blindness, effect-time: 3, title: {ru_ru: "&dНе смотри на него!", en_en: "&dDo not look at him!"}}
+          - {type: tether, cooldown: 14, mode: drain, length: 12, time: 6, damage: 5, target: random}
+      - at: 45
+        name: {ru_ru: "Урок порядка", en_en: "Lesson in order"}
+        say: {ru_ru: "{boss}&7: &fПравила здесь пишу я.", en_en: "{boss}&7: &fI write the rules here."}
+        bar: blue
+        pause: 1.4
+        abilities:
+          - {type: tiles, cooldown: 14, size: 4, rounds: 4, warn: 1.3, damage: 13}
+          - {type: bond, cooldown: 15, mode: far, distance: 9, time: 4.5, damage: 14, title: {ru_ru: "&cРазойдитесь!", en_en: "&cMove apart!"}}
+          - {type: burden, cooldown: 16, target: random, radius: 3.5, warn: 2.8, damage: 30, first-delay: 6, title: {ru_ru: "&eВ жёлтый круг, вместе!", en_en: "&eInto the yellow circle, together!"}}
+          - {type: saws, cooldown: 17, count: 4, time: 10, damage: 9}
+      - at: 20
+        name: {ru_ru: "Последний урок", en_en: "The last lesson"}
+        say: {ru_ru: "{boss}&7: &fКорону снимают вместе с головой!", en_en: "{boss}&7: &fThe crown comes off with the head!"}
+        bar: red
+        pause: 1.1
+        speed: 1.2
+        abilities:
+          - {type: channel, cooldown: 26, time: 8, need: 5, damage: 26, first-delay: 7, title: {ru_ru: "&cСорви с него корону!", en_en: "&cTear off his crown!"}}
+          - {type: safe, cooldown: 17, count: 2, radius: 3, warn: 2.8, damage: 21}
+          - {type: spiral, cooldown: 11, arms: 7, shots: 26, turn: 9, damage: 7}
+          - {type: combo, cooldown: 8, steps: [{dash: 7, shape: line, radius: 8, width: 2.5, warn: 0.6, damage: 12}, {dash: 7, shape: line, radius: 8, width: 2.5, warn: 0.5, damage: 12}, {shape: circle, radius: 5, warn: 0.8, damage: 14}, {shape: ring, inner: 4, radius: 10, warn: 0.8, damage: 14}]}
+
+  # ---------------------------------------------------------------- пираты / pirates
+  boarding_captain:
+    theme: pirates
+    name: {ru_ru: "<gradient:#E8C36A:#9E2A2B>&lКапитан Абордажа</gradient>", en_en: "<gradient:#E8C36A:#9E2A2B>&lBoarding Captain</gradient>"}
+    description:
+      ru_ru: ["Его корабль бьёт из пушек прямо по арене.", "Крюк тянет к нему: беги прочь, пока не рванул с саблей."]
+      en_en: ["His ship fires its cannons right at the arena.", "The hook drags you in: run before the cutlass falls."]
+    icon: CROSSBOW
+    entity: PILLAGER
+    size: 1.35
+    color: "#E8C36A"
+    health: {base: 700, per-fighter: 380, max: 35000}
+    armor: 6
+    speed: 0.3
+    attack: {damage: 8, reach: 2.9, cooldown: 1.1, knockback: 0.5}
+    equipment: {hand: IRON_SWORD glow, chest: "LEATHER_CHESTPLATE #7A1F2B", legs: "LEATHER_LEGGINGS #1F2937", feet: "LEATHER_BOOTS #2B1B12"}
+    sounds: {spawn: entity.pillager.celebrate, hurt: entity.pillager.hurt, death: entity.pillager.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fЭта арена теперь мой корабль. А вы мой балласт.", en_en: "{boss}&7: &fThis arena is my ship now. And you are my ballast."}
+      death: {ru_ru: "{boss}&7: &fФлаг... не спускать...", en_en: "{boss}&7: &fKeep... the flag... up..."}
+    looks:
+      - {type: part, block: BLACK_BANNER, scale: 1, up: 1.9, forward: -0.45}
+      - {type: orbit, block: COAL_BLOCK, count: 3, scale: 0.3, radius: 0.8, height: 0.55, speed: 70, spin: 90}
+    weight: 10
+    core: {price: 7000}
+    loot:
+      everyone:
+        - {item: "GOLD_INGOT", amount: "8-18", chance: 80}
+        - {item: "SPYGLASS|COMPASS", amount: "1", chance: 20}
+    phases:
+      - at: 100
+        name: {ru_ru: "Пристрелка", en_en: "Ranging shots"}
+        bar: yellow
+        pause: 2
+        abilities:
+          - {type: rain, cooldown: 9, count: 6, every: 0.5, warn: 1.6, radius: 2.6, damage: 11, block: COAL_BLOCK, scale: 0.8, sound: entity.firework_rocket.large_blast, first-delay: 2}
+          - {type: slam, cooldown: 7, max-range: 6, shape: cone, radius: 6, angle: 130, warn: 1.1, damage: 11, sound: entity.player.attack.sweep, particle: sweep_attack}
+      - at: 65
+        name: {ru_ru: "На абордаж", en_en: "Board them"}
+        say: {ru_ru: "{boss}&7: &fКрюки на борт! Живых не брать!", en_en: "{boss}&7: &fHooks away! No prisoners!"}
+        bar: red
+        pause: 1.8
+        speed: 1.1
+        abilities:
+          - {type: pull, cooldown: 13, time: 2.4, strength: 0.42, radius: 24, blast-radius: 5, damage: 15, sound: block.chain.place, first-delay: 1, say: {ru_ru: "&6Крюк летит! Беги от капитана!", en_en: "&6The hook is out! Run from the captain!"}}
+          - {type: charge, cooldown: 10, length: 16, warn: 1, damage: 13, stun: 2.5, exposed: 1.5, sound: entity.pillager.celebrate}
+          - {type: rain, cooldown: 12, count: 8, every: 0.35, warn: 1.4, radius: 2.4, damage: 11, block: COAL_BLOCK, scale: 0.8, sound: entity.firework_rocket.large_blast}
+      - at: 30
+        name: {ru_ru: "Бортовой залп", en_en: "Full broadside"}
+        say: {ru_ru: "{boss}&7: &fОба борта, огонь!", en_en: "{boss}&7: &fBoth sides, fire!"}
+        bar: red
+        pause: 1.5
+        speed: 1.15
+        abilities:
+          - {type: combo, cooldown: 10, first-delay: 1, steps: [{shape: line, radius: 18, width: 3.5, turn: -40, warn: 1, damage: 13}, {shape: line, radius: 18, width: 3.5, turn: 40, warn: 0.8, damage: 13}, {shape: line, radius: 18, width: 5, warn: 0.9, damage: 15}]}
+          - {type: pull, cooldown: 14, time: 2, strength: 0.45, radius: 24, blast-radius: 5, damage: 16, sound: block.chain.place}
+          - {type: rain, cooldown: 11, count: 14, every: 0.2, warn: 1.3, radius: 2.4, damage: 11, block: COAL_BLOCK, scale: 0.8, sound: entity.firework_rocket.large_blast}
+
+  anchor_boatswain:
+    theme: pirates
+    name: {ru_ru: "<gradient:#7FA7B8:#2C3E50>&lЯкорный Боцман</gradient>", en_en: "<gradient:#7FA7B8:#2C3E50>&lAnchor Boatswain</gradient>"}
+    description:
+      ru_ru: ["Приковывает к якорю: не рвись дальше цепи.", "Когда якорь падает в круг, держите его все вместе."]
+      en_en: ["Chains you to an anchor: do not run past the chain.", "When the anchor falls into the circle, hold it together."]
+    icon: CHAIN|IRON_CHAIN|IRON_BARS
+    entity: DROWNED
+    size: 1.5
+    color: "#7FA7B8"
+    health: {base: 780, per-fighter: 420, max: 39000}
+    armor: 9
+    speed: 0.24
+    attack: {damage: 9, reach: 3.1, cooldown: 1.5, knockback: 0.7}
+    equipment: {hand: IRON_SHOVEL, head: CHAINMAIL_HELMET, chest: "LEATHER_CHESTPLATE #34495E", legs: CHAINMAIL_LEGGINGS}
+    sounds: {spawn: block.chain.break, hurt: entity.drowned.hurt, death: entity.drowned.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fСорок лет на дне. Подвиньтесь.", en_en: "{boss}&7: &fForty years on the bottom. Make room."}
+      death: {ru_ru: "{boss}&7: &fВыбрать... якорь...", en_en: "{boss}&7: &fWeigh... anchor..."}
+    looks:
+      - {type: part, block: ANVIL, scale: 0.9, up: 1.5, forward: -0.6, yaw: 90}
+      - {type: orbit, block: CHAIN|IRON_CHAIN|IRON_BARS, count: 6, scale: 0.6, radius: 0.7, height: 0.6, speed: -60, tilt: 25}
+    weight: 10
+    core: {price: 7000}
+    loot:
+      everyone:
+        - {item: "IRON_BLOCK", amount: "2-4", chance: 70}
+        - {item: "NAUTILUS_SHELL", amount: "1-3", chance: 40}
+    phases:
+      - at: 100
+        name: {ru_ru: "Отдать якорь", en_en: "Drop anchor"}
+        bar: blue
+        pause: 2.2
+        abilities:
+          - {type: tether, cooldown: 13, mode: leash, target: random, length: 6, time: 7, damage: 7, first-delay: 2}
+          - {type: slam, cooldown: 8, at: target, radius: 4, warn: 1.5, damage: 13, sound: block.anvil.land}
+      - at: 60
+        name: {ru_ru: "Цепной замах", en_en: "Chain swing"}
+        say: {ru_ru: "{boss}&7: &fКто не тянет, тот тонет.", en_en: "{boss}&7: &fWho does not pull goes under."}
+        bar: white
+        pause: 2
+        abilities:
+          - {type: disc, cooldown: 9, item: ANVIL, count: 1, size: 1.6, distance: 15, speed: 0.55, warn: 1.2, damage: 13, push: 1.2, scale: 1.8, sound: block.chain.hit}
+          - {type: burden, cooldown: 17, target: random, radius: 3.5, warn: 3, damage: 26, first-delay: 5, sound: block.anvil.land, title: {ru_ru: "&eДержите якорь вместе!", en_en: "&eHold the anchor together!"}}
+          - {type: tether, cooldown: 14, mode: leash, target: random, length: 5.5, time: 6, damage: 7}
+      - at: 25
+        name: {ru_ru: "Мёртвый узел", en_en: "Dead knot"}
+        say: {ru_ru: "{boss}&7: &fВсе на дно!", en_en: "{boss}&7: &fAll hands to the bottom!"}
+        bar: red
+        pause: 1.6
+        speed: 1.15
+        abilities:
+          - {type: disc, cooldown: 9, item: ANVIL, count: 3, angle: 40, size: 1.4, distance: 14, speed: 0.6, warn: 1.1, damage: 12, push: 1, scale: 1.6, sound: block.chain.hit}
+          - {type: slam, cooldown: 7, shape: ring, inner: 3.5, radius: 10, warn: 1.4, damage: 14, sound: block.anvil.land}
+          - {type: burden, cooldown: 16, target: random, radius: 3.5, warn: 2.8, damage: 28, first-delay: 6, sound: block.anvil.land, title: {ru_ru: "&eДержите якорь вместе!", en_en: "&eHold the anchor together!"}}
+
+  powder_monkey:
+    theme: pirates
+    name: {ru_ru: "<gradient:#FFB347:#4A3F35>&lПороховой Юнга</gradient>", en_en: "<gradient:#FFB347:#4A3F35>&lPowder Monkey</gradient>"}
+    description:
+      ru_ru: ["Пускает крыс с фитилём и катает бочки с порохом.", "Бочки рвутся цепочкой: не стой между ними."]
+      en_en: ["Sends rats with a lit fuse and rolls barrels of powder.", "Barrels go off in a chain: do not stand between them."]
+    icon: GUNPOWDER
+    entity: ZOMBIE
+    baby: true
+    size: 1.7
+    color: "#FFB347"
+    health: {base: 560, per-fighter: 300, max: 28000}
+    armor: 3
+    speed: 0.3
+    attack: {damage: 6, reach: 2.5, cooldown: 1}
+    equipment: {hand: TORCH, head: TNT, chest: "LEATHER_CHESTPLATE #8C5A2B", feet: "LEATHER_BOOTS #2B1B12"}
+    sounds: {spawn: entity.creeper.primed, hurt: entity.zombie.hurt, death: entity.generic.explode}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fКапитан сказал: спички детям не игрушка. А я уже не ребёнок!", en_en: "{boss}&7: &fThe captain said matches are no toy for kids. I am no kid!"}
+      death: {ru_ru: "{boss}&7: &fА я... всё потушил... вроде...", en_en: "{boss}&7: &fI did... put it all out... I think..."}
+    looks:
+      - {type: orbit, block: BARREL, count: 3, scale: 0.35, radius: 0.8, height: 0.5, speed: 110, spin: 140, bob: 0.1}
+      - {type: aura, shape: cloud, particle: smoke, count: 2, every: 0.2}
+    weight: 10
+    core: {price: 6000}
+    loot:
+      everyone:
+        - {item: "GUNPOWDER", amount: "10-24", chance: 80}
+        - {item: "TNT", amount: "3-8", chance: 45}
+    phases:
+      - at: 100
+        name: {ru_ru: "Крысиный трюм", en_en: "Rats in the hold"}
+        bar: yellow
+        pause: 1.8
+        abilities:
+          - {type: bombers, cooldown: 13, entity: SILVERFISH, count: 5, health: 6, speed: 0.32, radius: 3, damage: 9, first-delay: 1, name: {ru_ru: "&6Крыса с фитилём", en_en: "&6Rat with a fuse"}}
+          - {type: volley, cooldown: 7, shots: 3, every: 0.5, gravity: 0.02, speed: 0.75, size: 0.7, damage: 6, fire: 1, sound: entity.tnt.primed}
+      - at: 60
+        name: {ru_ru: "Пороховой склад", en_en: "Powder store"}
+        say: {ru_ru: "{boss}&7: &fТолько не чихать!", en_en: "{boss}&7: &fNobody sneeze!"}
+        bar: yellow
+        pause: 1.7
+        speed: 1.1
+        abilities:
+          - {type: mines, cooldown: 17, count: 12, time: 15, spread: 12, radius: 2.8, chain: true, damage: 10, block: BARREL, scale: 0.7, first-delay: 1}
+          - {type: bombers, cooldown: 14, entity: SILVERFISH, count: 6, health: 6, speed: 0.34, radius: 3, damage: 9, name: {ru_ru: "&6Крыса с фитилём", en_en: "&6Rat with a fuse"}}
+          - {type: volley, cooldown: 7, shots: 4, every: 0.4, gravity: 0.02, speed: 0.8, size: 0.7, damage: 6, fire: 1, sound: entity.tnt.primed}
+      - at: 25
+        name: {ru_ru: "Горящий фитиль", en_en: "Burning fuse"}
+        say: {ru_ru: "{boss}&7: &fОй. Кажется, это был последний фитиль.", en_en: "{boss}&7: &fOops. I think that was the last fuse."}
+        bar: red
+        pause: 1.4
+        speed: 1.25
+        abilities:
+          - {type: trail, cooldown: 12, time: 8, stay: 5, damage: 4, fire: 1, speed: 1.3, first-delay: 1}
+          - {type: mines, cooldown: 16, count: 14, time: 13, spread: 12, radius: 2.8, chain: true, damage: 11, block: BARREL, scale: 0.7}
+          - {type: bombers, cooldown: 12, entity: SILVERFISH, count: 7, health: 5, speed: 0.36, radius: 3, damage: 9, name: {ru_ru: "&6Крыса с фитилём", en_en: "&6Rat with a fuse"}}
+
+  ghost_figurehead:
+    theme: pirates
+    name: {ru_ru: "<gradient:#D6FFF6:#4C7A8A>&lПризрачная Фигура</gradient>", en_en: "<gradient:#D6FFF6:#4C7A8A>&lGhost Figurehead</gradient>"}
+    description:
+      ru_ru: ["Носовая фигура утонувшего корабля висит на месте, ходит сама палуба.", "Лови проём в парусах и держись, когда палубу кренит."]
+      en_en: ["The figurehead of a sunken ship hangs still, the deck itself moves.", "Find the gap in the sails, and hold on when the deck heels over."]
+    icon: OAK_BOAT
+    entity: VEX
+    movement: static
+    hover-height: 0.8
+    size: 3
+    color: "#D6FFF6"
+    health: {base: 640, per-fighter: 350, max: 32000}
+    armor: 5
+    speed: 0.2
+    attack: {damage: 7, reach: 3.2, cooldown: 1.3, knockback: 0.8}
+    sounds: {spawn: entity.vex.ambient, hurt: entity.vex.hurt, death: entity.vex.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fЯ смотрю только вперёд. Вы стоите у меня на пути.", en_en: "{boss}&7: &fI only look ahead. You are in my way."}
+      death: {ru_ru: "{boss}&7: &fЗемля... вижу... землю...", en_en: "{boss}&7: &fLand... I see... land..."}
+    looks:
+      - {type: part, block: DARK_OAK_PLANKS, scale: 0.8, up: 0, forward: -0.9, yaw: 45}
+      - {type: aura, shape: wings, color: "#D6FFF6", count: 8, every: 0.15, radius: 1.8}
+      - {type: aura, shape: cloud, particle: cloud, count: 2, every: 0.3, radius: 1.4}
+    weight: 10
+    core: {price: 6500}
+    loot:
+      everyone:
+        - {item: "PHANTOM_MEMBRANE", amount: "2-5", chance: 70}
+        - {item: "EXPERIENCE_BOTTLE", amount: "6-14", chance: 55}
+    phases:
+      - at: 100
+        name: {ru_ru: "Туман", en_en: "Fog"}
+        bar: white
+        pause: 2
+        abilities:
+          - {type: curtain, cooldown: 13, count: 2, every: 2.5, gaps: 2, gap: 4.5, speed: 0.3, damage: 11, sound: entity.phantom.flap, first-delay: 1}
+          - {type: volley, cooldown: 6, shots: 6, every: 0.25, spread: 8, speed: 0.7, damage: 5, sound: entity.vex.charge}
+      - at: 65
+        name: {ru_ru: "Крен", en_en: "Heeling over"}
+        say: {ru_ru: "{boss}&7: &fДержитесь за воздух.", en_en: "{boss}&7: &fHold on to the air."}
+        bar: blue
+        pause: 1.8
+        abilities:
+          - {type: pull, cooldown: 12, mode: aside, time: 3.5, strength: 0.32, radius: 40, sound: block.wood.break, first-delay: 1, say: {ru_ru: "&bПалубу кренит! Беги против!", en_en: "&bThe deck heels over! Run against it!"}}
+          - {type: saws, cooldown: 16, block: DARK_OAK_PLANKS, scale: 1.3, count: 3, time: 9, speed: 0.35, radius: 1.2, damage: 9, sound: entity.phantom.swoop}
+          - {type: curtain, cooldown: 14, count: 2, every: 2.2, gaps: 2, gap: 4, speed: 0.32, damage: 12, sound: entity.phantom.flap}
+      - at: 30
+        name: {ru_ru: "Гибель корабля", en_en: "The wreck"}
+        say: {ru_ru: "{boss}&7: &fКорабля нет. Команды нет. Я есть.", en_en: "{boss}&7: &fNo ship. No crew. Only me."}
+        bar: purple
+        pause: 1.6
+        abilities:
+          - {type: gaze, cooldown: 14, warn: 2.5, damage: 12, effect: blindness, effect-time: 3, sound: entity.vex.ambient, title: {ru_ru: "&dНе смотри ей в глаза!", en_en: "&dDo not look into her eyes!"}}
+          - {type: pull, cooldown: 12, mode: aside, time: 3.5, strength: 0.36, radius: 40, sound: block.wood.break}
+          - {type: saws, cooldown: 16, block: DARK_OAK_PLANKS, scale: 1.3, count: 5, time: 9, speed: 0.38, radius: 1.2, damage: 9, sound: entity.phantom.swoop, first-delay: 2}
+
+  kraken_caller:
+    theme: pirates
+    name: {ru_ru: "<gradient:#B06BD9:#1B4F72>&lЗаклинатель Кракена</gradient>", en_en: "<gradient:#B06BD9:#1B4F72>&lKraken Caller</gradient>"}
+    description:
+      ru_ru: ["Кракен под палубой слушается его свистка.", "Щупальца бьют полосами, хватают и ждут под ногами."]
+      en_en: ["The kraken under the deck obeys his whistle.", "Tentacles strike in lines, seize you and wait below."]
+    icon: INK_SAC
+    entity: ZOMBIE_VILLAGER
+    size: 1.4
+    color: "#B06BD9"
+    health: {base: 660, per-fighter: 360, max: 33000}
+    armor: 5
+    speed: 0.25
+    attack: {damage: 7, reach: 2.8, cooldown: 1.2}
+    equipment: {hand: NAUTILUS_SHELL glow, head: "LEATHER_HELMET #3B1F56", chest: "LEATHER_CHESTPLATE #5B2A86", legs: "LEATHER_LEGGINGS #1B4F72"}
+    sounds: {spawn: entity.elder_guardian.curse, hurt: entity.zombie_villager.hurt, death: entity.elder_guardian.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fТише. Он ещё спит. Был бы повод разбудить...", en_en: "{boss}&7: &fHush. He is still asleep. If only I had a reason..."}
+      death: {ru_ru: "{boss}&7: &fСвисток... за борт...", en_en: "{boss}&7: &fThe whistle... overboard..."}
+    looks:
+      - {type: orbit, block: PURPLE_CONCRETE, count: 8, scale: 0.35, radius: 1.1, height: 0.15, speed: 50, bob: 0.5}
+      - {type: aura, shape: ring, particle: splash, count: 6, every: 0.15, radius: 1.2}
+    weight: 10
+    core: {price: 7000}
+    loot:
+      everyone:
+        - {item: "INK_SAC", amount: "6-16", chance: 80}
+        - {item: "NAUTILUS_SHELL", amount: "1-3", chance: 45}
+    phases:
+      - at: 100
+        name: {ru_ru: "Первый свисток", en_en: "First whistle"}
+        bar: purple
+        pause: 2
+        abilities:
+          - {type: combo, cooldown: 8, first-delay: 1, steps: [{shape: line, radius: 14, width: 3, turn: -35, warn: 1.1, damage: 11}, {shape: line, radius: 14, width: 3, turn: 35, warn: 0.8, damage: 11}]}
+          - {type: cage, cooldown: 15, target: random, time: 6, health: 22, damage: 13, block: PURPLE_STAINED_GLASS, first-delay: 4, name: {ru_ru: "&5Присоска", en_en: "&5Sucker"}}
+      - at: 60
+        name: {ru_ru: "Из глубины", en_en: "From the deep"}
+        say: {ru_ru: "{boss}&7: &fОн голоден. Я тоже.", en_en: "{boss}&7: &fHe is hungry. So am I."}
+        bar: purple
+        pause: 1.9
+        abilities:
+          - {type: burrow, cooldown: 14, times: 2, time: 2.2, warn: 1, speed: 0.32, radius: 4, damage: 14, push: 1.4, particle: splash, sound: entity.elder_guardian.hurt, first-delay: 1}
+          - {type: cage, cooldown: 15, target: random, time: 6, health: 24, damage: 14, block: PURPLE_STAINED_GLASS, name: {ru_ru: "&5Присоска", en_en: "&5Sucker"}}
+          - {type: combo, cooldown: 9, steps: [{shape: line, radius: 15, width: 3, turn: -50, warn: 1, damage: 11}, {shape: line, radius: 15, width: 3, warn: 0.7, damage: 11}, {shape: line, radius: 15, width: 3, turn: 50, warn: 0.7, damage: 11}]}
+      - at: 25
+        name: {ru_ru: "Кракен проснулся", en_en: "The kraken wakes"}
+        say: {ru_ru: "{boss}&7: &fСвисток треснул. Он больше никого не слушает!", en_en: "{boss}&7: &fThe whistle has cracked. He listens to nobody now!"}
+        bar: red
+        pause: 1.5
+        speed: 1.1
+        abilities:
+          - {type: rain, cooldown: 10, at: arena, count: 18, every: 0.2, warn: 1.4, radius: 2.4, spread: 13, damage: 11, block: PURPLE_CONCRETE, scale: 1.2, particle: splash, sound: entity.player.splash.high_speed, first-delay: 1}
+          - {type: burrow, cooldown: 14, times: 3, time: 1.8, warn: 0.9, speed: 0.34, radius: 4, damage: 14, push: 1.4, particle: splash, sound: entity.elder_guardian.hurt}
+          - {type: combo, cooldown: 9, steps: [{shape: line, radius: 16, width: 3.5, turn: -60, warn: 0.9, damage: 12}, {shape: line, radius: 16, width: 3.5, turn: 60, warn: 0.6, damage: 12}, {shape: circle, radius: 5, warn: 1, damage: 14}]}
+
+  chest_mimic:
+    theme: pirates
+    name: {ru_ru: "<gradient:#F6D365:#8E5A2B>&lСундук-Обманщик</gradient>", en_en: "<gradient:#F6D365:#8E5A2B>&lTreasure Mimic</gradient>"}
+    description:
+      ru_ru: ["Прячется среди пустых сундуков: найди настоящий.", "Золото летит к нему и лечит. Перехвати!"]
+      en_en: ["Hides among empty chests: find the real one.", "Gold flies to it and heals it. Get in the way!"]
+    icon: CHEST
+    entity: HUSK
+    size: 1.5
+    color: "#F6D365"
+    health: {base: 680, per-fighter: 370, max: 34000}
+    armor: 7
+    speed: 0.3
+    attack: {damage: 8, reach: 2.8, cooldown: 1.2, knockback: 0.6}
+    equipment: {hand: GOLD_INGOT glow, head: CHEST, chest: "LEATHER_CHESTPLATE #8E5A2B", legs: "LEATHER_LEGGINGS #6B4423", feet: "LEATHER_BOOTS #6B4423"}
+    sounds: {spawn: block.chest.open, hurt: block.wood.hit, death: block.chest.close}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fОткрой меня. Ну открой. Там почти ничего зубастого.", en_en: "{boss}&7: &fOpen me. Go on. There is hardly anything with teeth inside."}
+      death: {ru_ru: "{boss}&7: &fПусто... опять... пусто...", en_en: "{boss}&7: &fEmpty... again... empty..."}
+    looks:
+      - {type: orbit, item: GOLD_INGOT, count: 6, scale: 0.4, radius: 0.7, height: 0.7, speed: 90, spin: 120, bob: 0.2}
+    weight: 10
+    core: {price: 7000}
+    loot:
+      everyone:
+        - {item: "GOLD_BLOCK", amount: "1-3", chance: 70}
+        - {item: "EMERALD", amount: "3-8", chance: 50}
+    phases:
+      - at: 100
+        name: {ru_ru: "Щедрость", en_en: "Generosity"}
+        bar: yellow
+        pause: 2
+        abilities:
+          - {type: leap, cooldown: 7, radius: 4, warn: 1.3, damage: 13, sound: block.chest.close, first-delay: 1}
+          - {type: mines, cooldown: 16, count: 8, time: 14, damage: 10, block: GOLD_BLOCK, scale: 0.35, first-delay: 3, say: {ru_ru: "&eБесплатное золото. Точно бесплатное.", en_en: "&eFree gold. Surely free."}}
+      - at: 65
+        name: {ru_ru: "Который из них", en_en: "Which one"}
+        say: {ru_ru: "{boss}&7: &fУгадай, где я. Ставка: ты.", en_en: "{boss}&7: &fGuess where I am. The stake is you."}
+        bar: yellow
+        pause: 1.9
+        abilities:
+          - {type: clones, cooldown: 19, count: 4, time: 9, damage: 10, stun: 3, exposed: 1.6, first-delay: 1}
+          - {type: motes, cooldown: 17, count: 7, every: 0.7, heal: 1.8, damage: 1, block: GOLD_BLOCK, scale: 0.3, say: {ru_ru: "&eЗолото летит к сундуку. Перехвати!", en_en: "&eGold flies to the chest. Get in the way!"}}
+          - {type: leap, cooldown: 8, times: 2, radius: 4, warn: 1.1, damage: 13, sound: block.chest.close}
+      - at: 30
+        name: {ru_ru: "Голодное дно", en_en: "Hungry bottom"}
+        say: {ru_ru: "{boss}&7: &fКрышка открыта. Заходите!", en_en: "{boss}&7: &fThe lid is open. Come in!"}
+        bar: red
+        pause: 1.5
+        speed: 1.15
+        abilities:
+          - {type: leap, cooldown: 8, times: 4, radius: 3.8, warn: 0.9, damage: 13, sound: block.chest.close, first-delay: 1}
+          - {type: clones, cooldown: 18, count: 5, time: 8, damage: 11, stun: 3, exposed: 1.7, first-delay: 4}
+          - {type: mines, cooldown: 15, count: 11, time: 12, damage: 11, block: GOLD_BLOCK, scale: 0.35}
+
+  cursed_navigator:
+    theme: pirates
+    name: {ru_ru: "<gradient:#7FD8BE:#5B3A8C>&lПроклятый Штурман</gradient>", en_en: "<gradient:#7FD8BE:#5B3A8C>&lCursed Navigator</gradient>"}
+    description:
+      ru_ru: ["Его компас показывает не на север, а на тебя.", "Метку уноси от своих, от стрелки беги по кругу."]
+      en_en: ["His compass does not point north, it points at you.", "Carry the mark away from friends, run ahead of the needle."]
+    icon: COMPASS
+    entity: SKELETON
+    size: 1.4
+    color: "#7FD8BE"
+    health: {base: 620, per-fighter: 340, max: 31000}
+    armor: 5
+    speed: 0.25
+    attack: {damage: 7, reach: 2.8, cooldown: 1.2}
+    equipment: {hand: COMPASS glow, off-hand: FILLED_MAP|MAP, head: "LEATHER_HELMET #22313F", chest: "LEATHER_CHESTPLATE #3E5C76", legs: "LEATHER_LEGGINGS #22313F"}
+    sounds: {spawn: block.beacon.activate, hurt: entity.skeleton.hurt, death: entity.skeleton.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fДвести лет я иду домой. Стрелка каждый раз указывает сюда.", en_en: "{boss}&7: &fFor two hundred years I sail home. The needle points here every time."}
+      death: {ru_ru: "{boss}&7: &fВижу... север...", en_en: "{boss}&7: &fI see... north..."}
+    looks:
+      - {type: part, item: COMPASS, scale: 1, up: 3.1, spin: 60, bob: 0.1}
+      - {type: aura, shape: ring, color: "#7FD8BE", count: 10, every: 0.15, radius: 1.4}
+    weight: 10
+    core: {price: 7000}
+    loot:
+      everyone:
+        - {item: "EXPERIENCE_BOTTLE", amount: "6-16", chance: 75}
+        - {item: "HEART_OF_THE_SEA", amount: "1", chance: 10}
+    phases:
+      - at: 100
+        name: {ru_ru: "Стрелка", en_en: "The needle"}
+        bar: green
+        pause: 2
+        abilities:
+          - {type: beam, cooldown: 12, beams: 1, turn: 45, time: 6, length: 20, warn: 1.4, damage: 8, sound: block.note_block.hat, first-delay: 1}
+          - {type: brand, cooldown: 13, count: 1, time: 4, radius: 4.5, damage: 13, first-delay: 4, title: {ru_ru: "&cТы курс! Уноси метку", en_en: "&cYou are the course! Carry it away"}}
+      - at: 60
+        name: {ru_ru: "Сбился с курса", en_en: "Off course"}
+        say: {ru_ru: "{boss}&7: &fПо моим картам вас здесь нет.", en_en: "{boss}&7: &fBy my charts you are not here."}
+        bar: green
+        pause: 1.8
+        abilities:
+          - {type: safe, cooldown: 17, count: 2, radius: 3, warn: 3.5, spread: 12, damage: 18, sound: entity.lightning_bolt.thunder, particle: splash, first-delay: 2, say: {ru_ru: "&aШторм! Встань в тихую гавань!", en_en: "&aA storm! Get into the calm harbour!"}}
+          - {type: bond, cooldown: 15, mode: near, distance: 5, time: 4.5, damage: 13, title: {ru_ru: "&eДержите строй! Ближе", en_en: "&eKeep formation! Closer"}}
+          - {type: beam, cooldown: 13, beams: 2, turn: 40, time: 6, length: 20, warn: 1.3, damage: 8, sound: block.note_block.hat}
+      - at: 25
+        name: {ru_ru: "Край карты", en_en: "Edge of the map"}
+        say: {ru_ru: "{boss}&7: &fДальше карты нет. Дальше только я.", en_en: "{boss}&7: &fThe map ends here. Beyond it there is only me."}
+        bar: purple
+        pause: 1.5
+        abilities:
+          - {type: brand, cooldown: 13, count: 2, time: 4, radius: 4.5, damage: 14, first-delay: 1, title: {ru_ru: "&cТы курс! Уноси метку", en_en: "&cYou are the course! Carry it away"}}
+          - {type: beam, cooldown: 14, beams: 3, turn: 35, time: 7, length: 22, warn: 1.3, damage: 9, sound: block.note_block.hat}
+          - {type: safe, cooldown: 17, count: 2, radius: 3, warn: 3, spread: 12, damage: 20, sound: entity.lightning_bolt.thunder, particle: splash, first-delay: 5}
+
+  cannon_witch:
+    theme: pirates
+    name: {ru_ru: "<gradient:#FF8FA3:#3D405B>&lВедьма-Канонирша</gradient>", en_en: "<gradient:#FF8FA3:#3D405B>&lCannon Witch</gradient>"}
+    description:
+      ru_ru: ["Расставляет пушки и заряжает главный калибр.", "Сломай пушки, сбей заряд, не стой на линии огня."]
+      en_en: ["Sets up guns and loads the biggest one herself.", "Break the guns, spoil the charge, leave the line of fire."]
+    icon: FIRE_CHARGE
+    entity: WITCH
+    size: 1.4
+    color: "#FF8FA3"
+    health: {base: 640, per-fighter: 350, max: 32000}
+    armor: 5
+    speed: 0.25
+    attack: {damage: 7, reach: 2.8, cooldown: 1.2}
+    equipment: {hand: BLAZE_POWDER glow}
+    sounds: {spawn: entity.witch.celebrate, hurt: entity.witch.hurt, death: entity.witch.death}
+    texts:
+      spawn: {ru_ru: "{boss}&7: &fДевочки, к орудиям! Ах да, вас я тоже заколдовала в пушки.", en_en: "{boss}&7: &fGirls, to the guns! Oh right, I turned you into the guns."}
+      death: {ru_ru: "{boss}&7: &fОсечка...", en_en: "{boss}&7: &fMisfire..."}
+    looks:
+      - {type: orbit, item: FIRE_CHARGE, count: 5, scale: 0.4, radius: 0.8, height: 0.7, speed: 100, bob: 0.15}
+      - {type: aura, shape: steps, particle: large_smoke, count: 2, every: 0.3}
+      - {type: part, block: BLACKSTONE|COAL_BLOCK, scale: 0.6, up: 1.3, forward: -0.6}
+    weight: 10
+    core: {price: 7500}
+    loot:
+      everyone:
+        - {item: "FIRE_CHARGE", amount: "6-14", chance: 75}
+        - {item: "GOLDEN_APPLE", amount: "1-3", chance: 45}
+    phases:
+      - at: 100
+        name: {ru_ru: "Заряжай", en_en: "Load"}
+        bar: pink
+        pause: 2
+        abilities:
+          - {type: turrets, cooldown: 17, count: 2, health: 18, time: 14, every: 2, speed: 0.6, damage: 6, push: 0.5, sound: entity.firework_rocket.blast, first-delay: 1, name: {ru_ru: "&cКорабельная пушка", en_en: "&cShip gun"}}
+          - {type: slam, cooldown: 8, shape: line, radius: 16, width: 3, warn: 1.4, damage: 12, push: 1.2, sound: entity.firework_rocket.large_blast}
+      - at: 60
+        name: {ru_ru: "Ведьмин порох", en_en: "Witch powder"}
+        say: {ru_ru: "{boss}&7: &fЩепотку перца, бочку пороха, и помешивать.", en_en: "{boss}&7: &fA pinch of pepper, a barrel of powder, and stir."}
+        bar: pink
+        pause: 1.8
+        abilities:
+          - {type: volley, cooldown: 7, shots: 5, every: 0.4, gravity: 0.02, speed: 0.8, size: 0.7, damage: 6, effect: slowness, effect-time: 2, sound: entity.witch.throw}
+          - {type: turrets, cooldown: 18, count: 3, health: 16, time: 14, every: 2, speed: 0.6, damage: 6, push: 0.5, sound: entity.firework_rocket.blast, first-delay: 1, name: {ru_ru: "&cКорабельная пушка", en_en: "&cShip gun"}}
+          - {type: slam, cooldown: 9, target: random, shape: line, radius: 18, width: 3.5, warn: 1.3, damage: 13, push: 1.3, sound: entity.firework_rocket.large_blast}
+      - at: 30
+        name: {ru_ru: "Главный калибр", en_en: "The big gun"}
+        say: {ru_ru: "{boss}&7: &fОтойдите. Нет, ещё дальше. А, поздно.", en_en: "{boss}&7: &fStep back. No, further. Ah, too late."}
+        bar: red
+        pause: 1.6
+        abilities:
+          - {type: channel, cooldown: 24, time: 8, need: 6, damage: 22, stun: 4, exposed: 1.6, first-delay: 2, sound: entity.firework_rocket.large_blast, title: {ru_ru: "&cСбейте заряд уроном!", en_en: "&cSpoil the charge with damage!"}}
+          - {type: slam, cooldown: 7, target: random, shape: line, radius: 20, width: 4, warn: 1.2, damage: 14, push: 1.3, sound: entity.firework_rocket.large_blast}
+          - {type: volley, cooldown: 7, shots: 8, every: 0.25, spread: 8, gravity: 0.02, speed: 0.85, size: 0.7, damage: 6, sound: entity.witch.throw}
+
+# Версия файла для обновлений плагина. Не менять.
+config-version: 2

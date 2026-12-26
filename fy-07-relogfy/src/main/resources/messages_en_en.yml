@@ -1,0 +1,131 @@
+# RelogFy texts. Colours: &a, &#RRGGBB, <gradient:#a:#b>text</gradient>, <rainbow>.
+# Glyphs: {glyph:name}. PlaceholderAPI works everywhere. An empty string "" switches a message off.
+prefix: "<gradient:#FF4B4B:#FF9A3D>&lRelogFy</gradient> &8» &r"
+
+tag:
+  start: "&cYou are in combat with &f{opponent}&c! Do not leave for &f{time}&cs."
+  start-mob: "&cYou are in combat! Do not leave for &f{time}&cs."
+  end: "&aThe fight is over, you may leave."
+  newbie-self: "&eYou are under newbie protection for &f{time} &emin. Give it up: &f/relog pvp"
+  newbie-other: "&eThis player is under newbie protection."
+
+causes:
+  MELEE: "melee"
+  PROJECTILE: "shot"
+  POTION: "potion"
+  PET: "pet"
+  TNT: "TNT"
+  CRYSTAL: "explosion"
+  ROD: "fishing rod"
+  THORNS: "thorns"
+  MAGIC: "magic"
+  MOB: "mob"
+  COMMAND: "command"
+  API: "plugin"
+
+# Display placeholders: {opponent} {health} {max-health} {opponent-health} {opponent-max-health}
+# {time} {ping} {opponent-ping} {cause} {bar} {opponents} (how many)
+display:
+  no-opponent: "nobody"
+  unknown: "?"
+  bar:
+    symbol-full: "|"
+    symbol-empty: "|"
+    color-full: "&#FF5A4B"
+    color-empty: "&8"
+  sidebar:
+    title: "<gradient:#FF4B4B:#FF9A3D>&lCOMBAT</gradient>"
+    # Up to 15 lines.
+    lines:
+      - "&8&m                      "
+      - "&7Opponent: &f{opponent}"
+      - "&7Their health: &c{opponent-health}&7/{opponent-max-health} ❤"
+      - "&7Their ping: &e{opponent-ping} ms"
+      - ""
+      - "&7Your health: &a{health}&7/{max-health} ❤"
+      - "&7Your ping: &e{ping} ms"
+      - ""
+      - "&7Time left: &#FF9A3D{time}s"
+      - "&8&m                      &r"
+  actionbar: "&cCombat &8[{bar}&8] &f{time}s &8| &c{opponent} &f{opponent-health} ❤"
+  bossbar: "&cCombat with &f{opponent} &8| &f{time}s"
+  title: "&#FF4B4B&lCOMBAT"
+  subtitle: "&7Opponent: &f{opponent}"
+
+leave:
+  broadcast-kill: "&c{player} &7ran away from &f{opponent} &7and died."
+  broadcast-npc: "&c{player} &7left while fighting &f{opponent}&7. The body stays for &f{time}s."
+  broadcast-grace: "&c{player} &7lost connection in combat. Waiting for &f{time}s."
+  broadcast-grace-over: "&c{player} &7did not return to the fight with &f{opponent} &7and will die on join."
+  broadcast-punish: "&c{player} &7ran away from &f{opponent}&7."
+  body-name: "&c{player} &7| &f{time}s"
+  body-killed: "&7The body of &c{player} &7was killed. Killer: &f{opponent}"
+  returned: "&eYou are back in time. The fight goes on."
+  died-body: "&cYour body was killed while you were away. Your items stayed there."
+  died-late: "&cYou did not return to the fight in time and died."
+  punished-money: "&cFine for leaving in combat: &f{money}"
+  opponent-money: "&aYou got &f{money} &abecause &f{player} &aran away"
+
+denied:
+  command: "&cThis command is not available in combat. &f{time}&cs left."
+  teleport: "&cYou cannot teleport in combat. &f{time}&cs left."
+  world: "&cYou cannot change worlds in combat. &f{time}&cs left."
+  elytra: "&cNo elytra flight in combat."
+  riptide: "&cNo riptide in combat."
+  flight: "&cFlight is switched off in combat."
+  gamemode: "&cYou cannot change the game mode in combat."
+  invisibility: "&cInvisibility does not work in combat."
+  container: "&cYou cannot open containers in combat."
+  region: "&cNo way into a safe zone in combat. &f{time}&cs left."
+  place: "&cYou cannot place blocks in combat."
+  break: "&cYou cannot break blocks in combat."
+  cooldown: "&cCooldown: &f{time}&cs left."
+  item: "&cThis item is forbidden in combat."
+
+kill:
+  reward: "&aReward for killing &f{player}&a: &f{money}"
+
+command:
+  no-permission: "&cYou do not have permission."
+  no-player: "&cPlayer &f{player} &cwas not found."
+  only-player: "&cName a player."
+  usage: "&cUsage: &f{usage}"
+  usages:
+    top: "/relog top [kills, deaths, logs]"
+    tag: "/relog tag <player> [opponent] [seconds]"
+    untag: "/relog untag <player or all>"
+    eco: "/relog eco <give, take, set, balance> <player> [amount]"
+  unknown: "&cUnknown command. See &f/relog help"
+  reloaded: "&aFiles reloaded."
+  tagged: "&f{player} &ais in combat for &f{time}&as."
+  tag-refused: "&f{player} &ccannot be tagged: a bypass permission, the world or another plugin."
+  untagged: "&f{player} &ais no longer in combat."
+  not-tagged: "&f{player} &eis not in combat."
+  nobody-tagged: "&eNobody is in combat now."
+  pvp-given-up: "&aNewbie protection is gone. Good luck!"
+  pvp-none: "&eYou have no newbie protection."
+  eco-done: "&aBalance of &f{player}&a: &f{money}"
+  eco-failed: "&cThat did not work: check the amount."
+  eco-closed: "&cThe balance of &f{player}&c is closed: balances.yml has an error. See the console."
+  info:
+    header: "&8&m        &r &f{player} &8&m        "
+    in-combat: "&7In combat: &cyes&7, &f{time}s &7left, opponent &f{opponent}&7, cause: &f{cause}"
+    free: "&7In combat: &ano"
+    newbie: "&7Newbie protection: &f{time} &7min left."
+    stats: "&7Kills: &a{kills} &8| &7Deaths: &c{deaths} &8| &7Combat logs: &e{logs} &8| &7K/D: &f{kd}"
+  top:
+    kills: "&#FF9A3D&lTop kills"
+    deaths: "&#FF9A3D&lTop combat deaths"
+    logs: "&#FF9A3D&lTop runaways"
+    line: "&7{place}. &f{player} &8- &e{value}"
+    empty: "&7Nothing here yet."
+  help:
+    - "<gradient:#FF4B4B:#FF9A3D>&lRelogFy</gradient> &7fy-07"
+    - "&f/relog info [player] &8- &7combat state and statistics"
+    - "&f/relog top [kills, deaths, logs] &8- &7tables"
+    - "&f/relog pvp &8- &7give up the newbie protection"
+  help-admin:
+    - "&f/relog tag <player> [opponent] [seconds] &8- &7start combat"
+    - "&f/relog untag <player or all> &8- &7end combat"
+    - "&f/relog eco <give, take, set, balance> <player> [amount] &8- &7built-in economy"
+    - "&f/relog reload &8- &7reload the files"

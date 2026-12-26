@@ -1,0 +1,23 @@
+# Предметы-кнопки. item: материал, nexo:id, oraxen:id или itemsadder:namespace:id.
+# Можно добавить custom-model-data: 1 и item-model: namespace:id (1.21.4+).
+# Тексты и заголовки меню лежат в messages_<язык>.yml (gui.*), туда же вставляются глифы фона: {glyph:имя}.
+filler: {enabled: true, item: GRAY_STAINED_GLASS_PANE}
+common:
+  previous: {item: ARROW}
+  next: {item: ARROW}
+  back: {item: ARROW}
+  close: {item: BARRIER}
+shop:
+  reset: {item: TNT}
+  buyer: {item: EMERALD}
+  balance: {item: PLAYER_HEAD}
+  frame: {item: LIGHT_BLUE_STAINED_GLASS_PANE}
+  corner: {item: BLUE_STAINED_GLASS_PANE}
+# Рамка раздела у скупщика берётся из buyer.yml (frame).
+buyer:
+  frame: {item: LIME_STAINED_GLASS_PANE}
+  corner: {item: GREEN_STAINED_GLASS_PANE}
+  balance: {item: PLAYER_HEAD}
+  info: {item: BOOK}
+  all: {item: CHEST}
+  sell-category: {item: HOPPER}

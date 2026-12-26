@@ -1,0 +1,51 @@
+package me.tearsmilk.startyfy.tab;
+
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.Test;
+
+import java.io.File;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+public class FactsTest {
+
+    @Test
+    public void numbers() {
+        assertEquals("412,626", Facts.number(412626, ","));
+        assertEquals("1 412 626", Facts.number(1412626, " "));
+        assertEquals("412626", Facts.number(412626, ""));
+        assertEquals("0", Facts.number(0, ","));
+        assertEquals("a separator that means something elsewhere", "1$000", Facts.number(1000, "$"));
+    }
+
+    @Test
+    public void playtime() {
+        String[] u = {"\u0434.", "\u0447.", "\u043c\u0438\u043d."};
+        assertEquals("29\u0434. 4\u0447.", Facts.played(29 * 86400 + 4 * 3600 + 59 * 60, u));
+        assertEquals("4\u0447. 12\u043c\u0438\u043d.", Facts.played(4 * 3600 + 12 * 60 + 30, u));
+        assertEquals("29\u0434.", Facts.played(29 * 86400 + 5 * 60, u));
+        assertEquals("0\u043c\u0438\u043d.", Facts.played(59, u));
+    }
+
+    @Test
+    public void onlyWhatIsUsed() {
+        assertEquals(new LinkedHashSet<>(Arrays.asList("kills", "x")), Facts.used(Arrays.asList("a {kills}", null, "{x} {name}", "deaths")));
+        assertTrue(Facts.used(Arrays.asList("{ping}")).isEmpty());
+    }
+
+    /** What a file of an older version does not have comes from here. */
+    @Test
+    public void theFile() throws Exception {
+        YamlConfiguration y = new YamlConfiguration();
+        y.load(new File("src/main/resources/modules/tab.yml"));
+        for (String key : new String[] {"no-group.title", "no-group.prefix", "no-group.suffix", "number-separator", "date-format", "time-format"}) {
+            assertTrue(key, y.isString(key));
+        }
+        assertFalse(y.getMapList("groups").size() > 0);
+        java.time.format.DateTimeFormatter.ofPattern(y.getString("date-format") + y.getString("time-format"));
+    }
+}

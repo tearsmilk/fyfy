@@ -1,0 +1,50 @@
+# Тексты персонажей
+npc:
+  created: "&aПерсонаж &f{name} &aготов. &7Править: &f/npc edit {name}"
+  deleted: "&7Персонажа &f{name} &7больше нет."
+  changed: "&aПерсонаж &f{name} &aизменён."
+  list: "&7Персонажи: &f{names}"
+  unknown: "&cНет персонажа &f{name}&c."
+  exists: "&cПерсонаж &f{name} &cуже есть."
+  bad-name: "&cИмя: до 32 букв, цифр, - и _"
+  no-world: "&cМир этого персонажа не загружен."
+  no-type: "&cНет такого вида: &f{type}"
+  looking: "&7Ищу скин..."
+  no-skin: "&cСкин &f{name} &cне нашёлся. &7Нужен ник с лицензией."
+  no-permission: "&cТебе он не отвечает: нужно право."
+  wait: "&cПодожди ещё &f{time}&c."
+  no-money: "&cНе хватает денег. Нужно &f{price}&c."
+  paid: "&7Заплачено: &f{price}"
+  type-name: "&7Имя нового персонажа?"
+  type-skin: "&7Ник с лицензией, чей скин взять? &fme &7- твой скин"
+  type-text: "&7Что написать над головой? Новая строка: &f|&7, убрать: &fclear"
+  type-click: "&7Что делать по щелчку? &fplayer: spawn&7, &fconsole: give {player} apple&7, &fsay: Привет"
+  type-cooldown: "&7Сколько ждать между щелчками? Например: &f30s&7, &f1h&7, &f0"
+  type-price: "&7Сколько стоит щелчок? &f0 &7- бесплатно"
+  "yes": "&aда"
+  "no": "&cнет"
+  slot: {hand: "В руке", off_hand: "В левой руке", head: "Голова", chest: "Грудь", legs: "Ноги", feet: "Обувь"}
+help:
+  npc: "персонажи: меню и правка"
+usage:
+  npc: "{label} [create|edit|type|skin|text|gear|click|look|cooldown|price|permission|here|tp|copy|delete|list] <имя> ..."
+gui:
+  npc:
+    title: "Персонажи"
+    one: {name: "&d{name}", lore: ["&7Вид: &f{type}", "&7Мир: &f{world}", "", "&eЩелчок &7- править"]}
+    create: {name: "&aНовый персонаж", lore: ["&7Встанет там, где ты стоишь"]}
+  npc-edit:
+    title: "Персонаж {name}"
+    type: {name: "&eВид: &f{type}", lore: ["&eЩелчок &7- выбрать другой"]}
+    skin: {name: "&eСкин: &f{skin}", lore: ["&7По нику с лицензией"]}
+    text: {name: "&eТекст над головой", lore: ["{text}"]}
+    look: {name: "&eСмотрит на игроков", lore: ["{value}"]}
+    here: {name: "&bПеренести сюда", lore: []}
+    click: {name: "&eПо щелчку", lore: ["&f{list}", "", "&eЩелчок &7- добавить команду", "&eShift+правый &7- убрать все"]}
+    cooldown: {name: "&eПауза между щелчками", lore: ["&f{time}"]}
+    price: {name: "&eЦена щелчка", lore: ["&f{price}"]}
+    gear: {name: "&f{slot}", lore: ["&eЛевый &7- надеть то, что у тебя в руке", "&eПравый &7- снять"]}
+    delete: {name: "&cУдалить", lore: ["&eShift+щелчок"]}
+  npc-type:
+    title: "Вид: {name}"
+    one: {name: "&f{type}", lore: []}

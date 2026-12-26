@@ -1,0 +1,38 @@
+name: BossFy
+version: '${project.version}'
+main: me.tearsmilk.bossfy.BossFyPlugin
+api-version: '1.16'
+folia-supported: true
+author: tearsmilk
+description: Bosses on shared arenas - schedule, summoning cores, phases, rewards by the damage dealt.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, WorldGuard, Citizens, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, Multiverse-Core, StartyFy]
+
+commands:
+  boss:
+    description: BossFy main command.
+    aliases: [bossfy]
+    usage: /boss help
+
+permissions:
+  bossfy.*:
+    description: Everything.
+    default: op
+    children:
+      bossfy.admin: true
+  bossfy.admin:
+    description: arena, start, stop, core, npc, eco, export, reload.
+    default: op
+    children:
+      bossfy.use: true
+      bossfy.join: true
+      bossfy.buy: true
+  bossfy.use:
+    description: Menu, info, list, top, rewards.
+    default: true
+  bossfy.join:
+    description: Teleport to an arena.
+    default: true
+  bossfy.buy:
+    description: Buy cores.
+    default: true

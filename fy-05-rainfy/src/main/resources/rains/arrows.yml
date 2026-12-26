@@ -1,0 +1,63 @@
+# Дождь стрел. Спасают крыша, поднятый щит и зонт. Стрелы из земли не достать, но иногда падают целые пучки.
+name: "{lang:arrows.name}"
+description: ["{lang:arrows.description.line1}", "{lang:arrows.description.line2}"]
+rarity: rare
+weight: 10
+duration: 90s
+zones: []
+min-players: 1
+
+visual:
+  weather: rain
+  time: none
+  bossbar-color: WHITE
+  bossbar-style: SEGMENTED_10
+  particles: {type: crit, count: 6, radius: 8}
+
+protection:
+  helmet: false
+  items: [umbrella]
+  wear: 1
+
+drops:
+  rate: 5
+  radius: 7
+  height: 16
+  max-per-player: 30
+  max: 200
+  types:
+    arrow:
+      type: projectile
+      projectile: ARROW
+      weight: 82
+      damage: 1-2.5
+      aim: 8               # 8% стрел падают прямо на игрока: стоять на месте опасно
+      fall-speed: 1.2
+      lifetime: 4s
+    glowing:
+      type: projectile
+      projectile: SPECTRAL_ARROW
+      weight: 12
+      damage: 2
+      aim: 8
+      lifetime: 4s
+    bundle:
+      type: item
+      item: {item: ARROW, amount: 4-8}
+      keep: true           # настоящий предмет, остаётся у игрока
+      weight: 6
+      name: "{lang:arrows.bundle}"
+      lifetime: 20s
+
+triggers:
+  on-drop-hit-player:
+    - "actionbar {lang:arrows.hit}"
+  on-top-player:
+    - at: 1
+      do: ["item SPECTRAL_ARROW 16", "message {lang:arrows.top}"]
+
+shop:
+  sell: true
+  price: 3000
+  currency: default
+  icon: ARROW

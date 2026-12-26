@@ -1,0 +1,77 @@
+name: RainFy
+version: '${project.version}'
+main: me.tearsmilk.rainfy.RainFyPlugin
+api-version: '1.16'
+folia-supported: true
+author: tearsmilk
+description: Rains of coins, acid, strength, monsters and your own - with regions, a shop and hooks for every moment.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, WorldEdit, WorldGuard, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, EconomyShopGUI, EconomyShopGUI-Premium, StartyFy]
+
+commands:
+  rain:
+    description: RainFy main command.
+    aliases: [rainfy, rfy]
+    usage: /rain help
+
+permissions:
+  rainfy.*:
+    description: Everything except rainfy.bypass.
+    default: op
+    children:
+      rainfy.admin: true
+  rainfy.admin:
+    description: All admin commands.
+    default: op
+    children:
+      rainfy.start: true
+      rainfy.stop: true
+      rainfy.queue: true
+      rainfy.zone: true
+      rainfy.umbrella: true
+      rainfy.reload: true
+      rainfy.export: true
+      rainfy.eco: true
+      rainfy.others: true
+      rainfy.list: true
+      rainfy.shop: true
+      rainfy.buy: true
+  rainfy.start:
+    description: Start rains for free.
+    default: op
+  rainfy.stop:
+    description: Stop rains.
+    default: op
+  rainfy.queue:
+    description: See and change the queue.
+    default: op
+  rainfy.zone:
+    description: Create and delete zones.
+    default: op
+  rainfy.umbrella:
+    description: Give umbrellas.
+    default: op
+  rainfy.reload:
+    description: Reload the configs.
+    default: op
+  rainfy.export:
+    description: Export menus for other plugins.
+    default: op
+  rainfy.eco:
+    description: Change balances of the built-in economy.
+    default: op
+  rainfy.others:
+    description: Open the shop and buy for another player (his money is taken).
+    default: op
+  rainfy.list:
+    description: See rains and what is falling now.
+    default: true
+  rainfy.shop:
+    description: Open the shop.
+    default: true
+  rainfy.buy:
+    description: Buy rains.
+    default: true
+  rainfy.bypass:
+    description: Rains do not touch the player at all. Nobody has it by default, operators included.
+    default: false

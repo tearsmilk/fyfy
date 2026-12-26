@@ -1,0 +1,7 @@
+rarity: epic
+kind: fill
+# Доли блоков в процентах. "a|b" - если блока a нет в этой версии игры, берётся b.
+blocks:
+  stone: 55
+  emerald_ore: 38
+  emerald_block: 7

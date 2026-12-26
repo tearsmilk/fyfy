@@ -1,0 +1,22 @@
+# Вид кнопок. Строка: ПРЕДМЕТ или ПРЕДМЕТ|ЗАПАСНОЙ, потом можно glow, #RRGGBB, cmd=1001, model=pack:id.
+# Предметы плагинов: nexo:id, oraxen:id, itemsadder:pack:id. none = пусто (для рамки).
+common:
+  previous: ARROW
+  next: ARROW
+  back: SPECTRAL_ARROW
+starty:
+  frame: CYAN_STAINED_GLASS_PANE
+  corner: BLUE_STAINED_GLASS_PANE
+  reload: COMPARATOR
+  module-auth: IRON_DOOR
+  module-premium: GOLD_INGOT
+  module-base: COMPASS
+  module-worlds: GRASS_BLOCK
+  module-skins: "LEATHER_CHESTPLATE #55AAFF"
+  module-chat: WRITABLE_BOOK
+  module-claims: SHIELD
+  module-axe: WOODEN_AXE
+  module-holo: NAME_TAG
+  module-npc: ARMOR_STAND
+  module-tab: OAK_SIGN
+  module-motd: PAINTING

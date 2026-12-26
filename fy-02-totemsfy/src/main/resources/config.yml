@@ -1,0 +1,58 @@
+# ============================================================================
+#  TotemsFy (fy-02) - автор tearsmilk, лицензия MIT
+#  https://github.com/tearsmilk/fyfy
+# ============================================================================
+# Цвета во всех текстах: &a, &#RRGGBB, <#RRGGBB>, <red>, <bold>,
+#   <gradient:#FF0000:#00FF00>текст</gradient> (цветов может быть больше двух),
+#   <rainbow>текст</rainbow>. Глифы: {glyph:имя} (Nexo / Oraxen / ItemsAdder).
+
+# Файл messages_<язык>.yml. В комплекте ru_ru и en_en, можно добавить свой.
+language: ru_ru
+
+# В какой руке тотем работает: any | offhand | mainhand
+trigger-hand: any
+
+# Миры, где тотемы плагина не срабатывают.
+disabled-worlds: []
+
+abilities:
+  # Могут ли способности задевать игроков. PvP-флаги регионов и команды учитываются всегда.
+  hit-players: true
+  # Мобы: MONSTERS (враждебные и те, кто напал) | ALL | NONE
+  hit-mobs: MONSTERS
+
+economy:
+  # auto = vault, затем cmi, playerpoints, builtin (что найдётся первым).
+  # Или строго одна: vault | cmi | playerpoints | builtin
+  provider: auto
+  format:
+    vault: "{amount}$"
+    cmi: "{amount}$"
+    playerpoints: "{amount} поинтов"
+    builtin: "{amount}⛃"
+  # Своя экономика плагина (работает, когда выбрана она).
+  builtin:
+    start-balance: 0
+    monster-kill: 5
+    player-kill: 0
+
+shop:
+  # Встроенный магазин /totems. Внешний вид в shop.yml.
+  # Если магазин сделан в DeluxeMenus/ChestCommands, встроенный можно выключить:
+  # покупка командой /totems buy <id> продолжит работать.
+  enabled: true
+  # Сколько тотемов можно купить одной командой.
+  max-amount: 9
+
+# Вспышка на весь экран при срабатывании. Нужен ресурспак: /totems pack
+#   off    - выключено
+#   glyph  - цветная виньетка обычным глифом, 1.16.5 и новее
+#   shader - анимированный эффект core-шейдером, клиенты 1.20.2 - 26.4.
+#            После переключения заново выполни /totems pack install
+# Свой глиф или шейдер для отдельного тотема: screen-effect в totems.yml.
+screen-effect:
+  mode: "off"
+  glyph: "\uE7F0"
+  fade-in: 2
+  stay: 8
+  fade-out: 20

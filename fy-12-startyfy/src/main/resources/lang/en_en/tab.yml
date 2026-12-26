@@ -1,0 +1,13 @@
+# Texts of the tab list
+tab:
+  # For {playtime}: 29d 4h
+  day: "d"
+  hour: "h"
+  minute: "m"
+  board-on: "&aThe board is back."
+  board-off: "&7The board is hidden. Show it: &f/board"
+  no-teams: "Names above heads and the board do not work on this server version."
+help:
+  board: "show or hide the board at the side"
+usage:
+  board: "{label}"

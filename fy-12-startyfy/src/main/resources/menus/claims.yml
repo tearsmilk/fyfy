@@ -1,0 +1,36 @@
+claims:
+  frame: LIME_STAINED_GLASS_PANE
+  corner: GREEN_STAINED_GLASS_PANE
+  help: BOOK
+  own: GRASS_BLOCK
+  guest: OAK_FENCE_GATE
+  wand: WOODEN_AXE glow
+  shop: LODESTONE
+claim:
+  frame: LIME_STAINED_GLASS_PANE
+  corner: GREEN_STAINED_GLASS_PANE
+  info: PAPER
+  people: PLAYER_HEAD
+  flags: LEVER
+  border: BLAZE_POWDER
+  home: RED_BED
+  rename: NAME_TAG
+  remove: LAVA_BUCKET
+claim-remove:
+  frame: RED_STAINED_GLASS_PANE
+  corner: RED_STAINED_GLASS_PANE
+  "yes": LIME_CONCRETE
+  "no": RED_CONCRETE
+claim-people:
+  frame: LIME_STAINED_GLASS_PANE
+  corner: GREEN_STAINED_GLASS_PANE
+  owner: PLAYER_HEAD
+  member: PLAYER_HEAD
+  member-view: PLAYER_HEAD
+  add: EMERALD
+claim-flags:
+  frame: LIME_STAINED_GLASS_PANE
+  corner: GREEN_STAINED_GLASS_PANE
+claim-shop:
+  frame: LIME_STAINED_GLASS_PANE
+  corner: GREEN_STAINED_GLASS_PANE

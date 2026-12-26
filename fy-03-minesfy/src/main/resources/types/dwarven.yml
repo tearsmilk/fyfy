@@ -1,0 +1,10 @@
+rarity: rare
+kind: fill
+# Доли блоков в процентах. "a|b" - если блока a нет в этой версии игры, берётся b.
+blocks:
+  "deepslate|blackstone": 40
+  polished_andesite: 15
+  iron_ore: 20
+  coal_ore: 12
+  gold_ore: 9
+  diamond_ore: 4

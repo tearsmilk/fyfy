@@ -1,0 +1,117 @@
+# ============================================================================
+#  KitFy (fy-14) - автор tearsmilk, лицензия MIT
+#  https://github.com/tearsmilk/fyfy
+# ============================================================================
+#   kits/ИМЯ.yml     настройки кита: кому, как часто, сколько стоит
+#   items/ИМЯ.yml    предметы кита, удобнее менять в игре: /kit edit
+#   menus.yml        предметы-кнопки в меню
+#   messages_*.yml   все тексты
+#   data.yml, used.txt, contents/, log/ пишет плагин
+#   secret.txt       подпись мешочков. Не удаляй: выданные мешочки перестанут открываться
+#
+# Почти всё меняется и в игре: /kit edit
+# Цвета в текстах: {#accent} из style.palette ниже, &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>, <rainbow>. Глифы: {glyph:имя}.
+
+file-version: 2
+
+# ru_ru или en_en. Свой язык: скопируй файл, назови messages_имя.yml и впиши имя сюда.
+language: ru_ru
+
+style:
+  # Цвета всех меню и сообщений. В текстах они пишутся по имени: {#accent}. Поменяй здесь, и перекрасится всё.
+  palette:
+    main: "#8FB8CC"       # кнопки и подсказки
+    soft: "#A9C4D2"       # обычный текст
+    dark: "#5E7F8F"       # линии и мелочи
+    deep: "#3F5663"       # заголовки окон, вместе с dark
+    text: "#DDE8EE"       # числа и имена
+    accent: "#7CC7FF"     # цены и важное
+    good: "#7FD1AE"       # можно взять, получилось
+    bad: "#E08A8A"        # нельзя, ошибка
+    title: "#7CC7FF"      # начало переливов
+    title-end: "#A9B8C4"  # конец переливов
+
+# Другие имена команды /kitfy. Плагин забирает их себе, даже если они уже есть у другого плагина. [] - не забирать.
+commands: [kit, kits]
+
+# Разделы меню по порядку. name пустое = из messages_*.yml. Раздел без китов не показывается.
+categories:
+  free: {name: "", icon: CHEST}
+  donate: {name: "", icon: NETHER_STAR}
+  media: {name: "", icon: SPYGLASS|PAINTING}
+  special: {name: "", icon: DIAMOND_SWORD}
+  event: {name: "", icon: FIREWORK_ROCKET}
+  other: {name: "", icon: BUNDLE|ENDER_CHEST}
+
+# Киты других плагинов.
+import:
+  # При первом запуске забрать всё самому. Потом только командой /kit import. Старые файлы не меняются.
+  auto: true
+  # В какой раздел положить кит по его имени. Остальные попадут в other.
+  categories:
+    donate: [zeus, pulsar, phoenix, heaven, gladiator, infinity, archer, custom, winter]
+    media: [media, smedia, tiktok, tiktok+]
+    special: [free, plus, pluspro, pvp, pvp+, crystall]
+
+menu:
+  # Если киты есть только в одном разделе, сразу открывать его.
+  skip-single-category: true
+
+# В этих мирах киты и мешочки не работают.
+disabled-worlds: []
+
+# Киты с first-join: true выдаются новичку через столько тиков после первого входа (20 = секунда).
+first-join:
+  delay-ticks: 20
+
+# Любой кит приходит мешочком. Его можно носить с собой, передать или продать. Правый клик выдаёт предметы, мешочек исчезает.
+bundles:
+  # Так выглядит мешочек и все киты в меню. Берётся первый материал, который есть в этой версии игры. Можно nexo:id, oraxen:id, itemsadder:namespace:id.
+  material: BUNDLE|ENDER_CHEST|CHEST
+  glow: true
+  # Shift + правый клик показывает, что внутри.
+  preview: true
+  # Сколько предметов с именами перечислить в описании. 0 = не перечислять.
+  contents-lines: 6
+  # true: открыть может только тот, кому мешочек выдали.
+  bound: false
+  # Через сколько пропадает, например 7d. 0 = никогда.
+  expire: 0
+  # true: чтобы открыть, нужно право на кит.
+  need-permission: false
+  # true: открытие ждёт задержку кита и начинает её заново.
+  respect-cooldown: false
+  # true: можно класть в сундуки, бочки и шалкеры. В печки, верстаки и прочее нельзя никогда.
+  storable: false
+
+# Мешочки со случайным китом: /kit mystery random 1 ник. Число - вес: чем больше, тем чаще.
+mystery:
+  random:
+    name: "Случайный"
+    color: ""
+    material: ""
+    kits: {start: 60, food: 30, miner: 10}
+
+# Метки предметов, которые у каждого выданного предмета должны быть свои, например "backpacks:id".
+# Нужно, если в ките лежит рюкзак или похожая вещь, которую другой плагин узнаёт по номеру:
+# без этого у всех игроков будет один общий рюкзак. [] - ничего не менять.
+fresh-ids: []
+
+# Сколько дней хранить журнал. 0 = всегда.
+log-keep-days: 60
+
+# Звуки игры, "" = тихо. У кита может быть свой.
+sounds:
+  claimed: entity.player.levelup
+  refused: block.note_block.bass
+
+economy:
+  # auto = vault, затем cmi, playerpoints, builtin (что найдётся первым). Или строго одна из них.
+  provider: auto
+  format:
+    vault: "{amount}$"
+    cmi: "{amount}$"
+    playerpoints: "{amount} поинтов"
+    builtin: "{amount}⛃"
+  builtin:
+    start-balance: 0

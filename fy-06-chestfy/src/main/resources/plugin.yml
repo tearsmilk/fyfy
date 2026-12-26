@@ -1,0 +1,37 @@
+name: ChestFy
+version: '${project.version}'
+main: me.tearsmilk.chestfy.ChestFyPlugin
+api-version: '1.16'
+folia-supported: true
+author: tearsmilk
+description: Unlimited paged ender chests with slots to buy, give or grant by permission.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [Vault, PlayerPoints, CMI, LuckPerms, PermissionsEx, PlaceholderAPI, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, StartyFy]
+
+commands:
+  cfy:
+    description: Open your ender storage; /cfy help shows the rest.
+    aliases: [chestfy]
+    usage: /cfy help
+
+permissions:
+  chestfy.*:
+    description: Everything.
+    default: op
+    children:
+      chestfy.use: true
+      chestfy.command: true
+      chestfy.buy: true
+      chestfy.admin: true
+  chestfy.use:
+    description: Use the own storage at all.
+    default: true
+  chestfy.command:
+    description: Open the own storage by command, without an ender chest block.
+    default: true
+  chestfy.buy:
+    description: Buy slots.
+    default: true
+  chestfy.admin:
+    description: Slots of other players, foreign storages, import, export, reload.
+    default: op

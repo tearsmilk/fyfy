@@ -1,0 +1,164 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "minecraft:item/totem_of_undying"
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "custom_model_data": 7101
+   },
+   "model": "totemsfy:item/spring"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7102
+   },
+   "model": "totemsfy:item/wave"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7103
+   },
+   "model": "totemsfy:item/blessing"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7104
+   },
+   "model": "totemsfy:item/detonation"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7105
+   },
+   "model": "totemsfy:item/power"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7106
+   },
+   "model": "totemsfy:item/storm"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7107
+   },
+   "model": "totemsfy:item/frost"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7108
+   },
+   "model": "totemsfy:item/phoenix"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7109
+   },
+   "model": "totemsfy:item/singularity"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7110
+   },
+   "model": "totemsfy:item/ender"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7111
+   },
+   "model": "totemsfy:item/hearth"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7112
+   },
+   "model": "totemsfy:item/wind"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7113
+   },
+   "model": "totemsfy:item/vampire"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7114
+   },
+   "model": "totemsfy:item/pack"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7115
+   },
+   "model": "totemsfy:item/guardian"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7116
+   },
+   "model": "totemsfy:item/ghost"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7117
+   },
+   "model": "totemsfy:item/mirror"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7118
+   },
+   "model": "totemsfy:item/retribution"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7119
+   },
+   "model": "totemsfy:item/smith"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7120
+   },
+   "model": "totemsfy:item/gravity"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7121
+   },
+   "model": "totemsfy:item/plague"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7122
+   },
+   "model": "totemsfy:item/time"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7123
+   },
+   "model": "totemsfy:item/void"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7124
+   },
+   "model": "totemsfy:item/luck"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7125
+   },
+   "model": "totemsfy:item/archer"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7126
+   },
+   "model": "totemsfy:item/darkness"
+  }
+ ]
+}

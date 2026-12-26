@@ -1,0 +1,12 @@
+# slot: 0-35 как в инвентаре, 36 ботинки, 37 поножи, 38 нагрудник, 39 шлем, 40 вторая рука. Без slot - куда поместится.
+# item: материал или nexo:id. Предметы с чарами и именами удобнее положить в игре: /kit edit start
+items:
+- {slot: 0, item: STONE_SWORD}
+- {slot: 1, item: STONE_PICKAXE}
+- {slot: 2, item: STONE_AXE}
+- {slot: 8, item: BREAD, amount: 16}
+- {slot: 36, item: LEATHER_BOOTS}
+- {slot: 37, item: LEATHER_LEGGINGS}
+- {slot: 38, item: LEATHER_CHESTPLATE}
+- {slot: 39, item: LEATHER_HELMET}
+- {item: TORCH, amount: 32}

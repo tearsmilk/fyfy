@@ -1,0 +1,58 @@
+# Имя в меню, "" = имя файла.
+name: "Старт"
+# Строки под именем в меню.
+description: ["{#soft}Всё нужное на первое время"]
+# Раздел меню из config.yml.
+category: free
+# Предмет в меню: материал, nexo:id... "" = мешочек, как у всех.
+icon: ""
+# Меньше - раньше в меню.
+order: 10
+enabled: true
+
+# true: нужно право kitfy.kit.ИМЯ. false: можно всем. Или своё право текстом.
+permission: false
+# Другие права, которые тоже подходят, например от старого плагина.
+permissions: []
+# true: кто не может взять, тот и не видит.
+hidden: false
+
+# Задержка: 30m, 16h, 1d 4h. 0 = без задержки.
+cooldown: 1d
+# Один раз и навсегда.
+one-time: false
+# Не больше count раз за period. 0 = без лимита.
+limit:
+  count: 0
+  period: 7d
+# Выдать сам при первом входе.
+first-join: true
+# Сколько нужно наиграть, например 2h.
+playtime: 0
+# Только в этих мирах, [] = везде.
+worlds: []
+
+# 0 = бесплатно. currency: "" как в config.yml, или vault, cmi, playerpoints, builtin.
+price: 0
+currency: ""
+
+# true: броня и вторая рука надеваются, если место свободно.
+auto-equip: true
+# Когда мешочек открыт. Команды консоли без /, слова {player} и {uuid}.
+commands: []
+# Своё сообщение, заголовок и звук при открытии. "" = как обычно. Слова {kit} и {player}.
+message: ""
+title: ""
+subtitle: ""
+sound: ""
+
+# Мешочек с этим китом. sell: true - продаётся в меню за price (Shift + левый клик).
+# Пустые name, color, badge, material и lore = как у всех.
+bundle:
+  sell: false
+  price: 0
+  name: ""
+  color: ""
+  badge: ""
+  material: ""
+  lore: []

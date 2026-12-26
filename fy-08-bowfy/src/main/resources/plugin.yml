@@ -1,0 +1,52 @@
+name: BowFy
+version: '${project.version}'
+main: me.tearsmilk.bowfy.BowFyPlugin
+api-version: '1.16'
+folia-supported: true
+author: tearsmilk
+description: A universal bow with switchable ammunition, upgrades and a shop. New modes are built in one YAML file.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, WorldGuard, StartyFy]
+
+commands:
+  bow:
+    description: BowFy main command.
+    aliases: [bows, bowfy, bfy]
+    usage: /bow help
+
+permissions:
+  bowfy.*:
+    description: Everything.
+    default: false
+    children:
+      bowfy.admin: true
+      bowfy.allmodes: true
+      bowfy.mode.*: true
+      bowfy.nocooldown: true
+  bowfy.player:
+    description: Everything a player needs.
+    default: true
+    children:
+      bowfy.use: true
+      bowfy.shop: true
+      bowfy.buy: true
+  bowfy.admin:
+    description: give, unlock, level, eco, export, reload.
+    default: op
+    children:
+      bowfy.player: true
+  bowfy.use:
+    description: Shoot BowFy bows.
+    default: true
+  bowfy.shop:
+    description: Open the built-in shop.
+    default: true
+  bowfy.buy:
+    description: Buy bows, modes, upgrades and refills.
+    default: true
+  bowfy.allmodes:
+    description: Use every mode the bow allows without unlocking it.
+    default: false
+  bowfy.nocooldown:
+    description: Modes have no cooldown.
+    default: false

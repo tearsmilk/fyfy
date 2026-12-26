@@ -1,0 +1,532 @@
+# Texts of BossFy. Colours: &a, &#RRGGBB, <gradient:#a:#b>text</gradient>, <rainbow>.
+# Glyphs: {glyph:name}. An empty text "" switches a message off. PlaceholderAPI works.
+# About a fight: {boss} {arena} {phase} {phase-number} {phases} {health} {max} {percent} {time} {players} {summoner}
+prefix: "<gradient:#FF6A3D:#B0245A>&lBossFy</gradient> &7» &r"
+
+time:
+  day: " d"
+  hour: " h"
+  minute: " min"
+  second: " s"
+
+announce:
+  coming: "{boss} &7appears in &f{time}&7, arena &e{arena}&7."
+  summoned: "&f{summoner} &7summons {boss}&7. The fight begins in &f{time}&7, arena &e{arena}&7."
+  countdown: "{boss} &7in &f{time}&7, arena &e{arena}"
+  appeared: "{boss} &7has entered the arena &e{arena}&7!"
+  killed: "{boss} &7is defeated!"
+  left: "{boss} &7has left undefeated."
+  stopped: "&7The fight with {boss} &7was stopped."
+  cancelled: "{boss} &7will not come."
+  click: "&a[To the arena]"
+  hover: "&7Click to teleport to the arena &e{arena}"
+
+boss:
+  nameplate: "{boss} &f{percent}%"
+  bar: "{boss} &7| &f{health}&7/{max}"
+  bar-phase: "{boss} &7| {phase} &7| &f{health}&7/{max}"
+
+fight:
+  share: "&7Your share: &a{percent}% &7| place &e{place} &7| damage &f{damage}"
+  share-none: "&7Hit the boss to get a share of the reward"
+  outside: "&cHits from outside do not count: enter the arena."
+  creative: "&cDamage does not count in creative mode. Use &e/gamemode survival"
+  no-damage-from-there: "&cDamage from here does not count: the boss cannot reach you."
+  unreachable: "&cThe boss cannot reach you. Come back, or in {time} you will be moved to it."
+  pulled: "&cThe boss has pulled you closer."
+  collect: "&7The arena closes in &f{time}&7."
+
+join:
+  disabled: "&cTeleporting to the arena is off."
+  nothing: "&cThere is no fight now."
+  already: "&cYou are in the arena already."
+  combat: "&cNot now: you have just fought a player."
+  wait: "&7Do not move for &f{time}&7..."
+  moved: "&cYou moved, the teleport is cancelled."
+  done: "&aYou are in the arena. &7Your opponent: {boss}&7."
+
+leave:
+  not-there: "&cYou are not in an arena."
+  done: "&7You have left the arena."
+
+info:
+  countdown: "{boss} &7appears in &f{time}&7, arena &e{arena}"
+  spawning: "{boss} &7is entering the arena &e{arena}"
+  active: "{boss} &7in the arena &e{arena}&7: &f{health}&7/{max}, phase {phase-number}/{phases}, players {players}, {time} left"
+  collecting: "&7The fight with {boss} &7is over, arena &e{arena}"
+  share: "&7Your share: &a{percent}%&7, place &e{place}&7, damage &f{damage}"
+  next: "&7The next boss comes in &f{time}"
+  waiting: "&7A boss is ready and waits for players ({count} needed) or a free arena."
+  none: "&7There is no fight and the schedule is off."
+  queue: "&7Waiting: &f{count}"
+
+list:
+  title: "&7Bosses: &f{count}"
+  theme: "{theme}&7: {bosses}"
+
+command:
+  unknown: "&cNo such command. &7See &e/{label} help"
+  no-permission: "&cNo permission."
+  players-only: "&cThis command is for players."
+  no-boss: "&cNo boss &f{id}&c. See &e/boss list"
+  no-player: "&cNo player &f{player}&c is online or has fought here."
+  no-arena: "&cNo arena &f{id}&c. See &e/boss arena list"
+
+start:
+  started: "&aThe countdown has begun."
+  queued: "&eThe arena is busy, the boss is in the queue."
+  no-arenas: "&cThere are no arenas yet. Build one around you: &e/boss arena build main"
+  refused: "&cNot possible: no suitable arena, no bosses, or the queue is full."
+stop:
+  done: "&aFights stopped: {count}"
+  none: "&cThere is no fight."
+
+reload:
+  done: "&aReloaded, bosses: &f{bosses}"
+  problems: "&eReloaded, bosses: &f{bosses}&e, mistakes in the files: &f{count}"
+
+# Why a boss did not appear.
+fail:
+  no-arena: "There is no suitable arena."
+  no-boss: "There is no suitable boss."
+  chunks: "The chunks of the arena did not load."
+  spawn: "The server refused the mob: check the region and other plugins."
+  peaceful: "The world of the arena is peaceful, monsters vanish there."
+  stopped: "The fight was stopped."
+  error: "The fight was stopped by an error, see the console."
+
+wand:
+  name: "<gradient:#FF6A3D:#B0245A>&lArena marker</gradient>"
+  lore: ["&7Left click a block: first corner", "&7Right click a block: second corner", "&e/boss arena create <id>"]
+  given: "&aSelect two opposite corners, stand in the middle and type &e/boss arena create <id>"
+  first: "&aFirst corner: &f{x} {y} {z} &7(blocks: {volume})"
+  second: "&aSecond corner: &f{x} {y} {z} &7(blocks: {volume})"
+
+arena:
+  help:
+    - "&eArenas of BossFy"
+    - "&e/boss arena wand &7a tool, corners by clicks (or &epos1&7, &epos2&7 at your feet)"
+    - "&e/boss arena create <id> &7from the selection, the boss appears where you stand"
+    - "&e/boss arena build <id> [look] &7build a ready arena around you, the terrain is kept"
+    - "&e/boss arena boss <id> &7spot of the boss"
+    - "&e/boss arena entry <id> &7add an entry point &7(&eclearentries&7: remove all)"
+    - "&e/boss arena exit <id> &7where players go after a fight"
+    - "&e/boss arena pvp <id> <allow|deny|default>"
+    - "&e/boss arena bosses <id> <bosses|all> &7who may appear here"
+    - "&e/boss arena enable|disable|info|tp|remove <id>&7, &elist"
+  protected: "&cThis is an arena, nothing can be changed here."
+  created: "&aThe arena &f{id}&a is created, the boss appears where you stand. Add entries: &e/boss arena entry {id}"
+  created-no-boss: "&eThe arena &f{id}&e is created. Stand in its middle and type &f/boss arena boss {id}"
+  changed: "&aThe arena &f{id}&a is changed."
+  entry: "&aEntry point added, total: &f{count}"
+  removed: "&aThe arena &f{id}&a is removed."
+  removing: "&7Bringing back the terrain under &f{id}&7..."
+  building: "&7Building the arena &f{id}&7..."
+  built: "&aThe arena &f{id}&a is built. Go outside its walls and set the exit: &e/boss arena exit {id}"
+  help-styles:
+    - "&7Looks of the ready arena: &eclassic&7 blackstone, &eabyss&7 abyss, &edesert&7 desert, &erandom&7 any."
+    - "&7Example: &e/boss arena build main abyss"
+  style-classic: "&#8A8194blackstone"
+  style-abyss: "&#3F8FA8abyss"
+  style-desert: "&#E0A458desert"
+  line-style: "&7, look: {style}"
+  bad-style: "&cThere is no look &f{style}&c. Known: &f{styles}"
+  build-height: "&cThe arena does not fit into the height of the world. Stand lower (24 blocks above you and 3 below are needed)."
+  build-busy: "&cAn arena with this id is still being built or removed."
+  build-disk: "&cThe terrain could not be saved to disk, nothing was built."
+  build-chunks: "&cThe chunks did not load, nothing was built."
+  build-container: "&cThere are chests, signs or paintings here. Take another place so that nothing is lost."
+  bad-id: "&cId: only a-z, 0-9, _ and -, up to 32 characters."
+  exists: "&cThe arena &f{id}&c exists already."
+  no-selection: "&cSelect two corners first: &e/boss arena wand"
+  bad-size: "&cSides from 9 to {max} blocks, height from 4."
+  overlaps: "&cIt overlaps the arena &f{id}"
+  not-inside: "&cStand inside this arena."
+  exit-inside: "&cYou are inside this arena. Go outside its walls and repeat: &e/boss arena exit {id}"
+  no-world: "&cThe world of this arena is not loaded."
+  working: "&cThe arena &f{id}&c is being built or removed."
+  has-fight: "&cThere is a fight, first &e/boss stop {id}"
+  list: "&7Arenas: &f{count}"
+  line: "&e{id} &7- {world}, {size}, entries: {entries}, {state}"
+  state-free: "&afree"
+  state-fight: "&cfight"
+  state-disabled: "&7disabled"
+  state-working: "&ebeing built"
+  state-no-world: "&cworld not loaded"
+
+help:
+  title: "<gradient:#FF6A3D:#B0245A>&lCommands</gradient>"
+  join: "&e/boss join [arena] &7to the arena"
+  leave: "&e/boss leave &7leave the arena"
+  info: "&e/boss info &7what is going on and what is next"
+  list: "&e/boss list &7all bosses"
+  start: "&e/boss start [boss|random] [arena] [seconds] &7start a fight"
+  stop: "&e/boss stop [arena] &7stop it"
+  arena: "&e/boss arena &7arenas"
+  menu: "&e/boss menu [shop|bosses] &7menus"
+  top: "&e/boss top [kills|wins|damage] &7the best players"
+  rewards: "&e/boss rewards [take] &7your rewards"
+  buy: "&e/boss buy <core> [player] &7buy a core"
+  core: "&e/boss core give <player> <core> [amount] &7give a core"
+  altar: "&e/boss altar set [arena] &7make the block you look at an altar &7(&eremove&7, &elist&7)"
+  npc: "&e/boss npc create <id> [mob] [arena] &7keeper of cores where you stand\n&e/boss npc move|remove <id>&7, &ename <id> <name>&7, &elist\n&e/boss npc link|unlink <number> [arena] &7NPC of Citizens"
+  item: "&e/boss item save <name> &7save the item in your hand for rewards &7(&eget&7, &eremove&7, &elist&7)"
+  eco: "&e/boss eco give|take|set|balance <player> [amount] &7built-in economy"
+  export: "&e/boss export deluxemenus|chestcommands &7ready menus"
+  reload: "&e/boss reload &7read the files again"
+
+# ------------------------------------------------------------------ rewards
+summary:
+  killed: "{boss} &7was beaten in &f{time}&7. Fighters: &f{players}"
+  left: "{boss} &7has left. Those who tried hardest:"
+  place-1: " <gradient:#FFD65A:#FF9A2F>&l1.</gradient> &f{player} &7- &a{percent}% &7({damage})"
+  place-2: " <gradient:#E8EEF2:#9FB2BF>&l2.</gradient> &f{player} &7- &a{percent}% &7({damage})"
+  place-3: " <gradient:#E0A070:#A8683C>&l3.</gradient> &f{player} &7- &a{percent}% &7({damage})"
+  place: " &7{place}. &f{player} &7- &a{percent}% &7({damage})"
+  last-hit: " &7Last hit: &f{player}"
+  own: "&7Your place: &e{place}&7, share &a{percent}%&7, damage &f{damage}"
+  too-little: "&7Your share is &c{percent}%&7, a reward needs at least &f{min}%"
+
+rewards:
+  # {what} - names of the items in the language of the player
+  yours: "&aReward: {what}"
+  broadcast: "&f{player} &7got from {boss}&7: {what}"
+  comma: "&7, "
+  money: "&e{money}"
+  special: "&da special reward"
+  stored: "&eNot everything reached your hands. Waiting: &f{count}&e. Take it: &a/boss rewards"
+  waiting: "&eRewards are waiting for you: &f{count}&e. Take them: &a/boss rewards"
+  full: "&cDid not fit: {count}. Make some room and try again."
+  nothing: "&7No rewards yet."
+  no-economy: "&cThe money cannot be paid now (economy {currency}). It stays in /boss rewards."
+
+# ------------------------------------------------------------------ cores, altars, NPCs
+core:
+  name: "<gradient:#FFB347:#FF4E50>&lCore</gradient> &7» {target}"
+  name-theme: "<gradient:#7FD8FF:#8A6BFF>&lTheme core</gradient> &7» {target}"
+  name-random: "<gradient:#9BFFB0:#3FC5F0>&lRandom core</gradient>"
+  any: "Any boss"
+  lore:
+    - "&7Summons: {target}"
+    - ""
+    - "&fRight-click &7an altar or the keeper of cores."
+    - "&7Used up only when the boss has appeared."
+  lore-theme:
+    - "&7Summons a random boss of: {target}"
+    - ""
+    - "&fRight-click &7an altar or the keeper of cores."
+    - "&7Used up only when the boss has appeared."
+  lore-random:
+    - "&7Summons any boss. Chance decides who comes."
+    - ""
+    - "&fRight-click &7an altar or the keeper of cores."
+    - "&7Used up only when the boss has appeared."
+  where: "&7Put the core on an altar or give it to the keeper of cores."
+  started: "&aThe core is accepted! {boss} &ais on the way."
+  queued: "&eThe arena is busy. {boss} &eis in the queue, place &f{place}"
+  back: "&eThe boss did not come: {reason} &eThe core is yours again."
+  refused: "&cNot now: the queue is full or there is no suitable arena. You keep the core."
+  no-arena: "&cThere is no arena for this boss now."
+  limit: "&cYour core is waiting for its fight already. Allowed at once: {count}"
+  unknown: "&cThis boss is no longer on the server. Show the core to an admin."
+  no-such: "&cThere is no core &f{id}&c. Possible: random, theme:<theme>, <boss>"
+  gave: "&aGiven: {core} &fx{count} &ato &f{player}"
+  got: "&aYou got: {core} &fx{count}"
+
+altar:
+  hologram:
+    - "<gradient:#FF6A3D:#B0245A>&lAltar of bosses</gradient>"
+    - "&f{state}"
+    - "&7Right-click with a core to summon"
+  any-arena: "any"
+  look: "&cLook at the block that shall be the altar."
+  set: "&aThe altar is ready. Arena: &f{arena}"
+  removed: "&aThe altar is gone, the block stays."
+  not-one: "&cThis block is not an altar."
+  none: "&7Nothing yet."
+  line: "&7- &f{kind} &e{id} &7world {world}, arena {arena}"
+  protected: "&cThis is an altar, it cannot be broken."
+  protected-admin: "&cThis is an altar. First: &e/boss altar remove"
+  broken: "&cplaces.yml has a mistake, see the console. Fix the file and restart the server."
+
+npc:
+  name: "<gradient:#FF6A3D:#B0245A>&lKeeper of cores</gradient>"
+  hologram:
+    - "&f{state}"
+    - "&7Right-click to buy or use a core"
+  created: "&aNPC &f{id}&a is ready."
+  changed: "&aNPC &f{id}&a changed."
+  removed: "&aNPC &f{id}&a removed."
+  exists: "&cNPC &f{id}&c exists already."
+  no-such: "&cThere is no NPC &f{id}"
+  bad-entity: "&cThis cannot be an NPC: &f{entity}"
+  no-citizens: "&cCitizens is not installed."
+  linked: "&aThe Citizens NPC &f{id}&a takes cores now."
+
+# In short what is going on: holograms, menus, %bossfy_state%
+state:
+  countdown: "{boss} &fin {time}"
+  spawning: "{boss} &fis entering the arena"
+  active: "&cFight: {boss} &f{percent}%"
+  collecting: "{boss} &fis beaten"
+  ended: "&fThe fight is over"
+  next: "&fNext boss in {time}"
+  waiting: "&fThe boss waits for players: {count} needed"
+  none: "&fBosses are summoned with cores"
+
+# ------------------------------------------------------------------ shop
+shop:
+  bought: "&aBought: {core} &afor &e{price}"
+  source: "&aCore shop"
+  price-line: "&7Price: &e{price}"
+  no-money: "&cNot enough: &e{missing}"
+  no-economy: "&cThe economy is not connected"
+  no-permission: "&cYou may not buy cores."
+  not-sold: "&cThis core is not for sale."
+  not-for-sale: "&7not for sale"
+
+top:
+  line: "&e{place}. &f{player} &7- victories {kills}, first places {wins}, damage {damage}"
+  nobody: "&7Nobody has beaten a boss yet."
+
+item:
+  saved: "&aSaved. Write in a reward: &e{item: \"saved:{name}\"}"
+  removed: "&aRemoved: &f{name}"
+  list: "&7Saved: &f{names}"
+  no-such: "&cThere is no item &f{name}"
+  empty-hand: "&cTake an item into your hand."
+
+eco:
+  balance: "&7Balance of &f{player}&7: &e{balance}"
+  not-enough: "&cThat did not work. Balance of &f{player}&c: &e{balance}"
+  bad-sum: "&cWrong sum."
+  not-used: "&7The built-in economy is not the main one now, see economy.provider in config.yml"
+
+export:
+  done: "&aReady: &f{file}"
+  next-deluxemenus: "&7Copy the files to plugins/DeluxeMenus/gui_menus, name them in the config.yml of DeluxeMenus and run &e/dm reload"
+  next-chestcommands: "&7Copy the files to plugins/ChestCommands/menu and run &e/chestcommands reload"
+  shop-off: "&eThe shop is switched off (cores.shop in config.yml), the buttons will sell nothing."
+  failed: "&cCould not be written, see the console."
+
+# ------------------------------------------------------------------ menus. Looks of the items: menus.yml
+gui:
+  common:
+    back: {name: "&fBack"}
+    next: {name: "&fNext"}
+    previous: {name: "&fPrevious"}
+    me:
+      name: "&f{player}"
+      lore:
+        - "&7Balance: &e{balance}"
+        - "&7Victories: &f{kills}&7, first places: &f{wins}"
+        - "&7Last hits: &f{last-hits}"
+        - "&7All damage: &f{damage}"
+  main:
+    title: "<gradient:#FF6A3D:#B0245A>&lBosses</gradient>"
+    fight:
+      share: "&7Your share: &a{percent}%"
+      name: "{boss}"
+      lore:
+        - "{state}"
+        - "&7Health: &f{health}&7/{max}"
+        - "&7In the arena: &f{players}"
+        - "{share}"
+        - ""
+        - "&aClick to get to the arena"
+    next:
+      name: "&eIt is quiet now"
+      lore:
+        - "{state}"
+        - "&7In the queue: &f{queue}"
+    catalog:
+      name: "<gradient:#C98BFF:#7A4DFF>&lBosses</gradient>"
+      lore:
+        - "&7All: &f{count}"
+        - "&7What they can do, what they drop, records."
+        - ""
+        - "&aClick to look"
+    shop:
+      name: "<gradient:#7FD8FF:#8A6BFF>&lCores</gradient>"
+      lore:
+        - "&7Summon a boss yourself."
+        - "&7Balance: &e{balance}"
+        - ""
+        - "&aClick to choose"
+    top:
+      name: "<gradient:#FFD65A:#FF9A2F>&lThe best</gradient>"
+      lore:
+        - "&7Your victories: &f{kills}"
+        - ""
+        - "&aClick to look"
+    rewards:
+      name: "<gradient:#9BFFB0:#2FBF71>&lYour rewards</gradient>"
+      lore:
+        - "&7Waiting: &f{rewards}"
+        - "&7Everything that did not fit"
+        - "&7or came while you were away."
+        - ""
+        - "&aClick to take"
+  catalog:
+    title: "<gradient:#C98BFF:#7A4DFF>&lThemes</gradient>"
+    theme:
+      name: "{theme}"
+      lore:
+        - "&7• {bosses}"
+        - ""
+        - "&aClick to open"
+  bosses:
+    title: "{theme}"
+    boss:
+      name: "{boss}"
+      lore:
+        - "&7{description}"
+        - ""
+        - "&7Health: &f{health} &7(+{per-fighter} per fighter)"
+        - "&7Phases: &f{phases}"
+        - "{record}"
+        - "&7Core: &e{price}"
+        - ""
+        - "&aClick for abilities and drops"
+  boss:
+    title: "{boss}"
+    record: "&7Record: &f{time} &7({player}, fighters {players})"
+    no-record: "&7Nobody has beaten it yet"
+    for-place: "&7Place: &e{place}"
+    for-last-hit: "&7For the last hit"
+    for-roll: "&7Random drop, one try: &f{percent}%"
+    for-everyone: "&7Every fighter: &f{percent}%"
+    amount: "&7Amount: &f{amount}"
+    info:
+      name: "{boss}"
+      lore:
+        - "&7{description}"
+        - ""
+        - "&7Theme: {theme}"
+        - "&7Health: &f{health} &7(+{per-fighter} per fighter)"
+        - "&7Times beaten: &f{kills}"
+        - "{record}"
+    phase:
+      name: "&ePhase {number} &f{phase}"
+      lore:
+        - "&7Begins at &f{percent}% &7of health"
+        - ""
+        - "&7• {abilities}"
+    pool:
+      name: "&eMoney for all: {money}"
+      lore:
+        - "&7And &e{more} &7more per fighter."
+        - "&7Shared by the damage dealt."
+    money: {name: "&e{what}"}
+    special: {name: "&f{what}"}
+  shop:
+    title: "<gradient:#7FD8FF:#8A6BFF>&lBoss cores</gradient>"
+    can-buy: "&aClick to buy"
+    too-expensive: "&cNot enough: {missing}"
+    random: {name: "{core}"}
+    any:
+      name: "{core}"
+      lore:
+        - "&7Any boss may come."
+        - ""
+        - "&7Price: &e{price}"
+        - "{action}"
+    theme:
+      name: "{core}"
+      lore:
+        - "&7A random boss of this theme comes."
+        - ""
+        - "&7Price: &e{price}"
+        - "{action}"
+        - "&bRight-click: choose the boss yourself"
+    theme-only:
+      name: "{target}"
+      lore:
+        - "&aClick to choose a boss"
+    boss:
+      name: "{core}"
+      lore:
+        - ""
+        - "&7Price: &e{price}"
+        - "{action}"
+        - "&bRight-click: more about the boss"
+    help:
+      name: "&fHow it works"
+      lore:
+        - "&71. Buy a core."
+        - "&72. Right-click an altar or the keeper of cores."
+        - "&73. Call your friends and go to the arena."
+        - ""
+        - "&7If the boss does not come, the core is given back."
+  top:
+    title: "<gradient:#FFD65A:#FF9A2F>&lBest hunters</gradient>"
+    player:
+      name: "&e{place}. &f{player}"
+      lore:
+        - "&7Victories: &f{kills}"
+        - "&7First places: &f{wins}"
+        - "&7Last hits: &f{last-hits}"
+        - "&7All damage: &f{damage}"
+    nobody: {name: "&7Nobody yet"}
+    kills: {name: "&fBy victories", lore: ["&7Your place: &e{place}"]}
+    wins: {name: "&fBy first places", lore: ["&7Your place: &e{place}"]}
+    damage: {name: "&fBy damage", lore: ["&7Your place: &e{place}"]}
+  rewards:
+    title: "<gradient:#9BFFB0:#2FBF71>&lYour rewards</gradient>"
+    item:
+      lore:
+        - ""
+        - "&7From: {source}"
+        - "&7Waiting: &f{ago}"
+        - "&aClick to take"
+    money: {name: "&e{money}"}
+    special: {name: "&f{what}"}
+    all: {name: "&aTake all", lore: ["&7Rewards: &f{count}"]}
+    empty: {name: "&7Empty", lore: ["&7Beat a boss, and rewards will appear."]}
+
+# Abilities in the menus: the name and what to do.
+abilities:
+  slam: "&fGround slam&7: leave the mark"
+  combo: "&fCombo&7: remember the order"
+  rain: "&fBarrage&7: keep moving between the marks"
+  tiles: "&fChessboard&7: step on the other colour"
+  safe: "&fInferno&7: reach a green circle"
+  burden: "&fShared burden&7: stand in the circle together"
+  wave: "&fWave&7: jump over it or stand in a gap"
+  curtain: "&fCurtain&7: run through the opening"
+  charge: "&fCharge&7: leave the lane, a wall stuns the boss"
+  leap: "&fLeap&7: leave the landing place"
+  blink: "&fStrike from behind&7: turn round and step aside"
+  burrow: "&fBurrow&7: run from the trace"
+  swap: "&fSwap&7: run at once"
+  frenzy: "&fFrenzy&7: hits faster but is hurt more"
+  trail: "&fBurning trail&7: keep a way out"
+  volley: "&fVolley&7: do not run straight"
+  spiral: "&fSpiral&7: walk between the rows"
+  beam: "&fBeam&7: hide behind blocks or outrun it"
+  disc: "&fDisc&7: it comes back"
+  arc: "&fChain lightning&7: stand apart"
+  turrets: "&fTurrets&7: break them"
+  pools: "&fPools&7: lead them to the edge"
+  mines: "&fMines&7: watch your step"
+  saws: "&fSaws&7: watch the walls"
+  rampart: "&fRampart&7: find the opening"
+  glare: "&fGlare&7: hide behind a pillar"
+  guards: "&fGuards&7: kill them first"
+  bombers: "&fBombers&7: kill them on the way"
+  clones: "&fClones&7: find the real one"
+  pylons: "&fPylons&7: while they stand it cannot be hurt"
+  totem: "&fTotem&7: break it, it heals the boss"
+  motes: "&fMotes&7: catch them, they heal the boss"
+  bulwark: "&fBulwark&7: go round it"
+  plating: "&fPlating&7: every hit breaks a plate"
+  mirror: "&fMirror&7: do not hit, it comes back"
+  parry: "&fParry&7: hold back"
+  channel: "&fGathering power&7: stop it with damage"
+  pull: "&fPull&7: run against it"
+  cage: "&fCage&7: break the lock"
+  tether: "&fChain&7: mind its length"
+  bond: "&fBond&7: stay together or apart"
+  brand: "&fBrand&7: carry it away from the others"
+  hush: "&fHush&7: freeze or keep moving"
+  gaze: "&fGaze&7: look away"

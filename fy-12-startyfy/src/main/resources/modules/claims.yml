@@ -1,0 +1,58 @@
+# Приваты: защита построек. Игрокам: /rg. Для админов: права startyfy.claims.admin и startyfy.claims.bypass
+config-version: 1
+enabled: true
+# Если стоит WorldGuard, GriefPrevention или Lands, приваты не включаются. true = включить всё равно.
+force: false
+
+# Топорик для углов (/rg wand) и предмет, которым узнают, чья это земля.
+wand: WOODEN_AXE glow
+info-item: STICK
+
+# Сколько можно без особых прав.
+# Больше: startyfy.claims.count.10, startyfy.claims.blocks.500000, startyfy.claims.unlimited
+limit:
+  count: 3
+  # Блоков в одном привате: ширина x высота x длина.
+  blocks: 200000
+# Самая короткая сторона привата.
+smallest-side: 3
+# Оба угла отмечены на земле? Тогда приват сам вырастает: на столько блоков вниз и вверх. 0 и 0 = не растёт.
+flat: {down: 10, up: 30}
+# true = приват всегда от дна мира до неба (тогда поставь limit.blocks побольше).
+full-height: false
+# Сколько блоков должно быть между приватами разных игроков.
+gap: 0
+# В этих мирах приватить нельзя.
+no-claims-in: []
+
+# Что действует в приватах, пока владелец не поменял. true = можно.
+# Первые восемь - что можно чужим, остальные действуют на всех.
+flags:
+  build: false      # ломать и ставить
+  use: false        # двери, кнопки, верстаки, жители
+  chests: false     # сундуки, печи, воронки
+  animals: false    # бить, кормить и уводить животных
+  vehicles: false   # лодки и вагонетки
+  entry: true       # входить
+  pearls: true      # телепортироваться жемчугом
+  pickup: true      # подбирать предметы
+  pvp: true         # драться
+  monsters: true    # монстры появляются
+  explosions: false # взрывы ломают блоки
+  fire: false       # огонь горит и расходится
+  mob-grief: false  # мобы портят блоки
+  leaves: true      # листва опадает
+  hunger: true      # голод убывает
+# Это владелец может менять сам. Остальное - с правом startyfy.claims.flag.НАЗВАНИЕ
+owners-may-change: [use, chests, animals, vehicles, entry, pearls, pickup, pvp, monsters, explosions, fire, mob-grief, leaves, greeting, farewell]
+
+# Блоки-приваты: поставил блок - земля вокруг защищена, сломал - защита снята.
+# radius: блоков в каждую сторону; height: вверх и вниз, 0 = на всю высоту мира.
+# price: цена в /rg blocks, 0 = не продаётся. Выдать: /rg give ИГРОК НАЗВАНИЕ [сколько]
+private-blocks:
+  # true = годится любой такой блок, а не только купленный или выданный.
+  plain-blocks-too: false
+  list:
+    small: {item: "COAL_BLOCK glow", radius: 5, height: 10, price: 500}
+    middle: {item: "IRON_BLOCK glow", radius: 10, height: 20, price: 2000}
+    big: {item: "DIAMOND_BLOCK glow", radius: 20, height: 0, price: 10000}
