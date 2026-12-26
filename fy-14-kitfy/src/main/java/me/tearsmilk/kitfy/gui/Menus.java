@@ -58,6 +58,12 @@ public final class Menus {
         return own.isEmpty() ? plugin.messages().raw("categories." + id, id) : own;
     }
 
+    /** Without a default of its own: a file of the first days does not know all categories, the jar does. */
+    private String icon(String category) {
+        String icon = plugin.getConfig().getString("categories." + category + ".icon");
+        return icon == null ? "" : icon;
+    }
+
     private boolean may(Player p) {
         String no = !p.hasPermission("kitfy.use") ? "general.no-permission" : !plugin.kits().ready() ? "kit.loading" : null;
         if (no != null) {
@@ -129,7 +135,7 @@ public final class Menus {
         for (int i = 0; i < ids.size(); i++) {
             String id = ids.get(i);
             long can = all.get(id).stream().filter(k -> plugin.claims().why(p, k) == null && plugin.desk().look(p.getUniqueId(), k.rules, now).no == null).count();
-            ItemStack icon = plugin.icons().item(Icons.ref(plugin.getConfig().getString("categories." + id + ".icon", ""), Material.CHEST), p, "main", "category", "name", category(id),
+            ItemStack icon = plugin.icons().item(Icons.ref(icon(id), Material.CHEST), p, "main", "category", "name", category(id),
                     "count", String.valueOf(all.get(id).size()), "ready", can == 0 ? "" : plugin.icons().line("gui.main.ready-line", "ready", String.valueOf(can)));
             m.put(slots[i], can > 0 ? Icons.glow(icon) : icon, (pl, t) -> open(pl, id));
         }

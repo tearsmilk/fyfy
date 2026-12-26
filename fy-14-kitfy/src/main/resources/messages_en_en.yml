@@ -151,7 +151,7 @@ import:
   list: "{#soft}Kits can be taken from: {#text}{list}{#soft}. Check first: {#text}/kit import <plugin> dry"
   usage: "{#soft}{#text}/kit import <plugin> [dry, replace]{#soft}. dry is only the report, replace also replaces kits that exist here"
   started: "{#soft}Reading the kits of {#text}{source}{#soft}..."
-  unknown: "{#bad}There are no kits in plugins/{source}."
+  not-found: "{#bad}There are no kits in {#text}{path}"
   sum: "{#good}{line}"
   line: "{#soft}{line}"
   dry: "{#main}This was only a check, nothing is written. The whole report is in the console."
@@ -167,6 +167,8 @@ placeholder:
 categories:
   free: "Free"
   donate: "For ranks"
+  media: "Media"
+  special: "Special"
   event: "Holidays"
   other: "Others"
 

@@ -1,5 +1,7 @@
 package me.tearsmilk.kitfy.importer;
 
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -73,6 +75,40 @@ public class FolderImportTest {
         assertEquals("text in quotes is not a type", "a ==: b", ((Map<String, Object>) ((Map<String, Object>) main.get(0)).get("meta")).get("display-name"));
         assertEquals(main.get(0), main.get(2));
         assertEquals("ItemMeta", ((Map<String, Object>) ((Map<String, Object>) main.get(0)).get("meta")).get("=="));
+    }
+
+    /** Every way somebody writes where the kits are. */
+    @Test
+    public void placesOfKits() throws Exception {
+        write("plugins/OldKits/Kits/hero.yml", HERO);
+        write("plugins/Essentials/kits.yml", "kits: {}\n");
+        write("plugins/Other/config.yml", "a: 1\n");
+        File plugins = new File(dir.getRoot(), "plugins");
+        File old = new File(plugins, "OldKits").getAbsoluteFile();
+        for (String way : new String[] {"OldKits", "oldkits", "OldKits/", "OldKits/Kits", "plugins/OldKits", "plugins/OldKits/", "plugins/OldKits/Kits", "./plugins/OldKits/Kits/",
+                "plugins\\OldKits\\Kits", "\"plugins/OldKits\"", old.getPath(), old.getPath() + "/Kits"}) {
+            assertEquals(way, old, Importer.resolve(plugins, way));
+        }
+        assertEquals(new File(plugins, "Essentials"), Importer.resolve(plugins, "plugins/Essentials/kits.yml"));
+        assertEquals("nothing there: named once, not plugins/plugins", new File(plugins, "Nobody"), Importer.resolve(plugins, "plugins/Nobody"));
+        assertEquals(new File(plugins, "Other"), Importer.resolve(plugins, "Other"));
+        assertFalse(FolderImport.fits(Importer.resolve(plugins, "Other")));
+    }
+
+    /** The table of the jar: every category it names has a text and an icon. */
+    @Test
+    public void categoriesByName() throws Exception {
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
+        YamlConfiguration texts = YamlConfiguration.loadConfiguration(new File("src/main/resources/messages_ru_ru.yml"));
+        ConfigurationSection table = config.getConfigurationSection("import.categories");
+        assertEquals("donate", Importer.category(table, "zeus"));
+        assertEquals("media", Importer.category(table, "tiktok+"));
+        assertEquals("special", Importer.category(table, "pvp+"));
+        assertEquals("other", Importer.category(table, "nobody"));
+        assertEquals("other", Importer.category(null, "zeus"));
+        for (String id : table.getKeys(false)) {
+            assertTrue(id, texts.isString("categories." + id) && config.isString("categories." + id + ".icon"));
+        }
     }
 
     @Test

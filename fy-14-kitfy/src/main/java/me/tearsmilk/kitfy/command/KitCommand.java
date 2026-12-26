@@ -243,10 +243,11 @@ public final class KitCommand implements CommandExecutor, TabCompleter {
                 say(sender, "import.usage");
                 return;
             }
-            say(sender, "import.started", "source", a[1]);
+            String path = importer.folder(a[1]).getPath();
+            say(sender, "import.started", "source", path);
             List<String> report = importer.run(a[1], mode);
             if (report == null) {
-                say(sender, "import.unknown", "source", a[1]);
+                say(sender, "import.not-found", "path", path);
                 return;
             }
             // the first line is the sum, the rest is short enough for the chat or goes to the console

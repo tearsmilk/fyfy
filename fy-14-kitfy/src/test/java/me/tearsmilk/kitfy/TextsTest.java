@@ -60,7 +60,8 @@ public class TextsTest {
             Matcher m = Pattern.compile("\"((?:general|kit|box|list|ask|admin|import|gui)\\.[a-z-]+(?:\\.[a-z-]+)*)\"").matcher(text);
             while (m.find()) {
                 if (!m.group(1).equals("kit.yml")) {
-                    assertNotNull(f.getName() + ": " + m.group(1), ru.get(m.group(1)));
+                    boolean setting = m.group(1).equals("import.auto") || m.group(1).equals("import.categories");
+                    assertNotNull(f.getName() + ": " + m.group(1), (setting ? yaml("config.yml") : ru).get(m.group(1)));
                     n++;
                 }
             }

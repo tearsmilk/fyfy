@@ -38,8 +38,20 @@ commands: [kit, kits]
 categories:
   free: {name: "", icon: CHEST}
   donate: {name: "", icon: NETHER_STAR}
+  media: {name: "", icon: SPYGLASS|PAINTING}
+  special: {name: "", icon: DIAMOND_SWORD}
   event: {name: "", icon: FIREWORK_ROCKET}
   other: {name: "", icon: BUNDLE|ENDER_CHEST}
+
+# Киты других плагинов.
+import:
+  # При первом запуске забрать всё самому. Потом только командой /kit import. Старые файлы не меняются.
+  auto: true
+  # В какой раздел положить кит по его имени. Остальные попадут в other.
+  categories:
+    donate: [zeus, pulsar, phoenix, heaven, gladiator, infinity, archer, custom, winter]
+    media: [media, smedia, tiktok, tiktok+]
+    special: [free, plus, pluspro, pvp, pvp+, crystall]
 
 menu:
   # Если киты есть только в одном разделе, сразу открывать его.

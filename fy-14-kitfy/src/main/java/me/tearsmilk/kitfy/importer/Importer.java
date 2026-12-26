@@ -6,12 +6,16 @@ import me.tearsmilk.kitfy.core.Span;
 import me.tearsmilk.kitfy.kit.Kits;
 import me.tearsmilk.kitfy.kit.Version;
 import me.tearsmilk.kitfy.util.SafeFile;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -46,26 +50,125 @@ public final class Importer {
         return out;
     }
 
+    /**
+     * The folder an admin means: FakePlugin, plugins/FakePlugin, plugins/FakePlugin/Kits, the file kits.yml in it, or a whole path.
+     *
+     * @param plugins the folder plugins
+     * @return with kits in it when there is one; otherwise the first place that was looked at
+     */
+    static File resolve(File plugins, String source) {
+        String text = source.replace('\\', '/').replaceAll("^\"|\"$", "");
+        File given = new File(text);
+        File root = plugins.getAbsoluteFile();
+        List<File> places = new ArrayList<>();
+        if (given.isAbsolute()) {
+            places.add(given);
+        } else {
+            boolean fromServer = text.replaceFirst("^(\\./)+", "").toLowerCase(Locale.ROOT).startsWith(root.getName().toLowerCase(Locale.ROOT) + "/");
+            places.add(new File(fromServer ? root.getParentFile() : root, text));
+            places.add(new File(fromServer ? root : root.getParentFile(), text));
+            File[] all = root.listFiles((d, name) -> name.equalsIgnoreCase(text));
+            places.addAll(Arrays.asList(all == null ? new File[0] : all));
+        }
+        for (File place : places) {
+            File f = place.toPath().normalize().toFile();
+            for (File one : new File[] {f, f.getParentFile()}) {
+                boolean inside = one != f && (f.getName().equalsIgnoreCase("kits") || f.getName().equalsIgnoreCase("kits.yml"));
+                if ((one == f || inside) && one != null && (EssentialsImport.fits(one) || FolderImport.fits(one))) {
+                    return one;
+                }
+            }
+        }
+        return places.get(0).toPath().normalize().toFile();
+    }
+
+    /** What {@link #run} would read, as a whole path. */
+    public File folder(String source) {
+        return resolve(plugin.getDataFolder().getAbsoluteFile().getParentFile(), source);
+    }
+
+    private File marker() {
+        return new File(plugin.getDataFolder(), "auto-import.txt");
+    }
+
+    private void mark(String state) {
+        try {
+            SafeFile.write(marker(), state + "\nWith this file here kits of other plugins are not taken over by themselves again. By hand: /kit import\n");
+        } catch (IOException e) {
+            plugin.getLogger().warning("auto-import.txt could not be written: " + e.getMessage());
+        }
+    }
+
+    /** Whether nobody has made kits here yet, the examples do not count. */
+    private boolean untouched() {
+        File[] files = plugin.kits().file("x").getParentFile().listFiles((d, name) -> name.endsWith(".yml"));
+        for (File f : files == null ? new File[0] : files) {
+            if (!KitFyPlugin.EXAMPLES.contains(f.getName().substring(0, f.getName().length() - 4))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Once, at the first start: everything other plugins have. A kit that is deleted later does not come back. */
+    public synchronized void auto() {
+        String state = "";
+        try {
+            byte[] text = SafeFile.read(marker());
+            state = text == null ? "" : SafeFile.text(text);
+        } catch (IOException | InvalidConfigurationException e) {
+            state = "done";
+        }
+        // "started": the server died in the middle of it, what is here already stays
+        if (state.startsWith("done") || !plugin.getConfig().getBoolean("import.auto") || !state.startsWith("started") && !untouched()) {
+            return;
+        }
+        List<String> all = sources();
+        if (all.isEmpty()) {
+            plugin.getLogger().info("No kits of other plugins were found in the folder plugins. If you have some: put the folder of that plugin there and restart, or use /kit import");
+            return;
+        }
+        all.sort(Comparator.comparing(name -> EssentialsImport.fits(new File(plugin.getDataFolder().getAbsoluteFile().getParentFile(), name)))); // with two kits of one name the whole items win
+        mark("started");
+        for (String name : all) {
+            run(name, Mode.NEW).forEach(line -> plugin.getLogger().info(line));
+        }
+        mark("done");
+    }
+
+    /** The category of import.categories that names this kit. */
+    static String category(ConfigurationSection table, String kit) {
+        for (String id : table == null ? Collections.<String>emptySet() : table.getKeys(false)) {
+            if (table.getStringList(id).stream().anyMatch(kit::equalsIgnoreCase)) {
+                return id;
+            }
+        }
+        return "other";
+    }
+
     /** @return the report, line by line; the first one is the sum of it. Null when there is no such source */
     public synchronized List<String> run(String source, Mode mode) {
-        String name = sources().stream().filter(s -> s.equalsIgnoreCase(source)).findFirst().orElse(null);
-        if (name == null) {
+        File folder = folder(source);
+        if (!EssentialsImport.fits(folder) && !FolderImport.fits(folder)) {
             return null;
         }
-        File folder = new File(plugin.getDataFolder().getAbsoluteFile().getParentFile(), name);
+        String name = folder.getName();
         Found found = EssentialsImport.fits(folder) ? EssentialsImport.read(folder) : FolderImport.read(folder);
         List<String> report = new ArrayList<>();
         File backup = new File(plugin.getDataFolder(), "backup-" + System.currentTimeMillis());
         int taken = 0;
         int there = 0;
         int problems = found.notes.size();
+        ConfigurationSection table = plugin.getConfig().isSet("import.categories") || plugin.getConfig().getDefaults() == null
+                ? plugin.getConfig().getConfigurationSection("import.categories") : plugin.getConfig().getDefaults().getConfigurationSection("import.categories");
         for (Found.One k : found.kits) {
+            k.settings.put("category", category(table, k.id));
             boolean exists = plugin.kits().file(k.id).exists();
             List<String> said = new ArrayList<>(k.notes);
             Version version = Kits.make(Collections.singletonMap("items", raw(k)), said);
             problems += said.size();
             String line = k.id + ": " + version.entries.size() + " items, cooldown " + k.settings.get("cooldown") + (Boolean.TRUE.equals(k.settings.get("one-time")) ? ", one time" : "")
-                    + (Boolean.TRUE.equals(k.settings.get("first-join")) ? ", first join" : "") + (k.settings.containsKey("permissions") ? ", permission " + k.settings.get("permissions") : "");
+                    + (Boolean.TRUE.equals(k.settings.get("first-join")) ? ", first join" : "") + (k.settings.containsKey("permissions") ? ", permission " + k.settings.get("permissions") : "") + ", category " + k.settings.get("category");
             if (exists && mode != Mode.REPLACE) {
                 there++;
                 line += " - exists here already, left as it is";
@@ -78,6 +181,7 @@ public final class Importer {
                     SafeFile.write(plugin.kits().itemsFile(k.id), Kits.text(k.items)); // first the items: a kit without them would be empty
                     SafeFile.write(plugin.kits().file(k.id), plugin.edits().kit(k.settings));
                     taken++;
+                    line = "imported kit " + line;
                 } catch (IOException e) {
                     line += " - NOT written: " + e.getMessage();
                     problems++;
@@ -93,6 +197,9 @@ public final class Importer {
         report.add(0, name + ": " + found.kits.size() + " kits found, " + taken + (mode == Mode.DRY ? " would be taken over, " : " taken over, ") + there + " exist here already, "
                 + (mode == Mode.DRY ? found.used.size() + " cooldowns found, " : cooldowns + " cooldowns taken over, ") + problems + " remarks");
         if (mode != Mode.DRY) {
+            if (!marker().exists()) {
+                mark("done");
+            }
             plugin.kits().load();
             plugin.save();
             try {

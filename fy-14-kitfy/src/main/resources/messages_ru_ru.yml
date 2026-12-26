@@ -151,7 +151,7 @@ import:
   list: "{#soft}Можно забрать киты из: {#text}{list}{#soft}. Сначала проверь: {#text}/kit import <плагин> dry"
   usage: "{#soft}{#text}/kit import <плагин> [dry, replace]{#soft}. dry - только отчёт, replace - заменить и те киты, что уже есть"
   started: "{#soft}Читаю киты из {#text}{source}{#soft}..."
-  unknown: "{#bad}Не вижу китов в plugins/{source}."
+  not-found: "{#bad}Не вижу китов в {#text}{path}"
   sum: "{#good}{line}"
   line: "{#soft}{line}"
   dry: "{#main}Это только проверка, ничего не записано. Весь отчёт в консоли."
@@ -167,8 +167,10 @@ placeholder:
 categories:
   free: "Бесплатные"
   donate: "Для привилегий"
+  media: "Медиа"
+  special: "Особые"
   event: "Праздничные"
-  other: "Остальные"
+  other: "Прочее"
 
 gui:
   # Общее для всех меню.

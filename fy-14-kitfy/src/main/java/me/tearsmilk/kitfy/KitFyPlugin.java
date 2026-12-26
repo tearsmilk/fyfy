@@ -51,6 +51,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
@@ -61,6 +62,9 @@ import java.util.logging.Level;
 
 /** KitFy (fy-14) by tearsmilk. */
 public final class KitFyPlugin extends JavaPlugin {
+
+    /** Kits that come with the plugin. */
+    public static final List<String> EXAMPLES = Collections.unmodifiableList(Arrays.asList("start", "miner", "food"));
 
     private Sched sched;
     private volatile Messages messages;
@@ -141,6 +145,11 @@ public final class KitFyPlugin extends JavaPlugin {
             new PapiExpansion(this).register();
         }
         read(() -> {
+            try {
+                importer.auto();
+            } catch (RuntimeException | LinkageError e) {
+                getLogger().log(Level.SEVERE, "The kits of other plugins could not be taken over, try /kit import", e);
+            }
             kits.load();
             getLogger().info("KitFy " + getDescription().getVersion() + ": " + kits.all().size() + " kits" + (sched.isFolia() ? ", Folia mode" : ""));
             returns.settle(BuiltInEconomy.class); // nobody has earned anything else yet; other economies may still be loading
@@ -459,12 +468,12 @@ public final class KitFyPlugin extends JavaPlugin {
         icons.load(look == null ? bundled("menus.yml") : look);
     }
 
-    /** Three small kits to start with, only when there is no folder yet. */
+    /** Three small kits to start with, only when there is no folder yet and nothing to take over from other plugins. */
     private void examples() {
-        if (new File(getDataFolder(), "kits").exists()) {
+        if (new File(getDataFolder(), "kits").exists() || getConfig().getBoolean("import.auto") && !importer.sources().isEmpty()) {
             return;
         }
-        for (String id : new String[] {"start", "miner", "food"}) {
+        for (String id : EXAMPLES) {
             saveResource("items/" + id + ".yml", false);
             saveResource("kits/" + id + ".yml", false);
         }
