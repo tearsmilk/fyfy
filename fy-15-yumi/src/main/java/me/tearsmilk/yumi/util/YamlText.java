@@ -210,7 +210,9 @@ public final class YamlText {
         char quote = 0;
         for (int i = 0; i < behind.length(); i++) {
             char c = behind.charAt(i);
-            if (quote != 0) {
+            if (quote == '"' && c == '\\') {
+                i++; // the next one belongs to the text
+            } else if (quote != 0) {
                 quote = c == quote ? 0 : quote;
             } else if (c == '"' || c == '\'') {
                 quote = c;

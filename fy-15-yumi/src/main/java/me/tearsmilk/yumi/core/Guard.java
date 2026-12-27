@@ -116,6 +116,31 @@ public final class Guard {
         return null;
     }
 
+    /**
+     * What is taken from a group reaches those above that inherit it.
+     *
+     * @return a group above him that would lose something, null = none
+     */
+    public static String hurt(Actor who, Groups before, Groups after) {
+        for (Group g : before.all()) {
+            if (above(who, g.weight) || after.get(g.id) == null) {
+                continue;
+            }
+            Rights old = member(before, g.id);
+            Rights now = member(after, g.id);
+            Set<String> all = new LinkedHashSet<>(old.named().keySet());
+            all.addAll(now.named().keySet());
+            for (String node : all) {
+                Boolean was = old.check(node);
+                Boolean is = now.check(node);
+                if (Boolean.TRUE.equals(was) && !Boolean.TRUE.equals(is) || was == null && Boolean.FALSE.equals(is)) {
+                    return g.id;
+                }
+            }
+        }
+        return null;
+    }
+
     /** See {@link #changed(Rights, Rights)}, of any group. */
     public static String changed(Groups before, Groups after) {
         Set<String> ids = new LinkedHashSet<>();

@@ -100,6 +100,19 @@ public class GuardTest {
         assertTrue(Guard.above(MOD, 20));
     }
 
+    /** Somebody in mid must not take from those above what they inherit. */
+    @Test
+    public void whatIsBelowReachesUp() {
+        String all = "  low: {weight: 10, permissions: [low.one%s]}\n  mid: {weight: 20}\n  top: {weight: 30, permissions: [top.one]}\n";
+        Groups before = RightsTest.groups(String.format(all, ""));
+        assertEquals("top", Guard.hurt(MOD, before, RightsTest.groups(String.format(all, ", '-x.y'"))));
+        assertEquals("top", Guard.hurt(MOD, before, RightsTest.groups(String.format(all, "").replace("low.one", "low.two"))));
+        assertNull("they may get more", Guard.hurt(MOD, before, RightsTest.groups(String.format(all, ", x.y"))));
+        assertNull("top decides itself", Guard.hurt(MOD, before, RightsTest.groups(String.format(all, ", '-top.one'"))));
+        assertNull(Guard.hurt(OP, before, RightsTest.groups(String.format(all, ", '-x.y'"))));
+        assertNull(Guard.hurt(FULL, before, RightsTest.groups(String.format(all, ", '-x.y'"))));
+    }
+
     @Test
     public void groupsAreNoWayAround() {
         Groups all = RightsTest.ALL;

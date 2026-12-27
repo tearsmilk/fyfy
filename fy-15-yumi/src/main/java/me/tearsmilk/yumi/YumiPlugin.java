@@ -335,7 +335,7 @@ public final class YumiPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    /** @return the path of the message that says why not, null = done; the word behind a space is the permission */
+    /** @return the path of the message that says why not, null = done; the word behind a space is the permission or group it is about */
     public synchronized String edit(Guard.Actor who, String by, String what, GroupFile.Change... changes) {
         try {
             String text = groupFile.text();
@@ -355,6 +355,10 @@ public final class YumiPlugin extends JavaPlugin implements Listener {
             if (node != null) {
                 getLogger().warning(by + " was not allowed to do this, he does not have " + node + " himself: " + what);
                 return "deny.node " + node;
+            }
+            String hurt = Guard.hurt(who, before, after);
+            if (hurt != null) {
+                return "deny.hurts " + hurt;
             }
             groupFile.write(next);
             String guarded = Guard.changed(before, after);

@@ -149,6 +149,10 @@ public final class YumiCommand implements TabExecutor {
         Service service = plugin.service();
         Actor actor = plugin.actor(s);
         Group g = service.groups().get(group);
+        if (!s.hasPermission("yumi.admin.group")) { // a menu may still be open
+            plugin.messages().send(s, "deny.permission");
+            return false;
+        }
         if (!Guard.above(actor, service.rights(id), s instanceof Player && ((Player) s).getUniqueId().equals(id))) {
             plugin.messages().send(s, "deny.above", "player", name);
             return false;
@@ -233,6 +237,8 @@ public final class YumiCommand implements TabExecutor {
                 say(s, "edit.exists", "group", id);
             } else if (!Group.validId(id)) {
                 say(s, "edit.name");
+            } else if (service.members().getOrDefault(id, 0) > 0 && !Guard.above(plugin.actor(s), Integer.MAX_VALUE)) { // he may be below those who still have it
+                say(s, "deny.held", "group", id);
             } else {
                 String no = plugin.edit(plugin.actor(s), s.getName(), "create " + id, GroupFile.set(id, "weight", "1"), GroupFile.set(id, "display", GroupFile.quote(id)),
                         GroupFile.set(id, "prefix", GroupFile.quote("{display} &f")), GroupFile.set(id, "suffix", "\"\""), GroupFile.set(id, "inherit", "true"),
@@ -267,7 +273,11 @@ public final class YumiCommand implements TabExecutor {
         }
         String[] w = no.split(" ");
         String node = w.length > 1 ? w[1] : "";
-        say(s, w.length > 1 && Guard.guarded(node) ? "deny.guarded" : w[0], "node", node, "group", id);
+        if (w[0].equals("deny.hurts")) {
+            say(s, w[0], "group", plugin.service().display(node));
+        } else {
+            say(s, w.length > 1 && Guard.guarded(node) ? "deny.guarded" : w[0], "node", node, "group", id);
+        }
     }
 
     /** /yumi group GROUP SETTING VALUE. */

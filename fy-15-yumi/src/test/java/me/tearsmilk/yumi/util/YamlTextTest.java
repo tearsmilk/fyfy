@@ -52,6 +52,13 @@ public class YamlTextTest {
     }
 
     @Test
+    public void aHashInsideOfQuotesIsNoComment() {
+        assertEquals("a: \"new\"\n", YamlText.set("a: \"x\\\" p: [1] #\"\n", "\"new\"", "a"));
+        assertEquals("a: \"new\" # mine\n", YamlText.set("a: \"x\\\\\" # mine\n", "\"new\"", "a"));
+        assertEquals("a: \"new\"\n", YamlText.set("a: 'it''s # one'\n", "\"new\"", "a"));
+    }
+
+    @Test
     public void oneEntryOfAList() {
         String text = "a:\n  b:\n    # mine\n    - \"x.y\" # why\n\n    # more\n    - '-z'\n    - two\n# end\nc: 1\n";
         assertEquals(text.replace("    - two\n", "    - two\n    - \"n\"\n"), YamlText.entry(text, null, "\"n\"", "a", "b"));

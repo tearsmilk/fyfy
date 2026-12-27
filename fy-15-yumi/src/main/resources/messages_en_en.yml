@@ -40,6 +40,8 @@ deny:
   guarded: "{#bad}Only the console or a player with full rights can change {#text}{node}"
   above: "{#bad}{player} is above you, you cannot change him."
   above-group: "{#bad}The group {group} {#bad}is above yours."
+  hurts: "{#bad}The group {group} {#bad}would lose permissions, and it is above yours."
+  held: "{#bad}The group {#text}{group} {#bad}was deleted and players still have it. The console or an op can bring it back."
   valid: "{#bad}{node} is not a permission. {#soft}Example: {#text}plugin.fly{#soft}, {#text}plugin.*"
   disk: "{#bad}It could not be written to the disk, nothing has changed. The console has the details."
 
