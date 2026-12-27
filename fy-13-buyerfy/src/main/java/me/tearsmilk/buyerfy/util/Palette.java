@@ -44,8 +44,18 @@ public final class Palette {
         return new HashMap<>(colors);
     }
 
-    /** Names become colour codes; a name nobody knows stays as it is, so that it is seen. */
+    private static volatile String buyer = "Скупщик";
+
+    /** buyer-name of config.yml: the word {buyer} in every text. */
+    public static void buyer(String name) {
+        buyer = name == null || name.isEmpty() ? "Скупщик" : name;
+    }
+
+    /** Names become colour codes; a name nobody knows stays as it is, so that it is seen. {buyer} becomes the name of the buyer. */
     public static String apply(String text) {
+        if (text != null && text.contains("{buyer}")) {
+            text = text.replace("{buyer}", buyer);
+        }
         if (text == null || !text.contains("{#")) {
             return text;
         }

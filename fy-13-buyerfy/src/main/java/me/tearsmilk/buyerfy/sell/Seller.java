@@ -275,6 +275,7 @@ public final class Seller {
                 case PAID:
                     market.paid(deal, sale);
                     tell(p, deal, economy);
+                    plugin.dailyDeal().sold(p, deal, currency);
                     return null;
                 case REFUSED:
                     taken.back(p);

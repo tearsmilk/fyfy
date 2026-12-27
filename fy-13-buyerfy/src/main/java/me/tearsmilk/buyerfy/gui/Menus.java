@@ -65,7 +65,15 @@ public final class Menus {
 
     // ---------------------------------------------------------------- the main page
 
+    /** The first page of the buyer. */
     public void open(Player p) {
+        if (may(p)) {
+            plugin.hub().open(p);
+        }
+    }
+
+    /** Trading: the choice of a category. */
+    public void trade(Player p) {
         if (may(p)) {
             int[] page = {0};
             plugin.menuListener().open(p, new Menu(plugin.icons().title(p, "main"), 6, true, m -> drawMain(m, p, page)));
@@ -110,6 +118,7 @@ public final class Menus {
             button(m, p, "main", "season", 40, Material.SUNFLOWER, (pl, t) -> season(pl), "time", plugin.time(market.seasonTime(now)), "count",
                     String.valueOf(market.prices(true).size()));
         }
+        button(m, p, "main", "back", 45, Material.ARROW, (pl, t) -> open(pl));
         me(m, p, "main", 46, rank, now);
         top(m, p, 47);
         button(m, p, "main", "hand", 48, Material.HOPPER, (pl, t) -> plugin.seller().sell(pl, Seller.Ask.slot(pl.getInventory().getHeldItemSlot(), Integer.MAX_VALUE)));
@@ -206,7 +215,7 @@ public final class Menus {
         }
         Catalog.Category c = plugin.catalog().categories.values().stream().filter(x -> x.id.equalsIgnoreCase(category)).findFirst().orElse(null);
         if (c == null && search.isEmpty()) {
-            open(p);
+            trade(p);
             return;
         }
         int[] page = {0};
@@ -234,7 +243,7 @@ public final class Menus {
             button(m, p, "goods", search.isEmpty() ? "empty" : "nothing", 22, Material.BARRIER, null, "text", search);
         }
         String[] numbers = {"page", String.valueOf(page[0] + 1), "pages", String.valueOf(pages)};
-        button(m, p, "goods", "back", 45, Material.ARROW, (pl, t) -> open(pl));
+        button(m, p, "goods", "back", 45, Material.ARROW, (pl, t) -> trade(pl));
         button(m, p, "goods", "search", 46, Material.COMPASS, (pl, t) -> search(pl));
         button(m, p, "goods", "hand", 47, Material.HOPPER, (pl, t) -> plugin.seller().sell(pl, Seller.Ask.slot(pl.getInventory().getHeldItemSlot(), Integer.MAX_VALUE)));
         if (page[0] > 0) {
@@ -369,7 +378,7 @@ public final class Menus {
             button(m, p, "season", "empty", 22, Material.BARRIER, null);
         }
         String[] numbers = {"page", String.valueOf(page[0] + 1), "pages", String.valueOf(pages)};
-        button(m, p, "season", "back", 45, Material.ARROW, (pl, t) -> open(pl));
+        button(m, p, "season", "back", 45, Material.ARROW, (pl, t) -> trade(pl));
         if (page[0] > 0) {
             button(m, p, "season", "previous", 48, Material.ARROW, (pl, t) -> page[0]--, numbers);
         }

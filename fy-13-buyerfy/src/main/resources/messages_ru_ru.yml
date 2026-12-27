@@ -1,8 +1,8 @@
 # Тексты BuyerFy на русском. Строку "" плагин не отправляет. Своё можно менять, обновления чужие строки не трогают.
-texts-version: 2
+texts-version: 3
 # Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
-prefix: "<gradient:{#title}:{#title-end}>Скупщик</gradient> {#soft}» "
+prefix: "<gradient:{#title}:{#title-end}>{buyer}</gradient> {#soft}» "
 
 general:
   no-permission: "{#bad}Нет прав."
@@ -36,7 +36,7 @@ sell:
   failed: "{#bad}Не получилось заплатить, предметы остались у тебя."
   no-economy: "{#bad}Экономика сейчас не работает, продать нельзя."
   unfinished: "{#main}Прошлая продажа ещё проверяется, подожди минуту."
-  unknown: "{#bad}Скупщик не знает товар {#text}{key}{#bad}."
+  unknown: "{#bad}{buyer} не знает товар {#text}{key}{#bad}."
   usage: "{#soft}Продать: {#text}/buyerfy sell <hand, all или товар> [one, stack, all или число]"
 
 season:
@@ -51,18 +51,18 @@ ask:
 
 announce:
   # Каждая строка - строка в чате. [] - молчать.
-  rotation: ["<gradient:{#title}:{#title-end}>Скупщик</gradient> {#soft}» {#text}Новые цены! {#soft}Лимиты начались заново: {#main}/buyerfy"]
-  hot: ["<gradient:{#title}:{#title-end}>Скупщик</gradient> {#soft}» {#accent}Товар часа: {#text}{item} {#good}+{bonus}%"]
+  rotation: ["<gradient:{#title}:{#title-end}>{buyer}</gradient> {#soft}» {#text}Новые цены! {#soft}Лимиты начались заново: {#main}/buyerfy"]
+  hot: ["<gradient:{#title}:{#title-end}>{buyer}</gradient> {#soft}» {#accent}Товар часа: {#text}{item} {#good}+{bonus}%"]
   season:
     - "<gradient:{#title}:{#title-end}>&lСезонные товары сменились!</gradient>"
     - "{#soft}Всю неделю дороже: {#text}{items}"
     - "{#main}Смотреть: {#text}/buyerfy season"
 
-npc-name: "<gradient:{#title}:{#title-end}>&lСкупщик</gradient>"
+npc-name: "<gradient:{#title}:{#title-end}>&l{buyer}</gradient>"
 
 npc:
-  created: "{#good}Скупщик встал здесь."
-  removed: "{#good}Скупщик убран."
+  created: "{#good}{buyer} теперь стоит здесь."
+  removed: "{#good}{buyer} убран."
   none: "{#soft}Рядом нет скупщика."
   empty: "{#soft}Скупщиков в мире нет."
   list: "{#soft}Скупщики:"
@@ -139,7 +139,96 @@ export:
   price: "{#soft}Цена: {#accent}{price}"
   limit: "{#soft}Ещё можно продать: {#text}{limit}"
 
+# Ежедневная сделка. {reward} - текст награды из config.yml, {streak} и {max} - показатель ежедневности.
+daily:
+  done: "{#good}Ежедневная сделка выполнена! {#soft}Награда: {#accent}{reward}{#soft}. Показатель ежедневности: {#accent}{streak}/{max}"
+  state-done: "{#good}Выполнено! {#soft}Новая сделка через {#accent}{time}"
+  state-open: ""
+  bar-on: "{#title}■"
+  bar-off: "{#dark}■"
+  reward-line: "{#soft}- &f{reward}"
+
 gui:
+  # Первая страница скупщика. Полоска ▍ в начале строки - цвет раздела.
+  hub:
+    title: "<gradient:{#deep}:{#dark}>{buyer}</gradient>"
+    info:
+      name: "<gradient:{#title}:{#title-end}>Полезная информация</gradient>"
+      lore:
+        - ""
+        - "{#title}▍ &fДобро пожаловать в лавку «{buyer}»!"
+        - "{#title}▍ &fЗдесь можно выгодно продавать ресурсы,"
+        - "{#title}▍ &fкаждый день заключать новую сделку"
+        - "{#title}▍ &fи проходить торговые этапы с наградами."
+        - "{#title}▍ &fМножители заметно поднимают"
+        - "{#title}▍ &fприбыль от каждой продажи."
+    trade:
+      name: "{#accent}Торговля"
+      lore:
+        - ""
+        - "{#accent}▍ &fПродавай собранные ресурсы"
+        - "{#accent}▍ &fи получай за них монеты."
+        - "{#accent}▍ &fТовары и цены регулярно меняются -"
+        - "{#accent}▍ &fлови самые выгодные предложения."
+        - ""
+        - "{#accent}► &fНажмите, чтобы перейти в раздел"
+    stages:
+      name: "<gradient:{#title}:{#title-end}>Этапы и награды</gradient>"
+      lore:
+        - ""
+        - "{#title}▍ &fЧем больше ты зарабатываешь"
+        - "{#title}▍ &fна продажах, тем выше этап"
+        - "{#title}▍ &fи тем ценнее награды за него."
+        - ""
+        - "{#title}► &fНажмите, чтобы перейти в раздел"
+    daily:
+      name: "{#accent}Ежедневная сделка"
+      lore:
+        - ""
+        - "{#accent}▍ &fЗаработайте {#accent}{sum}&f, продавая"
+        - "{#accent}▍ &fлюбые предметы, которые"
+        - "{#accent}▍ &f{task}"
+        - "{#accent}▍"
+        - "{#accent}▍ &fПрогресс: {#accent}{progress} / {need}"
+        - "{#accent}▍"
+        - "{#accent}▍ &fПоказатель ежедневности:"
+        - "{#accent}▍ {bar} {#title}{percent}%"
+        - "{state}"
+        - ""
+        - "{#accent}Случайная награда:"
+        - "{rewards}"
+        - ""
+        - "{#accent}+1 к показателю ежедневности"
+    offers:
+      name: "{#accent}Заманчивые предложения"
+      lore:
+        - ""
+        - "{#accent}▍ &fСдавай ресурсы из особых"
+        - "{#accent}▍ &fпредложений по повышенной цене."
+        - "{#accent}▍ &fАссортимент постоянно меняется,"
+        - "{#accent}▍ &fуспей заключить лучшую сделку."
+        - ""
+        - "{#accent}► &fНажмите, чтобы перейти в раздел"
+    black:
+      name: "{#bad}Чёрный рынок"
+      lore:
+        - ""
+        - "{#bad}▍ &fСдавай редкие товары"
+        - "{#bad}▍ &fпо выгодным ценам."
+        - "{#bad}▍ &fАссортимент регулярно обновляется."
+        - ""
+        - "{#bad}► &fНажмите, чтобы перейти в раздел"
+    close: {name: "{#main}Закрыть"}
+  # Раздел, который ещё не открыт.
+  soon:
+    title: "{section}"
+    info:
+      name: "{section}"
+      lore:
+        - ""
+        - "{#title}▍ &fЭтот раздел скоро откроется."
+        - "{#title}▍ &fЗагляни сюда позже!"
+    back: {name: "{#main}← Назад"}
   # Общее для всех меню.
   common:
     previous: {name: "{#main}← Назад", lore: ["{#soft}Страница {#text}{page} {#soft}из {#text}{pages}"]}
@@ -166,7 +255,7 @@ gui:
         - "{boosters}"
   # Главная страница: выбор раздела.
   main:
-    title: "<gradient:{#deep}:{#dark}>&lСкупщик</gradient>"
+    title: "<gradient:{#deep}:{#dark}>Торговля</gradient>"
     category:
       name: "<gradient:{#title}:{#title-end}>&l{name}</gradient>"
       # Строка из одного {слова} пропадает, если сказать нечего.
@@ -287,12 +376,10 @@ categories:
   mobs: "Добыча с мобов"
   fish: "Рыбалка и море"
   far: "Незер и Край"
-  pebbles: "Камушки"
   other: "Остальное"
 
 # Названия товаров по имени из items.yml и season.yml. По ним работает и поиск.
 items:
-  PEBBLE: "Камушек"
   COAL: "Уголь"
   CHARCOAL: "Древесный уголь"
   RAW_COPPER: "Необработанная медь"

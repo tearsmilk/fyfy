@@ -4,6 +4,7 @@ import me.tearsmilk.systematic.SystematicPlugin;
 import me.tearsmilk.systematic.pebble.Pebble;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
+import org.bukkit.GameMode;
 import org.bukkit.Keyed;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -12,6 +13,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Chest;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
@@ -150,23 +152,42 @@ public final class ChestListener implements Listener {
 
     // ---------------------------------------------------------------- it goes away
 
+    /**
+     * The game drops a plain copper chest, or with a bare hand nothing at all: the special one falls instead. What was in it
+     * falls out as always.
+     */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent e) {
-        if (SpecialChest.is(e.getBlock().getState(false))) {
-            book.remove(spot(e.getBlock()));
-        }
-    }
-
-    /** The game drops a plain copper chest: it becomes the special one again. What was in it falls out as always. */
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onDrop(BlockDropItemEvent e) {
-        if (!SpecialChest.is(e.getBlockState())) {
+        Block b = e.getBlock();
+        if (!SpecialChest.is(b.getState(false))) {
             return;
         }
-        ItemStack plain = new ItemStack(e.getBlockState().getType());
-        for (var item : e.getItems()) { // one of the same kind that was inside is as good
-            if (item.getItemStack().equals(plain)) {
+        book.remove(spot(b));
+        if (e.getPlayer().getGameMode() == GameMode.CREATIVE) {
+            return;
+        }
+        broken = b.getLocation();
+        plugin.sched().globalLater(() -> {
+            if (broken != null && broken.equals(b.getLocation())) { // no drops at all
+                broken = null;
+                b.getWorld().dropItemNaturally(b.getLocation().add(0.5, 0.5, 0.5), chest.create());
+            }
+        }, 1);
+    }
+
+    /** Between the two events of one break. */
+    private Location broken;
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDrop(BlockDropItemEvent e) {
+        if (broken == null || !broken.equals(e.getBlock().getLocation())) {
+            return;
+        }
+        for (Item item : e.getItems()) { // one of the same kind that was inside is as good
+            ItemStack stack = item.getItemStack();
+            if (stack.getType() == e.getBlockState().getType() && stack.getAmount() == 1 && !SpecialChest.is(stack)) {
                 item.setItemStack(chest.create());
+                broken = null;
                 return;
             }
         }

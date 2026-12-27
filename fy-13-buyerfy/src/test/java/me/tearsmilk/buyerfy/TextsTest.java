@@ -114,7 +114,7 @@ public class TextsTest {
         Catalog c = new Catalog(yaml("config.yml"), yaml("items.yml"), yaml("season.yml"), k -> null);
         assertEquals(Collections.emptyList(), c.problems);
         assertTrue(c.goods.size() + " goods on 1.16.5", c.goods.size() >= 80);
-        assertEquals(9, c.categories.size());
+        assertEquals(8, c.categories.size());
         assertTrue("enough not to repeat", c.season.size() >= 2 * c.rules.seasonCount);
         List<String> bad = new ArrayList<>();
         for (Goods g : c.goods) {

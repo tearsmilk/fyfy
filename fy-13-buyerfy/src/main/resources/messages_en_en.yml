@@ -1,8 +1,8 @@
 # BuyerFy texts in English. A line "" is not sent. Change what you like, updates leave your lines alone.
-texts-version: 2
+texts-version: 3
 # Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Your own work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
-prefix: "<gradient:{#title}:{#title-end}>Buyer</gradient> {#soft}» "
+prefix: "<gradient:{#title}:{#title-end}>{buyer}</gradient> {#soft}» "
 
 general:
   no-permission: "{#bad}You have no permission."
@@ -51,14 +51,14 @@ ask:
 
 announce:
   # Every line is a line in the chat. [] - silent.
-  rotation: ["<gradient:{#title}:{#title-end}>Buyer</gradient> {#soft}» {#text}New prices! {#soft}Limits start again: {#main}/buyerfy"]
-  hot: ["<gradient:{#title}:{#title-end}>Buyer</gradient> {#soft}» {#accent}Item of the hour: {#text}{item} {#good}+{bonus}%"]
+  rotation: ["<gradient:{#title}:{#title-end}>{buyer}</gradient> {#soft}» {#text}New prices! {#soft}Limits start again: {#main}/buyerfy"]
+  hot: ["<gradient:{#title}:{#title-end}>{buyer}</gradient> {#soft}» {#accent}Item of the hour: {#text}{item} {#good}+{bonus}%"]
   season:
     - "<gradient:{#title}:{#title-end}>&lNew seasonal goods!</gradient>"
     - "{#soft}Worth more all week: {#text}{items}"
     - "{#main}Have a look: {#text}/buyerfy season"
 
-npc-name: "<gradient:{#title}:{#title-end}>&lBuyer</gradient>"
+npc-name: "<gradient:{#title}:{#title-end}>&l{buyer}</gradient>"
 
 npc:
   created: "{#good}The buyer stands here now."
@@ -139,7 +139,96 @@ export:
   price: "{#soft}Price: {#accent}{price}"
   limit: "{#soft}You can still sell: {#text}{limit}"
 
+# The daily deal. {reward} is the text of the reward in config.yml, {streak} and {max} the daily streak.
+daily:
+  done: "{#good}The daily deal is done! {#soft}Reward: {#accent}{reward}{#soft}. Daily streak: {#accent}{streak}/{max}"
+  state-done: "{#good}Done! {#soft}A new deal in {#accent}{time}"
+  state-open: ""
+  bar-on: "{#title}■"
+  bar-off: "{#dark}■"
+  reward-line: "{#soft}- &f{reward}"
+
 gui:
+  # The first page of the buyer. The bar ▍ at the start of a line is the colour of the section.
+  hub:
+    title: "<gradient:{#deep}:{#dark}>{buyer}</gradient>"
+    info:
+      name: "<gradient:{#title}:{#title-end}>Useful information</gradient>"
+      lore:
+        - ""
+        - "{#title}▍ &fWelcome to the shop «{buyer}»!"
+        - "{#title}▍ &fSell your resources at a profit,"
+        - "{#title}▍ &fmake a new deal every day"
+        - "{#title}▍ &fand pass trade stages with rewards."
+        - "{#title}▍ &fMultipliers raise the profit"
+        - "{#title}▍ &fof every sale a lot."
+    trade:
+      name: "{#accent}Trading"
+      lore:
+        - ""
+        - "{#accent}▍ &fSell the resources you gathered"
+        - "{#accent}▍ &fand get coins for them."
+        - "{#accent}▍ &fGoods and prices change regularly -"
+        - "{#accent}▍ &fcatch the best offers."
+        - ""
+        - "{#accent}► &fClick to open the section"
+    stages:
+      name: "<gradient:{#title}:{#title-end}>Stages and rewards</gradient>"
+      lore:
+        - ""
+        - "{#title}▍ &fThe more you earn by selling,"
+        - "{#title}▍ &fthe higher your stage"
+        - "{#title}▍ &fand the better its rewards."
+        - ""
+        - "{#title}► &fClick to open the section"
+    daily:
+      name: "{#accent}Daily deal"
+      lore:
+        - ""
+        - "{#accent}▍ &fEarn {#accent}{sum}&f by selling"
+        - "{#accent}▍ &fany items that"
+        - "{#accent}▍ &f{task}"
+        - "{#accent}▍"
+        - "{#accent}▍ &fProgress: {#accent}{progress} / {need}"
+        - "{#accent}▍"
+        - "{#accent}▍ &fYour daily streak:"
+        - "{#accent}▍ {bar} {#title}{percent}%"
+        - "{state}"
+        - ""
+        - "{#accent}Random reward:"
+        - "{rewards}"
+        - ""
+        - "{#accent}+1 to your daily streak"
+    offers:
+      name: "{#accent}Tempting offers"
+      lore:
+        - ""
+        - "{#accent}▍ &fSell resources from special"
+        - "{#accent}▍ &foffers at a higher price."
+        - "{#accent}▍ &fThe offers change all the time,"
+        - "{#accent}▍ &fdo not miss the best deal."
+        - ""
+        - "{#accent}► &fClick to open the section"
+    black:
+      name: "{#bad}Black market"
+      lore:
+        - ""
+        - "{#bad}▍ &fSell rare goods"
+        - "{#bad}▍ &fat good prices."
+        - "{#bad}▍ &fThe goods are renewed regularly."
+        - ""
+        - "{#bad}► &fClick to open the section"
+    close: {name: "{#main}Close"}
+  # A section that is not open yet.
+  soon:
+    title: "{section}"
+    info:
+      name: "{section}"
+      lore:
+        - ""
+        - "{#title}▍ &fThis section opens soon."
+        - "{#title}▍ &fCome back later!"
+    back: {name: "{#main}← Back"}
   # The same in all menus.
   common:
     previous: {name: "{#main}← Back", lore: ["{#soft}Page {#text}{page} {#soft}of {#text}{pages}"]}
@@ -166,7 +255,7 @@ gui:
         - "{boosters}"
   # The main page: choose a category.
   main:
-    title: "<gradient:{#deep}:{#dark}>&lBuyer</gradient>"
+    title: "<gradient:{#deep}:{#dark}>Trading</gradient>"
     category:
       name: "<gradient:{#title}:{#title-end}>&l{name}</gradient>"
       # A line that is only one {word} disappears when there is nothing to say.
@@ -287,12 +376,10 @@ categories:
   mobs: "Mob drops"
   fish: "Fishing and sea"
   far: "Nether and End"
-  pebbles: "Pebbles"
   other: "Other"
 
 # Names of the goods by their name in items.yml and season.yml. The search uses them too.
 items:
-  PEBBLE: "Pebble"
   COAL: "Coal"
   CHARCOAL: "Charcoal"
   RAW_COPPER: "Raw copper"

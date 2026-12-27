@@ -3,11 +3,30 @@
 # Можно добавить custom-model-data: 1 и item-model: namespace:id (1.21.4+).
 # Тексты и заголовки меню лежат в messages_<язык>.yml (gui.*), туда же вставляются глифы фона: {glyph:имя}.
 # Предметы разделов меняются в items.yml (categories, icon).
-file-version: 2
+file-version: 3
 
 # Рамка вокруг меню и её углы.
 filler: {enabled: true, item: GRAY_STAINED_GLASS_PANE}
 corner: {enabled: true, item: LIGHT_BLUE_STAINED_GLASS_PANE}
+
+# Первая страница скупщика: разделы, полезная информация и ежедневная сделка. 5 строк, места от 0 до 44.
+hub:
+  # Стёкла: filler - все свободные места, corner и accent - яркие места рамки (slots).
+  filler: {enabled: true, item: LIGHT_GRAY_STAINED_GLASS_PANE}
+  corner: {enabled: true, item: WHITE_STAINED_GLASS_PANE, slots: [0, 1, 7, 37, 43]}
+  accent: {enabled: true, item: RED_STAINED_GLASS_PANE, slots: [9, 17, 18, 26, 27, 35]}
+  info: {item: WRITABLE_BOOK, slot: 8}
+  trade: {item: RAW_GOLD, slot: 13}
+  stages: {item: TRIAL_SPAWNER, slot: 20}
+  daily: {item: GLOW_ITEM_FRAME, slot: 24}
+  offers: {item: COPPER_CHEST, slot: 31}
+  black: {item: BLACK_BUNDLE, slot: 36}
+  close: {item: ARROW, slot: 44}
+
+# Раздел, которого ещё нет.
+soon:
+  info: {item: CLOCK, slot: 13}
+  back: {item: ARROW, slot: 22}
 
 common:
   previous: {item: ARROW}
@@ -18,6 +37,7 @@ common:
 main:
   # Места разделов по порядку. [] - плагин сам ставит их по центру, до 21 на странице.
   tiles: []
+  back: {item: ARROW, slot: 45}
   season: {item: SUNFLOWER, slot: 40}
   me: {item: EMERALD, slot: 46}
   top: {item: GOLD_INGOT, slot: 47}

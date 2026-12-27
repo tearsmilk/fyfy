@@ -128,7 +128,7 @@ public final class Pebbles {
         }
     }
 
-    /** Into his inventory, else into his box in /kameshki. All or nothing. */
+    /** Into his inventory, else Systematic delivers them to him by itself a little later. All or nothing. */
     public static boolean give(UUID id, String name, int amount, String reason) {
         Api a = api();
         if (a == null || amount <= 0) {

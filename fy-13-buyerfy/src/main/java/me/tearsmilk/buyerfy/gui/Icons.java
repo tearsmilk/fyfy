@@ -76,6 +76,18 @@ public final class Icons {
         }
     }
 
+    /** Glass of menus.yml KEY (item, slots) on its slots; slots: when the file has none. */
+    public void panes(Menu menu, Player player, String key, Material def, int... slots) {
+        if (!yaml.getBoolean(key + ".enabled", true)) {
+            return;
+        }
+        List<Integer> own = yaml.getIntegerList(key + ".slots");
+        ItemStack glass = text(look(key, def), player, " ", Collections.emptyList());
+        for (int slot : own.isEmpty() ? slots : own.stream().mapToInt(Integer::intValue).toArray()) {
+            menu.put(slot, glass, null);
+        }
+    }
+
     /** Enchantment shine without the enchantment line. */
     public static ItemStack glow(ItemStack item) {
         ItemMeta meta = item.getItemMeta();

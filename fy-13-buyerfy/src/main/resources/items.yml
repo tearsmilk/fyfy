@@ -7,13 +7,13 @@
 #   day-limit   - то же за день
 #   weight      - как часто товар попадает в смену, если в config.yml rotation.items не 0. По умолчанию 10
 #   always      - true: товар есть в каждой смене
-#   currency    - своя валюта товара: vault, startyfy, cmi, playerpoints, builtin, rubies или pebbles (камушки плагина Systematic)
-#   pay         - money или pebbles: короче, чем currency. pebbles - скупщик платит камушками, они кладутся в инвентарь,
-#                 а если места нет - в ящик игрока в /kameshki
+#   currency    - своя валюта товара: vault, startyfy, cmi, playerpoints, builtin, rubies (аметисты StartyFy) или pebbles (Штуковины плагина Systematic)
+#   pay         - money или pebbles: короче, чем currency. pebbles - скупщик платит Штуковинами, они кладутся в инвентарь,
+#                 а если места нет - приходят к игроку сами чуть позже
 #   icon        - другой предмет в меню
 #   item        - что это за предмет, если имя строки не материал:
 #                   nexo:id, oraxen:id, itemsadder:namespace:id - предмет другого плагина
-#                   systematic:pebble - камушек плагина Systematic (это голова с меткой, обычную голову за него не примут)
+#                   systematic:pebble - Штуковина плагина Systematic (голова с меткой, обычную голову за неё не примут)
 #                   saved:имя - предмет со всеми свойствами, его кладёт сюда команда /buyerfy additem
 #   match       - для saved: exact - всё совпадает, name - материал и имя, material - только материал
 #
@@ -29,12 +29,8 @@ categories:
   mobs: {icon: BONE}
   fish: {icon: COD}
   far: {icon: NETHERRACK}
-  pebbles: {icon: "systematic:pebble"}
 
 items:
-
-  # Камушки плагина Systematic. Без него строка просто ничего не покупает.
-  PEBBLE: {item: "systematic:pebble", price: 40-60, category: pebbles, always: true}
 
   COAL: {price: 1.28-1.92, category: ores}
   CHARCOAL: {price: 0.96-1.44, category: ores}

@@ -80,6 +80,8 @@ public final class BuyerFyPlugin extends JavaPlugin {
     private Spots spots;
     private Icons icons;
     private Menus menus;
+    private me.tearsmilk.buyerfy.gui.Hub hub;
+    private me.tearsmilk.buyerfy.sell.DailyDeal dailyDeal;
     private AdminMenu adminMenu;
     private MenuListener menuListener;
     private Aliases aliases;
@@ -117,6 +119,12 @@ public final class BuyerFyPlugin extends JavaPlugin {
         spots = new Spots(this, files);
         icons = new Icons(this);
         menus = new Menus(this);
+        hub = new me.tearsmilk.buyerfy.gui.Hub(this);
+        try {
+            dailyDeal = new me.tearsmilk.buyerfy.sell.DailyDeal(this, new me.tearsmilk.buyerfy.core.Daily(new File(getDataFolder(), "daily.log"), t -> getLogger().warning(t)));
+        } catch (IOException e) {
+            throw new IllegalStateException("daily.log cannot be read: " + e.getMessage(), e);
+        }
         adminMenu = new AdminMenu(this);
         menuListener = new MenuListener(this);
         edits = new Edits(this);
@@ -139,7 +147,14 @@ public final class BuyerFyPlugin extends JavaPlugin {
             settler.settle(to);
             boolean sales = market.move(from, to);
             boolean money = economy.builtIn().move(from, to);
-            return CompletableFuture.completedFuture(IdentityMoves.what("money", money, "sales and limits", sales));
+            boolean deal;
+            try {
+                deal = dailyDeal.daily().move(from, to);
+            } catch (IOException e) {
+                getLogger().warning("daily.log: the daily deal of " + from + " could not move to " + to + ": " + e.getMessage());
+                deal = false;
+            }
+            return CompletableFuture.completedFuture(IdentityMoves.what("money", money, "sales and limits", sales, "daily deal", deal));
         });
         for (Listener l : new Listener[] {settler, menuListener, spots}) {
             getServer().getPluginManager().registerEvents(l, this);
@@ -166,6 +181,9 @@ public final class BuyerFyPlugin extends JavaPlugin {
     public void onDisable() {
         if (menuListener != null) {
             menuListener.closeAll(true);
+        }
+        if (dailyDeal != null) {
+            dailyDeal.daily().close();
         }
         if (aliases != null) {
             aliases.remove();
@@ -435,7 +453,9 @@ public final class BuyerFyPlugin extends JavaPlugin {
             boolean texts = name.startsWith("messages");
             List<String> lost = new ArrayList<>();
             try {
-                File copy = Upgrade.file(new File(getDataFolder(), name), texts ? "texts-version" : "file-version", text("old/1/" + name), text(name), !texts, lost);
+                String key = texts ? "texts-version" : "file-version";
+                String before = text("old/" + Upgrade.version(new File(getDataFolder(), name), key) + "/" + name); // the original of the version he has
+                File copy = Upgrade.file(new File(getDataFolder(), name), key, before, text(name), !texts, lost);
                 if (copy != null) {
                     getLogger().info(name + " is brought up to date, your own changes are in it. The old file is " + copy.getName());
                     if (!lost.isEmpty()) {
@@ -487,6 +507,7 @@ public final class BuyerFyPlugin extends JavaPlugin {
         messages = new Messages(texts);
         List<String> colors = new ArrayList<>();
         Palette.load(getConfig().getConfigurationSection("style.palette"), bundled("config.yml").getConfigurationSection("style.palette"), colors);
+        Palette.buyer(getConfig().getString("buyer-name", "Скупщик"));
         colors.forEach(p -> getLogger().warning(p));
         economy.configure(getConfig().getString("economy.provider", "auto"), getConfig().getDouble("economy.builtin.start-balance", 0D));
         saved.load();
@@ -501,6 +522,10 @@ public final class BuyerFyPlugin extends JavaPlugin {
             next.season = null; // the goods of this week go on, also over a restart
             getLogger().severe("season.yml: the seasonal goods of this week stay as they are until the file is correct.");
         }
+        List<String> daily = new ArrayList<>();
+        dailyDeal.daily().rules(me.tearsmilk.buyerfy.sell.DailyDeal.rules(getConfig().getConfigurationSection("daily"),
+                me.tearsmilk.buyerfy.sell.DailyDeal.zone(getConfig().getString("time-zone", "")), daily));
+        daily.forEach(p -> getLogger().warning(p));
         next.problems.forEach(p -> getLogger().warning(p));
         catalog = next;
     }
@@ -681,6 +706,14 @@ public final class BuyerFyPlugin extends JavaPlugin {
 
     public Icons icons() {
         return icons;
+    }
+
+    public me.tearsmilk.buyerfy.gui.Hub hub() {
+        return hub;
+    }
+
+    public me.tearsmilk.buyerfy.sell.DailyDeal dailyDeal() {
+        return dailyDeal;
     }
 
     public Menus menus() {

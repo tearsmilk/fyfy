@@ -100,6 +100,16 @@ public final class Upgrade {
         return done == null ? text : done;
     }
 
+    /** The version a file of the owner says it is, 1 without the key or when it cannot be read. */
+    public static int version(File file, String key) {
+        try {
+            byte[] content = SafeFile.read(file);
+            return content == null ? 1 : Math.max(1, SafeFile.parse(content).getInt(key, 1));
+        } catch (IOException | InvalidConfigurationException e) {
+            return 1;
+        }
+    }
+
     /**
      * @param key  where the file says its version; without it the file is of version 1
      * @return the copy of the old file, or null when there was nothing to do

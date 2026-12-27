@@ -81,7 +81,7 @@ public final class AdminMenu {
                 plugin.apply();
                 plugin.messages().send(pl, "admin.reloaded");
             });
-            m.put(31, icons.button(p, "common", "back", Material.ARROW), (pl, t) -> plugin.menus().open(pl));
+            m.put(31, icons.button(p, "common", "back", Material.ARROW), (pl, t) -> plugin.menus().trade(pl));
         });
     }
 

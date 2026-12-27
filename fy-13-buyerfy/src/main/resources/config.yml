@@ -12,7 +12,10 @@
 # Почти всё меняется и в игре: /buyerfy admin
 # Цвета в текстах: {#accent} из style.palette ниже, &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>, <rainbow>. Глифы: {glyph:имя}.
 
-file-version: 2
+file-version: 3
+
+# Имя скупщика в меню и сообщениях, слово {buyer} в текстах.
+buyer-name: "Скупщик"
 
 # ru_ru или en_en. Свой язык: скопируй файл, назови messages_имя.yml и впиши имя сюда.
 language: ru_ru
@@ -20,16 +23,16 @@ language: ru_ru
 style:
   # Цвета всех меню и сообщений. В текстах они пишутся по имени: {#accent}. Поменяй здесь, и перекрасится всё.
   palette:
-    main: "#8FB8CC"       # кнопки и подсказки
-    soft: "#A9C4D2"       # обычный текст
-    dark: "#5E7F8F"       # линии и мелочи
-    deep: "#3F5663"       # заголовки окон, вместе с dark
-    text: "#DDE8EE"       # числа и имена
-    accent: "#7CC7FF"     # цены и важное
-    good: "#7FD1AE"       # выросло, получилось
-    bad: "#E08A8A"        # упало, ошибка
-    title: "#7CC7FF"      # начало переливов
-    title-end: "#A9B8C4"  # конец переливов
+    main: "#B8C1CC"       # подсказки
+    soft: "#9AA4B2"       # обычный текст
+    dark: "#6F7885"       # линии и мелочи
+    deep: "#4A525E"       # заголовки окон
+    text: "#E8ECF1"       # имена
+    accent: "#FFD54F"     # числа и цены
+    good: "#8FD1A8"       # выросло, получилось
+    bad: "#DC143C"        # упало, ошибка
+    title: "#E8ECF1"      # начало переливов (серебро)
+    title-end: "#9AA4B2"  # конец переливов
 
 # Другие имена команды /buyerfy. Если имя уже занято другим плагином, оно остаётся у него. [] - без других имён.
 aliases: [buyer, skupka, sell]
@@ -132,9 +135,48 @@ economy:
     playerpoints: "{amount} поинтов"
     startyfy: "{amount}⛃"
     builtin: "{amount}⛃"
-    # Рубины из StartyFy. Их плагин берёт, только если валюта названа прямо: rubies.
-    rubies: "&#FF4D6D{amount} ♦"
-    # Камушки плагина Systematic, тоже только если названы прямо: currency: pebbles или pay: pebbles.
-    pebbles: "&#C0C7D1{amount} камуш."
+    # Аметисты из StartyFy (внутри они зовутся rubies). Их плагин берёт, только если валюта названа прямо: rubies.
+    rubies: "&#B57EDC{amount} ✦"
+    # Штуковины плагина Systematic, тоже только если названы прямо: currency: pebbles или pay: pebbles.
+    pebbles: "&#E8ECF1{amount} штук."
   builtin:
     start-balance: 0
+
+# Ежедневная сделка: каждый день у всех одно задание - заработать у скупщика сумму, продавая предметы одного вида.
+daily:
+  enabled: true
+  # Час, в который начинается новый день (по time-zone выше).
+  reset-hour: 0
+  # Показатель ежедневности: +1 за каждый выполненный день, не больше max.
+  # missed: reset - пропущенный день сбрасывает его в 0, minus - за каждый пропущенный день -1.
+  streak:
+    max: 14
+    missed: reset
+  # Задания. Каждый день плагин выбирает одно по очереди дат. text - "продавая любые предметы, которые {text}".
+  # sum - сколько заработать. items - материалы или имена товаров из items.yml.
+  tasks:
+    fishing:
+      text: "добываются с помощью рыбалки"
+      sum: 12000
+      items: [COD, SALMON, TROPICAL_FISH, PUFFERFISH, INK_SAC, NAUTILUS_SHELL, LILY_PAD, BOWL, STRING, LEATHER, ROTTEN_FLESH, BONE, TRIPWIRE_HOOK, STICK]
+    ores:
+      text: "добываются в шахте"
+      sum: 15000
+      items: [COAL, RAW_COPPER, COPPER_INGOT, RAW_IRON, IRON_INGOT, RAW_GOLD, GOLD_INGOT, REDSTONE, LAPIS_LAZULI, QUARTZ, AMETHYST_SHARD, DIAMOND, EMERALD]
+    farm:
+      text: "растут на ферме"
+      sum: 10000
+      items: [WHEAT, WHEAT_SEEDS, CARROT, POTATO, BEETROOT, MELON_SLICE, PUMPKIN, SUGAR_CANE, CACTUS, BAMBOO, COCOA_BEANS, NETHER_WART, SWEET_BERRIES]
+    mobs:
+      text: "падают с мобов"
+      sum: 12000
+      items: [ROTTEN_FLESH, BONE, STRING, SPIDER_EYE, GUNPOWDER, ENDER_PEARL, SLIME_BALL, BLAZE_ROD, GHAST_TEAR, MAGMA_CREAM, PHANTOM_MEMBRANE, ARROW]
+  # Награда за выполненный день: одна случайная, weight - вес. text - как она написана в меню.
+  # money: сумма, amethysts: аметисты StartyFy, item: "МАТЕРИАЛ число", command: команда консоли ({player}).
+  rewards:
+    - {weight: 30, text: "10 000 монет", money: 10000}
+    - {weight: 20, text: "20 аметистов", amethysts: 20}
+    - {weight: 20, text: "32 золотых слитка", item: "GOLD_INGOT 32"}
+    - {weight: 15, text: "8 алмазов", item: "DIAMOND 8"}
+    - {weight: 10, text: "ключ испытаний", item: "TRIAL_KEY 1"}
+    - {weight: 5, text: "зловещий ключ испытаний", item: "OMINOUS_TRIAL_KEY 1"}
