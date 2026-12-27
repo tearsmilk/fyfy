@@ -8,11 +8,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
-import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -31,18 +28,15 @@ import java.util.logging.Logger;
 public final class Ledger {
 
     /**
-     * Somebody wants pebbles. The money for all that are left is held here.
+     * From the time when players could order pebbles here: the money for those that are left is held. It goes back, see
+     * {@link #closeOrders}.
      *
-     * @param left how many he still wants
      * @param unit what he pays for one, hundredths
      */
     public record Order(long id, UUID buyer, int left, long time, long unit) {}
 
     /** Pebbles that were taken for something he does not have yet. */
     public record Held(long id, UUID who, int n) {}
-
-    /** Some pebbles that changed hands. */
-    public record Sale(long time, int n, long unit) {}
 
     /**
      * A change of an inventory.
@@ -76,9 +70,6 @@ public final class Ledger {
     private static final int OPS = 8;
     /** Hundredths; more is not exact any more in the money of other plugins. */
     private static final long MOST = 1_000_000_000_000_00L;
-    private static final long DAY = 86_400_000L;
-    /** So many of the last sales are kept however old they are. */
-    private static final int SALES = 20;
 
     private final File file;
     private final Map<Long, Order> orders = new LinkedHashMap<>();
@@ -92,8 +83,6 @@ public final class Ledger {
     private final Map<Long, Try> holding = new LinkedHashMap<>();
     private final Map<Long, Try> paying = new LinkedHashMap<>();
     private final Map<Long, Held> held = new LinkedHashMap<>();
-    /** The newest last. */
-    private final Deque<Sale> sales = new ArrayDeque<>();
     private long last;
     private FileOutputStream out;
     private boolean unsynced;
@@ -202,6 +191,7 @@ public final class Ledger {
     /** @throws RuntimeException when it makes no sense; then nothing has changed */
     private void apply(String[] f) {
         switch (f[1]) {
+            // orders: only files of older versions have them
             case "HOLD" -> { // number buyer name n unit cents bank before
                 Try t = new Try(number(f[2]), id(f[3]), amount(f[5]), sum(f[6]), sum(f[7]), f[8], Double.parseDouble(f[9]));
                 holding.put(t.id, t);
@@ -226,7 +216,6 @@ public final class Ledger {
                     throw new IllegalArgumentException("not wanted");
                 }
                 long sum = n * o.unit;
-                long now = number(f[0]);
                 if (o.left == n) {
                     orders.remove(o.id);
                 } else {
@@ -238,10 +227,6 @@ public final class Ledger {
                 stat(who, new Stats(0, n, 0, sum, 0, 0));
                 box.merge(o.buyer, n, Integer::sum);
                 stat(o.buyer, new Stats(0, 0, n, 0, sum, n));
-                sales.add(new Sale(now, n, o.unit));
-                while (sales.size() > SALES && sales.getFirst().time < now - DAY) {
-                    sales.removeFirst();
-                }
                 last = Math.max(last, op.seq);
             }
             case "BOX" -> { // uuid name n reason
@@ -297,14 +282,13 @@ public final class Ledger {
                 Held h = held.remove(number(f[2]));
                 box.merge(h.who, h.n, Integer::sum);
             }
-            case "LEFT", "THROWN" -> { } // uuid name n where: only to know it
+            case "LEFT", "THROWN", "=SALE" -> { } // uuid name n where: only to know it. And what one has cost once
             case "MONEY" -> money.put(id(f[2]), number(f[3])); // uuid now
             case "MOVE" -> moved(id(f[2]), id(f[3]));
             // what a long file becomes
             case "=LAST" -> last = number(f[2]);
             case "=NAME" -> names.put(id(f[2]), f[3]);
             case "=ORDER" -> orders.put(number(f[2]), new Order(number(f[2]), id(f[3]), amount(f[4]), number(f[5]), sum(f[6])));
-            case "=SALE" -> sales.add(new Sale(number(f[2]), amount(f[3]), sum(f[4])));
             case "=DUE" -> due.put(id(f[2]), number(f[3]));
             case "=OP" -> op(id(f[2]), new Op(number(f[3]), number(f[4]), Integer.parseInt(f[5])));
             case "=STATS" -> stats.put(id(f[2]), new Stats(number(f[3]), number(f[4]), number(f[5]), number(f[6]), number(f[7]), number(f[8])));
@@ -360,7 +344,6 @@ public final class Ledger {
         StringBuilder b = new StringBuilder(line("=LAST", last));
         names.forEach((k, v) -> b.append(line("=NAME", k, v)));
         orders.values().forEach(o -> b.append(line("=ORDER", o.id, o.buyer, o.left, o.time, o.unit)));
-        sales.forEach(x -> b.append(line("=SALE", x.time, x.n, x.unit)));
         box.forEach((k, v) -> b.append(line("BOX", k, "", v, "carried over")));
         due.forEach((k, v) -> b.append(line("=DUE", k, v)));
         money.forEach((k, v) -> b.append(line("MONEY", k, v)));
@@ -371,32 +354,8 @@ public final class Ledger {
 
     // ---------------------------------------------------------------- what is there
 
-    /** Who pays most first, of the same price the oldest. */
     public synchronized List<Order> orders() {
-        List<Order> out = new ArrayList<>(orders.values());
-        out.sort(Comparator.comparingLong(Order::unit).reversed().thenComparingLong(Order::id));
-        return out;
-    }
-
-    public synchronized Order order(long id) {
-        return orders.get(id);
-    }
-
-    /** What one has cost on average in the last 24 hours, hundredths; 0 = nothing was sold. */
-    public synchronized long average(long now) {
-        List<Sale> day = sales.stream().filter(x -> x.time > now - DAY).toList();
-        long n = day.stream().mapToLong(Sale::n).sum();
-        return n == 0 ? 0 : Math.round(day.stream().mapToDouble(x -> (double) x.n * x.unit).sum() / n);
-    }
-
-    public synchronized long soldToday(long now) {
-        return sales.stream().filter(x -> x.time > now - DAY).mapToLong(Sale::n).sum();
-    }
-
-    /** The newest first. */
-    public synchronized List<Sale> lastSales(int most) {
-        List<Sale> out = new ArrayList<>(sales).reversed();
-        return List.copyOf(out.subList(0, Math.min(most, out.size())));
+        return new ArrayList<>(orders.values());
     }
 
     public synchronized int box(UUID who) {
@@ -429,57 +388,18 @@ public final class Ledger {
 
     // ---------------------------------------------------------------- changes; an IOException = nothing has changed
 
-    /** The money for a new order is about to be taken. @param unit hundredths for one */
-    public synchronized long hold(UUID buyer, String name, int n, long unit, String bank, double before) throws IOException {
-        if (n < 1 || unit < 1 || unit > MOST / n) {
-            throw new IOException("no such price");
-        }
-        long id = last + 1;
-        add("HOLD", id, buyer, name, n, unit, n * unit, bank, before);
-        return id;
-    }
-
-    /** @param paid the order stands from now on, otherwise there is none */
+    /** @param paid the order stood when the server died, otherwise there was none */
     public synchronized void order(long hold, boolean paid) throws IOException {
         add(paid ? "ORDER" : "NOHOLD", hold);
     }
 
-    /** He gets the money for the rest back. */
-    public synchronized boolean cancel(long order, UUID buyer) throws IOException {
-        Order o = orders.get(order);
-        if (o == null || !o.buyer.equals(buyer)) {
-            return false;
+    /** Nobody orders pebbles any more: from now on every buyer is owed the money for the rest. @return what was closed now */
+    public synchronized List<Order> closeOrders() throws IOException {
+        List<Order> all = orders();
+        for (Order o : all) {
+            add("CANCEL", o.id);
         }
-        add("CANCEL", order);
-        return true;
-    }
-
-    /** Orders that are older than this end. @return the buyers, they get their money back */
-    public synchronized List<UUID> expire(long before) throws IOException {
-        List<UUID> out = new ArrayList<>();
-        for (Order o : new ArrayList<>(orders.values())) {
-            if (o.time < before) {
-                add("EXPIRED", o.id);
-                out.add(o.buyer);
-            }
-        }
-        return out;
-    }
-
-    /**
-     * In one step: the pebbles are in the box of the buyer and the seller is owed the money.
-     *
-     * @param prev the number the seller carries now
-     * @return the new number for him, his pebbles go now; 0 = the order does not want so many (any more), or it is his own
-     */
-    public synchronized long sell(UUID seller, String name, int n, long order, long prev) throws IOException {
-        Order o = orders.get(order);
-        if (o == null || n < 1 || o.left < n || o.buyer.equals(seller)) {
-            return 0;
-        }
-        long id = Math.max(last, prev) + 1; // the file may be younger than the player
-        add("SOLD", id, seller, name, n, prev, order);
-        return id;
+        return all;
     }
 
     public synchronized void box(UUID who, String name, int n, String reason) throws IOException {

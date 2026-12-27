@@ -1,12 +1,8 @@
 # Texts of Systematic in English. An empty text "" is not sent.
-texts-version: 2
+texts-version: 3
 # Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Your own ones work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Gizmos</gradient> {#soft}» "
-
-# Short words for days, hours, minutes.
-time:
-  units: "d h min"
 
 general:
   only-players: "{#bad}This command is for players."
@@ -25,6 +21,7 @@ general:
     - "{#text}/systematic reload {#soft}- read the files again"
 
 pebble:
+  off: "{#bad}Gizmos are switched off now."
   # The item itself.
   item:
     name: "<gradient:#E8ECF1:#9AA4B2>Gizmo</gradient>"
@@ -51,16 +48,12 @@ pebble:
   count: "{#text}{player}{#soft}: {#accent}{count}"
   help:
     - "{#text}/shtuka {#soft}- all about gizmos"
-    - "{#text}/shtuka orders {#soft}- the orders, sell your gizmos"
     - "{#text}/shtuka top {#soft}- who has most in his chests"
     - "{#text}/shtuka stats {#soft}- your Gizmos"
-    - "{#text}/shtuka order <number> <price for one> {#soft}- your own order"
   stats:
     - "{#main}Your Gizmos"
     - "{#dark}- {#soft}you carry: {#accent}{has}"
     - "{#dark}- {#soft}found: {#accent}{found}"
-    - "{#dark}- {#soft}sold: {#accent}{sold} {#soft}for {#accent}{earned}"
-    - "{#dark}- {#soft}bought: {#accent}{bought} {#soft}for {#accent}{spent}"
 
 # The Gizmo chest.
 chest:
@@ -83,38 +76,14 @@ top:
   empty: "{#soft}Nobody has Gizmos in chests yet."
 
 exchange:
-  closed: "{#bad}The orders are closed now."
   failed: "{#bad}It did not work, nothing has changed. Tell an admin."
-  creative: "{#bad}The orders do not work in creative mode."
-  refused: "{#bad}You cannot sell now."
-  few: "{#bad}You have not so many gizmos. {#soft}You carry: {#accent}{count}"
-  gone: "{#soft}This order is gone or has changed."
-  cheap: "{#bad}Too cheap. {#soft}The lowest price for a gizmo: {#accent}{min}"
-  dear: "{#bad}Too dear. {#soft}The highest price for a gizmo: {#accent}{max}"
-  whole: "{#bad}The price has to be a whole number."
-  amount: "{#bad}One order has 1 to {count} gizmos."
-  most: "{#bad}Not more than {count} orders at once."
-  poor: "{#bad}You need {#accent}{price}{#bad}, you have {#accent}{balance}"
-  ordered: "{#good}Your order: {#accent}{count}{#good} for {#accent}{unit}{#good} each. Taken: {#accent}{price}"
-  cancelled: "{#good}The order is gone, you get back {#accent}{price}"
-  expired: "{#main}Your order has ended, you have your money again."
-  sold: "{#good}Gizmos sold: {#accent}{count}{#good}, you got {#accent}{price}"
-  bought: "{#good}Gizmos for your order have come: {#accent}{count}"
+  bought: "{#good}The Gizmos you bought before have arrived: {#accent}{count}"
   arrived: "{#good}You got gizmos: {#accent}{count}"
   dropped: "{#bad}No room in your inventory, gizmos lie at your feet: {#accent}{count}"
-
-ask:
-  amount: "{#main}How many gizmos? {#soft}Write a number in the chat."
-  price: "{#main}How much for one gizmo? {#soft}Write it in the chat, for example {#text}60000 {#soft}or {#text}60k"
-  number: "{#bad}This is not a number."
-  cancel: "{#soft}To cancel, write {#text}cancel"
-  cancelled: "{#soft}Cancelled."
 
 gui:
   common:
     back: {name: "{#main}Back"}
-    previous: {name: "{#main}Previous page"}
-    next: {name: "{#main}Next page"}
   # The help. The bar ▍ at the start of a line is the colour of the section.
   main:
     title: "<gradient:{#deep}:{#dark}>Help — «Gizmos»</gradient>"
@@ -190,108 +159,13 @@ gui:
       name: "{#main}Earning"
       lore:
         - ""
-        - "{#main}▍ <gradient:{#title}:{#title-end}>Gizmos</gradient>&f are traded. Sell them"
-        - "{#main}▍ &fto the {#accent}orders of players&f, offer them"
-        - "{#main}▍ &fin the chat or swap them for goods."
-        - "{#main}▍ &fSoon also at the {#accent}auction&f: active"
-        - "{#main}▍ &ffor {#accent}30 minutes&f, then {#accent}3 hours"
-        - "{#main}▍ &famong the finished ones. Mind them!"
+        - "{#main}▍ <gradient:{#title}:{#title-end}>Gizmos</gradient>&f can be sold."
+        - "{#main}▍ &fPut them up for {#accent}auction&f: a lot"
+        - "{#main}▍ &fis active for {#accent}30 minutes&f, then it is"
+        - "{#main}▍ &famong the finished ones for {#accent}3 hours&f."
         - ""
-        - "{#soft}Best price now: {#accent}{price}"
-        - "{#soft}Lowest allowed: {#accent}{min}"
-        - ""
-        - "{#accent}► &fClick to open the orders"
+        - "{#main}▍ &fOr trade them with {#accent}other players&f,"
+        - "{#main}▍ &fin person or in the chat."
     close: {name: "{#main}Close"}
   craft:
     title: "<gradient:{#deep}:{#dark}>Crafting</gradient>"
-  mine:
-    title: "<gradient:{#deep}:{#dark}>Your orders</gradient>"
-  market:
-    title: "<gradient:{#deep}:{#dark}>Who buys gizmos</gradient>"
-    info:
-      name: "{#text}Market"
-      lore:
-        - "{#soft}Best price: {#accent}{best}"
-        - "{#soft}Average of 24 hours: {#accent}{avg}"
-        - "{#soft}Sold in 24 hours: {#accent}{today}"
-        - "{#soft}You carry: {#accent}{has}"
-        - ""
-        - "{#soft}Last sales:"
-        - "{sales}"
-    sale: "{#dark}- {#text}{count} {#soft}for {#accent}{price} {#soft}each, {time} ago"
-    no-sales: "{#dark}- {#soft}none yet"
-    order:
-      name: "{#accent}{unit} {#soft}for one"
-      lore:
-        - "{#soft}Buyer: {#text}{player}"
-        - "{#soft}Still wanted: {#text}{count}"
-        - "{#soft}For all: {#accent}{price}"
-        - ""
-        - "{#main}Left click {#soft}- sell, also a part"
-    own:
-      name: "{#accent}{unit} {#soft}for one"
-      lore:
-        - "{#good}This is your order"
-        - "{#soft}Still to come: {#text}{count}"
-        - "{#soft}Money left: {#accent}{price}"
-        - "{#soft}Ends in: {#text}{time}"
-        - ""
-        - "{#main}Right click {#soft}- end it, the money comes back"
-    empty:
-      name: "{#soft}No orders yet"
-    create:
-      name: "{#text}Buy gizmos"
-      lore:
-        - "{#soft}Make an order: how many you want"
-        - "{#soft}and what you pay for one."
-        - "{#soft}Lowest price: {#accent}{min}"
-        - ""
-        - "{#main}Left click {#soft}- create"
-    mine:
-      name: "{#text}Your orders: {#accent}{count}"
-      lore: ["{#main}Left click {#soft}- show"]
-  number:
-    less: {name: "{#bad}{step}"}
-    more: {name: "{#good}{step}"}
-    amount:
-      name: "{#soft}Number: {#accent}{count}"
-      lore: ["{#main}Left click {#soft}- write in the chat"]
-    price:
-      name: "{#soft}Price for one: {#accent}{count}"
-      lore:
-        - "{#soft}Not less than {#accent}{min}"
-        - "{#soft}Not more than {#accent}{max}"
-        - "{#main}Left click {#soft}- write in the chat"
-  order:
-    title: "<gradient:{#deep}:{#dark}>New order</gradient>"
-    confirm:
-      name: "{#good}Order {#accent}{count} {#good}for {#accent}{price}"
-      lore:
-        - "{#soft}Price for one: {#accent}{unit}"
-        - "{#soft}Others pay up to: {#accent}{best}"
-        - "{#soft}Average of 24 hours: {#accent}{avg}"
-        - ""
-        - "{#soft}The money is taken now. End the"
-        - "{#soft}order and the rest comes back."
-        - "{#soft}Balance: {#accent}{balance}"
-        - ""
-        - "{#main}Left click {#soft}- make the order"
-    confirm-no:
-      name: "{#dark}Order {count}"
-      lore:
-        - "{#soft}You need: {#accent}{price}"
-        - "{#soft}You have: {#accent}{balance}"
-  sell:
-    title: "<gradient:{#deep}:{#dark}>Sell gizmos</gradient>"
-    confirm:
-      name: "{#good}Sell {#accent}{count} {#good}for {#accent}{price}"
-      lore:
-        - "{#soft}Buyer: {#text}{player}"
-        - "{#soft}Price for one: {#accent}{unit}"
-        - "{#soft}He still wants: {#text}{left}"
-        - "{#soft}You carry: {#text}{has}"
-        - ""
-        - "{#main}Left click {#soft}- sell"
-    confirm-no:
-      name: "{#dark}Sell"
-      lore: ["{#soft}You carry no gizmos. They have to", "{#soft}be in your inventory, not in a chest."]

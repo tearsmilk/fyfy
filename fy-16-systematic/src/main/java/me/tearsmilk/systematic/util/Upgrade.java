@@ -21,6 +21,10 @@ public final class Upgrade {
 
     private Upgrade() {}
 
+    public interface Original {
+        String of(int version) throws IOException;
+    }
+
     /** Every setting by its path, lists as a whole. Keys are joined with a line break, no key has one. */
     private static Map<String, Object> values(String text) throws InvalidConfigurationException {
         YamlConfiguration y = new YamlConfiguration();
@@ -102,21 +106,23 @@ public final class Upgrade {
     }
 
     /**
-     * @param key  where the file says its version; without it the file is of version 1
+     * @param key    where the file says its version; without it the file is of version 1
+     * @param before gives the original of a version
      * @return the copy of the old file, or null when there was nothing to do
      */
-    public static File file(File file, String key, String before, String now, boolean deletions, List<String> lost) throws IOException, InvalidConfigurationException {
+    public static File file(File file, String key, Original before, String now, boolean deletions, List<String> lost) throws IOException, InvalidConfigurationException {
         byte[] content = SafeFile.read(file);
-        if (content == null || before == null) {
+        if (content == null) {
             return null;
         }
         String own = SafeFile.text(content);
         YamlConfiguration y = new YamlConfiguration();
         y.loadFromString(now);
-        if (SafeFile.parse(content).getInt(key, 1) >= y.getInt(key, 1)) {
+        int version = Math.max(1, SafeFile.parse(content).getInt(key, 1));
+        if (version >= y.getInt(key, 1)) {
             return null;
         }
-        String next = merge(own, before, now, deletions, lost);
+        String next = merge(own, before.of(version), now, deletions, lost);
         SafeFile.parse(next.getBytes(StandardCharsets.UTF_8));
         File copy = SafeFile.copy(file, content, "before-update");
         SafeFile.write(file, next);

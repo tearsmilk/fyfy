@@ -11,7 +11,6 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -20,14 +19,12 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Consumer;
 
-/** Opens menus, routes clicks and reads values typed into the chat. */
+/** Opens menus and routes clicks. */
 public final class MenuListener implements Listener {
 
     private final SystematicPlugin plugin;
     private final Map<UUID, Menu> open = new ConcurrentHashMap<>();
-    private final Map<UUID, Consumer<String>> prompts = new ConcurrentHashMap<>();
 
     public MenuListener(SystematicPlugin plugin) {
         this.plugin = plugin;
@@ -38,16 +35,6 @@ public final class MenuListener implements Listener {
         menu.draw();
         player.openInventory(menu.inventory); // closes the previous one first
         open.put(player.getUniqueId(), menu);
-        prompts.remove(player.getUniqueId());
-    }
-
-    /** Close the menu and hand the next chat line of the player to the consumer, on his thread. */
-    public void ask(Player player, String messagePath, Consumer<String> answer) {
-        player.closeInventory();
-        prompts.put(player.getUniqueId(), answer);
-        plugin.messages().send(player, messagePath);
-        plugin.messages().send(player, "ask.cancel");
-        plugin.sched().entityLater(player, () -> prompts.remove(player.getUniqueId(), answer), 20L * 60);
     }
 
     private Menu menu(UUID id, Inventory inventory) {
@@ -67,22 +54,6 @@ public final class MenuListener implements Listener {
                 }, 1L + Math.floorMod(id.hashCode(), 20));
             }
         });
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST)
-    public void onChat(AsyncPlayerChatEvent event) {
-        Consumer<String> answer = prompts.remove(event.getPlayer().getUniqueId());
-        if (answer != null) {
-            event.setCancelled(true);
-            String text = event.getMessage().trim();
-            plugin.sched().entity(event.getPlayer(), () -> {
-                if (text.equalsIgnoreCase("cancel") || text.equalsIgnoreCase("отмена")) {
-                    plugin.messages().send(event.getPlayer(), "ask.cancelled");
-                } else {
-                    answer.accept(text);
-                }
-            });
-        }
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -143,7 +114,6 @@ public final class MenuListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         open.remove(event.getPlayer().getUniqueId());
-        prompts.remove(event.getPlayer().getUniqueId());
     }
 
     /** A menu left open without its plugin would let its items be taken. */

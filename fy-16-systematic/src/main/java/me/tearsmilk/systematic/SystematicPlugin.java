@@ -62,7 +62,6 @@ public final class SystematicPlugin extends JavaPlugin {
     /** The last one without a mistake. */
     private YamlConfiguration pebbleSettings;
     private boolean correct;
-    private int seconds;
 
     @Override
     public void onEnable() {
@@ -94,9 +93,8 @@ public final class SystematicPlugin extends JavaPlugin {
             sched.globalLater(() -> new PapiExpansion(this).register(), 1L);
         }
         sched.globalLater(pebbles::checkChests, 1L);
-        sched.globalLater(pebbles.exchange()::recover, 1L); // the other plugins with the money are there by then
         sched.globalTimer(this::second, 20L);
-        getLogger().info("Systematic " + getDescription().getVersion() + ": pebbles " + (pebbles.isReady() ? "on" : "off") + ", " + ledger.orders().size() + " orders");
+        getLogger().info("Systematic " + getDescription().getVersion() + ": pebbles " + (pebbles.isReady() ? "on" : "off"));
     }
 
     private void command(String name, CommandExecutor how) {
@@ -133,9 +131,6 @@ public final class SystematicPlugin extends JavaPlugin {
     private void second() {
         menuListener.refresh();
         pebbles.second();
-        if (++seconds % 30 == 0) {
-            pebbles.exchange().expire();
-        }
         writer.execute(() -> {
             try {
                 ledger.sync();
@@ -189,8 +184,10 @@ public final class SystematicPlugin extends JavaPlugin {
         for (String name : new String[] {"config.yml", "menus.yml", PEBBLES, "messages_ru_ru.yml", "messages_en_en.yml"}) {
             boolean texts = name.startsWith("messages");
             List<String> lost = new ArrayList<>();
+            String key = texts ? "texts-version" : "file-version";
+            File file = new File(getDataFolder(), name);
             try {
-                File copy = Upgrade.file(new File(getDataFolder(), name), texts ? "texts-version" : "file-version", text("old/1/" + name), text(name), !texts, lost);
+                File copy = Upgrade.file(file, key, v -> text("old/" + v + "/" + name), text(name), !texts, lost);
                 if (copy != null) {
                     getLogger().info(name + " is brought up to date, your own changes are in it. The old file is " + copy.getName());
                     if (!lost.isEmpty()) {

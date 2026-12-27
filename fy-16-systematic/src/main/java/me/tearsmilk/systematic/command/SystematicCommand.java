@@ -71,7 +71,7 @@ public final class SystematicCommand implements TabExecutor {
             } else if (plugin.pebbles().send(to.getUniqueId(), name, n, "/systematic by " + s.getName())) {
                 say(s, "pebble.sent", "player", name, "count", count);
             } else {
-                say(s, "exchange.closed");
+                say(s, "pebble.off");
             }
             return;
         }

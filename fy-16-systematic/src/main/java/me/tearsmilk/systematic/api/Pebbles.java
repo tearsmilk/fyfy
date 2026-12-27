@@ -53,10 +53,4 @@ public interface Pebbles {
 
     /** Also for players who are away: he gets them within a second or when he comes, what does not fit lies at his feet. @param name may be null */
     boolean send(UUID player, String name, int amount, String reason);
-
-    /** The most that a player pays another one for a pebble now, 0 = nobody wants any. Any thread. */
-    double price();
-
-    /** What one has cost on average in the last 24 hours, 0 = nothing was sold. Any thread. */
-    double average();
 }

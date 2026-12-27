@@ -9,6 +9,7 @@ import org.junit.rules.TemporaryFolder;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,7 +21,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-/** The orders and their file, with a bank and with players whose inventory is saved at another time. */
+/** The file, with a bank, with the orders of older versions, and with players whose inventory is saved at another time. */
 public class LedgerTest {
 
     private static final UUID A = new UUID(1, 1);
@@ -89,6 +90,8 @@ public class LedgerTest {
     private File file;
     private Ledger ledger;
     private Trades trades;
+    /** Numbers of the lines that an older version wrote. */
+    private long number;
 
     @Before
     public void start() throws IOException {
@@ -114,117 +117,118 @@ public class LedgerTest {
         return b.toString().trim();
     }
 
-    /** He has enough money for it. */
-    private long order(UUID who, String name, int n, int price) {
-        money.all.merge(who, (double) n * price, Double::sum);
-        assertEquals(Trades.No.NONE, trades.order(who, name, n, price * 100L));
-        return ledger.orders().stream().mapToLong(Ledger.Order::id).max().orElse(0);
+    /** What an older version has written: nothing in this one can do that any more. */
+    private void old(Object... fields) throws IOException {
+        ledger.close();
+        StringBuilder b = new StringBuilder().append(System.currentTimeMillis());
+        for (Object f : fields) {
+            b.append('\t').append(f);
+        }
+        Files.writeString(file.toPath(), b.append("\t.\n"), StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        open();
+    }
+
+    /** The money for it is taken already. */
+    private long order(UUID who, String name, int n, int price) throws IOException {
+        long id = ++number;
+        old("HOLD", id, who, name, n, price * 100L, n * price * 100L, "test", 1e6);
+        old("ORDER", id);
+        return id;
+    }
+
+    /** @param prev the number the seller carried */
+    private long sold(UUID who, String name, int n, long prev, long order) throws IOException {
+        long id = ++number;
+        old("SOLD", id, who, name, n, prev, order);
+        return id;
     }
 
     @Test
-    public void whoPaysMostFirst() throws IOException {
-        long cheap = order(A, "Ann", 10, 200);
-        long dear = order(B, "Bob", 5, 300);
-        order(A, "Ann", 7, 200);
-        assertEquals("Bob5x300 Ann10x200 Ann7x200", orders());
-        assertEquals("all of it is held", 0, money.balance(A), 0);
-        assertTrue(ledger.sell(C, "Cat", 2, dear, 0) > 0);
-        assertTrue("a part", ledger.sell(C, "Cat", 3, cheap, 1) > 0);
-        assertEquals("Bob3x300 Ann7x200 Ann7x200", orders());
-        assertEquals("not more than he wants", 0, ledger.sell(C, "Cat", 4, dear, 2));
-        assertEquals("not to himself", 0, ledger.sell(B, "Bob", 1, dear, 0));
-        assertEquals("no such order", 0, ledger.sell(C, "Cat", 1, 99, 0));
-        assertEquals(0, ledger.sell(C, "Cat", 0, dear, 0));
-        assertEquals(2, ledger.box(B));
-        assertEquals(3, ledger.box(A));
-        again();
-        assertEquals("Bob3x300 Ann7x200 Ann7x200", orders());
-        trades.payAll();
-        trades.payAll();
-        assertEquals("2 for 300 and 3 for 200", 1200, money.balance(C), 0);
-        assertEquals(5, ledger.stats(C).sold());
-        assertEquals(120000, ledger.stats(C).earned());
-        assertEquals(2, ledger.stats(B).bought());
-        assertEquals(60000, ledger.stats(B).spent());
-        assertEquals(2, ledger.stats(B).newBought());
-        ledger.told(B);
-        assertEquals(0, ledger.stats(B).newBought());
-        ledger.sell(C, "Cat", 3, dear, 2);
-        assertEquals("Ann7x200 Ann7x200", orders());
-        again();
-        assertEquals("{" + C + "=90000}", ledger.due().toString());
-    }
-
-    @Test
-    public void heGetsTheRestBack() throws IOException {
-        long id = order(A, "Ann", 10, 200);
-        assertFalse("somebody else", ledger.cancel(id, B));
-        ledger.sell(C, "Cat", 4, id, 0);
-        assertTrue(ledger.cancel(id, A));
-        assertFalse("twice", ledger.cancel(id, A));
+    public void ordersEndAndTheMoneyGoesBackOnce() throws IOException {
+        long one = order(A, "Ann", 10, 200);
+        order(A, "Ann", 1, 50);
+        order(B, "Bob", 5, 300);
+        sold(C, "Cat", 4, 0, one);
+        assertEquals("Ann6x200 Ann1x50 Bob5x300", orders());
+        assertEquals("nobody has got anything yet", 0, money.balance(A), 0);
+        trades.closeOrders();
+        trades.closeOrders();
         assertEquals("", orders());
         again();
-        trades.payAll();
-        trades.payAll();
-        assertEquals(1200, money.balance(A), 0);
-        assertEquals(800, money.balance(C), 0);
-        assertEquals("the four are his", 4, ledger.box(A));
-    }
-
-    @Test
-    public void nobodyWasInterested() throws IOException {
-        order(A, "Ann", 5, 250);
-        long now = System.currentTimeMillis();
-        assertEquals("[]", ledger.expire(now - 1000).toString());
-        assertEquals(List.of(A), ledger.expire(now + 1000));
-        assertEquals("[]", ledger.expire(now + 1000).toString());
-        again();
-        trades.payAll();
-        assertEquals("", orders());
-        assertEquals(1250, money.balance(A), 0);
-    }
-
-    @Test
-    public void whatItHasCost() throws IOException {
-        long now = System.currentTimeMillis();
-        assertEquals(0, ledger.average(now));
-        ledger.sell(C, "Cat", 5, order(A, "Ann", 5, 100), 0);
-        ledger.sell(C, "Cat", 3, order(A, "Ann", 5, 400), 1);
-        again();
-        now = System.currentTimeMillis();
-        assertEquals("5 for 100 and 3 for 400", 21250, ledger.average(now));
-        assertEquals(8, ledger.soldToday(now));
-        assertEquals(40000, ledger.lastSales(1).get(0).unit());
-        assertEquals(2, ledger.lastSales(5).size());
-        assertEquals("tomorrow", 0, ledger.average(now + 86_400_001L));
-        assertEquals(2, ledger.lastSales(5).size());
-    }
-
-    /** Wherever the server dies while money moves: it is either moved and written down, or neither. */
-    @Test
-    public void deathWhilePaying() throws IOException {
-        money.all.put(A, 1000D);
-        dies(1, () -> trades.order(A, "Ann", 4, 25000));
-        assertEquals(1, ledger.holding().size());
-        assertTrue(trades.recover());
-        assertEquals("not paid", "", orders());
-        assertEquals(1000, money.balance(A), 0);
-        dies(2, () -> trades.order(A, "Ann", 3, 25000));
-        assertTrue(trades.recover());
-        assertEquals("paid", "Ann3x250", orders());
-        assertEquals(250, money.balance(A), 0);
-        assertTrue(trades.recover());
-        again();
-        assertEquals("once", "Ann3x250", orders());
-
-        ledger.sell(C, "Cat", 3, ledger.orders().get(0).id(), 0);
-        dies(1, () -> trades.payAll());
-        assertEquals(0, money.balance(C), 0);
-        dies(2, () -> trades.payAll());
-        trades.payAll();
-        trades.payAll();
-        assertEquals("the seller got it exactly once", 750, money.balance(C), 0);
+        for (int i = 0; i < 3; i++) {
+            trades.closeOrders();
+            trades.payAll();
+            again();
+        }
+        assertEquals("6 for 200 and 1 for 50", 1250, money.balance(A), 0);
+        assertEquals(1500, money.balance(B), 0);
+        assertEquals("the seller too", 800, money.balance(C), 0);
+        assertEquals("what was bought still waits for him", 4, ledger.box(A));
+        assertEquals(4, ledger.stats(A).newBought());
         assertEquals("{}", ledger.due().toString());
+    }
+
+    /** Wherever the server dies while the money goes back: everybody gets it exactly once. */
+    @Test
+    public void deathWhileTheMoneyGoesBack() throws IOException {
+        for (int how = 1; how <= 2; how++) {
+            money.all.clear();
+            order(A, "Ann", 3, 250);
+            order(B, "Bob", 2, 100);
+            trades.closeOrders();
+            open(); // it died before anything was paid
+            dies(how, () -> trades.payAll());
+            assertEquals(1, ledger.paying().size());
+            trades.closeOrders();
+            trades.payAll();
+            trades.payAll();
+            assertEquals("way " + how, 750, money.balance(A), 0);
+            assertEquals("way " + how, 200, money.balance(B), 0);
+            assertEquals("{}", ledger.due().toString());
+        }
+    }
+
+    /** The older version has died while somebody was paying for a new order. */
+    @Test
+    public void anOrderThatWasNotFinished() throws IOException {
+        money.all.put(A, 1000D);
+        old("HOLD", 1, A, "Ann", 3, 25000, 75000, "test", 1000.0);
+        assertEquals(1, ledger.holding().size());
+        trades.closeOrders();
+        trades.payAll();
+        assertEquals("he had not paid", 1000, money.balance(A), 0);
+        money.all.put(A, 250D);
+        old("HOLD", 2, A, "Ann", 3, 25000, 75000, "test", 1000.0);
+        trades.closeOrders();
+        trades.payAll();
+        trades.payAll();
+        assertEquals("he had, and gets it back", 1000, money.balance(A), 0);
+        assertEquals("", orders());
+    }
+
+    @Test
+    public void theBankSaysNoOrIsNotThere() throws IOException {
+        order(A, "Ann", 4, 250);
+        Logger quiet = Logger.getAnonymousLogger();
+        quiet.setUseParentHandlers(false);
+        Trades poor = new Trades(ledger, id -> null, quiet);
+        poor.closeOrders();
+        poor.payAll();
+        assertEquals("no economy: it stays owed", 100000L, (long) ledger.due().get(A));
+        money.die = 3;
+        trades.payAll();
+        assertEquals("refused: still owed", 100000L, (long) ledger.due().get(A));
+        long lines = file.length();
+        trades.payAll();
+        assertEquals("not again at once", lines, file.length());
+        again();
+        trades.payAll();
+        assertEquals(1000, money.balance(A), 0);
+        money.whole = true;
+        old("=DUE", B, 150);
+        trades.payAll();
+        assertEquals("only whole coins", 1, money.balance(B), 0);
+        assertEquals("{" + B + "=50}", ledger.due().toString());
     }
 
     private void dies(int how, Runnable what) throws IOException {
@@ -237,42 +241,10 @@ public class LedgerTest {
         }
     }
 
-    @Test
-    public void theBankSaysNo() throws IOException {
-        money.all.put(A, 999D);
-        assertEquals(Trades.No.MONEY, trades.order(A, "Ann", 4, 25000));
-        money.all.put(A, 1000D);
-        money.die = 3;
-        assertEquals(Trades.No.MONEY, trades.order(A, "Ann", 4, 25000));
-        assertEquals("", orders());
-        assertEquals(0, ledger.holding().size());
-        assertEquals(1000, money.balance(A), 0);
-        assertEquals(Trades.No.NONE, trades.order(A, "Ann", 4, 25000));
-        ledger.sell(C, "Cat", 4, ledger.orders().get(0).id(), 0);
-        money.die = 3;
-        trades.payAll();
-        assertEquals("still owed", 100000L, (long) ledger.due().get(C));
-    }
-
-    @Test
-    public void hugeSumsAndNonsense() {
-        money.all.put(A, 1e17);
-        assertEquals(Trades.No.FAILED, trades.order(A, "Ann", 0, 100));
-        assertEquals(Trades.No.FAILED, trades.order(A, "Ann", -5, 100));
-        assertEquals(Trades.No.FAILED, trades.order(A, "Ann", 2304, 1_000_000_000_000_00L));
-        assertEquals("", orders());
-        assertEquals(1e17, money.balance(A), 0);
-        money.all.put(A, 30_000_000_000D);
-        assertEquals("the biggest the settings allow", Trades.No.NONE, trades.order(A, "Ann", 2304, 1_000_000_000L));
-        assertEquals("Ann2304x10000000", orders());
-        assertEquals(30_000_000_000D - 23_040_000_000D, money.balance(A), 0);
-    }
-
     /** A player whose file is written now and then, against the journal that is always right. */
     @Test
     public void inventoriesThatAreOlderThanTheJournal() throws IOException {
         Random random = new Random(11);
-        long wants = order(A, "Ann", 100_000, 1);
         int older = 0;
         for (int round = 0; round < 400; round++) {
             int live = 100;
@@ -284,8 +256,10 @@ public class LedgerTest {
             for (int i = 0; i < 6; i++) {
                 int what = random.nextInt(4);
                 if (what == 0 && live >= 10) {
-                    number = ledger.sell(p, "P", 10, wants, number);
+                    number = ledger.hold(p, "P", 10, number, "x");
+                    ledger.release(number, true);
                     live -= 10;
+                    given -= 10;
                 } else if (what == 1 && live >= 5) {
                     number = ledger.hand(false, p, "P", 5, number, "x");
                     live -= 5;
@@ -305,7 +279,7 @@ public class LedgerTest {
                     savedNumber = number;
                 }
             }
-            long before = live + ledger.box(p) + ledger.stats(p).sold() - given;
+            long before = live + ledger.box(p) - given;
             assertTrue(before >= 100);
             again();
             older += saved == live ? 0 : 1;
@@ -319,7 +293,7 @@ public class LedgerTest {
                     number = op.seq();
                 }
             }
-            assertEquals("round " + round, before, live + ledger.box(p) + ledger.stats(p).sold() - given);
+            assertEquals("round " + round, before, live + ledger.box(p) - given);
             assertEquals("asked again nothing is left", 0, ledger.open(p, number).size());
         }
         assertTrue("it has happened often: " + older, older > 100);
@@ -382,19 +356,16 @@ public class LedgerTest {
 
     @Test
     public void aClosedFileChangesNothing() throws IOException {
-        long id = order(A, "Ann", 5, 250);
-        money.all.put(B, 1000D);
+        order(A, "Ann", 5, 250);
         ledger.close();
-        assertEquals(Trades.No.FAILED, trades.order(B, "Bob", 1, 25000));
-        assertEquals(1000, money.balance(B), 0);
-        try {
-            ledger.sell(C, "Cat", 1, id, 0);
-            throw new AssertionError();
-        } catch (IOException e) {
-            assertEquals("Ann5x250", orders());
-            assertEquals(0, ledger.box(A));
-            assertEquals("{}", ledger.due().toString());
-        }
+        trades.closeOrders();
+        assertEquals("Ann5x250", orders());
+        assertEquals("{}", ledger.due().toString());
+        open();
+        trades.closeOrders();
+        ledger.close();
+        trades.payAll();
+        assertEquals("nothing is paid that is not written down", 0, money.balance(A), 0);
     }
 
     @Test
@@ -404,7 +375,7 @@ public class LedgerTest {
         ledger.box(C, "Ann", 3, "x");
         ledger.money(A, 500);
         ledger.found(A, "Ann", 4, "x");
-        ledger.sell(A, "Ann", 1, order(B, "Bob", 1, 1), 0);
+        sold(A, "Ann", 1, 0, order(B, "Bob", 1, 1));
         assertTrue(ledger.move(A, C));
         assertFalse(ledger.move(A, C));
         again();
@@ -418,27 +389,26 @@ public class LedgerTest {
 
     @Test
     public void aLongFileBecomesShort() throws IOException {
-        long wants = order(A, "Ann", 50_000, 1);
-        long number = 0;
-        for (int i = 0; i < 7000; i++) {
-            number = ledger.sell(B, "Bob", 2, wants, number);
+        long carried = sold(B, "Bob", 2, 0, order(A, "Ann", 50, 1));
+        old("=SALE", 5, 2, 100);
+        for (int i = 0; i < 10_100; i++) {
             ledger.box(B, "Bob", 2, "x");
-            number = ledger.out(B, 2, number);
+            carried = ledger.out(B, 2, carried);
         }
         ledger.found(A, "Ann", 3, "x");
-        order(C, "Cat", 9, 100);
         int before = Files.readAllLines(file.toPath()).size();
         again();
         int after = Files.readAllLines(file.toPath()).size();
-        assertTrue("only the sales of today stay: " + before + " " + after, before > 21_000 && after < 7_050);
-        assertEquals("Cat9x100 Ann36000x1", orders());
-        assertEquals(14000, ledger.box(A));
-        assertEquals(1_400_000L, (long) ledger.due().get(B));
+        assertTrue(before + " " + after, before > 20_000 && after < 30);
+        assertEquals("Ann48x1", orders());
+        assertEquals(2, ledger.box(A));
+        assertEquals(200L, (long) ledger.due().get(B));
         assertEquals(3, ledger.stats(A).found());
-        assertEquals(100, ledger.average(System.currentTimeMillis()));
-        assertEquals(0, ledger.open(B, number).size());
-        assertTrue("numbers go on", order(B, "Bob", 1, 5) > number);
+        assertEquals(0, ledger.open(B, carried).size());
+        assertTrue("numbers go on", ledger.hand(true, B, "Bob", 1, 0, "x") > carried);
+        trades.closeOrders();
         again();
-        assertEquals("Cat9x100 Bob1x5 Ann36000x1", orders());
+        trades.payAll();
+        assertEquals(48, money.balance(A), 0);
     }
 }

@@ -3,22 +3,26 @@ package me.tearsmilk.systematic.exchange;
 import me.tearsmilk.systematic.money.Bank;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.logging.Logger;
 
 /**
- * The money of the orders. It lies with another plugin, so every payment is written down before it and after it, and
- * after a crash in between the balance tells whether it has happened. No Bukkit.
+ * Players could order pebbles for money once. What is left of that time is paid back here. The money lies with another
+ * plugin, so every payment is written down before it and after it, and after a crash in between the balance tells whether
+ * it has happened. No Bukkit.
  */
 public final class Trades {
 
-    public enum No { NONE, CLOSED, MONEY, FAILED }
-
+    private static final long PAUSE = 60_000_000_000L;
     private final Ledger ledger;
     private final Function<String, Bank> banks;
     private final Logger logger;
+    /** Whom the money plugin has refused, and when. */
+    private final Map<UUID, Long> refused = new HashMap<>();
+    private boolean warned;
 
     /** @param banks by its id; "" = the one that is used now, or null */
     public Trades(Ledger ledger, Function<String, Bank> banks, Logger logger) {
@@ -27,53 +31,57 @@ public final class Trades {
         this.logger = logger;
     }
 
-    /** Takes the money for all of them and puts up the order. @param unit hundredths for one. @return NONE = it stands */
-    public No order(UUID buyer, String name, int n, long unit) {
-        Bank bank = banks.apply("");
-        if (bank == null || !recover()) {
-            return No.CLOSED;
-        }
-        double before = bank.balance(buyer);
-        if (Double.isNaN(before)) {
-            return No.CLOSED;
-        }
-        if (before < n * unit / 100D) {
-            return No.MONEY;
+    private void failed(IOException e) {
+        logger.severe("data/exchange.txt cannot be written, is the disk full? Nothing is paid until it works: " + e);
+    }
+
+    /** Ends all orders. The money of each one is owed to its buyer from then on. */
+    public void closeOrders() {
+        if (!recover()) { // first: it may find out that one more order was paid
+            return;
         }
         try {
-            long id = ledger.hold(buyer, name, n, unit, bank.id(), before);
-            boolean paid = bank.take(buyer, n * unit / 100D);
-            ledger.order(id, paid);
-            return paid ? No.NONE : No.MONEY;
+            ledger.closeOrders().forEach(o -> logger.info("The order of " + ledger.name(o.buyer()) + " (" + o.buyer() + ") for " + o.left() + " pebbles is closed, orders are gone. He gets back "
+                    + o.left() * o.unit() / 100D));
         } catch (IOException e) {
-            failed(e); // recover() looks at the balance and finds out
-            return No.FAILED;
+            failed(e);
         }
     }
 
-    private void failed(IOException e) {
-        logger.severe("data/exchange.txt cannot be written, is the disk full? The exchange is closed until it works: " + e);
-    }
-
-    /** Pays everybody what he is owed, also players who are away. What does not work is tried again the next time. */
+    /** Pays everybody what he is owed, also players who are away. What does not work is tried again after a minute. */
     public void payAll() {
-        if (!recover()) { // first: it may find out that somebody has his money already
+        Map<UUID, Long> due = ledger.due();
+        if (due.isEmpty() && ledger.paying().isEmpty() || !recover()) { // first: it may find out that somebody has his money already
             return;
         }
-        Map<UUID, Long> due = ledger.due();
+        due = ledger.due();
         Bank bank = due.isEmpty() ? null : banks.apply("");
         if (bank == null) {
+            if (!due.isEmpty() && !warned) {
+                warned = true;
+                logger.warning(due.size() + " players are owed money from old orders, but there is no economy. They get it as soon as there is one");
+            }
             return;
         }
+        long nano = System.nanoTime();
         due.forEach((who, all) -> {
             long cents = bank.whole() ? all / 100 * 100 : all;
-            double before = bank.balance(who);
-            if (cents <= 0 || Double.isNaN(before)) {
+            Long last = refused.get(who);
+            double before = cents <= 0 || last != null && nano - last < PAUSE ? Double.NaN : bank.balance(who);
+            if (Double.isNaN(before)) {
                 return;
             }
             try {
                 long id = ledger.pay(who, cents, bank.id(), before);
-                ledger.paid(id, bank.give(who, cents / 100D));
+                boolean done = bank.give(who, cents / 100D);
+                ledger.paid(id, done);
+                if (done) {
+                    refused.remove(who);
+                    logger.info(ledger.name(who) + " (" + who + ") got " + cents / 100D + " that he was owed from old orders");
+                } else {
+                    refused.put(who, nano);
+                    logger.warning("The economy " + bank.id() + " refused to pay " + cents / 100D + " to " + ledger.name(who) + " (" + who + "). It is tried again every minute");
+                }
             } catch (IOException e) {
                 failed(e);
             }
@@ -106,7 +114,9 @@ public final class Trades {
                 boolean before = same(now, t.before());
                 ledger.paid(t.id(), !before);
                 if (!before && !same(now, t.before() + t.cents() / 100D)) {
-                    unclear(t, now, "got " + t.cents() / 100D + " from the exchange. It is not paid a second time");
+                    unclear(t, now, "got " + t.cents() / 100D + " from old orders. It is not paid a second time");
+                } else if (!before) {
+                    logger.info(ledger.name(t.who()) + " (" + t.who() + ") had got his " + t.cents() / 100D + " from old orders when the server died");
                 }
             }
             return true;

@@ -245,14 +245,4 @@ public final class PebbleMechanic implements Pebbles, Listener {
             return false;
         }
     }
-
-    @Override
-    public double price() {
-        return exchange.ledger().orders().stream().mapToLong(Ledger.Order::unit).max().orElse(0) / 100D;
-    }
-
-    @Override
-    public double average() {
-        return exchange.ledger().average(System.currentTimeMillis()) / 100D;
-    }
 }

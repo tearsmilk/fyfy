@@ -6,6 +6,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +17,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-/** Files of the first jar, when the currency still had another name. */
+/** Files of older jars: in the first the currency still had another name, in the second players could order it. */
 public class UpgradeTest {
 
     private static final String[] ALL = {"config.yml", "menus.yml", "mechanics/pebbles.yml", "messages_ru_ru.yml", "messages_en_en.yml"};
@@ -29,23 +30,30 @@ public class UpgradeTest {
         return Files.readString(new File("src/main/resources/" + name).toPath());
     }
 
-    private String upgrade(String name, String text) throws Exception {
+    private static String original(int wanted, int asked, String name) throws IOException {
+        assertEquals("the original of his own version", wanted, asked);
+        return Files.readString(new File("src/main/resources/old/" + asked + "/" + name).toPath());
+    }
+
+    private String upgrade(int version, String name, String text) throws Exception {
         File f = new File(dir.getRoot(), name);
         Files.createDirectories(f.getParentFile().toPath());
         Files.writeString(f.toPath(), text);
         boolean texts = name.startsWith("messages");
         String key = texts ? "texts-version" : "file-version";
-        File copy = Upgrade.file(f, key, jar("old/1/" + name), jar(name), !texts, lost);
+        File copy = Upgrade.file(f, key, v -> original(version, v, name), jar(name), !texts, lost);
         assertNotNull(name, copy);
         assertEquals("the old one is kept", text, Files.readString(copy.toPath()));
-        assertNull("only once", Upgrade.file(f, key, jar("old/1/" + name), jar(name), !texts, lost));
+        assertNull("only once", Upgrade.file(f, key, v -> original(version, v, name), jar(name), !texts, lost));
         return Files.readString(f.toPath());
     }
 
     @Test
     public void untouchedFilesAreReplaced() throws Exception {
         for (String name : ALL) {
-            assertEquals(name, jar(name), upgrade(name, jar("old/1/" + name)));
+            for (int v = 1; v <= 2; v++) {
+                assertEquals(name, jar(name), upgrade(v, name, jar("old/" + v + "/" + name)));
+            }
             assertFalse(name, jar(name).toLowerCase().contains("камеш"));
         }
         assertTrue(jar("old/1/messages_ru_ru.yml").contains("Камешек"));
@@ -55,17 +63,23 @@ public class UpgradeTest {
     public void changesOfTheOwnerStay() throws Exception {
         YamlConfiguration y = new YamlConfiguration();
         String old = jar("old/1/mechanics/pebbles.yml");
-        y.loadFromString(upgrade("mechanics/pebbles.yml", old.replace("min-price: 50000", "min-price: 70000").replace("simple_dungeon: {chance: 40, amount: 1-3}", "simple_dungeon: {chance: 99, amount: 5}")));
-        assertEquals(70000, y.getInt("min-price"));
+        y.loadFromString(upgrade(1, "mechanics/pebbles.yml", old.replace("min-price: 50000", "min-price: 70000").replace("simple_dungeon: {chance: 40, amount: 1-3}", "simple_dungeon: {chance: 99, amount: 5}")));
+        assertFalse("nobody orders any more", y.contains("min-price"));
         assertEquals(99, y.getInt("loot.simple_dungeon.chance"));
         assertEquals("special-only", y.getString("storage"));
         assertEquals(8, y.getInt("chest.per-region"));
-        y.loadFromString(upgrade("messages_ru_ru.yml", jar("old/1/messages_ru_ru.yml").replace("closed: \"", "closed: \"!")));
-        assertTrue(y.getString("exchange.closed").startsWith("!"));
+        y.loadFromString(upgrade(1, "messages_ru_ru.yml", jar("old/1/messages_ru_ru.yml").replace("not-here: \"", "not-here: \"!")));
+        assertTrue(y.getString("pebble.not-here").startsWith("!"));
         assertTrue(y.getString("prefix").contains("Штуковины"));
-        y.loadFromString(upgrade("config.yml", jar("old/1/config.yml").replace("title: \"#E8ECF1\"", "title: \"#111111\"")));
+        y.loadFromString(upgrade(1, "config.yml", jar("old/1/config.yml").replace("title: \"#E8ECF1\"", "title: \"#111111\"")));
         assertEquals("#111111", y.getString("style.palette.title"));
         assertEquals("gold for the values", "#FFD54F", y.getString("style.palette.accent"));
+        y.loadFromString(upgrade(2, "mechanics/pebbles.yml", jar("old/2/mechanics/pebbles.yml").replace("max-orders: 5", "max-orders: 9").replace("per-region: 8", "per-region: 3")));
+        assertEquals(3, y.getInt("chest.per-region"));
+        assertFalse(y.contains("max-orders"));
+        y.loadFromString(upgrade(2, "messages_ru_ru.yml", jar("old/2/messages_ru_ru.yml").replace("ordered: \"", "ordered: \"!").replace("title: \"{#main}Больше", "title: \"!Больше")));
+        assertTrue(y.getString("top.title").startsWith("!"));
+        assertFalse(y.contains("exchange.ordered"));
         assertEquals("[]", lost.toString());
     }
 }

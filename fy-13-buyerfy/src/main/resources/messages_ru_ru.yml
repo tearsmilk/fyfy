@@ -102,6 +102,7 @@ help:
     - "{#text}/buyerfy open <игрок> [раздел, season], history <игрок> [страница], limits reset <игрок>"
     - "{#text}/buyerfy npc <create, remove, list>, block <add, remove>"
     - "{#text}/buyerfy eco <give, take, set, get> <игрок> [сумма], export <deluxemenus, chestcommands>, info, reload"
+    - "{#text}/buyerfy offers refresh {#soft}- сменить заманчивые предложения у всех сразу"
 
 admin:
   reloaded: "{#good}Файлы прочитаны."

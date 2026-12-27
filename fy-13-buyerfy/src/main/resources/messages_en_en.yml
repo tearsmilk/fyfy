@@ -102,6 +102,7 @@ help:
     - "{#text}/buyerfy open <player> [category, season], history <player> [page], limits reset <player>"
     - "{#text}/buyerfy npc <create, remove, list>, block <add, remove>"
     - "{#text}/buyerfy eco <give, take, set, get> <player> [sum], export <deluxemenus, chestcommands>, info, reload"
+    - "{#text}/buyerfy offers refresh {#soft}- new special offers for everybody now"
 
 admin:
   reloaded: "{#good}The files are read."

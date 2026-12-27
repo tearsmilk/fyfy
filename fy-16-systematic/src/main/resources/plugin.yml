@@ -13,14 +13,14 @@ commands:
     usage: /systematic
     permission: systematic.admin
   shtuka:
-    description: Pebbles, what they are and the orders of the players.
+    description: Pebbles, what they are and who has most.
     usage: /shtuka
     aliases: [kameshki, pebbles]
     permission: systematic.use
 
 permissions:
   systematic.use:
-    description: /shtuka and the orders.
+    description: /shtuka.
     default: true
   systematic.admin:
     description: Give and take pebbles, reload, pebbles in creative mode.
