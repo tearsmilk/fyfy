@@ -282,6 +282,7 @@ public final class StartyFyPlugin extends JavaPlugin {
 
     /** Settings, texts, menus, modules. Global thread. @return mistakes in the files */
     public List<String> reloadAll() {
+        upgradeLines();
         reloadConfig();
         String language = getConfig().getString("language").toLowerCase(Locale.ROOT);
         if (getResource("lang/" + language + "/core.yml") == null && !new File(getDataFolder(), "lang/" + language).isDirectory()) {
@@ -305,6 +306,25 @@ public final class StartyFyPlugin extends JavaPlugin {
         identities.again(0);
         problems.list().forEach(p -> getLogger().warning(p));
         return problems.list();
+    }
+
+    /** Default texts that were renamed (rubies are amethysts now): lines the owner has not changed get the new words. */
+    private void upgradeLines() {
+        try (InputStream in = getResource("upgrade-lines.txt")) {
+            if (in == null) {
+                return;
+            }
+            java.io.ByteArrayOutputStream all = new java.io.ByteArrayOutputStream();
+            byte[] part = new byte[8192];
+            for (int n = in.read(part); n > 0; n = in.read(part)) {
+                all.write(part, 0, n);
+            }
+            for (String name : me.tearsmilk.startyfy.util.LineUpgrade.run(getDataFolder(), new String(all.toByteArray(), StandardCharsets.UTF_8), t -> getLogger().warning(t))) {
+                getLogger().info(name + ": default texts brought up to date, your own lines are kept");
+            }
+        } catch (IOException e) {
+            getLogger().warning("upgrade-lines.txt: " + e.getMessage());
+        }
     }
 
     /** Copies the file into the folder when it is missing and adds everything it says, and what it does not say from the bundled one. */
@@ -379,6 +399,9 @@ public final class StartyFyPlugin extends JavaPlugin {
     private String eco(org.bukkit.OfflinePlayer p, String rest) {
         boolean raw = rest.endsWith("_raw");
         String what = raw ? rest.substring(0, rest.length() - 4) : rest;
+        if (what.equals("amethysts")) {
+            what = "rubies"; // their new name
+        }
         if (!what.equals("balance") && !what.equals("rubies")) {
             return null;
         }

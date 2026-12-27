@@ -1,8 +1,8 @@
-# Статистика игроков и топы: /stats [игрок], /top <balance|rubies|kills|deaths|playtime> [страница]
+# Статистика игроков и топы: /stats [игрок], /top <balance|amethysts|kills|deaths|playtime> [страница]
 # Топы пересчитываются в фоне раз в минуту, в них есть и те, кто сейчас не в игре.
 # Плейсхолдеры (PlaceholderAPI, а в табе и на доске те же слова в {скобках} без startyfy_):
-#   %startyfy_stats_kills% %startyfy_stats_deaths% %startyfy_stats_playtime% %startyfy_stats_balance% %startyfy_stats_rubies%
-#   %startyfy_eco_balance% %startyfy_eco_rubies%   (с _raw на конце - просто число)
+#   %startyfy_stats_kills% %startyfy_stats_deaths% %startyfy_stats_playtime% %startyfy_stats_balance% %startyfy_stats_amethysts%
+#   %startyfy_eco_balance% %startyfy_eco_amethysts%   (с _raw на конце - просто число; rubies вместо amethysts тоже работает)
 #   %startyfy_top_<вид>_<1-50>_name% %startyfy_top_<вид>_<1-50>_value%   например {top_balance_1_name}
 #   %startyfy_rank_<вид>% - место игрока, "-" если его нет в топе
 config-version: 1

@@ -54,6 +54,8 @@ public final class Items {
                 ((LeatherArmorMeta) meta).setColor(Color.fromRGB(Integer.parseInt(w.substring(1), 16)));
             } else if (low.matches("cmd=\\d{1,9}")) {
                 meta.setCustomModelData(Integer.parseInt(low.substring(4)));
+            } else if (low.startsWith("texture=") && meta instanceof org.bukkit.inventory.meta.SkullMeta) { // PLAYER_HEAD texture=eyJ0ZXh0...
+                Heads.texture((org.bukkit.inventory.meta.SkullMeta) meta, w.substring(8));
             } else if (low.startsWith("model=")) {
                 Compat.itemModel(meta, w.substring(6));
             }

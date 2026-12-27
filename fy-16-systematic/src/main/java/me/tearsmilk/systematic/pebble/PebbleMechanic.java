@@ -2,6 +2,9 @@ package me.tearsmilk.systematic.pebble;
 
 import me.tearsmilk.systematic.SystematicPlugin;
 import me.tearsmilk.systematic.api.Pebbles;
+import me.tearsmilk.systematic.chest.ChestBook;
+import me.tearsmilk.systematic.chest.ChestListener;
+import me.tearsmilk.systematic.chest.SpecialChest;
 import me.tearsmilk.systematic.exchange.Exchange;
 import me.tearsmilk.systematic.exchange.Ledger;
 import me.tearsmilk.systematic.exchange.Trades;
@@ -24,22 +27,27 @@ import java.util.logging.Level;
 /** The first mechanic: pebbles. */
 public final class PebbleMechanic implements Pebbles, Listener {
 
-    private static final String TEXTURE = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvODJkZDUyYTFiZDA3MzNhZTMzMjFmNDE2MmI3OTcyZDk0MzA0YzE1ODVjM2E2MmE0MGViZDZmMDZmMGYyYzRjIn19fQ==";
+    private static final String TEXTURE = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYThjMzMyZDZhMDAzMmNiMzdlM2QyZGU3YmQ3ZmE2NzJkMWZiZjBkNjdiZWIwMjM4ODE3NGEwMWVkNDRkZTcyYiJ9fX0=";
 
     private final SystematicPlugin plugin;
     private final Pebble pebble = new Pebble();
     private final Carry carry = new Carry(pebble);
     private final Exchange exchange;
     private final PlacesListener places;
+    private final SpecialChest chest = new SpecialChest();
+    private final ChestBook book;
+    private final ChestListener chests;
     private final LootListener loot;
     private final LeaveListener leave;
     private volatile ConfigurationSection settings;
     private volatile boolean on;
 
-    public PebbleMechanic(SystematicPlugin plugin, Ledger ledger) {
+    public PebbleMechanic(SystematicPlugin plugin, Ledger ledger, ChestBook book) {
+        this.book = book;
         this.plugin = plugin;
         this.exchange = new Exchange(plugin, ledger, new Trades(ledger, plugin::bank, plugin.getLogger()), carry);
-        this.places = new PlacesListener(plugin, pebble);
+        this.places = new PlacesListener(plugin, pebble, chest);
+        this.chests = new ChestListener(plugin, chest, book);
         this.loot = new LootListener(plugin, pebble);
         this.leave = new LeaveListener(plugin, places);
         try {
@@ -47,7 +55,7 @@ public final class PebbleMechanic implements Pebbles, Listener {
         } catch (IOException e) {
             full(e);
         }
-        for (Listener l : new Listener[] {this, places, loot, leave}) {
+        for (Listener l : new Listener[] {this, places, loot, leave, chests}) {
             Bukkit.getPluginManager().registerEvents(l, plugin);
         }
     }
@@ -57,6 +65,8 @@ public final class PebbleMechanic implements Pebbles, Listener {
         this.settings = settings;
         String texture = settings.getString("texture", "");
         pebble.look(texture.isEmpty() ? TEXTURE : texture, plugin.messages().raw("pebble.item.name", "Pebble"), plugin.messages().rawList("pebble.item.lore"));
+        chest.look(plugin.messages().raw("chest.item.name", "Pebble chest"), plugin.messages().rawList("chest.item.lore"), pebble.create(1));
+        Places.plainToo(settings.getString("storage", "special-only").equalsIgnoreCase("plain-and-special"));
         List<String> problems = new ArrayList<>();
         loot.rules(new LootRules(settings.getConfigurationSection("loot"), problems));
         problems.forEach(p -> plugin.getLogger().warning("mechanics/pebbles.yml, " + p));
@@ -78,6 +88,19 @@ public final class PebbleMechanic implements Pebbles, Listener {
 
     public Exchange exchange() {
         return exchange;
+    }
+
+    /** All chunks that are there already. */
+    public void checkChests() {
+        chests.checkAll();
+    }
+
+    public ChestBook chests() {
+        return book;
+    }
+
+    public SpecialChest chest() {
+        return chest;
     }
 
     public Carry carry() {

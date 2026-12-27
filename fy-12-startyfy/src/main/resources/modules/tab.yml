@@ -2,8 +2,8 @@
 # Во всех текстах:
 #   {name} {prefix} {suffix} {group} {ping} {world} {x} {y} {z}
 #   {kills} {deaths} {playtime} - убийства игроков, смерти, сколько наиграл (29д. 4ч.)
-#   {balance} {rubies} {homes} {claims} - деньги, рубины, дома, приваты
-#   {top_balance_1_name} {top_balance_1_value} {rank_balance} - топы: balance, rubies, kills, deaths, playtime
+#   {balance} {amethysts} {homes} {claims} - деньги, аметисты ({rubies} - то же), дома, приваты
+#   {top_balance_1_name} {top_balance_1_value} {rank_balance} - топы: balance, amethysts, kills, deaths, playtime
 #   {online} {max} {most} - игроков сейчас, мест в списке серверов (modules/motd.yml), мест на самом деле
 #   {tps} {date} {time} - на Spigot вместо {tps} будет -
 # и %placeholder% других плагинов.

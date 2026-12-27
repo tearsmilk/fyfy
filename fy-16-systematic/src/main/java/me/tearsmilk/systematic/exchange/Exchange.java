@@ -247,6 +247,17 @@ public final class Exchange {
         }
     }
 
+    /** He has thrown them away, they are gone. */
+    public void thrown(Player p, int n) {
+        String where = p.getWorld().getName() + " " + p.getLocation().getBlockX() + " " + p.getLocation().getBlockY() + " " + p.getLocation().getBlockZ();
+        plugin.getLogger().info(p.getName() + " has thrown away " + n + " pebbles at " + where + ", they are gone");
+        try {
+            ledger.thrown(p.getUniqueId(), p.getName(), n, where);
+        } catch (IOException e) {
+            broken(e);
+        }
+    }
+
     public void found(Player p, int n, String where) {
         try {
             ledger.found(p.getUniqueId(), p.getName(), n, where);

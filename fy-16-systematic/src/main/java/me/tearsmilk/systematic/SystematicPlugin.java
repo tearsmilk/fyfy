@@ -1,6 +1,7 @@
 package me.tearsmilk.systematic;
 
 import me.tearsmilk.systematic.api.Systematic;
+import me.tearsmilk.systematic.chest.ChestBook;
 import me.tearsmilk.systematic.command.PebblesCommand;
 import me.tearsmilk.systematic.command.SystematicCommand;
 import me.tearsmilk.systematic.exchange.Ledger;
@@ -18,6 +19,7 @@ import me.tearsmilk.systematic.util.Palette;
 import me.tearsmilk.systematic.util.SafeFile;
 import me.tearsmilk.systematic.util.PapiExpansion;
 import me.tearsmilk.systematic.util.Sched;
+import me.tearsmilk.systematic.util.Upgrade;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -76,20 +78,22 @@ public final class SystematicPlugin extends JavaPlugin {
         icons = new Icons(this);
         menuListener = new MenuListener(this);
         banks = List.of(new StartyBank(), new VaultBank(), new OwnBank(ledger));
+        loadChests();
         writer = Executors.newSingleThreadExecutor(r -> new Thread(r, "Systematic files"));
         loadFiles();
-        IdentityMoves.start(this, (from, to) -> CompletableFuture.completedFuture(IdentityMoves.what("pebbles", ledger.move(from, to)))); // before our own join
-        pebbles = new PebbleMechanic(this, ledger);
+        IdentityMoves.start(this, (from, to) -> CompletableFuture.completedFuture(IdentityMoves.what("pebbles", ledger.move(from, to), "chests", book.move(from, to)))); // before our own join
+        pebbles = new PebbleMechanic(this, ledger, book);
         pebbles.load(pebbleSettings);
         pebbleMenus = new PebbleMenus(this);
         getServer().getPluginManager().registerEvents(menuListener, this);
         command("systematic", new SystematicCommand(this));
-        command("kameshki", new PebblesCommand(this));
+        command("shtuka", new PebblesCommand(this));
         Systematic.pebbles(pebbles);
         Systematic.values(new Values(pebbles)::of);
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
             sched.globalLater(() -> new PapiExpansion(this).register(), 1L);
         }
+        sched.globalLater(pebbles::checkChests, 1L);
         sched.globalLater(pebbles.exchange()::recover, 1L); // the other plugins with the money are there by then
         sched.globalTimer(this::second, 20L);
         getLogger().info("Systematic " + getDescription().getVersion() + ": pebbles " + (pebbles.isReady() ? "on" : "off") + ", " + ledger.orders().size() + " orders");
@@ -114,6 +118,9 @@ public final class SystematicPlugin extends JavaPlugin {
                 Thread.currentThread().interrupt();
             }
         }
+        if (pebbles != null) {
+            saveChests();
+        }
         if (ledger != null) {
             try {
                 ledger.close();
@@ -135,6 +142,7 @@ public final class SystematicPlugin extends JavaPlugin {
             } catch (IOException e) {
                 getLogger().log(Level.WARNING, "data/exchange.txt is not on the disk yet", e);
             }
+            saveChests();
         });
     }
 
@@ -149,8 +157,69 @@ public final class SystematicPlugin extends JavaPlugin {
         return correct;
     }
 
+    private final ChestBook book = new ChestBook();
+
+    private void loadChests() {
+        try {
+            byte[] text = SafeFile.read(new File(getDataFolder(), "data/chests.txt"));
+            int bad = text == null ? 0 : book.load(List.of(new String(text, StandardCharsets.UTF_8).split("\n")));
+            if (bad > 0) {
+                getLogger().warning("data/chests.txt: " + bad + " lines cannot be read, those chests are counted again when somebody is near them");
+            }
+        } catch (IOException e) {
+            getLogger().warning("data/chests.txt cannot be read, chests are counted again when somebody is near them: " + e);
+        }
+    }
+
+    /** A second old at most; the blocks themselves know better after a crash. */
+    private synchronized void saveChests() {
+        String text = book.text();
+        if (text != null) {
+            try {
+                SafeFile.write(new File(getDataFolder(), "data/chests.txt"), text);
+            } catch (IOException e) {
+                book.again();
+                getLogger().warning("data/chests.txt cannot be written: " + e);
+            }
+        }
+    }
+
+    /** Files of an older version: the new ones with the changes of the owner in them. The jar has the old originals. */
+    private void upgrade() {
+        for (String name : new String[] {"config.yml", "menus.yml", PEBBLES, "messages_ru_ru.yml", "messages_en_en.yml"}) {
+            boolean texts = name.startsWith("messages");
+            List<String> lost = new ArrayList<>();
+            try {
+                File copy = Upgrade.file(new File(getDataFolder(), name), texts ? "texts-version" : "file-version", text("old/1/" + name), text(name), !texts, lost);
+                if (copy != null) {
+                    getLogger().info(name + " is brought up to date, your own changes are in it. The old file is " + copy.getName());
+                    if (!lost.isEmpty()) {
+                        getLogger().warning(name + ": these changes of yours found no place in the new file, please set them again: " + String.join(", ", lost));
+                    }
+                    if (name.equals("config.yml")) {
+                        reloadConfig();
+                    }
+                }
+            } catch (InvalidConfigurationException e) {
+                // reported when the file is read; it is brought up to date once it is correct
+            } catch (IOException e) {
+                getLogger().warning("Could not bring " + name + " up to date: " + e);
+            }
+        }
+    }
+
+    private String text(String name) throws IOException {
+        try (InputStream in = getResource(name)) {
+            if (in == null) {
+                throw new IOException(name + " is not in the jar");
+            }
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
     private void loadFiles() {
         correct = true;
+        upgrade();
         for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml", "menus.yml", PEBBLES}) {
             if (!new File(getDataFolder(), name).exists()) {
                 saveResource(name, false);

@@ -6,6 +6,7 @@ import io.papermc.paper.datacomponent.item.ItemContainerContents;
 import io.papermc.paper.event.entity.ItemTransportingEntityValidateTargetEvent;
 import io.papermc.paper.event.player.PlayerItemFrameChangeEvent;
 import me.tearsmilk.systematic.SystematicPlugin;
+import me.tearsmilk.systematic.chest.SpecialChest;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.Container;
@@ -34,6 +35,7 @@ import org.bukkit.event.inventory.InventoryPickupItemEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.Inventory;
@@ -51,10 +53,12 @@ public final class PlacesListener implements Listener {
 
     private final SystematicPlugin plugin;
     private final Pebble pebble;
+    private final SpecialChest chest;
     private final Map<UUID, Long> told = new HashMap<>();
 
-    public PlacesListener(SystematicPlugin plugin, Pebble pebble) {
+    public PlacesListener(SystematicPlugin plugin, Pebble pebble, SpecialChest chest) {
         this.plugin = plugin;
+        this.chest = chest;
         this.pebble = pebble;
     }
 
@@ -71,7 +75,7 @@ public final class PlacesListener implements Listener {
         long now = System.currentTimeMillis();
         if (now - told.getOrDefault(p.getUniqueId(), 0L) > 1000) {
             told.put(p.getUniqueId(), now);
-            p.sendActionBar(Pebble.component(plugin.messages().raw("pebble.not-here", "")));
+            p.sendActionBar(Pebble.component(plugin.messages().raw(Places.plain(p.getOpenInventory().getTopInventory()) ? "pebble.special-only" : "pebble.not-here", "")));
         }
     }
 
@@ -139,7 +143,7 @@ public final class PlacesListener implements Listener {
     public void onMove(InventoryMoveItemEvent e) {
         if (Pebble.is(e.getItem()) && on()) {
             e.setCancelled(true);
-            if (e.getDestination().getType() == InventoryType.HOPPER && Places.allowed(e.getSource())) {
+            if (e.getDestination().getType() == InventoryType.HOPPER && Places.chest(e.getSource())) {
                 next(e);
             }
         }
@@ -301,14 +305,56 @@ public final class PlacesListener implements Listener {
     public void onClose(InventoryCloseEvent e) {
         if (on() && e.getPlayer() instanceof Player p) {
             look(e.getInventory(), p);
+            home(e.getInventory(), p);
             tidy(p);
         }
+    }
+
+    /** What he has in his hand or on the crafting table would be thrown when there is no room, and thrown ones vanish. */
+    private void home(Inventory top, Player p) {
+        int n = 0;
+        ItemStack hand = p.getItemOnCursor();
+        if (Pebble.is(hand)) {
+            n = hand.getAmount();
+            p.setItemOnCursor(null);
+        }
+        if (Places.table(top)) {
+            for (int i = 1; i < top.getSize(); i++) { // 0 is the result
+                ItemStack item = top.getItem(i);
+                if (Pebble.is(item)) {
+                    n += item.getAmount();
+                    top.setItem(i, null);
+                }
+            }
+        }
+        if (n > 0) {
+            plugin.pebbles().carry().drop(p, n);
+        }
+    }
+
+    /** Throwing them away is forbidden. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onThrow(PlayerDropItemEvent e) {
+        ItemStack item = e.getItemDrop().getItemStack();
+        if (!Pebble.is(item) || !on()) {
+            return;
+        }
+        Player p = e.getPlayer();
+        if (plugin.pebbles().settings().getString("throw", "vanish").equalsIgnoreCase("cancel")) {
+            e.setCancelled(true);
+            plugin.messages().send(p, "pebble.throw-cancel");
+            return;
+        }
+        int n = item.getAmount();
+        e.getItemDrop().remove();
+        plugin.messages().send(p, "pebble.thrown", "count", String.valueOf(n));
+        plugin.pebbles().exchange().thrown(p, n);
     }
 
     /** Pebbles in a wrong place (old worlds, other plugins) go to who opens it; in a right one they get the present look. */
     private void look(Inventory inv, Player p) {
         boolean wrong = Places.wrong(inv);
-        if (!wrong && !Places.allowed(inv)) {
+        if (!wrong && !Places.chest(inv)) {
             return;
         }
         int out = 0;
@@ -345,7 +391,7 @@ public final class PlacesListener implements Listener {
             if (item == null) {
                 continue;
             }
-            ItemStack next = pebble.fresh(item);
+            ItemStack next = chest.fresh(pebble.fresh(item));
             BundleContents bag = item.getData(DataComponentTypes.BUNDLE_CONTENTS);
             ItemContainerContents crate = item.getData(DataComponentTypes.CONTAINER);
             List<ItemStack> inside = bag != null ? bag.contents() : crate != null ? crate.contents() : List.of();

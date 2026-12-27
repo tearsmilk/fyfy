@@ -2,14 +2,15 @@
 #  Systematic (fy-16) - автор tearsmilk, лицензия MIT
 #  https://github.com/tearsmilk/fyfy
 # ============================================================================
-#   mechanics/pebbles.yml   камешки: цена, где находятся
+#   mechanics/pebbles.yml   Штуковины: цена, сундуки, где находятся
 #   menus.yml               предметы-кнопки в меню
-#   messages_*.yml          все тексты, там же имя и описание камешка
-#   data/exchange.txt       биржа, пишет плагин. Каждая строка - одно изменение
+#   messages_*.yml          все тексты, там же имя и описание Штуковины
+#   data/exchange.txt       заявки и сделки, пишет плагин. Каждая строка - одно изменение
+#   data/chests.txt         Штуковинные сундуки, пишет плагин
 #
 # После правок: /systematic reload
 
-file-version: 1
+file-version: 2
 
 # ru_ru или en_en. Свой язык: скопируй файл, назови messages_имя.yml и впиши имя сюда.
 language: ru_ru
@@ -22,7 +23,7 @@ style:
     dark: "#6F7885"       # линии и мелочи
     deep: "#4A525E"       # заголовки окон
     text: "#E8ECF1"       # имена
-    accent: "#C9D1DB"     # числа и важное
+    accent: "#FFD54F"     # числа и важное
     good: "#8FD1A8"       # можно, получилось
     bad: "#DC143C"        # нельзя, ошибка
     title: "#E8ECF1"      # начало переливов

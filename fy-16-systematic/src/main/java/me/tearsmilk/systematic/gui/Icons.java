@@ -1,6 +1,8 @@
 package me.tearsmilk.systematic.gui;
 
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import me.tearsmilk.systematic.SystematicPlugin;
+import me.tearsmilk.systematic.pebble.Pebble;
 import me.tearsmilk.systematic.util.Hooks;
 import me.tearsmilk.systematic.util.Messages;
 import me.tearsmilk.systematic.util.Recent;
@@ -39,10 +41,16 @@ public final class Icons {
         return Messages.format(player, plugin.messages().raw("gui." + menu + ".title", menu), values);
     }
 
-    /** The item a config asks for: pebble, material, nexo:, oraxen: or itemsadder: id. */
+    /** The item a config asks for: pebble, pebble-chest, head:BASE64, material, nexo:, oraxen: or itemsadder: id. */
     private ItemStack ref(String ref, Material def) {
         if (ref.equalsIgnoreCase("pebble")) {
             return plugin.pebbles().icon(1);
+        }
+        if (ref.equalsIgnoreCase("pebble-chest")) {
+            return plugin.pebbles().chest().icon();
+        }
+        if (ref.startsWith("head:")) {
+            return Pebble.head(ref.substring(5).trim());
         }
         ItemStack item = Hooks.isCustomRef(ref) ? Hooks.item(ref) : null;
         if (item != null) {
@@ -57,12 +65,12 @@ public final class Icons {
         return new ItemStack(def);
     }
 
-    /** @param kind filler or corner */
+    /** @param kind filler, corner or accent */
     public void fill(Menu menu, Player player, String kind, int... slots) {
         if (!yaml.getBoolean(kind + ".enabled", true)) {
             return;
         }
-        Material def = kind.equals("corner") ? Material.LIGHT_BLUE_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE;
+        Material def = kind.equals("corner") ? Material.WHITE_STAINED_GLASS_PANE : kind.equals("accent") ? Material.RED_STAINED_GLASS_PANE : Material.LIGHT_GRAY_STAINED_GLASS_PANE;
         ItemStack glass = text(look(kind, def), player, " ", Collections.emptyList());
         for (int slot : slots) {
             menu.put(slot, glass, null);
@@ -136,6 +144,7 @@ public final class Icons {
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
             meta.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
             known.setItemMeta(meta);
+            known.unsetData(DataComponentTypes.JUKEBOX_PLAYABLE); // a disc would say which song it is
             DONE.put(key, known);
         }
         return known.clone();

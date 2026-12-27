@@ -29,6 +29,9 @@ public final class MineShop {
         double shown = economy != null && economy.whole() ? Math.ceil(amount) : amount;
         String number = String.format(Locale.US, shown == Math.rint(shown) ? "%,.0f" : "%,.2f", shown).replace(',', ' ');
         String format = plugin.getConfig().getString("economy.format." + (economy == null ? "vault" : economy.id())); // an older file does not know all of them, the jar does
+        if ("&#FF4D6D{amount} ♦".equals(format)) {
+            format = "&#B57EDC{amount} ✦"; // the untouched old look of rubies: they are amethysts now
+        }
         return (format == null ? "{amount}$" : format).replace("{amount}", number);
     }
 

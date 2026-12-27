@@ -11,6 +11,9 @@ public enum Kind {
 
     /** Null when there is no such one. */
     public static Kind of(String word) {
+        if ("amethysts".equalsIgnoreCase(word) || "amethyst".equalsIgnoreCase(word)) {
+            return RUBIES; // their new name
+        }
         for (Kind k : values()) {
             if (k.id.equalsIgnoreCase(word)) {
                 return k;

@@ -1,0 +1,25 @@
+# Lines of older bundled files and what they say now. A file of the owner gets the new line only where it still has the old one word for word.
+# file<TAB>old line<TAB>new line
+modules/rubies.yml	# Рубины: вторая валюта рядом с обычными деньгами, для доната и наград. Только целые числа.	# Аметисты: вторая валюта рядом с обычными деньгами, для доната и наград. Только целые числа.
+modules/rubies.yml	# Выдать: /rubies give ник 100 причина. Работает из консоли и для тех, кого нет в игре.	# Выдать: /amethysts give ник 100 причина (или /rubies, как раньше). Работает из консоли и для тех, кого нет в игре.
+modules/rubies.yml	# Другие наши плагины берут цену в рубинах, если в их настройках валюта названа rubies.	# Другие наши плагины берут цену в аметистах, если в их настройках валюта названа rubies (так её зовут внутри).
+modules/rubies.yml	name: "Рубины"	name: "Аметисты"
+modules/rubies.yml	symbol: "♦"	symbol: "✦"
+modules/rubies.yml	color: "#FF4D6D"	color: "#B57EDC"
+modules/rubies.yml	# Перевод между игроками: /rubies pay ник 10. Выключен, чтобы донат не перепродавали.	# Перевод между игроками: /amethysts pay ник 10. Выключен, чтобы донат не перепродавали.
+modules/tab.yml	#   {balance} {rubies} {homes} {claims} - деньги, рубины, дома, приваты	#   {balance} {amethysts} {homes} {claims} - деньги, аметисты ({rubies} - то же), дома, приваты
+modules/tab.yml	#   {top_balance_1_name} {top_balance_1_value} {rank_balance} - топы: balance, rubies, kills, deaths, playtime	#   {top_balance_1_name} {top_balance_1_value} {rank_balance} - топы: balance, amethysts, kills, deaths, playtime
+modules/stats.yml	# Статистика игроков и топы: /stats [игрок], /top <balance|rubies|kills|deaths|playtime> [страница]	# Статистика игроков и топы: /stats [игрок], /top <balance|amethysts|kills|deaths|playtime> [страница]
+modules/stats.yml	#   %startyfy_stats_kills% %startyfy_stats_deaths% %startyfy_stats_playtime% %startyfy_stats_balance% %startyfy_stats_rubies%	#   %startyfy_stats_kills% %startyfy_stats_deaths% %startyfy_stats_playtime% %startyfy_stats_balance% %startyfy_stats_amethysts%
+modules/stats.yml	#   %startyfy_eco_balance% %startyfy_eco_rubies%   (с _raw на конце - просто число)	#   %startyfy_eco_balance% %startyfy_eco_amethysts%   (с _raw на конце - просто число; rubies вместо amethysts тоже работает)
+menus/core.yml	  module-rubies: EMERALD	  module-rubies: "PLAYER_HEAD texture=eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYTc5ZjhjOTI3NzZkNjQyZDExOWY5ZTkyMzYwYjFlNWI5NzFlNjZlNjE0MjhhM2UxYjMxMWQ4YjYxODVlNiJ9fX0="
+lang/ru_ru/core.yml	  rubies: {name: "Рубины", about: "донат-валюта рядом с деньгами"}	  rubies: {name: "Аметисты", about: "донат-валюта рядом с деньгами"}
+lang/en_en/core.yml	  rubies: {name: "Rubies", about: "a second currency beside the money"}	  rubies: {name: "Amethysts", about: "a second currency beside the money"}
+lang/ru_ru/stats.yml	    rubies: "Рубины"	    rubies: "Аметисты"
+lang/ru_ru/stats.yml	  top: "топ по монетам, рубинам, убийствам, смертям, времени в игре"	  top: "топ по монетам, аметистам, убийствам, смертям, времени в игре"
+lang/ru_ru/stats.yml	  top: "{label} <balance|rubies|kills|deaths|playtime> [страница]"	  top: "{label} <balance|amethysts|kills|deaths|playtime> [страница]"
+lang/en_en/stats.yml	    rubies: "Rubies"	    rubies: "Amethysts"
+lang/en_en/stats.yml	  top: "top by coins, rubies, kills, deaths, time played"	  top: "top by coins, amethysts, kills, deaths, time played"
+lang/en_en/stats.yml	  top: "{label} <balance|rubies|kills|deaths|playtime> [page]"	  top: "{label} <balance|amethysts|kills|deaths|playtime> [page]"
+lang/ru_ru/rubies.yml	# Тексты рубинов. {sum} уже с цветом и значком из modules/rubies.yml, {name} - название валюты.	# Тексты аметистов. {sum} уже с цветом и значком из modules/rubies.yml, {name} - название валюты.
+lang/en_en/rubies.yml	# Texts of the rubies. {sum} has its colour and symbol from modules/rubies.yml already, {name} is the name of the currency.	# Texts of the amethysts. {sum} has its colour and symbol from modules/rubies.yml already, {name} is the name of the currency.

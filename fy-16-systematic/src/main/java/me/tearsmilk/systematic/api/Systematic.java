@@ -28,7 +28,8 @@ public final class Systematic {
 
     /**
      * A value for a tab or a scoreboard, the same as %systematic_NAME%: pebble_count, pebble_wanted,
-     * pebble_price_max, pebble_price_min (of the orders), pebble_price_avg24h, pebble_price_last.
+     * pebble_price_max, pebble_price_min (of the orders), pebble_price_avg24h, pebble_price_last,
+     * pebble_stored (in his special chests), pebble_top_1_name, pebble_top_1_count and so on.
      *
      * @return null when there is no such value or the plugin is off
      */

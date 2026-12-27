@@ -64,7 +64,8 @@ public final class RubiesModule extends Module implements RubiesApi {
         identity("rubies", (from, to) -> purse.move(from, to));
         every(20L, () -> plugin.io(this::sync));
         plugin.placeholders().add("rubies", (p, rest) -> !rest.isEmpty() ? null : p == null || !on() ? "0" : number(get(p.getUniqueId())));
-        command("rubies", "ruby").everyone().run(this::command).complete(this::words);
+        plugin.placeholders().add("amethysts", (p, rest) -> !rest.isEmpty() ? null : p == null || !on() ? "0" : number(get(p.getUniqueId()))); // the new name of the same
+        command("rubies", "amethysts", "amethyst", "ametist", "ruby").everyone().run(this::command).complete(this::words);
     }
 
     @Override

@@ -297,7 +297,7 @@ public final class Ledger {
                 Held h = held.remove(number(f[2]));
                 box.merge(h.who, h.n, Integer::sum);
             }
-            case "LEFT" -> { } // uuid name n where: only to know it
+            case "LEFT", "THROWN" -> { } // uuid name n where: only to know it
             case "MONEY" -> money.put(id(f[2]), number(f[3])); // uuid now
             case "MOVE" -> moved(id(f[2]), id(f[3]));
             // what a long file becomes
@@ -568,6 +568,10 @@ public final class Ledger {
             add("FREED", h.id);
         }
         return all;
+    }
+
+    public synchronized void thrown(UUID who, String name, int n, String where) throws IOException {
+        add("THROWN", who, name, n, where);
     }
 
     /** They lie on the ground now. */

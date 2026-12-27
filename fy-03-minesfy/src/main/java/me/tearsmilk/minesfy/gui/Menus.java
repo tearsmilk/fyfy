@@ -348,6 +348,9 @@ public final class Menus {
         double v = economy != null && economy.whole() ? Math.floor(amount * 100) / 100 : amount;
         String s = String.format(Locale.US, v == Math.rint(v) ? "%,.0f" : "%,.2f", v).replace(',', ' ');
         String format = plugin.getConfig().getString("economy.format." + (economy == null ? "vault" : economy.id())); // an older file does not know all of them, the jar does
+        if ("&#FF4D6D{amount} ♦".equals(format)) {
+            format = "&#B57EDC{amount} ✦"; // the untouched old look of rubies: they are amethysts now
+        }
         return (format == null ? "{amount}$" : format).replace("{amount}", s);
     }
 

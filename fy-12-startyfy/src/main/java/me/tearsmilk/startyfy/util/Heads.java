@@ -31,6 +31,21 @@ public final class Heads {
 
     private Heads() {}
 
+    /** A face from a texture value (base64 of the skin address), on the meta of a player head. False on Spigot. */
+    public static boolean texture(SkullMeta meta, String value) {
+        if (create == null || value == null || value.isEmpty()) {
+            return false;
+        }
+        try {
+            Object p = create.invoke(null, UUID.nameUUIDFromBytes(value.getBytes(StandardCharsets.UTF_8)), "head");
+            property.invoke(p, kind.getConstructor(String.class, String.class).newInstance("textures", value));
+            profile.invoke(meta, p);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
+        }
+    }
+
     public static ItemStack of(Skin skin) {
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         if (create != null && skin != null) {

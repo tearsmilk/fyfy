@@ -1,4 +1,4 @@
-# Тексты рубинов. {sum} уже с цветом и значком из modules/rubies.yml, {name} - название валюты.
+# Тексты аметистов. {sum} уже с цветом и значком из modules/rubies.yml, {name} - название валюты.
 rubies:
   yours: "&7{name}: {sum}"
   his: "&7{name} игрока &f{player}&7: {sum}"

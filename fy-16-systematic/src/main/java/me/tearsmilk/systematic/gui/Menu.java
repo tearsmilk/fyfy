@@ -3,6 +3,7 @@ package me.tearsmilk.systematic.gui;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
@@ -31,9 +32,18 @@ public final class Menu {
     long drawn;
 
     public Menu(String title, int rows, boolean live, Consumer<Menu> draw) {
-        this.inventory = Bukkit.createInventory(null, rows * 9, title);
+        this(Bukkit.createInventory(null, rows * 9, title), live, draw);
+    }
+
+    private Menu(Inventory inventory, boolean live, Consumer<Menu> draw) {
+        this.inventory = inventory;
         this.live = live;
         this.draw = draw;
+    }
+
+    /** Looks like a crafting table: 0 is the result, 1 to 9 the grid. */
+    public static Menu table(String title, Consumer<Menu> draw) {
+        return new Menu(Bukkit.createInventory(null, InventoryType.WORKBENCH, title), false, draw);
     }
 
     void draw() {

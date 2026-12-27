@@ -10,13 +10,13 @@ stats:
   top-you: "&#94A3B8You are number &#E2E8F0{place}&#94A3B8: &#38BDF8{value}"
   kind:
     balance: "Coins"
-    rubies: "Rubies"
+    rubies: "Amethysts"
     kills: "Kills"
     deaths: "Deaths"
     playtime: "Played"
 help:
   stats: "your statistics or those of a player"
-  top: "top by coins, rubies, kills, deaths, time played"
+  top: "top by coins, amethysts, kills, deaths, time played"
 usage:
   stats: "{label} [player]"
-  top: "{label} <balance|rubies|kills|deaths|playtime> [page]"
+  top: "{label} <balance|amethysts|kills|deaths|playtime> [page]"

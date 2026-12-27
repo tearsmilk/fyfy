@@ -86,7 +86,7 @@ public final class StatsModule extends Module implements Listener {
         command("top").everyone().run(this::ranking).complete((s, a) -> {
             List<String> out = new ArrayList<>();
             for (Kind k : a.length == 1 ? Kind.values() : new Kind[0]) {
-                out.add(k.id);
+                out.add(k == Kind.RUBIES ? "amethysts" : k.id); // rubies still works
             }
             return out;
         });

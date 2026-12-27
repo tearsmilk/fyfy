@@ -1,12 +1,14 @@
 package me.tearsmilk.systematic.gui;
 
 import me.tearsmilk.systematic.SystematicPlugin;
+import me.tearsmilk.systematic.chest.ChestBook;
 import me.tearsmilk.systematic.exchange.Exchange;
 import me.tearsmilk.systematic.exchange.Ledger;
 import me.tearsmilk.systematic.money.Bank;
 import me.tearsmilk.systematic.util.Numbers;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,20 +62,54 @@ public final class PebbleMenus {
         return ledger().orders().stream().filter(o -> !o.buyer().equals(seller)).mapToLong(Ledger.Order::unit).max().orElse(0);
     }
 
+    /** Accents of the frame of the help: the middle of both sides and of the bottom. */
+    private static final int[] ACCENTS = {18, 26, 39, 40, 41};
+    private static final int[] CORNERS = {0, 8, 36};
+    private static final int[] FRAME = {1, 2, 6, 7, 9, 17, 27, 35, 37, 38, 42, 43};
+
+    /** What pebbles are, one icon for each question. */
     public void main(Player viewer) {
-        plugin.menuListener().open(viewer, new Menu(icons().title(viewer, "main"), 6, true, m -> {
-            frame(m, viewer);
+        plugin.menuListener().open(viewer, new Menu(icons().title(viewer, "main"), 5, true, m -> {
+            icons().fill(m, viewer, "filler", FRAME);
+            icons().fill(m, viewer, "corner", CORNERS);
+            icons().fill(m, viewer, "accent", ACCENTS);
             UUID id = viewer.getUniqueId();
-            button(m, viewer, "main", "what", 4, Material.IRON_NUGGET, null);
-            button(m, viewer, "main", "find", 19, Material.SPYGLASS, null);
-            button(m, viewer, "main", "keep", 21, Material.CHEST, null);
-            button(m, viewer, "main", "never", 23, Material.BARRIER, null);
-            button(m, viewer, "main", "use", 25, Material.SMITHING_TABLE, null);
-            button(m, viewer, "main", "exchange", 38, Material.IRON_INGOT, (p, t) -> market(p, 0, false), "price", price(best(id)), "min", plugin.cents(exchange().least()));
-            button(m, viewer, "main", "leave", 40, Material.REDSTONE_TORCH, null);
-            Ledger.Stats s = ledger().stats(id);
-            button(m, viewer, "main", "stats", 42, Material.PAPER, null, "has", String.valueOf(plugin.pebbles().count(viewer)), "found", String.valueOf(s.found()),
-                    "sold", String.valueOf(s.sold()), "bought", String.valueOf(s.bought()), "earned", plugin.cents(s.earned()), "spent", plugin.cents(s.spent()));
+            var settings = plugin.pebbles().settings();
+            button(m, viewer, "main", "what", 4, Material.PLAYER_HEAD, null, "has", String.valueOf(plugin.pebbles().count(viewer)), "stored", String.valueOf(stored(id)), "place", place(id));
+            button(m, viewer, "main", "chest", 13, Material.OXIDIZED_COPPER_CHEST, (p, t) -> craft(p), "count", String.valueOf(settings.getInt("chest.per-region", 8)));
+            button(m, viewer, "main", "grief", 19, Material.TNT, null);
+            button(m, viewer, "main", "value", 21, Material.MUSIC_DISC_5, null);
+            button(m, viewer, "main", "find", 23, Material.CHEST, null);
+            button(m, viewer, "main", "amethysts", 25, Material.AMETHYST_SHARD, null);
+            button(m, viewer, "main", "earn", 31, Material.GOLD_INGOT, (p, t) -> market(p, 0, false), "price", price(best(id)), "min", plugin.cents(exchange().least()));
+            button(m, viewer, "main", "close", 44, Material.ARROW, (p, t) -> p.closeInventory());
+        }));
+    }
+
+    /** In all his special chests. */
+    private int stored(UUID id) {
+        return plugin.pebbles().chests().top().stream().filter(x -> x.owner().equals(id)).mapToInt(ChestBook.Place::count).sum();
+    }
+
+    private String place(UUID id) {
+        List<ChestBook.Place> top = plugin.pebbles().chests().top();
+        for (int i = 0; i < top.size(); i++) {
+            if (top.get(i).owner().equals(id)) {
+                return String.valueOf(i + 1);
+            }
+        }
+        return "-";
+    }
+
+    /** How the special chest is made. */
+    private void craft(Player viewer) {
+        plugin.menuListener().open(viewer, Menu.table(icons().title(viewer, "craft"), m -> {
+            m.put(0, plugin.pebbles().chest().icon(), null);
+            for (int slot : new int[] {2, 4, 6, 8}) {
+                m.put(slot, plugin.pebbles().icon(1), null);
+            }
+            m.put(5, new ItemStack(Material.CHEST), null);
+            m.put(9, icons().button(viewer, "common", "back", Material.ARROW), (p, t) -> main(p));
         }));
     }
 

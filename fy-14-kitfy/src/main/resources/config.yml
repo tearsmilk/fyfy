@@ -115,7 +115,7 @@ economy:
     playerpoints: "{amount} поинтов"
     startyfy: "{amount}⛃"
     builtin: "{amount}⛃"
-    # Рубины из StartyFy. Их плагин берёт, только если валюта названа прямо: rubies.
-    rubies: "&#FF4D6D{amount} ♦"
+    # Аметисты из StartyFy (внутри они зовутся rubies). Их плагин берёт, только если валюта названа прямо: rubies.
+    rubies: "&#B57EDC{amount} ✦"
   builtin:
     start-balance: 0

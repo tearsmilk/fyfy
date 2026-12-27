@@ -29,12 +29,9 @@ public final class Pebble {
     private volatile ItemStack picture;
 
     public void look(String texture, String name, List<String> lore) {
-        ItemStack item = new ItemStack(Material.PLAYER_HEAD);
+        ItemStack item = head(texture);
         item.unsetData(DataComponentTypes.EQUIPPABLE); // nobody can wear it, a shift click does not put it on the head
-        item.editMeta(SkullMeta.class, meta -> {
-            PlayerProfile profile = Bukkit.createProfile(PROFILE, "Pebble");
-            profile.setProperty(new ProfileProperty("textures", texture));
-            meta.setPlayerProfile(profile);
+        item.editMeta(meta -> {
             meta.displayName(text(name));
             meta.lore(lore.stream().map(Pebble::text).toList());
         });
@@ -44,7 +41,19 @@ public final class Pebble {
         real = marked;
     }
 
-    private static Component text(String raw) {
+    /** @param texture base64 as Mojang gives it */
+    public static ItemStack head(String texture) {
+        ItemStack item = new ItemStack(Material.PLAYER_HEAD);
+        item.editMeta(SkullMeta.class, meta -> {
+            PlayerProfile profile = Bukkit.createProfile(PROFILE, "Pebble");
+            profile.setProperty(new ProfileProperty("textures", texture));
+            meta.setPlayerProfile(profile);
+        });
+        return item;
+    }
+
+    /** For names and lore: not slanted. */
+    public static Component text(String raw) {
         return component(raw).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
     }
 

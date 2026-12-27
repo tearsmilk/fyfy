@@ -1,4 +1,4 @@
-# Texts of the rubies. {sum} has its colour and symbol from modules/rubies.yml already, {name} is the name of the currency.
+# Texts of the amethysts. {sum} has its colour and symbol from modules/rubies.yml already, {name} is the name of the currency.
 rubies:
   yours: "&7{name}: {sum}"
   his: "&7{name} of &f{player}&7: {sum}"

@@ -10,13 +10,13 @@ stats:
   top-you: "&#94A3B8Ты на &#E2E8F0{place} &#94A3B8месте: &#38BDF8{value}"
   kind:
     balance: "Монеты"
-    rubies: "Рубины"
+    rubies: "Аметисты"
     kills: "Убийства"
     deaths: "Смерти"
     playtime: "Наиграно"
 help:
   stats: "твоя статистика или статистика игрока"
-  top: "топ по монетам, рубинам, убийствам, смертям, времени в игре"
+  top: "топ по монетам, аметистам, убийствам, смертям, времени в игре"
 usage:
   stats: "{label} [игрок]"
-  top: "{label} <balance|rubies|kills|deaths|playtime> [страница]"
+  top: "{label} <balance|amethysts|kills|deaths|playtime> [страница]"

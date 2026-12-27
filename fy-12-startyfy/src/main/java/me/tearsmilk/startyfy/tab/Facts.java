@@ -29,7 +29,7 @@ final class Facts {
 
     private static final List<String> WORDS = Arrays.asList("kills", "deaths", "balance", "playtime", "homes", "claims", "x", "y", "z", "date", "time", "tps", "max");
     /** Words that %startyfy_...% knows as well. */
-    private static final Pattern SHARED = Pattern.compile("\\{(rubies|(?:top|rank|stats|eco)_[a-z0-9_]+)}");
+    private static final Pattern SHARED = Pattern.compile("\\{(rubies|amethysts|(?:top|rank|stats|eco)_[a-z0-9_]+)}");
     private static final Method TPS = method("getTPS");
     private static final Method REGION_TPS = method("getRegionTPS", Location.class);
 
