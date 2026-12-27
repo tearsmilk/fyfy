@@ -24,7 +24,8 @@ public class UpgradeTest {
     private final java.util.List<String> lost = new java.util.ArrayList<>();
 
     private static String jar(String name) throws Exception {
-        return new String(Files.readAllBytes(new File("src/main/resources/" + name).toPath()), StandardCharsets.UTF_8);
+        File f = new File("src/main/resources/" + name);
+        return f.exists() ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : null; // like the jar: an older version that is not there
     }
 
     private static String key(String name) {
@@ -38,7 +39,7 @@ public class UpgradeTest {
     }
 
     private File upgrade(File f) throws Exception {
-        return Upgrade.file(f, key(f.getName()), jar("old/1/" + f.getName()), jar(f.getName()), !f.getName().startsWith("messages"), lost);
+        return Upgrade.file(f, key(f.getName()), jar("old/" + Upgrade.version(f, key(f.getName())) + "/" + f.getName()), jar(f.getName()), !f.getName().startsWith("messages"), lost);
     }
 
     @Test
@@ -56,6 +57,23 @@ public class UpgradeTest {
     }
 
     @Test
+    public void filesOfTheSecondVersionToo() throws Exception {
+        for (String name : new String[] {"config.yml", "menus.yml", "messages_ru_ru.yml", "messages_en_en.yml"}) {
+            File f = file(name, jar("old/2/" + name));
+            assertNotNull(name, upgrade(f));
+            assertEquals(name, jar(name), new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+        }
+        String own = jar("old/2/config.yml").replace("    accent: \"#7CC7FF\"", "    accent: \"#123456\"");
+        File f = file("config.yml", own);
+        upgrade(f);
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
+        assertEquals("his own colour stays", "#123456", y.getString("style.palette.accent"));
+        assertEquals("the new look elsewhere", "#E8ECF1", y.getString("style.palette.text"));
+        assertEquals("Скупщик", y.getString("buyer-name"));
+        assertTrue(y.isConfigurationSection("daily.tasks"));
+    }
+
+    @Test
     public void changesOfTheOwnerGoIntoTheNewFile() throws Exception {
         String own = jar("old/1/config.yml").replace("aliases: [buyer, skupka, sell]", "aliases: [buyer]").replace("  minutes: 60\n  # Сколько", "  minutes: 30\n  # Сколько")
                 .replace("  elite: 1.5\n", "  king: 2\n").replace("provider: auto", "provider: vault");
@@ -67,7 +85,7 @@ public class UpgradeTest {
         assertEquals(30, y.getInt("rotation.minutes"));
         assertEquals("[vip, premium, king]", y.getConfigurationSection("multipliers").getKeys(false).toString());
         assertEquals("vault", y.getString("economy.provider"));
-        assertEquals("#7CC7FF", y.getString("style.palette.accent"));
+        assertEquals("an untouched colour of the old look takes the new one", "#FFD54F", y.getString("style.palette.accent"));
         assertEquals("the comments are the new ones, none is lost", jar("config.yml").split("#").length, now.split("#").length);
     }
 
@@ -112,7 +130,7 @@ public class UpgradeTest {
         assertEquals("Меч", y.getString("items.my_sword"));
         assertNull("a menu that is gone does not come back", y.get("gui.buyer"));
         assertTrue(y.getString("sell.sold").contains("{#good}"));
-        assertEquals(2, y.getInt("texts-version"));
+        assertEquals(3, y.getInt("texts-version"));
 
         File m = file("menus.yml", jar("old/1/menus.yml").replace("filler: {enabled: true, item: GRAY_STAINED_GLASS_PANE}", "filler: {enabled: true, item: BLACK_STAINED_GLASS_PANE}"));
         upgrade(m);

@@ -174,7 +174,7 @@ public final class Daily {
 
     /** After the day today is finished. */
     static int next(int streak, String last, String today, int max, boolean minus) {
-        return Math.min(max, shown(streak, last, LocalDate.parse(today).minusDays(1).toString(), max, minus) + 1);
+        return Math.min(max, shown(streak, last, today, max, minus) + 1);
     }
 
     // ---------------------------------------------------------------- players

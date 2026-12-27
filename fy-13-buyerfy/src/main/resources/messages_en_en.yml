@@ -36,7 +36,7 @@ sell:
   failed: "{#bad}The payment did not work, you keep your items."
   no-economy: "{#bad}The economy does not work right now, you cannot sell."
   unfinished: "{#main}Your last sale is still being checked, wait a minute."
-  unknown: "{#bad}The buyer does not know {#text}{key}{#bad}."
+  unknown: "{#bad}{buyer} does not know {#text}{key}{#bad}."
   usage: "{#soft}Sell: {#text}/buyerfy sell <hand, all or item> [one, stack, all or number]"
 
 season:
@@ -61,8 +61,8 @@ announce:
 npc-name: "<gradient:{#title}:{#title-end}>&l{buyer}</gradient>"
 
 npc:
-  created: "{#good}The buyer stands here now."
-  removed: "{#good}The buyer is gone."
+  created: "{#good}{buyer} stands here now."
+  removed: "{#good}{buyer} is gone."
   none: "{#soft}There is no buyer near you."
   empty: "{#soft}There are no buyers in the world."
   list: "{#soft}Buyers:"
@@ -146,7 +146,7 @@ daily:
   state-open: ""
   bar-on: "{#title}■"
   bar-off: "{#dark}■"
-  reward-line: "{#soft}- &f{reward}"
+  reward-line: "{#soft}- {#text}{reward}"
 
 gui:
   # The first page of the buyer. The bar ▍ at the start of a line is the colour of the section.
@@ -156,42 +156,42 @@ gui:
       name: "<gradient:{#title}:{#title-end}>Useful information</gradient>"
       lore:
         - ""
-        - "{#title}▍ &fWelcome to the shop «{buyer}»!"
-        - "{#title}▍ &fSell your resources at a profit,"
-        - "{#title}▍ &fmake a new deal every day"
-        - "{#title}▍ &fand pass trade stages with rewards."
-        - "{#title}▍ &fMultipliers raise the profit"
-        - "{#title}▍ &fof every sale a lot."
+        - "{#title}▍ {#text}Welcome to the shop «{buyer}»!"
+        - "{#title}▍ {#text}Sell your resources at a profit,"
+        - "{#title}▍ {#text}make a new deal every day"
+        - "{#title}▍ {#text}and pass trade stages with rewards."
+        - "{#title}▍ {#text}Multipliers raise the profit"
+        - "{#title}▍ {#text}of every sale a lot."
     trade:
       name: "{#accent}Trading"
       lore:
         - ""
-        - "{#accent}▍ &fSell the resources you gathered"
-        - "{#accent}▍ &fand get coins for them."
-        - "{#accent}▍ &fGoods and prices change regularly -"
-        - "{#accent}▍ &fcatch the best offers."
+        - "{#accent}▍ {#text}Sell the resources you gathered"
+        - "{#accent}▍ {#text}and get coins for them."
+        - "{#accent}▍ {#text}Goods and prices change regularly -"
+        - "{#accent}▍ {#text}catch the best offers."
         - ""
-        - "{#accent}► &fClick to open the section"
+        - "{#accent}► {#text}Click to open the section"
     stages:
       name: "<gradient:{#title}:{#title-end}>Stages and rewards</gradient>"
       lore:
         - ""
-        - "{#title}▍ &fThe more you earn by selling,"
-        - "{#title}▍ &fthe higher your stage"
-        - "{#title}▍ &fand the better its rewards."
+        - "{#title}▍ {#text}The more you earn by selling,"
+        - "{#title}▍ {#text}the higher your stage"
+        - "{#title}▍ {#text}and the better its rewards."
         - ""
-        - "{#title}► &fClick to open the section"
+        - "{#title}► {#text}Click to open the section"
     daily:
       name: "{#accent}Daily deal"
       lore:
         - ""
-        - "{#accent}▍ &fEarn {#accent}{sum}&f by selling"
-        - "{#accent}▍ &fany items that"
-        - "{#accent}▍ &f{task}"
+        - "{#accent}▍ {#text}Earn {#accent}{sum}{#text} by selling"
+        - "{#accent}▍ {#text}any items that"
+        - "{#accent}▍ {#text}{task}"
         - "{#accent}▍"
-        - "{#accent}▍ &fProgress: {#accent}{progress} / {need}"
+        - "{#accent}▍ {#text}Progress: {#accent}{progress} / {need}"
         - "{#accent}▍"
-        - "{#accent}▍ &fYour daily streak:"
+        - "{#accent}▍ {#text}Your daily streak:"
         - "{#accent}▍ {bar} {#title}{percent}%"
         - "{state}"
         - ""
@@ -203,21 +203,21 @@ gui:
       name: "{#accent}Tempting offers"
       lore:
         - ""
-        - "{#accent}▍ &fSell resources from special"
-        - "{#accent}▍ &foffers at a higher price."
-        - "{#accent}▍ &fThe offers change all the time,"
-        - "{#accent}▍ &fdo not miss the best deal."
+        - "{#accent}▍ {#text}Sell resources from special"
+        - "{#accent}▍ {#text}offers at a higher price."
+        - "{#accent}▍ {#text}The offers change all the time,"
+        - "{#accent}▍ {#text}do not miss the best deal."
         - ""
-        - "{#accent}► &fClick to open the section"
+        - "{#accent}► {#text}Click to open the section"
     black:
       name: "{#bad}Black market"
       lore:
         - ""
-        - "{#bad}▍ &fSell rare goods"
-        - "{#bad}▍ &fat good prices."
-        - "{#bad}▍ &fThe goods are renewed regularly."
+        - "{#bad}▍ {#text}Sell rare goods"
+        - "{#bad}▍ {#text}at good prices."
+        - "{#bad}▍ {#text}The goods are renewed regularly."
         - ""
-        - "{#bad}► &fClick to open the section"
+        - "{#bad}► {#text}Click to open the section"
     close: {name: "{#main}Close"}
   # A section that is not open yet.
   soon:
@@ -226,8 +226,8 @@ gui:
       name: "{section}"
       lore:
         - ""
-        - "{#title}▍ &fThis section opens soon."
-        - "{#title}▍ &fCome back later!"
+        - "{#title}▍ {#text}This section opens soon."
+        - "{#title}▍ {#text}Come back later!"
     back: {name: "{#main}← Back"}
   # The same in all menus.
   common:
