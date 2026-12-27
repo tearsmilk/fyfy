@@ -6,7 +6,7 @@ folia-supported: true
 author: tearsmilk
 description: Everything a fresh server needs - login, licence link, spawn, homes, warps, chat, tab, holograms, NPCs, claims, world editing, skins.
 website: https://github.com/tearsmilk/fyfy
-softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, LuckPerms, WorldEdit, FastAsyncWorldEdit, WorldGuard, AuthMe, SkinsRestorer, TAB, Citizens, Essentials, EssentialsChat, EssentialsSpawn, DecentHolograms, HolographicDisplays, FancyHolograms, FancyNpcs, ViaVersion, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, Multiverse-Core]
+softdepend: [Yumi, Vault, PlayerPoints, CMI, PlaceholderAPI, LuckPerms, WorldEdit, FastAsyncWorldEdit, WorldGuard, AuthMe, SkinsRestorer, TAB, Citizens, Essentials, EssentialsChat, EssentialsSpawn, DecentHolograms, HolographicDisplays, FancyHolograms, FancyNpcs, ViaVersion, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, Multiverse-Core]
 
 # other plugins look for it under its first name
 provides: ${brand.provides}

@@ -384,12 +384,12 @@ public final class ChatModule extends Module implements Listener {
         Look look = look(p, r.group);
         Look usual = looks.get(looks.size() - 1);
         String format = all ? look.global == null ? usual.global : look.global : look.local == null ? usual.local : look.local;
-        String[] values = {"prefix", r.prefix, "suffix", r.suffix, "group", r.group, "world", p.getWorld().getName()};
+        String[] values = {"prefix", r.prefix, "suffix", r.suffix, "group", r.title, "world", p.getWorld().getName()};
         String whole = Messages.format(p, format.replace("{name}", "\u0002").replace("{text}", "\u0003"), values);
         String typed = Painter.typed(text, p.hasPermission("startyfy.chat.color"), p.hasPermission("startyfy.chat.format"), p.hasPermission("startyfy.chat.hex"));
         StringBuilder tip = new StringBuilder();
         for (String h : hover) {
-            tip.append(tip.length() == 0 ? "" : "\n").append(Messages.format(p, h, "name", p.getName(), "prefix", r.prefix, "suffix", r.suffix, "group", r.group, "world", p.getWorld().getName()));
+            tip.append(tip.length() == 0 ? "" : "\n").append(Messages.format(p, h, "name", p.getName(), "prefix", r.prefix, "suffix", r.suffix, "group", r.title, "world", p.getWorld().getName()));
         }
         List<BaseComponent> out = new ArrayList<>();
         StringBuilder before = new StringBuilder();

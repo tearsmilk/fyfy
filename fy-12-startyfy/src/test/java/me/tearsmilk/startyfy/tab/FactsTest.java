@@ -50,4 +50,18 @@ public class FactsTest {
         assertFalse(y.getMapList("groups").size() > 0);
         java.time.format.DateTimeFormatter.ofPattern(y.getString("date-format") + y.getString("time-format"));
     }
+
+    @Test
+    public void listOrderByYumiWeightThenSettings() {
+        java.util.List<String> yumi = Arrays.asList("hype", "succub", "demon", "wizard", "crystal", "holly", "aura", "default");
+        java.util.List<String> order = Arrays.asList("owner", "admin", "default");
+        assertEquals(0, TabModule.place(yumi, order, "hype"));
+        assertEquals(4, TabModule.place(yumi, order, "Crystal"));
+        assertEquals(7, TabModule.place(yumi, order, "default"));
+        assertEquals("not a group of Yumi: the settings", 1, TabModule.place(yumi, order, "admin"));
+        assertEquals(1, TabModule.place(null, order, "admin"));
+        assertEquals(99, TabModule.place(null, order, "hype"));
+        assertEquals(99, TabModule.place(yumi, order, null));
+        assertTrue(TabModule.place(yumi, order, "hype") < TabModule.place(yumi, order, "crystal"));
+    }
 }

@@ -1,0 +1,175 @@
+# Тексты Yumi на русском. Строку "" плагин не отправляет.
+texts-version: 1
+# Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
+# Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
+prefix: "<gradient:{#title}:{#title-end}>Группы</gradient> {#soft}» "
+
+# Сокращения для времени: дни, часы, минуты, секунды.
+time:
+  units: "д ч мин с"
+  date: "dd.MM.yyyy HH:mm"
+  forever: "навсегда"
+  until: "ещё {time}, до {date}"
+
+group:
+  give: "{#good}Группа {group} {#good}выдана: {#text}{player}{#good}, {#accent}{time}"
+  set: "{#good}Теперь у {#text}{player} {#good}только группа {group}{#good}, {#accent}{time}"
+  take: "{#good}Группа {group} {#good}снята: {#text}{player}"
+  fresh: "{#main}{player} ещё не был на сервере. Всё сработает, когда он зайдёт. Проверь, что ник написан точно, с большими и маленькими буквами."
+
+permission:
+  set: "{#good}Право {#text}{node} {#good}выдано: {#text}{player}{#good}, {#accent}{time}"
+  denied: "{#good}Право {#text}{node} {#good}запрещено: {#text}{player}{#good}, {#accent}{time}"
+  unset: "{#good}Право {#text}{node} {#good}убрано: {#text}{player}"
+  all: "{#bad}Теперь {#text}{player} {#bad}может на сервере всё."
+
+# Что видит сам игрок.
+you:
+  give: "{#good}Тебе выдали группу {group}{#good}, {#accent}{time}"
+  set: "{#good}Теперь у тебя группа {group}{#good}, {#accent}{time}"
+  take: "{#main}Группу {group} {#main}с тебя сняли."
+  ended: "{#main}Группа {group} {#main}закончилась."
+
+deny:
+  permission: "{#bad}Нет прав."
+  player: "{#bad}Игрок {#text}{player} {#bad}здесь ещё не был. {#soft}Можно написать его UUID."
+  group: "{#bad}Группы {#text}{group} {#bad}нет. {#soft}Все группы: {#text}/yumi list"
+  time: "{#bad}Не понимаю время {#text}{time}{#bad}. {#soft}Пример: {#text}30d{#soft} дней, {#text}2m{#soft} месяца, {#text}3y{#soft} года, {#text}12h{#soft} часов, {#text}10min{#soft} минут, {#text}1m15d"
+  change: "{#soft}У {#text}{player} {#soft}и так всё так, ничего не изменилось."
+  node: "{#bad}Нельзя выдать то, чего нет у тебя: {#text}{node}"
+  guarded: "{#bad}Право {#text}{node} {#bad}меняет только консоль или игрок с полными правами."
+  above: "{#bad}{player} выше тебя, менять его нельзя."
+  above-group: "{#bad}Группа {group} {#bad}выше твоей."
+  valid: "{#bad}{node} не похоже на право. {#soft}Пример: {#text}plugin.fly{#soft}, {#text}plugin.*"
+  disk: "{#bad}Не получилось записать на диск, ничего не изменилось. Подробности в консоли."
+
+edit:
+  done: "{#good}Группа {group} {#good}изменена."
+  created: "{#good}Группа {group} {#good}создана, вес 1. {#soft}Дальше: {#text}/yumi group <группа> display, prefix, weight"
+  deleted: "{#good}Группа {#text}{group} {#good}удалена. {#soft}Игроки её не теряют: создашь снова, и она вернётся."
+  confirm: "{#main}Группа {#text}{group} {#main}есть у {#text}{count} {#main}игр. Точно удалить? {#text}/yumi group delete {group} confirm"
+  exists: "{#bad}Группа {#text}{group} {#bad}уже есть."
+  name: "{#bad}Имя группы: маленькие латинские буквы, цифры, _ и -. {#soft}Красивое имя задаёт {#text}display"
+  default: "{#bad}Группу default удалить нельзя, она есть у каждого."
+  nothing: "{#soft}Так и было, ничего не изменилось."
+  by-hand: "{#bad}Эта группа записана в groups.yml одной строкой. Поправь файл руками, потом {#text}/yumi reload"
+  broken: "{#bad}groups.yml с ошибкой или не записывается, ничего не изменилось. Подробности в консоли."
+
+reloaded: "{#good}Файлы перечитаны."
+reloaded-errors: "{#bad}В файлах есть ошибка, она в консоли. Там, где ошибка, всё работает по-старому."
+
+info:
+  none: "нет"
+  deleted: "{#bad}такой группы сейчас нет"
+  everybody: "у всех"
+  list: "{#main}Все группы, сверху самая высокая:"
+  list-line: "{#dark}{weight} {group} {#dark}({id}) {#soft}игроков: {#text}{count}{#soft}, прав: {#text}{nodes}"
+  user:
+    - "{#main}Игрок {#text}{player} {#dark}{uuid}"
+    - "{#soft}Главная группа: {group}{#soft}, в чате: {prefix}"
+  group:
+    - "{#main}Группа {group} {#dark}({id})"
+    - "{#soft}Вес: {#text}{weight}{#soft}, игроков: {#text}{count}{#soft}, вид: {example}"
+    - "{#soft}Берёт права у: {#text}{from}"
+  group-line: "{#dark}- {group} {#soft}{time}"
+  node-line: "{#dark}- {#good}{node} {#soft}{time}"
+  node-line-denied: "{#dark}- {#bad}{node} {#soft}запрещено {time}"
+  node-none: "{#dark}- {#soft}своих прав нет"
+
+placeholder:
+  has: "да"
+  none: "нет"
+
+ask:
+  cancel: "{#soft}Отмена: напиши {#text}cancel"
+  cancelled: "{#soft}Отменено."
+  time: "{#main}На сколько? {#soft}Напиши в чат: {#text}30d{#soft}, {#text}2m {#soft}(месяца), {#text}1y{#soft}, {#text}forever"
+
+usage:
+  group:
+    - "{#text}/yumi group give <ник> <группа> [время] {#soft}- выдать"
+    - "{#text}/yumi group set <ник> <группа> [время] {#soft}- только эту, остальные снять"
+    - "{#text}/yumi group take <ник> <группа> {#soft}- забрать"
+    - "{#soft}Время: 1d день, 2m месяца, 3y года, 12h часов, 1m15d. Без времени - навсегда."
+  permission:
+    - "{#text}/yumi permission set <ник> <право> [true|false] [время]"
+    - "{#text}/yumi permission unset <ник> <право>"
+    - "{#soft}Полные права: {#text}/yumi permission set <ник> * {#soft}(из консоли)"
+  user:
+    - "{#text}/yumi user <ник> info"
+  edit:
+    - "{#text}/yumi group create|delete|info <группа>"
+    - "{#text}/yumi group <группа> prefix|suffix|display <текст> {#soft}- пробел в конце сохранят кавычки: \"VIP &f\""
+    - "{#text}/yumi group <группа> weight <число>{#soft}, {#text}inherit true|false"
+    - "{#text}/yumi group <группа> parent add|remove <группа>"
+    - "{#text}/yumi group <группа> permission set|unset <право> [true|false]"
+
+help:
+  - "{#main}Yumi: группы и права"
+  - "{#text}/yumi {#soft}- меню"
+  - "{#text}/yumi group give|set <ник> <группа> [время]"
+  - "{#text}/yumi group take <ник> <группа>"
+  - "{#text}/yumi permission set <ник> <право> [true|false] [время]"
+  - "{#text}/yumi permission unset <ник> <право>"
+  - "{#text}/yumi user <ник> info{#soft}, {#text}/yumi list{#soft}, {#text}/yumi reload"
+  - "{#text}/yumi group create|delete|info <группа>"
+  - "{#text}/yumi group <группа> prefix|suffix|display|weight|inherit|parent|permission"
+  - "{#soft}Время: {#text}1d {#soft}день, {#text}2m {#soft}месяца, {#text}3y {#soft}года, {#text}12h {#soft}часов, {#text}10min {#soft}минут"
+
+gui:
+  line: "{#dark}- {group} {#soft}{time}"
+  how-give: "{#main}ЛКМ {#soft}- выдать навсегда\n{#main}Shift + ЛКМ {#soft}- выдать на время"
+  how-take: "{#main}ПКМ {#soft}- забрать\n{#main}Shift + ЛКМ {#soft}- добавить время"
+  common:
+    previous: {name: "{#main}Назад"}
+    next: {name: "{#main}Дальше"}
+    back: {name: "{#main}Назад"}
+  main:
+    title: "<gradient:{#deep}:{#dark}>Игроки</gradient>"
+    player:
+      name: "{#text}{player}"
+      lore:
+        - "{#soft}Главная группа: {group}"
+        - "{groups}"
+        - ""
+        - "{#main}ЛКМ {#soft}- группы игрока"
+    groups:
+      name: "{#accent}Все группы"
+      lore:
+        - "{#soft}Групп: {#text}{count}"
+  player:
+    title: "<gradient:{#deep}:{#dark}>Группы: {player}</gradient>"
+    group:
+      name: "{group}"
+      lore:
+        - "{#soft}Не выдана"
+        - "{how}"
+    group-has:
+      name: "{group}"
+      lore:
+        - "{#good}Есть: {#text}{time}"
+        - "{how}"
+  groups:
+    title: "<gradient:{#deep}:{#dark}>Все группы</gradient>"
+    group:
+      name: "{group}"
+      lore:
+        - "{#soft}Вид: {example}"
+        - "{#soft}Вес: {#text}{weight}"
+        - "{#soft}Игроков: {#text}{count}"
+        - "{#soft}Своих прав: {#text}{nodes}"
+        - "{#dark}{id}"
+    default:
+      name: "{group}"
+      lore:
+        - "{#soft}Есть у каждого"
+        - "{#soft}Своих прав: {#text}{nodes}"
+        - "{#dark}{id}"
+  own:
+    title: "<gradient:{#deep}:{#dark}>Твои группы</gradient>"
+    group:
+      name: "{group}"
+      lore:
+        - "{#text}{time}"
+    none:
+      name: "{#soft}Групп пока нет"

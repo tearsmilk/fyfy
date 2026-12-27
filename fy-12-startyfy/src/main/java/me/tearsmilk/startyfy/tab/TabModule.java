@@ -3,6 +3,7 @@ package me.tearsmilk.startyfy.tab;
 import me.tearsmilk.startyfy.StartyFyPlugin;
 import me.tearsmilk.startyfy.api.PlayerReadyEvent;
 import me.tearsmilk.startyfy.hook.Ranks;
+import me.tearsmilk.startyfy.hook.Yumi;
 import me.tearsmilk.startyfy.module.Module;
 import me.tearsmilk.startyfy.net.TeamPackets;
 import me.tearsmilk.startyfy.util.Messages;
@@ -191,6 +192,21 @@ public final class TabModule extends Module implements Listener {
         listen(this);
         step = 0;
         every(2L, this::tick);
+        Listener yumi = new Listener() { };
+        listen(yumi);
+        Yumi.listen(plugin, yumi, id -> { // any thread: his look at once, then everybody learns it
+            Player changed = Bukkit.getPlayer(id);
+            if (changed != null && on()) {
+                plugin.sched().entity(changed, () -> {
+                    refresh(changed);
+                    for (Player o : Bukkit.getOnlinePlayers()) {
+                        if (o != changed) {
+                            plugin.sched().entity(o, () -> refresh(o));
+                        }
+                    }
+                });
+            }
+        });
         command("board", "sidebar").everyone().player((p, a) -> {
             boolean off = noBoard.add(p.getUniqueId());
             if (!off) {
@@ -273,7 +289,7 @@ public final class TabModule extends Module implements Listener {
         }
         Told t = told.computeIfAbsent(p.getUniqueId(), x -> new Told());
         Ranks r = Ranks.of(p);
-        Group g = r.group.isEmpty() && r.prefix.isEmpty() && r.suffix.isEmpty() ? group(p) : new Group(r.group, r.group, r.prefix, r.suffix);
+        Group g = r.group.isEmpty() && r.prefix.isEmpty() && r.suffix.isEmpty() ? group(p) : new Group(r.group, r.title, r.prefix, r.suffix);
         List<String> all = new ArrayList<>(Arrays.asList("name", Messages.literal(p.getName()), "prefix", g.prefix, "suffix", g.suffix, "group", g.title, "ping", String.valueOf(ping(p)),
                 "online", String.valueOf(Bukkit.getOnlinePlayers().size()), "most", String.valueOf(Bukkit.getMaxPlayers()), "world", p.getWorld().getName()));
         all.addAll(facts.of(p, t));
@@ -298,7 +314,7 @@ public final class TabModule extends Module implements Listener {
             return;
         }
         String prefix = names ? Messages.format(p, namePrefix == null ? "" : namePrefix, v) : "";
-        looks.put(p.getUniqueId(), new Look(p.getName(), team(p, g.id), prefix, names ? Messages.format(p, nameSuffix == null ? "" : nameSuffix, v) : "", color(prefix)));
+        looks.put(p.getUniqueId(), new Look(p.getName(), team(p, place(r.source == Ranks.Source.YUMI ? Yumi.groups() : null, order, g.id)), prefix, names ? Messages.format(p, nameSuffix == null ? "" : nameSuffix, v) : "", color(prefix)));
         teach(p, t);
         board(p, t, v, frame);
     }
@@ -320,10 +336,24 @@ public final class TabModule extends Module implements Listener {
         }
     }
 
+    /**
+     * The place of a group in the list, from 0 at the top, 99 = after all. Groups of Yumi stand by their weight (it lists
+     * them the highest first), the others in the order of the settings.
+     *
+     * @param yumi all groups of Yumi, or null when the group is not one of Yumi
+     */
+    static int place(List<String> yumi, List<String> order, String group) {
+        String g = group == null ? "" : group.toLowerCase(Locale.ROOT);
+        int at = yumi != null ? yumi.indexOf(g) : -1;
+        if (at < 0) {
+            at = order.indexOf(g);
+        }
+        return at < 0 ? 99 : Math.min(98, at);
+    }
+
     /** The game sorts the list by the names of teams: first the place of the group, then the name. At most 16 characters. */
-    private String team(Player p, String group) {
-        int at = order.indexOf(group == null ? "" : group.toLowerCase(Locale.ROOT));
-        String place = String.format(Locale.ROOT, "%02d", at < 0 ? 99 : Math.min(98, at));
+    private String team(Player p, int at) {
+        String place = String.format(Locale.ROOT, "%02d", at);
         String name = p.getName().toLowerCase(Locale.ROOT);
         return "s" + place + (name.length() > 7 ? name.substring(0, 7) : name) + "_" + String.format(Locale.ROOT, "%05x", p.getUniqueId().hashCode() & 0xFFFFF);
     }
