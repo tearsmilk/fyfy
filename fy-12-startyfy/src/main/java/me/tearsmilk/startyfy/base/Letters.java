@@ -162,7 +162,7 @@ final class Letters {
     void ignore(Player p, String[] args) {
         Set<UUID> mine = ignored.computeIfAbsent(p.getUniqueId(), k -> ConcurrentHashMap.newKeySet());
         if (args.length == 0) {
-            String list = mine.stream().map(Bukkit::getOfflinePlayer).map(o -> String.valueOf(o.getName())).collect(Collectors.joining(", "));
+            String list = mine.stream().map(Bukkit::getOfflinePlayer).map(o -> plugin.names().name(o, null)).collect(Collectors.joining(", "));
             plugin.messages().send(p, "msg.ignore-list", "list", list.isEmpty() ? "-" : list);
             return;
         }
@@ -184,7 +184,7 @@ final class Letters {
                 plugin.trouble("data/ignored.txt", e);
             }
         });
-        plugin.messages().send(p, added ? "msg.ignore-on" : "msg.ignore-off", "player", String.valueOf(o.getName()));
+        plugin.messages().send(p, added ? "msg.ignore-on" : "msg.ignore-off", "player", Messages.literal(plugin.names().name(o, args[0])));
         Compat.actionBar(p, "");
     }
 }

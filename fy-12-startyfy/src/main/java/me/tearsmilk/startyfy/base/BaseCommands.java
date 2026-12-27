@@ -380,7 +380,7 @@ final class BaseCommands {
             plugin.messages().send(s, "money.off");
         } else if (a.length > 0 && s.hasPermission("startyfy.balance.others")) {
             OfflinePlayer o = base.known(a[0]);
-            plugin.messages().send(s, o == null ? "base.never-seen" : "money.his", "player", o == null ? Messages.literal(a[0]) : String.valueOf(o.getName()),
+            plugin.messages().send(s, o == null ? "base.never-seen" : "money.his", "player", Messages.literal(plugin.names().name(o, a[0])),
                     "sum", o == null ? "" : base.money().show(base.money().balance(o)));
         } else if (s instanceof Player) {
             plugin.messages().send(s, "money.yours", "sum", base.money().show(base.money().balance((Player) s)));
@@ -446,6 +446,6 @@ final class BaseCommands {
             default:
                 throw new Commands.Usage();
         }
-        plugin.messages().send(s, ok ? "money.his" : "money.failed", "player", String.valueOf(o.getName()), "sum", base.money().show(e.balance(o)));
+        plugin.messages().send(s, ok ? "money.his" : "money.failed", "player", Messages.literal(plugin.names().name(o, a[1])), "sum", base.money().show(e.balance(o)));
     }
 }

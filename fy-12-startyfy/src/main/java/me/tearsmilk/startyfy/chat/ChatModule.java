@@ -260,7 +260,7 @@ public final class ChatModule extends Module implements Listener {
             return;
         }
         if (o.isOnline() && o.getPlayer().hasPermission("startyfy.mute.exempt") && s instanceof Player) {
-            plugin.messages().send(s, "chat.mute-exempt", "player", String.valueOf(o.getName()));
+            plugin.messages().send(s, "chat.mute-exempt", "player", Messages.literal(plugin.names().name(o, a[0])));
             return;
         }
         long seconds = a.length > 1 ? Times.parse(a[1]) : -1;
@@ -268,7 +268,7 @@ public final class ChatModule extends Module implements Listener {
         long until = seconds > 0 ? System.currentTimeMillis() + seconds * 1000 : Long.MAX_VALUE;
         mutes.put(o.getUniqueId(), new Mutes.Mute(until, s.getName(), why));
         String time = seconds > 0 ? plugin.messages().time(seconds) : plugin.messages().raw("chat.forever", "");
-        plugin.messages().send(s, "chat.mute-done", "player", String.valueOf(o.getName()), "time", time, "why", why(why));
+        plugin.messages().send(s, "chat.mute-done", "player", Messages.literal(plugin.names().name(o, a[0])), "time", time, "why", why(why));
         if (o.isOnline()) {
             mayTalk(o.getPlayer());
         }

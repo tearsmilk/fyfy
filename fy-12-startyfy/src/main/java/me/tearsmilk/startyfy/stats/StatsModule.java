@@ -293,7 +293,7 @@ public final class StatsModule extends Module implements Listener {
             look((Player) s);
         }
         UUID id = o.getUniqueId();
-        s.sendMessage(plugin.messages().line(s, "stats.title", "player", o.getName() == null ? a[0] : o.getName()));
+        s.sendMessage(plugin.messages().line(s, "stats.title", "player", Messages.literal(plugin.names().name(o, a.length > 0 ? a[0] : null))));
         for (Kind k : Kind.values()) {
             if (k == Kind.RUBIES && !plugin.rubies().available()) {
                 continue;
