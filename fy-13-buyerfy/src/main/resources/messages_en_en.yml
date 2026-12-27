@@ -103,6 +103,8 @@ help:
     - "{#text}/buyerfy npc <create, remove, list>, block <add, remove>"
     - "{#text}/buyerfy eco <give, take, set, get> <player> [sum], export <deluxemenus, chestcommands>, info, reload"
     - "{#text}/buyerfy offers refresh {#soft}- new special offers for everybody now"
+    - "{#text}/buyerfy black refresh {#soft}- new black market goods for everybody now"
+    - "{#text}/buyerfy stages reset <player> {#soft}- start the stages of a player again"
 
 admin:
   reloaded: "{#good}The files are read."
@@ -148,6 +150,28 @@ daily:
   bar-on: "{#title}■"
   bar-off: "{#dark}■"
   reward-line: "{#soft}- {#text}{reward}"
+
+# Trade stages.
+stages:
+  done: "{#good}Stage #{stage} is done! {#soft}Take the reward: {#text}/buyer stages"
+  claimed: "{#good}You got the reward of stage #{stage}."
+  dropped: "{#bad}Not everything fit into your inventory, the rest lies at your feet."
+  failed: "{#bad}That could not be written down, try again."
+  reset: "{#good}The stages of {#text}{player} {#good}start again."
+  any: "any goods"
+  state-claimed: "\n{#good}✔ Reward taken"
+  state-ready: "\n{#good}✔ Stage done!\n{#accent}► {#text}Click to take the reward"
+  state-active: "\n{#accent}▍ {#text}Progress:\n{#accent}▍ {#accent}{progress} / {sum}"
+  state-locked: "\n{#bad}✘ Finish the stages\n{#bad}   before this one first!"
+  reward-line: "{#soft}- {#text}{reward}"
+  reward-option: "{#soft}   - {#text}{reward}"
+  buff-line: "{#soft}- {#text}Multiplier {level} (+{percent}%) {scope}: {#accent}{stacks} {#text}stacks left"
+  buff-all: "on everything"
+  buff-category: "on {category}"
+  perk-limit: "{#soft}- {#text}+{n} items of sale limit"
+  perk-trade: "{#soft}- {#text}+{n} trade slot(s)"
+  perk-offers: "{#soft}- {#text}+{n} special offer slot(s)"
+  buffs-none: "{#soft}- none yet"
 
 gui:
   # The first page of the buyer. The bar ▍ at the start of a line is the colour of the section.
@@ -220,6 +244,36 @@ gui:
         - ""
         - "{#bad}► {#text}Click to open the section"
     close: {name: "{#main}Close"}
+  # Trade stages. {stage} number, {sum} how much to earn, {what} which goods, {state} and {rewards} lines below (stages.*).
+  stages:
+    title: "<gradient:{#deep}:{#dark}>Stages and rewards</gradient>"
+    back: {name: "{#main}← Back", lore: ["{#soft}To the main menu"]}
+    info:
+      name: "<gradient:{#title}:{#title-end}>Stages and rewards</gradient>"
+      lore:
+        - ""
+        - "{#title}▍ {#text}Selling goods in the shop «{buyer}»"
+        - "{#title}▍ {#text}brings you extra rewards!"
+        - ""
+        - "{#title}▍ {#text}For every stage of earnings with one"
+        - "{#title}▍ {#text}kind of goods or another the shop gives"
+        - "{#title}▍ {#text}resources, valuables and sale multipliers."
+        - ""
+        - "{#accent}My multipliers and bonuses:"
+        - "{buffs}"
+    claimed: &stage
+      name: "{#text}Stage {#accent}#{stage}"
+      lore:
+        - ""
+        - "{#accent}▍ {#text}Earn {#accent}{sum}{#text} by selling"
+        - "{#accent}▍ {#text}{what}"
+        - "{state}"
+        - ""
+        - "{#accent}Reward:"
+        - "{rewards}"
+    ready: *stage
+    active: *stage
+    locked: *stage
   # A section that is not open yet.
   soon:
     title: "{section}"

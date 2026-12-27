@@ -468,7 +468,7 @@ public final class Market {
             return 0;
         }
         return season ? seasonPrices.get(key) * amount
-                : Pricing.sum(prices.get(key) * hotFactor(g), amount, drop(key, now), rules.step(g), rules.most()) * multiplier(player, rank, now);
+                : Pricing.sum(prices.get(key) * hotFactor(g), amount, drop(key, now), rules.step(g), rules.most()) * multiplier(player, rank, now, g.category);
     }
 
     public synchronized Map<String, Double> prices(boolean season) {
@@ -493,14 +493,30 @@ public final class Market {
         return b == null || b.until <= now ? null : b;
     }
 
-    /** What the price of normal goods is multiplied with. */
+    /** Sale multipliers a player has won (trade stages): his factor for goods of a category, null = for everything; 1 = none. */
+    private volatile java.util.function.BiFunction<UUID, String, Double> buffs = (player, category) -> 1D;
+
+    public void buffs(java.util.function.BiFunction<UUID, String, Double> b) {
+        buffs = b == null ? (player, category) -> 1D : b;
+    }
+
+    /** What the price of normal goods is multiplied with: rank, boosters and his multipliers for everything. */
     public synchronized double multiplier(UUID player, double rank, long now) {
+        return multiplier(player, rank, now, null);
+    }
+
+    /** The same for goods of one category: a multiplier of his for that category counts too. */
+    public synchronized double multiplier(UUID player, double rank, long now, String category) {
         double out = rank;
         for (UUID id : new UUID[] {player, ALL}) {
             Booster b = booster(id, now);
             if (b != null) {
                 out = rules.boostersMultiply ? out * b.multiplier : Math.max(out, b.multiplier);
             }
+        }
+        double own = player == null ? 1 : buffs.apply(player, category);
+        if (own > 1) {
+            out = rules.boostersMultiply ? out * own : Math.max(out, own);
         }
         return out;
     }
@@ -543,7 +559,7 @@ public final class Market {
                 int left = (r.season ? noSeasonLimit : noLimit) ? -1 : left(player, g, r.season);
                 int n = left < 0 ? rest : Math.min(rest, left);
                 if (n > 0) {
-                    Deal.Part part = take(player, g, r.season, n, i, deal.multiplier, now);
+                    Deal.Part part = take(player, g, r.season, n, i, r.season ? deal.multiplier : multiplier(player, rank, now, g.category), now);
                     deal.parts.add(part);
                     sum += part.sum;
                     rest -= n;

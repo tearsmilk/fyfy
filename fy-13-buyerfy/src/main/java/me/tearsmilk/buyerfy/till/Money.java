@@ -1,4 +1,4 @@
-package me.tearsmilk.buyerfy.offers;
+package me.tearsmilk.buyerfy.till;
 
 import me.tearsmilk.buyerfy.economy.Economy;
 import org.bukkit.OfflinePlayer;

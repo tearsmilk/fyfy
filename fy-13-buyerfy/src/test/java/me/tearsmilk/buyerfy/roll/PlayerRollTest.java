@@ -91,4 +91,14 @@ public class PlayerRollTest {
         }
         assertEquals(50, PlayerRoll.price(50, 0, 3, "x"), 0);
     }
+
+    @Test
+    public void theWordyFormsAgree() {
+        List<String> shuffled = new ArrayList<>(POOL);
+        java.util.Collections.reverse(shuffled);
+        assertEquals("the order of the file does not matter", PlayerRoll.pick(A, 3, "offers.rare", POOL, 4, x -> x), PlayerRoll.pick(A, 3, "offers.rare", shuffled, 4, x -> x));
+        assertEquals(PlayerRoll.price(100, 0.15, PlayerRoll.seed(A, 3, "trade"), "BONE"), PlayerRoll.price(A, 3, "trade", "BONE", 100, 15), 1e-12);
+        double p = PlayerRoll.price(A, 3, "trade", "BONE", 100, 50, 95, 105);
+        assertTrue(p >= 95 && p <= 105);
+    }
 }

@@ -1,4 +1,4 @@
-package me.tearsmilk.buyerfy.offers;
+package me.tearsmilk.buyerfy.till;
 
 import me.tearsmilk.buyerfy.util.SafeFile;
 
@@ -22,7 +22,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 /**
- * The round, how much everybody has sold in it, and every sale. All of it is in offers.log: a line is with the system
+ * The round of one section of the buyer, how much everybody has sold in it, and every sale. All of it is in one file: a line is with the system
  * before it counts, reading all lines again gives the same. A sale counts from its line on; when the server dies after it,
  * the money is paid at the next start and the items, if they are still there, are taken at the next join. No Bukkit.
  *
@@ -34,9 +34,9 @@ import java.util.stream.Collectors;
  * M from to                                                he has another UUID; in this round he keeps the goods of the old one
  * O / C                                                    the server starts / has stopped properly
  * V uuid                                                   he has seen his goods of this round
- * U uuid KEY amount, I uuid old, D open time ...           what is left of older lines after a start</pre>
+ * U uuid KEY amount earned, T hour KEY amount earned, I uuid old, D open time ...    what is left of older lines after a start</pre>
  */
-public final class OfferBook {
+public final class SaleBook {
 
     public static final class Round {
         /** 0 = there has not been any yet. */
@@ -95,12 +95,31 @@ public final class OfferBook {
         }
     }
 
+    /** Pieces and the money for them. */
+    public static final class Tally {
+        public static final Tally NONE = new Tally(0, 0);
+        public final long amount;
+        public final double earned;
+
+        Tally(long amount, double earned) {
+            this.amount = amount;
+            this.earned = earned;
+        }
+
+        Tally and(Tally o) {
+            return new Tally(amount + o.amount, earned + o.earned);
+        }
+    }
+
+    private static final long HOUR = 3_600_000L;
     private static final String END = "\t.";
 
     private final File file;
     private final Consumer<String> warn;
     private Round round = new Round(0, 0, 0);
-    private final Map<UUID, Map<String, Integer>> used = new HashMap<>();
+    private final Map<UUID, Map<String, Tally>> used = new HashMap<>();
+    /** What all players together have sold in this round, by the hour. */
+    private final Map<Long, Map<String, Tally>> hours = new HashMap<>();
     /** New UUID -> the one his goods of this round were rolled with. */
     private final Map<UUID, UUID> rolled = new HashMap<>();
     /** They have looked at their goods in this round: those must not change any more. */
@@ -116,7 +135,7 @@ public final class OfferBook {
     private boolean unsynced;
 
     /** @throws IOException when the file is there and cannot be read or written: then nothing may be sold */
-    public OfferBook(File file, Consumer<String> warn) throws IOException {
+    public SaleBook(File file, Consumer<String> warn) throws IOException {
         this.file = file;
         this.warn = warn;
         int bad = 0;
@@ -149,7 +168,8 @@ public final class OfferBook {
     private String snapshot() {
         StringBuilder b = new StringBuilder("# written by BuyerFy, do not edit\n");
         b.append("R\t").append(text(round)).append(END).append('\n');
-        used.forEach((id, all) -> all.forEach((key, n) -> b.append("U\t").append(id).append('\t').append(key).append('\t').append(n).append(END).append('\n')));
+        used.forEach((id, all) -> all.forEach((key, t) -> b.append("U\t").append(id).append('\t').append(key).append('\t').append(t.amount).append('\t').append(t.earned).append(END).append('\n')));
+        hours.forEach((hour, all) -> all.forEach((key, t) -> b.append("T\t").append(hour).append('\t').append(key).append('\t').append(t.amount).append('\t').append(t.earned).append(END).append('\n')));
         seen.forEach(id -> b.append("V\t").append(id).append(END).append('\n'));
         rolled.forEach((id, old) -> b.append("I\t").append(id).append('\t').append(old).append(END).append('\n'));
         List<Sale> all = new ArrayList<>(open);
@@ -172,6 +192,7 @@ public final class OfferBook {
                 Round next = new Round(Long.parseLong(f[1]), Long.parseLong(f[2]), Long.parseLong(f[3]));
                 if (next.id != round.id) {
                     used.clear();
+                    hours.clear();
                     rolled.clear();
                     seen.clear();
                 }
@@ -182,7 +203,7 @@ public final class OfferBook {
                 Sale s = Sale.read(f, 1);
                 open.add(s);
                 fresh.computeIfAbsent(s.player, k -> new ArrayList<>()).add(s);
-                count(s, s.amount);
+                count(s, 1);
                 break;
             }
             case "D": {
@@ -197,7 +218,10 @@ public final class OfferBook {
                 break;
             }
             case "U":
-                used.computeIfAbsent(UUID.fromString(f[1]), k -> new HashMap<>()).put(f[2], Integer.parseInt(f[3]));
+                used.computeIfAbsent(UUID.fromString(f[1]), k -> new HashMap<>()).put(f[2], new Tally(Long.parseLong(f[3]), f.length > 4 ? Double.parseDouble(f[4]) : 0));
+                break;
+            case "T":
+                hours.computeIfAbsent(Long.parseLong(f[1]), k -> new HashMap<>()).put(f[2], new Tally(Long.parseLong(f[3]), Double.parseDouble(f[4])));
                 break;
             case "V":
                 seen.add(UUID.fromString(f[1]));
@@ -215,7 +239,7 @@ public final class OfferBook {
                 if (his != null) {
                     his.remove(s);
                 }
-                count(s, -s.amount);
+                count(s, -1);
                 break;
             }
             case "A": {
@@ -259,18 +283,20 @@ public final class OfferBook {
         return open.stream().filter(s -> s.time == time && s.player.equals(id)).findFirst().orElseThrow(IllegalArgumentException::new);
     }
 
-    /** Limits count only for the round the sale was made in. */
-    private void count(Sale s, int n) {
+    /** Only for the round the sale was made in. @param sign -1 = it has not happened after all */
+    private void count(Sale s, int sign) {
         last = Math.max(last, s.time);
         if (s.round == round.id) {
-            used.computeIfAbsent(s.player, k -> new HashMap<>()).merge(s.key, n, Integer::sum);
+            Tally t = new Tally((long) sign * s.amount, sign * s.sum);
+            used.computeIfAbsent(s.player, k -> new HashMap<>()).merge(s.key, t, Tally::and);
+            hours.computeIfAbsent(s.time / HOUR, k -> new HashMap<>()).merge(s.key, t, Tally::and);
         }
     }
 
     private void moved(UUID from, UUID to) {
-        Map<String, Integer> mine = used.remove(from);
+        Map<String, Tally> mine = used.remove(from);
         if (mine != null) {
-            mine.forEach((key, n) -> used.computeIfAbsent(to, k -> new HashMap<>()).merge(key, n, Integer::sum));
+            mine.forEach((key, t) -> used.computeIfAbsent(to, k -> new HashMap<>()).merge(key, t, Tally::and));
         }
         UUID old = rolled.remove(from);
         if (seen.remove(from)) {
@@ -309,8 +335,13 @@ public final class OfferBook {
         return round;
     }
 
+    /** Begins a new round now: new goods for everybody, and nobody has sold anything in it yet. */
+    public synchronized void begin(long start, long end) throws IOException {
+        write("R\t" + text(new Round(round.id + 1, start, end)));
+    }
+
     /**
-     * Begins a new round when the old one is over: new goods for everybody, and all limits are free again.
+     * For rounds of the same length: begins a new one when the old one is over.
      *
      * @param force an admin wants one at once
      * @return whether there is a new one
@@ -321,7 +352,7 @@ public final class OfferBook {
         }
         // the server was away, or a little late: the hours of the day stay the same
         long start = force || round.id == 0 ? now : round.end + (now - round.end) / period * period;
-        write("R\t" + text(new Round(round.id + 1, start, start + period)));
+        begin(start, start + period);
         return true;
     }
 
@@ -341,9 +372,25 @@ public final class OfferBook {
         return rolled.getOrDefault(player, player);
     }
 
+    /** What he has sold of it in this round. */
+    public synchronized Tally sold(UUID player, String key) {
+        return used.getOrDefault(player, Collections.emptyMap()).getOrDefault(key, Tally.NONE);
+    }
+
     /** How many of it he can still sell in this round. */
     public synchronized int left(UUID player, String key, int limit) {
-        return Math.max(0, limit - used.getOrDefault(player, Collections.emptyMap()).getOrDefault(key, 0));
+        return (int) Math.max(0, limit - sold(player, key).amount);
+    }
+
+    /** All players together in this round. @param since only from the hour of this moment on, 0 = all of it */
+    public synchronized Tally total(String key, long since) {
+        Tally out = Tally.NONE;
+        for (Map.Entry<Long, Map<String, Tally>> e : hours.entrySet()) {
+            if (e.getKey() >= since / HOUR) {
+                out = out.and(e.getValue().getOrDefault(key, Tally.NONE));
+            }
+        }
+        return out;
     }
 
     // ---------------------------------------------------------------- a sale

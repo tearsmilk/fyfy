@@ -33,8 +33,14 @@ public final class Icons {
         this.plugin = plugin;
     }
 
+    /** hide-vanilla-tooltip of menus.yml: the game's own extra lines of menu icons (bundle contents, disc songs...) are hidden. */
+    private static volatile boolean hideVanilla = true;
+    private static volatile java.util.logging.Logger log;
+
     public void load(YamlConfiguration yaml) {
         this.yaml = yaml;
+        hideVanilla = yaml.getBoolean("hide-vanilla-tooltip", true);
+        log = plugin.getLogger();
     }
 
     public String title(Player player, String menu, String... values) {
@@ -165,6 +171,9 @@ public final class Icons {
             meta.setLore(out);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
             known.setItemMeta(meta);
+            if (hideVanilla) {
+                me.tearsmilk.buyerfy.util.Tooltips.hide(known, log);
+            }
             DONE.put(key, known);
         }
         return known.clone();

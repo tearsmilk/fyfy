@@ -77,7 +77,7 @@ public final class DailyDeal {
         }
     }
 
-    /** After a sale was paid, on the thread of the player. Only goods of the usual money count. */
+    /** After a sale was paid, on the thread of the player. Only goods of the usual money count. Feeds the trade stages too. */
     void sold(Player p, Deal deal, String currency) {
         if (currency != null && !currency.isEmpty()) {
             return;
@@ -85,8 +85,17 @@ public final class DailyDeal {
         Daily.Task t = daily.task(daily.day(Clock.now()));
         double sum = 0;
         for (Deal.Part part : deal.parts) {
-            if (t != null && part.goods.currency.isEmpty() && t.counts(part.goods.item, part.goods.key)) {
+            if (!part.goods.currency.isEmpty()) {
+                continue;
+            }
+            if (t != null && t.counts(part.goods.item, part.goods.key)) {
                 sum += part.sum;
+            }
+            if (plugin.stages() != null) {
+                plugin.stages().earned(p, part.goods.item, part.goods.key, part.sum);
+                if (!part.season) { // seasonal goods have one price for all, no multiplier made them dearer
+                    plugin.stages().consume(p.getUniqueId(), part.goods.category, part.amount);
+                }
             }
         }
         add(p, sum);
@@ -95,7 +104,7 @@ public final class DailyDeal {
     /**
      * For other parts of the buyer (special offers, black market): one sale that is paid already. Call it only after the
      * money has arrived, on the thread of the player. It counts for the daily deal when it was paid in the usual money and
-     * the item is one of today's task; finishing the day hands out its reward and tells him at once.
+     * the item is one of today's task, and for the trade stages; finishing a day hands out its reward and tells him at once.
      *
      * @param material the material of what was sold, like "COAL"
      * @param key      its name in the files of that part, or null; a task may name it too
@@ -103,8 +112,19 @@ public final class DailyDeal {
      * @param currency "" or null = the usual money; any other does not count
      */
     public void sold(Player p, String material, String key, double sum, String currency) {
+        sold(p, material, key, sum, currency, 0);
+    }
+
+    /** The same; amount = items sold, so many are used up from his sale multiplier for everything (trade stages). */
+    public void sold(Player p, String material, String key, double sum, String currency, int amount) {
         if (currency != null && !currency.isEmpty()) {
             return;
+        }
+        if (plugin.stages() != null) {
+            plugin.stages().earned(p, material, key, sum);
+            if (amount > 0) {
+                plugin.stages().consume(p.getUniqueId(), null, amount);
+            }
         }
         Daily.Task t = daily.task(daily.day(Clock.now()));
         if (t != null && material != null && t.counts(material, key == null ? material : key)) {

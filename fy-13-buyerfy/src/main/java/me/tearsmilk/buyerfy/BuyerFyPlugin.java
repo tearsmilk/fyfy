@@ -83,6 +83,8 @@ public final class BuyerFyPlugin extends JavaPlugin {
     private me.tearsmilk.buyerfy.gui.Hub hub;
     private me.tearsmilk.buyerfy.sell.DailyDeal dailyDeal;
     private me.tearsmilk.buyerfy.offers.Offers offers;
+    private me.tearsmilk.buyerfy.stages.Stages stages;
+    private me.tearsmilk.buyerfy.black.Black black;
     private AdminMenu adminMenu;
     private MenuListener menuListener;
     private Aliases aliases;
@@ -156,9 +158,13 @@ public final class BuyerFyPlugin extends JavaPlugin {
                 deal = false;
             }
             boolean special = offers != null && offers.move(from, to); // the lambda may run before the offers have started
-            return CompletableFuture.completedFuture(IdentityMoves.what("money", money, "sales and limits", sales, "daily deal", deal, "special offers", special));
+            boolean stage = stages != null && stages.move(from, to);
+            boolean market = black != null && black.move(from, to);
+            return CompletableFuture.completedFuture(IdentityMoves.what("money", money, "sales and limits", sales, "daily deal", deal, "special offers", special, "trade stages", stage, "black market", market));
         });
+        stages = me.tearsmilk.buyerfy.stages.Stages.start(this);
         offers = me.tearsmilk.buyerfy.offers.Offers.start(this); // after the moves: a UUID has moved before its join listener asks
+        black = me.tearsmilk.buyerfy.black.Black.start(this);
         for (Listener l : new Listener[] {settler, menuListener, spots}) {
             getServer().getPluginManager().registerEvents(l, this);
         }
@@ -187,6 +193,12 @@ public final class BuyerFyPlugin extends JavaPlugin {
         }
         if (offers != null) {
             offers.close(); // before the writer and the economy are done
+        }
+        if (black != null) {
+            black.close();
+        }
+        if (stages != null) {
+            stages.close();
         }
         if (dailyDeal != null) {
             dailyDeal.daily().close();
@@ -430,6 +442,12 @@ public final class BuyerFyPlugin extends JavaPlugin {
         if (offers != null) {
             offers.reload();
         }
+        if (stages != null) {
+            stages.reload();
+        }
+        if (black != null) {
+            black.reload();
+        }
     }
 
     /** After a change of a file: prices that still fit stay, the week goes on. */
@@ -564,7 +582,7 @@ public final class BuyerFyPlugin extends JavaPlugin {
     }
 
     /** Null when the file has a mistake; it is reported and never written over. */
-    private YamlConfiguration read(String name) {
+    public YamlConfiguration read(String name) {
         try {
             return SafeFile.parse(Files.readAllBytes(new File(getDataFolder(), name).toPath()));
         } catch (IOException | InvalidConfigurationException e) {
@@ -573,7 +591,7 @@ public final class BuyerFyPlugin extends JavaPlugin {
         }
     }
 
-    private YamlConfiguration bundled(String name) {
+    public YamlConfiguration bundled(String name) {
         try (InputStream in = getResource(name)) {
             return in == null ? new YamlConfiguration() : YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
         } catch (IOException e) {
@@ -719,6 +737,14 @@ public final class BuyerFyPlugin extends JavaPlugin {
 
     public me.tearsmilk.buyerfy.gui.Hub hub() {
         return hub;
+    }
+
+    public me.tearsmilk.buyerfy.black.Black black() {
+        return black;
+    }
+
+    public me.tearsmilk.buyerfy.stages.Stages stages() {
+        return stages;
     }
 
     public me.tearsmilk.buyerfy.offers.Offers offers() {

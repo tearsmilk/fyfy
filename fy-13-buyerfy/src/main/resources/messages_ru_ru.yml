@@ -103,6 +103,8 @@ help:
     - "{#text}/buyerfy npc <create, remove, list>, block <add, remove>"
     - "{#text}/buyerfy eco <give, take, set, get> <игрок> [сумма], export <deluxemenus, chestcommands>, info, reload"
     - "{#text}/buyerfy offers refresh {#soft}- сменить заманчивые предложения у всех сразу"
+    - "{#text}/buyerfy black refresh {#soft}- сменить товары чёрного рынка у всех сразу"
+    - "{#text}/buyerfy stages reset <игрок> {#soft}- начать этапы игрока заново"
 
 admin:
   reloaded: "{#good}Файлы прочитаны."
@@ -148,6 +150,28 @@ daily:
   bar-on: "{#title}■"
   bar-off: "{#dark}■"
   reward-line: "{#soft}- {#text}{reward}"
+
+# Этапы и награды.
+stages:
+  done: "{#good}Этап #{stage} выполнен! {#soft}Забери награду: {#text}/buyer stages"
+  claimed: "{#good}Награда этапа #{stage} получена."
+  dropped: "{#bad}Не всё влезло в инвентарь, остальное лежит у тебя под ногами."
+  failed: "{#bad}Не получилось записать, попробуй ещё раз."
+  reset: "{#good}Этапы игрока {#text}{player} {#good}начаты заново."
+  any: "любые товары"
+  state-claimed: "\n{#good}✔ Награда получена"
+  state-ready: "\n{#good}✔ Этап выполнен!\n{#accent}► {#text}Нажмите, чтобы забрать награду"
+  state-active: "\n{#accent}▍ {#text}Прогресс:\n{#accent}▍ {#accent}{progress} / {sum}"
+  state-locked: "\n{#bad}✘ Сперва необходимо выполнить\n{#bad}   предыдущие этапы!"
+  reward-line: "{#soft}- {#text}{reward}"
+  reward-option: "{#soft}   - {#text}{reward}"
+  buff-line: "{#soft}- {#text}Множитель {level} ур. (+{percent}%) {scope}: ещё {#accent}{stacks} {#text}ст."
+  buff-all: "на всё"
+  buff-category: "на раздел {category}"
+  perk-limit: "{#soft}- {#text}+{n} предметов к макс. объёму"
+  perk-trade: "{#soft}- {#text}+{n} слот(а) для торговли"
+  perk-offers: "{#soft}- {#text}+{n} слот(а) особых товаров"
+  buffs-none: "{#soft}- пока нет"
 
 gui:
   # Первая страница скупщика. Полоска ▍ в начале строки - цвет раздела.
@@ -220,6 +244,36 @@ gui:
         - ""
         - "{#bad}► {#text}Нажмите, чтобы перейти в раздел"
     close: {name: "{#main}Закрыть"}
+  # Этапы и награды. {stage} - номер, {sum} - сколько заработать, {what} - какие товары, {state} и {rewards} - строки ниже (stages.*).
+  stages:
+    title: "<gradient:{#deep}:{#dark}>Этапы и награды</gradient>"
+    back: {name: "{#main}← Назад", lore: ["{#soft}В главное меню"]}
+    info:
+      name: "<gradient:{#title}:{#title-end}>Этапы и награды</gradient>"
+      lore:
+        - ""
+        - "{#title}▍ {#text}Продавая товары в лавке «{buyer}»,"
+        - "{#title}▍ {#text}можно получать дополнительные награды!"
+        - ""
+        - "{#title}▍ {#text}За каждый этап заработка теми или"
+        - "{#title}▍ {#text}иными товарами лавка выдаёт награды:"
+        - "{#title}▍ {#text}ресурсы, ценности и множители торговли."
+        - ""
+        - "{#accent}Мои множители и бонусы:"
+        - "{buffs}"
+    claimed: &stage
+      name: "{#text}Этап {#accent}#{stage}"
+      lore:
+        - ""
+        - "{#accent}▍ {#text}Заработать {#accent}{sum}{#text}, продавая"
+        - "{#accent}▍ {#text}{what}"
+        - "{state}"
+        - ""
+        - "{#accent}Награда:"
+        - "{rewards}"
+    ready: *stage
+    active: *stage
+    locked: *stage
   # Раздел, который ещё не открыт.
   soon:
     title: "{section}"

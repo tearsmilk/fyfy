@@ -36,7 +36,13 @@ public final class Hub {
         plugin.icons().panes(m, p, "hub.accent", Material.RED_STAINED_GLASS_PANE, 9, 17, 18, 26, 27, 35);
         button(m, p, "info", 8, Material.WRITABLE_BOOK, null);
         button(m, p, "trade", 13, Material.GOLD_INGOT, (pl, t) -> plugin.menus().trade(pl));
-        button(m, p, "stages", 20, Material.SPAWNER, (pl, t) -> soon(pl, "stages"));
+        button(m, p, "stages", 20, Material.SPAWNER, (pl, t) -> {
+            if (plugin.stages() != null) {
+                plugin.stages().open(pl);
+            } else {
+                soon(pl, "stages");
+            }
+        });
         if (plugin.dailyDeal().on()) {
             button(m, p, "daily", 24, Material.ITEM_FRAME, null, plugin.dailyDeal().values(p));
         }
@@ -47,7 +53,13 @@ public final class Hub {
                 soon(pl, "offers");
             }
         });
-        button(m, p, "black", 36, Material.CHEST, (pl, t) -> soon(pl, "black"));
+        button(m, p, "black", 36, Material.CHEST, (pl, t) -> {
+            if (plugin.black() != null) {
+                plugin.black().open(pl);
+            } else {
+                soon(pl, "black");
+            }
+        });
         button(m, p, "close", 44, Material.ARROW, (pl, t) -> pl.closeInventory());
     }
 

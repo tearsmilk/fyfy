@@ -1,0 +1,228 @@
+# Чёрный рынок: скупает сколько угодно, но чем больше игрок заработал на товаре, тем дешевле он становится.
+# У каждого игрока свои товары и свои цены. Раз в неделю всё меняется и начинается заново.
+# Тексты и названия лежат в black_<язык>.yml. После правок: /buyer reload
+# Сменить товары прямо сейчас: /buyer black refresh
+file-version: 1
+
+enabled: true
+
+# День и время обновления (часовой пояс: time-zone в config.yml).
+# MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY. Правка подействует со следующей недели.
+day: MONDAY
+time: "00:00"
+
+# На сколько процентов цена игрока может быть выше или ниже цены из списка.
+spread: 15
+
+# Как падает цена. half - когда игрок заработал на товаре столько, сколько стоят half стаков по полной цене,
+# товар стоит вдвое дешевле. 0 = цена не падает. floor - ниже скольких процентов цена не опустится.
+half: 40
+floor: 35
+
+# Валюта, "" = обычные монеты.
+currency: ""
+
+# Категории по порядку, имена им даются в black_<язык>.yml (categories).
+# В каждой несколько групп: у всех игроков из каждой группы одинаковое число товаров (count), а какие - у каждого свои.
+# Число у товара - цена за 64 штуки. Один товар может стоять только в одном месте.
+# Стрелы с зельем пишутся так: TIPPED_ARROW-SLOWNESS
+categories:
+  plants:
+    icon: SUGAR_CANE
+    groups:
+      cheap:
+        count: 5
+        goods:
+          WHEAT: 34
+          WHEAT_SEEDS: 24
+          CARROT: 36
+          POTATO: 36
+          BEETROOT: 40
+          MELON_SLICE: 28
+          SUGAR_CANE: 38
+          KELP: 26
+          BAMBOO: 24
+          CACTUS: 40
+          OAK_SAPLING: 38
+          BIRCH_SAPLING: 38
+          VINE: 30
+      middle:
+        count: 6
+        goods:
+          PUMPKIN: 70
+          MELON: 95
+          SWEET_BERRIES: 60
+          GLOW_BERRIES: 80
+          RED_MUSHROOM: 85
+          BROWN_MUSHROOM: 85
+          COCOA_BEANS: 65
+          NETHER_WART: 90
+          SPRUCE_SAPLING: 60
+          JUNGLE_SAPLING: 75
+          ACACIA_SAPLING: 70
+          DARK_OAK_SAPLING: 75
+          OXEYE_DAISY: 70
+          POPPY: 60
+          CORNFLOWER: 75
+          LILY_PAD: 85
+          SEA_PICKLE: 95
+      dear:
+        count: 3
+        goods:
+          CHERRY_SAPLING: 220
+          MANGROVE_PROPAGULE: 190
+          PITCHER_POD: 250
+          PITCHER_PLANT: 270
+          TORCHFLOWER: 260
+          TUBE_CORAL_BLOCK: 210
+          BRAIN_CORAL_BLOCK: 210
+          HORN_CORAL: 200
+          FIRE_CORAL: 200
+          CHORUS_FRUIT: 190
+          WITHER_ROSE: 290
+  mobs:
+    icon: ROTTEN_FLESH
+    groups:
+      cheap:
+        count: 5
+        goods:
+          ROTTEN_FLESH: 36
+          BONE: 48
+          STRING: 46
+          SPIDER_EYE: 50
+          ARROW: 52
+          FEATHER: 42
+          EGG: 40
+          BONE_MEAL: 30
+          COAL: 50
+          WHITE_WOOL: 45
+          INK_SAC: 48
+      middle:
+        count: 6
+        goods:
+          LEATHER: 110
+          GUNPOWDER: 120
+          SLIME_BALL: 140
+          RABBIT_HIDE: 95
+          PRISMARINE_SHARD: 115
+          PRISMARINE_CRYSTALS: 140
+          GLOW_INK_SAC: 130
+          MAGMA_CREAM: 150
+          IRON_INGOT: 150
+          GLOWSTONE_DUST: 95
+          REDSTONE: 90
+          SPECTRAL_ARROW: 125
+          TIPPED_ARROW-SLOWNESS: 150
+          TIPPED_ARROW-POISON: 150
+      dear:
+        count: 3
+        goods:
+          ENDER_PEARL: 300
+          PHANTOM_MEMBRANE: 310
+          BLAZE_ROD: 330
+          GHAST_TEAR: 380
+          BREEZE_ROD: 370
+          GOLD_INGOT: 320
+          RABBIT_FOOT: 350
+          SHULKER_SHELL: 400
+  blocks:
+    icon: OAK_LOG
+    groups:
+      cheap:
+        count: 5
+        goods:
+          COBBLESTONE: 18
+          DIRT: 14
+          SAND: 20
+          RED_SAND: 24
+          GRAVEL: 18
+          STONE: 24
+          GRANITE: 20
+          DIORITE: 20
+          ANDESITE: 20
+          COBBLED_DEEPSLATE: 22
+          NETHERRACK: 14
+      middle:
+        count: 6
+        goods:
+          TUFF: 36
+          DEEPSLATE: 38
+          OAK_LOG: 50
+          SPRUCE_LOG: 50
+          BIRCH_LOG: 50
+          DARK_OAK_LOG: 52
+          ACACIA_LOG: 52
+          JUNGLE_LOG: 54
+          TERRACOTTA: 48
+          MUD: 36
+          CLAY: 56
+          GLASS: 45
+          MOSSY_COBBLESTONE: 48
+          BASALT: 36
+          BLACKSTONE: 38
+          SOUL_SAND: 46
+          END_STONE: 55
+      dear:
+        count: 3
+        goods:
+          CALCITE: 85
+          MOSS_BLOCK: 90
+          CHERRY_LOG: 95
+          MANGROVE_LOG: 85
+          CRIMSON_STEM: 90
+          WARPED_STEM: 90
+          PRISMARINE: 105
+          OBSIDIAN: 110
+          SPONGE: 120
+          DRIPSTONE_BLOCK: 85
+  gems:
+    icon: RAW_GOLD
+    groups:
+      cheap:
+        count: 5
+        goods:
+          COPPER_INGOT: 65
+          RAW_COPPER: 55
+          REDSTONE_BLOCK: 95
+          LAPIS_LAZULI: 80
+          QUARTZ: 95
+          GOLD_NUGGET: 60
+          IRON_NUGGET: 50
+          FLINT: 50
+          CLAY_BALL: 55
+          POINTED_DRIPSTONE: 60
+      middle:
+        count: 6
+        goods:
+          RAW_IRON: 180
+          RAW_GOLD: 270
+          AMETHYST_SHARD: 170
+          COPPER_BLOCK: 230
+          LAPIS_BLOCK: 260
+          COAL_BLOCK: 200
+          NETHER_BRICK: 160
+          RESIN_BRICK: 190
+          GOLDEN_CARROT: 280
+          GLISTERING_MELON_SLICE: 270
+          AMETHYST_BLOCK: 285
+      dear:
+        count: 3
+        goods:
+          DIAMOND: 850
+          EMERALD: 700
+          GOLDEN_APPLE: 900
+          IRON_BLOCK: 780
+          GOLD_BLOCK: 950
+          NAUTILUS_SHELL: 720
+          ECHO_SHARD: 900
+          LODESTONE: 820
+
+# Меню: 6 рядов, места от 0 до 53.
+menu:
+  # Сюда по порядку встают товары.
+  goods: [19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34]
+  frame: {item: WHITE_STAINED_GLASS_PANE, slots: [0, 1, 7, 45, 46]}
+  side: {item: RED_STAINED_GLASS_PANE, slots: [9, 17, 18, 26, 27, 35, 36, 44]}
+  info: {item: WRITABLE_BOOK, slot: 8}
+  category: {slot: 49}
+  back: {item: ARROW, slot: 53}

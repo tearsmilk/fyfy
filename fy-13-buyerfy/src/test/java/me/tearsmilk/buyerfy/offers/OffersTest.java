@@ -1,7 +1,8 @@
 package me.tearsmilk.buyerfy.offers;
 
-import me.tearsmilk.buyerfy.offers.OfferBook.Sale;
 import me.tearsmilk.buyerfy.offers.OfferRules.Good;
+import me.tearsmilk.buyerfy.till.SaleBook;
+import me.tearsmilk.buyerfy.till.SaleBook.Sale;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.Rule;
@@ -58,8 +59,8 @@ public class OffersTest {
         return new File(tmp.getRoot(), "offers.log");
     }
 
-    private OfferBook book() throws IOException {
-        return new OfferBook(file(), said::add);
+    private SaleBook book() throws IOException {
+        return new SaleBook(file(), said::add);
     }
 
     // ---------------------------------------------------------------- goods and prices
@@ -69,11 +70,11 @@ public class OffersTest {
         OfferRules r = jar();
         Set<String> all = new HashSet<>();
         for (int i = 0; i < 500; i++) {
-            List<Good> goods = r.goods(player(i), 9);
+            List<Good> goods = r.goods(player(i), 9, 0);
             assertEquals(14, goods.size());
             assertEquals("no item twice", 14, goods.stream().map(g -> g.key).distinct().count());
             assertEquals("7 4 1 2", r.tiers.values().stream().map(t -> String.valueOf(goods.stream().filter(g -> g.tier == t).count())).collect(Collectors.joining(" ")));
-            assertEquals("the menu, a restart", text(goods), text(jar().goods(player(i), 9)));
+            assertEquals("the menu, a restart", text(goods), text(jar().goods(player(i), 9, 0)));
             all.add(text(goods));
             for (Good g : goods) {
                 double base = g.tier.items.stream().filter(x -> x.key.equals(g.key)).findFirst().get().base;
@@ -81,12 +82,25 @@ public class OffersTest {
             }
         }
         assertEquals("nobody has the same", 500, all.size());
-        assertNotEquals("the next round", text(r.goods(player(1), 9)), text(r.goods(player(1), 10)));
+        assertNotEquals("the next round", text(r.goods(player(1), 9, 0)), text(r.goods(player(1), 10, 0)));
         long emerald = 0;
         for (int i = 0; i < 4000; i++) {
-            emerald += r.goods(player(i), 3).stream().filter(g -> g.key.equals("EMERALD")).count();
+            emerald += r.goods(player(i), 3, 0).stream().filter(g -> g.key.equals("EMERALD")).count();
         }
         assertEquals("everything has the same chance: 7 of 16", 1750, emerald, 120);
+    }
+
+    @Test
+    public void morePlacesMoveNothing() {
+        OfferRules r = jar();
+        for (int i = 0; i < 100; i++) {
+            List<Good> usual = r.goods(player(i), 2, 0);
+            List<Good> more = r.goods(player(i), 2, 3);
+            assertEquals(17, more.stream().map(g -> g.key).distinct().count());
+            assertEquals(text(usual), text(more.subList(0, 14)));
+            assertEquals("common", more.get(16).tier.id);
+            assertEquals("never more than there is", 23, r.goods(player(i), 2, 99).size());
+        }
     }
 
     @Test
@@ -108,8 +122,8 @@ public class OffersTest {
         assertEquals("[COAL]", r.tiers.get("a").items.stream().map(i -> i.key).collect(Collectors.toList()).toString());
         assertEquals("[SAND]", r.tiers.get("b").items.stream().map(i -> i.key).collect(Collectors.toList()).toString());
         assertEquals(problems.toString(), 11, problems.size());
-        assertEquals("fewer than wanted", 2, r.goods(A, 1).size());
-        assertEquals("nothing at all", 0, OfferRules.read(new YamlConfiguration(), k -> true, problems).goods(A, 1).size());
+        assertEquals("fewer than wanted", 2, r.goods(A, 1, 0).size());
+        assertEquals("nothing at all", 0, OfferRules.read(new YamlConfiguration(), k -> true, problems).goods(A, 1, 0).size());
     }
 
     @Test
@@ -148,7 +162,7 @@ public class OffersTest {
 
     @Test
     public void rounds() throws IOException {
-        OfferBook b = book();
+        SaleBook b = book();
         assertTrue(b.tick(12 * HOUR, 1000, false));
         assertEquals(1, b.round().id);
         assertEquals(1000 + 12 * HOUR, b.round().end);
@@ -166,7 +180,7 @@ public class OffersTest {
 
     @Test
     public void limits() throws IOException {
-        OfferBook b = book();
+        SaleBook b = book();
         b.tick(HOUR, 1000, false);
         b.paid(b.sold(A, "Ann", "x", 10, 0, 1, "EMERALD", 60, 2000));
         assertEquals(4, b.left(A, "EMERALD", 64));
@@ -195,7 +209,7 @@ public class OffersTest {
 
     @Test
     public void theServerDiesInASale() throws IOException {
-        OfferBook b = book();
+        SaleBook b = book();
         b.tick(HOUR, 1000, false);
         b.paid(b.sold(A, "Ann", "vault", 10, 5, 1, "EMERALD", 3, 2000));
         b.sold(A, "Ann", "vault", 20, 15, 1, "EMERALD", 6, 2000);
@@ -226,13 +240,13 @@ public class OffersTest {
 
     @Test
     public void aProperStopAsksNobody() throws IOException {
-        OfferBook b = book();
+        SaleBook b = book();
         b.tick(HOUR, 1000, false);
         b.paid(b.sold(A, "Ann", "x", 10, 5, 1, "EMERALD", 3, 2000));
         assertEquals("[" + A + "]", b.unknown().toString());
         b.close(true);
         assertFalse(book().asked(A));
-        OfferBook c = book();
+        SaleBook c = book();
         c.paid(c.sold(A, "Ann", "x", 10, 5, 1, "EMERALD", 3, 2000));
         c.close(false); // somebody could not be saved
         assertTrue(book().asked(A));
@@ -240,7 +254,7 @@ public class OffersTest {
 
     @Test
     public void damage() throws IOException {
-        OfferBook b = book();
+        SaleBook b = book();
         b.tick(HOUR, 1000, false);
         b.paid(b.sold(A, "Ann", "x", 10, 5, 1, "EMERALD", 3, 2000));
         b.close(true);
@@ -266,7 +280,7 @@ public class OffersTest {
 
     @Test
     public void aNewId() throws IOException {
-        OfferBook b = book();
+        SaleBook b = book();
         b.tick(HOUR, 1000, false);
         assertFalse("nothing of him", b.move(A, B));
         assertEquals(B, b.roll(B));
@@ -284,5 +298,36 @@ public class OffersTest {
         b.seen(B);
         b.move(A, B);
         assertEquals(B, b.roll(B));
+    }
+
+    /** Written by the first version of the special offers: without the money, and without what all players have sold. */
+    @Test
+    public void aFileOfTheFirstVersion() throws IOException {
+        Files.write(file().toPath(), ("R\t3\t1000\t5000\t.\nU\t" + A + "\tEMERALD\t60\t.\nV\t" + A + "\t.\nO\t.\n").getBytes(StandardCharsets.UTF_8));
+        SaleBook b = book();
+        assertEquals(4, b.left(A, "EMERALD", 64));
+        assertEquals(3, b.round().id);
+        assertEquals("[]", said.toString());
+    }
+
+    @Test
+    public void whatEverybodyTogetherHasSold() throws IOException {
+        SaleBook b = book();
+        b.begin(HOUR, 1000 * HOUR);
+        b.paid(b.sold(A, "Ann", "x", 10, 0, 1, "EMERALD", 5, 2 * HOUR));
+        b.paid(b.sold(B, "Bob", "x", 7, 0, 1, "EMERALD", 2, 30 * HOUR));
+        b.refused(b.sold(B, "Bob", "x", 100, 0, 1, "EMERALD", 50, 30 * HOUR));
+        b.move(A, B);
+        for (int i = 0; i < 2; i++) {
+            assertEquals("7 17.0", b.total("EMERALD", 0).amount + " " + b.total("EMERALD", 0).earned);
+            assertEquals("from then on", "2 7.0", b.total("EMERALD", 7 * HOUR).amount + " " + b.total("EMERALD", 7 * HOUR).earned);
+            assertEquals("both are his now", "7 17.0", b.sold(B, "EMERALD").amount + " " + b.sold(B, "EMERALD").earned);
+            assertEquals(0, b.total("COAL", 0).amount);
+            b.close(true);
+            b = book();
+        }
+        b.begin(1000 * HOUR, 2000 * HOUR);
+        assertEquals(0, b.total("EMERALD", 0).amount);
+        assertEquals(0, b.sold(B, "EMERALD").earned, 0);
     }
 }

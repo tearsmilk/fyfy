@@ -63,6 +63,14 @@ public final class BuyerCommand implements CommandExecutor, TabCompleter {
             plugin.offers().command(sender, a);
             return true;
         }
+        if (sub.equals("stages") && plugin.stages() != null) {
+            plugin.stages().command(sender, a);
+            return true;
+        }
+        if (sub.equals("black") && plugin.black() != null) {
+            plugin.black().command(sender, a);
+            return true;
+        }
         if (!sub.isEmpty() && !PLAYER.contains(sub) && !ADMIN.contains(sub)) {
             say(sender, "general.unknown");
             return true;
@@ -549,9 +557,21 @@ public final class BuyerCommand implements CommandExecutor, TabCompleter {
         if (sub.equals("offers") && a.length > 1 && plugin.offers() != null) {
             return plugin.offers().complete(sender, a);
         }
+        if (sub.equals("stages") && a.length > 1 && plugin.stages() != null) {
+            return plugin.stages().complete(sender, a);
+        }
+        if (sub.equals("black") && a.length > 1 && plugin.black() != null) {
+            return plugin.black().complete(sender, a);
+        }
         if (a.length == 1) {
             if (plugin.offers() != null) {
                 out.add("offers");
+            }
+            if (plugin.stages() != null) {
+                out.add("stages");
+            }
+            if (plugin.black() != null) {
+                out.add("black");
             }
             out.addAll(PLAYER);
             if (admin) {

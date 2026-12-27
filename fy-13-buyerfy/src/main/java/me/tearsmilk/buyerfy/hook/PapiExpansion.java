@@ -50,6 +50,12 @@ public final class PapiExpansion extends PlaceholderExpansion {
     }
 
     private String answer(OfflinePlayer player, String params) {
+        if (params.equalsIgnoreCase("stage")) {
+            return plugin.stages() == null ? null : plugin.stages().placeholder(player, params);
+        }
+        if (params.toLowerCase(Locale.ROOT).startsWith("black_")) {
+            return plugin.black() == null ? null : plugin.black().placeholder(player, params.substring(6));
+        }
         if (params.toLowerCase(Locale.ROOT).startsWith("offers_")) {
             return plugin.offers() == null ? null : plugin.offers().placeholder(player, params.substring(7));
         }

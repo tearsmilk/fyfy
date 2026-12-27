@@ -133,7 +133,7 @@ public final class OfferRules {
             double base = goods.getDouble(name, -1);
             if (base < range[0] || base > range[1]) {
                 problems.add(where + name + ": the price \"" + goods.get(name) + "\" is not between " + range[0] + " and " + range[1]);
-            } else if (!key.matches("[A-Z0-9_]+") || !exists.test(key)) {
+            } else if (!key.matches("[A-Z0-9_]+(-[A-Z_]+)?") || !exists.test(key)) {
                 problems.add(where + name + ": this version of the game has no such item");
             } else if (before.values().stream().anyMatch(t -> t.items.stream().anyMatch(i -> i.key.equals(key)))) {
                 problems.add(where + name + ": it is in another kind already");
@@ -144,12 +144,29 @@ public final class OfferRules {
         return items;
     }
 
-    /** What this player can sell in this round. Always the same answer, and as much of every kind as everybody else. */
-    public List<Good> goods(UUID player, long round) {
+    /**
+     * What this player can sell in this round. Always the same answer, and as much of every kind as everybody else.
+     *
+     * @param more he has earned so many places more: they come last, of the first kind, and move nothing else
+     */
+    public List<Good> goods(UUID player, long round, int more) {
         List<Good> out = new ArrayList<>();
         for (Tier t : tiers.values()) {
+            out.addAll(goods(player, round, t, t.count));
+        }
+        if (more > 0 && !tiers.isEmpty()) {
+            Tier first = tiers.values().iterator().next();
+            List<Good> all = goods(player, round, first, first.count + more);
+            out.addAll(all.subList(Math.min(first.count, all.size()), all.size()));
+        }
+        return out;
+    }
+
+    private List<Good> goods(UUID player, long round, Tier t, int count) {
+        List<Good> out = new ArrayList<>();
+        if (count > 0) {
             long seed = PlayerRoll.seed(player, round, "offers." + t.id);
-            for (Item i : PlayerRoll.pick(t.items, t.count, seed)) {
+            for (Item i : PlayerRoll.pick(t.items, count, seed)) {
                 double price = PlayerRoll.price(i.base, spread / 100, seed, i.key);
                 out.add(new Good(i.key, t, Math.max(t.min, Math.min(t.max, price))));
             }
