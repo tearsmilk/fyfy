@@ -32,7 +32,7 @@ playtime: 0
 # Только в этих мирах, [] = везде.
 worlds: []
 
-# 0 = бесплатно. currency: "" как в config.yml, или vault, cmi, playerpoints, builtin.
+# 0 = бесплатно. currency: "" как в config.yml, или vault, startyfy, cmi, playerpoints, builtin.
 price: 0
 currency: ""
 

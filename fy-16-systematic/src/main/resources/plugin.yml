@@ -1,0 +1,27 @@
+name: Systematic
+version: '${project.version}'
+main: me.tearsmilk.systematic.SystematicPlugin
+api-version: '26.3'
+author: tearsmilk
+description: The mechanics of the server in one place. The first one is pebbles, a currency you can hold.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [StartyFy, Vault, PlaceholderAPI, Nexo, Oraxen, ItemsAdder]
+
+commands:
+  systematic:
+    description: For admins.
+    usage: /systematic
+    permission: systematic.admin
+  kameshki:
+    description: Pebbles, what they are and the exchange.
+    usage: /kameshki
+    aliases: [pebbles, kamushki]
+    permission: systematic.use
+
+permissions:
+  systematic.use:
+    description: /kameshki and the exchange.
+    default: true
+  systematic.admin:
+    description: Give and take pebbles, reload, pebbles in creative mode.
+    default: op

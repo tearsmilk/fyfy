@@ -287,10 +287,12 @@ categories:
   mobs: "Mob drops"
   fish: "Fishing and sea"
   far: "Nether and End"
+  pebbles: "Pebbles"
   other: "Other"
 
 # Names of the goods by their name in items.yml and season.yml. The search uses them too.
 items:
+  PEBBLE: "Pebble"
   COAL: "Coal"
   CHARCOAL: "Charcoal"
   RAW_COPPER: "Raw copper"

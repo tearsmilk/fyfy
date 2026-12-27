@@ -62,6 +62,47 @@ public final class StartyApi {
         return plugin().rubies();
     }
 
+    /** The money of the server, the same as /balance. Never null; {@link MoneyApi#available()} says whether it works. */
+    public static MoneyApi money() {
+        return MONEY;
+    }
+
+    private static final MoneyApi MONEY = new MoneyApi() {
+        private me.tearsmilk.startyfy.economy.Economy economy() {
+            me.tearsmilk.startyfy.economy.Economy e = plugin().economy().resolve(null);
+            return e == null || !e.available() ? null : e;
+        }
+
+        @Override
+        public boolean available() {
+            return economy() != null;
+        }
+
+        @Override
+        public double balance(UUID player) {
+            me.tearsmilk.startyfy.economy.Economy e = economy();
+            return e == null ? Double.NaN : e.balance(org.bukkit.Bukkit.getOfflinePlayer(player));
+        }
+
+        @Override
+        public boolean take(UUID player, double amount, String reason) {
+            me.tearsmilk.startyfy.economy.Economy e = economy();
+            return e != null && amount >= 0 && !Double.isNaN(amount) && !Double.isInfinite(amount) && e.withdraw(org.bukkit.Bukkit.getOfflinePlayer(player), amount);
+        }
+
+        @Override
+        public boolean give(UUID player, double amount, String reason) {
+            me.tearsmilk.startyfy.economy.Economy e = economy();
+            return e != null && amount >= 0 && !Double.isNaN(amount) && !Double.isInfinite(amount) && e.deposit(org.bukkit.Bukkit.getOfflinePlayer(player), amount);
+        }
+
+        @Override
+        public boolean whole() {
+            me.tearsmilk.startyfy.economy.Economy e = economy();
+            return e != null && e.whole();
+        }
+    };
+
     /** {value, signature} of the skin of a licence name; null inside when there is none. */
     public static CompletableFuture<String[]> skin(String licenceName) {
         return plugin().skins().find(licenceName).thenApply(StartyApi::pair);

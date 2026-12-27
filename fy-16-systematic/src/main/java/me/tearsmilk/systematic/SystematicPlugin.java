@@ -1,0 +1,280 @@
+package me.tearsmilk.systematic;
+
+import me.tearsmilk.systematic.api.Systematic;
+import me.tearsmilk.systematic.command.PebblesCommand;
+import me.tearsmilk.systematic.command.SystematicCommand;
+import me.tearsmilk.systematic.exchange.Ledger;
+import me.tearsmilk.systematic.gui.Icons;
+import me.tearsmilk.systematic.gui.MenuListener;
+import me.tearsmilk.systematic.gui.PebbleMenus;
+import me.tearsmilk.systematic.money.Bank;
+import me.tearsmilk.systematic.money.OwnBank;
+import me.tearsmilk.systematic.money.StartyBank;
+import me.tearsmilk.systematic.money.VaultBank;
+import me.tearsmilk.systematic.pebble.PebbleMechanic;
+import me.tearsmilk.systematic.util.IdentityMoves;
+import me.tearsmilk.systematic.util.Messages;
+import me.tearsmilk.systematic.util.Palette;
+import me.tearsmilk.systematic.util.SafeFile;
+import me.tearsmilk.systematic.util.PapiExpansion;
+import me.tearsmilk.systematic.util.Sched;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+
+/** Systematic (fy-16) by tearsmilk: the mechanics of the server, for other plugins through {@link Systematic}. */
+public final class SystematicPlugin extends JavaPlugin {
+
+    private static final String PEBBLES = "mechanics/pebbles.yml";
+    private Sched sched;
+    private volatile Messages messages;
+    private Icons icons;
+    private MenuListener menuListener;
+    private Ledger ledger;
+    private List<Bank> banks;
+    private PebbleMechanic pebbles;
+    private PebbleMenus pebbleMenus;
+    /** The disk may be slow, the server does not wait for it. */
+    private ExecutorService writer;
+    private volatile FileConfiguration settings;
+    /** The last one without a mistake. */
+    private YamlConfiguration pebbleSettings;
+    private boolean correct;
+    private int seconds;
+
+    @Override
+    public void onEnable() {
+        saveDefaultConfig();
+        try {
+            ledger = new Ledger(new File(getDataFolder(), "data/exchange.txt"), getLogger());
+        } catch (IOException e) {
+            getLogger().log(Level.SEVERE, "data/exchange.txt cannot be read. Nothing works until that is solved, and nothing is written over", e);
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        sched = new Sched(this);
+        icons = new Icons(this);
+        menuListener = new MenuListener(this);
+        banks = List.of(new StartyBank(), new VaultBank(), new OwnBank(ledger));
+        writer = Executors.newSingleThreadExecutor(r -> new Thread(r, "Systematic files"));
+        loadFiles();
+        IdentityMoves.start(this, (from, to) -> CompletableFuture.completedFuture(IdentityMoves.what("pebbles", ledger.move(from, to)))); // before our own join
+        pebbles = new PebbleMechanic(this, ledger);
+        pebbles.load(pebbleSettings);
+        pebbleMenus = new PebbleMenus(this);
+        getServer().getPluginManager().registerEvents(menuListener, this);
+        command("systematic", new SystematicCommand(this));
+        command("kameshki", new PebblesCommand(this));
+        Systematic.pebbles(pebbles);
+        Systematic.values(new Values(pebbles)::of);
+        if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
+            sched.globalLater(() -> new PapiExpansion(this).register(), 1L);
+        }
+        sched.globalLater(pebbles.exchange()::recover, 1L); // the other plugins with the money are there by then
+        sched.globalTimer(this::second, 20L);
+        getLogger().info("Systematic " + getDescription().getVersion() + ": pebbles " + (pebbles.isReady() ? "on" : "off") + ", " + ledger.offers().size() + " offers");
+    }
+
+    private void command(String name, CommandExecutor how) {
+        getCommand(name).setExecutor(how); // it completes as well
+    }
+
+    @Override
+    public void onDisable() {
+        Systematic.pebbles(null);
+        Systematic.values(null);
+        if (menuListener != null) {
+            menuListener.closeAll(true);
+        }
+        if (writer != null) {
+            writer.shutdown();
+            try {
+                writer.awaitTermination(10, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        if (ledger != null) {
+            try {
+                ledger.close();
+            } catch (IOException e) {
+                getLogger().log(Level.SEVERE, "data/exchange.txt could not be closed", e);
+            }
+        }
+    }
+
+    private void second() {
+        menuListener.refresh();
+        pebbles.exchange().pay();
+        if (++seconds % 30 == 0) {
+            pebbles.exchange().expire();
+        }
+        writer.execute(() -> {
+            try {
+                ledger.sync();
+            } catch (IOException e) {
+                getLogger().log(Level.WARNING, "data/exchange.txt is not on the disk yet", e);
+            }
+        });
+    }
+
+    // ---------------------------------------------------------------- files
+
+    /** @return whether all of them are correct */
+    public boolean reloadAll() {
+        menuListener.closeAll(false);
+        reloadConfig();
+        loadFiles();
+        pebbles.load(pebbleSettings);
+        return correct;
+    }
+
+    private void loadFiles() {
+        correct = true;
+        for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml", "menus.yml", PEBBLES}) {
+            if (!new File(getDataFolder(), name).exists()) {
+                saveResource(name, false);
+            }
+        }
+        String file = "messages_" + getConfig().getString("language", "ru_ru").toLowerCase(Locale.ROOT) + ".yml";
+        if (!new File(getDataFolder(), file).exists()) {
+            getLogger().warning(file + " not found, using messages_ru_ru.yml");
+            file = "messages_ru_ru.yml";
+        }
+        YamlConfiguration texts = readFile(file);
+        texts = texts == null ? bundled(file) : texts;
+        texts.setDefaults(bundled(getResource(file) != null ? file : "messages_en_en.yml"));
+        messages = new Messages(texts);
+        List<String> colors = new ArrayList<>();
+        Palette.load(getConfig().getConfigurationSection("style.palette"), bundled("config.yml").getConfigurationSection("style.palette"), colors);
+        colors.forEach(p -> getLogger().warning(p));
+        YamlConfiguration look = readFile("menus.yml");
+        icons.load(look == null ? bundled("menus.yml") : look);
+        YamlConfiguration now = readFile(PEBBLES);
+        if (now != null) {
+            pebbleSettings = now;
+        } else if (pebbleSettings == null) {
+            getLogger().severe(PEBBLES + ": the settings of the jar are used until the file is correct.");
+            pebbleSettings = bundled(PEBBLES);
+        }
+    }
+
+    /** With a mistake in it the settings from before go on; Bukkit alone would fall back to the bundled ones without a word. */
+    @Override
+    public void reloadConfig() {
+        YamlConfiguration now = readFile("config.yml");
+        if (now == null) {
+            if (settings != null) {
+                getLogger().severe("config.yml: the settings from before the mistake go on.");
+                return;
+            }
+            getLogger().severe("config.yml: the settings of the jar are used until the file is correct.");
+            now = new YamlConfiguration();
+        }
+        now.setDefaults(bundled("config.yml"));
+        settings = now;
+    }
+
+    @Override
+    public FileConfiguration getConfig() {
+        if (settings == null) {
+            reloadConfig();
+        }
+        return settings;
+    }
+
+    /** Null when the file has a mistake; it is reported and never written over. */
+    private YamlConfiguration readFile(String name) {
+        try {
+            return SafeFile.parse(Files.readAllBytes(new File(getDataFolder(), name).toPath()));
+        } catch (IOException | InvalidConfigurationException e) {
+            correct = false;
+            getLogger().severe(name + " has an error and was not loaded: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private YamlConfiguration bundled(String name) {
+        try (InputStream in = getResource(name)) {
+            return in == null ? new YamlConfiguration() : YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            return new YamlConfiguration();
+        }
+    }
+
+    // ---------------------------------------------------------------- what the parts need
+
+    /** @param id "" = the one that is used now. @return null when it is not there */
+    public Bank bank(String id) {
+        String want = id.isEmpty() ? getConfig().getString("economy.provider", "auto").toLowerCase(Locale.ROOT) : id;
+        for (Bank b : banks) {
+            if ((want.equals("auto") || want.equals(b.id())) && b.available()) {
+                return b;
+            }
+        }
+        return null;
+    }
+
+    /** 1234.5 -> 1 234.5 with the sign of the money. */
+    public String money(double sum) {
+        DecimalFormatSymbols s = new DecimalFormatSymbols(Locale.ROOT);
+        s.setGroupingSeparator(' ');
+        return getConfig().getString("economy.format", "{amount}").replace("{amount}", new DecimalFormat("#,##0.##", s).format(sum));
+    }
+
+    /** The same for hundredths. */
+    public String cents(long cents) {
+        return money(cents / 100D);
+    }
+
+    public void sound(Player p, String what) {
+        String key = getConfig().getString("sounds." + what);
+        if (key != null && !key.isEmpty()) {
+            p.playSound(p.getLocation(), key.toLowerCase(Locale.ROOT), 0.7f, 1f);
+        }
+    }
+
+    public Sched sched() {
+        return sched;
+    }
+
+    public Messages messages() {
+        return messages;
+    }
+
+    public Icons icons() {
+        return icons;
+    }
+
+    public MenuListener menuListener() {
+        return menuListener;
+    }
+
+    public PebbleMechanic pebbles() {
+        return pebbles;
+    }
+
+    public PebbleMenus pebbleMenus() {
+        return pebbleMenus;
+    }
+}

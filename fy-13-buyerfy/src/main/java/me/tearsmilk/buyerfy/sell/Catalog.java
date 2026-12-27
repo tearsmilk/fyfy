@@ -219,7 +219,21 @@ public final class Catalog {
         boolean always = v.flag(season ? "must" : "always", false);
         v.problems().forEach(p -> problems.add(where + ", " + p));
         return new Goods(key, item, match, price[0], price[1], y.getString(season ? "group" : "category", "other").replace('|', ' '), limit, day,
-                currency(y.getString("currency", "")), weight, always, factor, stack, y.getString("icon", "").replace('|', ' '));
+                currency(pay(y, where)), weight, always, factor, stack, y.getString("icon", "").replace('|', ' '));
+    }
+
+    /** pay: money | pebbles, a short way to say the currency; currency wins when both are there. */
+    private String pay(ConfigurationSection y, String where) {
+        String currency = y.getString("currency", "");
+        String pay = y.getString("pay", "").trim().toLowerCase(Locale.ROOT);
+        if (!currency.trim().isEmpty() || pay.isEmpty() || pay.equals("money")) {
+            return currency;
+        }
+        if (pay.equals("pebbles")) {
+            return "pebbles";
+        }
+        problems.add(where + ": pay is money or pebbles, not \"" + pay + "\"; money is used");
+        return currency;
     }
 
     private static String currency(String text) {

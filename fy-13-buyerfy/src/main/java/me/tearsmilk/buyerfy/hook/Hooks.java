@@ -31,6 +31,9 @@ public final class Hooks {
         if (split < 0) {
             return null;
         }
+        if (ref.equalsIgnoreCase(Pebbles.REF)) {
+            return Pebbles.icon(); // only menus ask for items here: a picture, never a real pebble
+        }
         String plugin = ref.substring(0, split).toLowerCase(Locale.ROOT);
         String id = ref.substring(split + 1);
         try {
@@ -56,6 +59,9 @@ public final class Hooks {
 
     /** The id another plugin gave this item, written like in {@link #item}; null when it is none of theirs. */
     public static String id(ItemStack item) {
+        if (Pebbles.is(item)) { // a player head with a mark, never a plain one
+            return Pebbles.REF;
+        }
         String[][] ways = {{"Nexo", "com.nexomc.nexo.api.NexoItems", "idFromItem", "nexo:"}, {"Oraxen", "io.th0rgal.oraxen.api.OraxenItems", "getIdByItem", "oraxen:"},
                 {"ItemsAdder", "dev.lone.itemsadder.api.CustomStack", "byItemStack", "itemsadder:"}};
         for (String[] w : ways) {
@@ -78,7 +84,7 @@ public final class Hooks {
 
     public static boolean isCustomRef(String ref) {
         String r = ref == null ? "" : ref.toLowerCase(Locale.ROOT);
-        return r.startsWith("nexo:") || r.startsWith("oraxen:") || r.startsWith("itemsadder:");
+        return r.startsWith("nexo:") || r.startsWith("oraxen:") || r.startsWith("itemsadder:") || r.equals(Pebbles.REF);
     }
 
     private static Object call(String type, String method, String arg) throws ReflectiveOperationException {

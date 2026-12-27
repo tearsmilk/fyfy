@@ -16,7 +16,7 @@ public final class EconomyService {
 
     public EconomyService(File folder, Logger logger) {
         this.builtIn = new BuiltInEconomy(folder, logger);
-        for (Economy e : new Economy[] {new VaultEconomy(), new CmiEconomy(), new PointsEconomy(), builtIn}) {
+        for (Economy e : new Economy[] {new VaultEconomy(), new StartyEconomy(), new CmiEconomy(), new PointsEconomy(), builtIn}) {
             all.put(e.id(), e);
         }
     }

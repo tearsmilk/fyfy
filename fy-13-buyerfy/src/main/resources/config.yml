@@ -123,14 +123,18 @@ sounds:
   refused: block.note_block.bass
 
 economy:
-  # auto = vault, затем cmi, playerpoints, builtin (что найдётся первым). Или строго одна из них.
+  # auto = vault, затем startyfy (деньги StartyFy или его сборки под другим именем, когда нет Vault), cmi, playerpoints, builtin
+  # (что найдётся первым). Или строго одна из них.
   provider: auto
   format:
     vault: "{amount}$"
     cmi: "{amount}$"
     playerpoints: "{amount} поинтов"
+    startyfy: "{amount}⛃"
     builtin: "{amount}⛃"
     # Рубины из StartyFy. Их плагин берёт, только если валюта названа прямо: rubies.
     rubies: "&#FF4D6D{amount} ♦"
+    # Камушки плагина Systematic, тоже только если названы прямо: currency: pebbles или pay: pebbles.
+    pebbles: "&#C0C7D1{amount} камуш."
   builtin:
     start-balance: 0

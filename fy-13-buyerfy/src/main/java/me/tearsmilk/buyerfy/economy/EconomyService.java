@@ -12,11 +12,12 @@ public final class EconomyService {
     private final Map<String, Economy> all = new LinkedHashMap<>();
     private final BuiltInEconomy builtIn;
     private final Economy rubies = new RubiesEconomy();
+    private final Economy pebbles = new PebblesEconomy();
     private String preferred = "auto";
 
     public EconomyService(File folder, Logger logger) {
         this.builtIn = new BuiltInEconomy(folder, logger);
-        for (Economy e : new Economy[] {new VaultEconomy(), new CmiEconomy(), new PointsEconomy(), builtIn}) {
+        for (Economy e : new Economy[] {new VaultEconomy(), new StartyEconomy(), new CmiEconomy(), new PointsEconomy(), builtIn}) {
             all.put(e.id(), e);
         }
     }
@@ -45,7 +46,7 @@ public final class EconomyService {
                 }
             }
         }
-        Economy e = id.equals(rubies.id()) ? rubies : all.get(id);
+        Economy e = id.equals(rubies.id()) ? rubies : id.equals(pebbles.id()) ? pebbles : all.get(id);
         return e != null && e.available() ? e : null;
     }
 }

@@ -1,0 +1,50 @@
+# Предметы-кнопки. item: pebble (камушек), материал, nexo:id, oraxen:id или itemsadder:namespace:id.
+# slot - место в меню от 0 до 53, -1 - убрать кнопку. Можно добавить custom-model-data: 1 и item-model: namespace:id.
+# Тексты и заголовки меню лежат в messages_<язык>.yml (gui.*).
+file-version: 1
+
+# Рамка вокруг меню и её углы.
+filler: {enabled: true, item: GRAY_STAINED_GLASS_PANE}
+corner: {enabled: true, item: LIGHT_GRAY_STAINED_GLASS_PANE}
+
+common:
+  back: {item: ARROW, slot: 45}
+  previous: {item: ARROW, slot: 48}
+  next: {item: ARROW, slot: 50}
+
+main:
+  what: {item: pebble, slot: 4}
+  find: {item: SPYGLASS, slot: 19}
+  keep: {item: CHEST, slot: 21}
+  never: {item: BARRIER, slot: 23}
+  use: {item: SMITHING_TABLE, slot: 25}
+  exchange: {item: IRON_INGOT, slot: 38}
+  box: {item: HOPPER_MINECART, slot: 40}
+  box-empty: {item: MINECART, slot: 40}
+  stats: {item: PAPER, slot: 42}
+
+# Рынок. Сами лоты стоят посередине.
+market:
+  info: {item: pebble, slot: 4}
+  offer: {item: IRON_NUGGET}
+  own: {item: GOLD_NUGGET}
+  empty: {item: LIGHT_GRAY_DYE}
+  sell: {item: IRON_INGOT, slot: 47}
+  box: {item: HOPPER_MINECART, slot: 49}
+  box-empty: {item: MINECART, slot: 49}
+  buy: {item: IRON_BLOCK, slot: 51}
+
+# Число и кнопки вокруг него.
+number:
+  less: {item: RED_DYE}
+  more: {item: LIME_DYE}
+  amount: {item: pebble}
+  price: {item: IRON_INGOT}
+
+sell:
+  confirm: {item: IRON_BLOCK, slot: 40}
+  confirm-no: {item: LIGHT_GRAY_DYE, slot: 40}
+
+buy:
+  confirm: {item: IRON_BLOCK, slot: 40}
+  confirm-no: {item: LIGHT_GRAY_DYE, slot: 40}

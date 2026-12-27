@@ -67,7 +67,7 @@ hologram:
 
 shop:
   enabled: true
-  # default | vault | cmi | playerpoints | builtin
+  # default | vault | startyfy | cmi | playerpoints | builtin
   currency: default
   # Продавать все виды шахт, а не только добавленные в эту шахту.
   sell-all-types: false
@@ -82,12 +82,14 @@ buyer:
   currency: default
 
 economy:
-  # auto = vault, затем cmi, playerpoints, builtin (что найдётся первым). Или строго одна из них.
+  # auto = vault, затем startyfy (деньги StartyFy или его сборки под другим именем, когда нет Vault), cmi, playerpoints, builtin
+  # (что найдётся первым). Или строго одна из них.
   provider: auto
   format:
     vault: "{amount}$"
     cmi: "{amount}$"
     playerpoints: "{amount} поинтов"
+    startyfy: "{amount}⛃"
     builtin: "{amount}⛃"
     # Рубины из StartyFy. Их плагин берёт, только если валюта названа прямо: rubies.
     rubies: "&#FF4D6D{amount} ♦"

@@ -100,7 +100,8 @@ public final class Matcher {
             return false;
         }
         // the owner allows data of other plugins; what somebody has worked on or put something into stays his all the same
-        return !m.hasDisplayName() && !m.hasEnchants() && !(m instanceof BlockStateMeta) && !m.getClass().getSimpleName().contains("Bundle")
+        // a head with a face (a pebble of Systematic while it is off, a trophy) is not a plain head
+        return !m.hasDisplayName() && !m.hasEnchants() && !(m instanceof BlockStateMeta) && !(m instanceof org.bukkit.inventory.meta.SkullMeta && ((org.bukkit.inventory.meta.SkullMeta) m).hasOwner()) && !m.getClass().getSimpleName().contains("Bundle")
                 && !(m instanceof Damageable && ((Damageable) m).hasDamage());
     }
 }

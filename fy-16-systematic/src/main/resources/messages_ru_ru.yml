@@ -1,0 +1,262 @@
+# Тексты Systematic на русском. Строку "" плагин не отправляет.
+texts-version: 1
+# Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
+# Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
+prefix: "<gradient:{#title}:{#title-end}>Камушки</gradient> {#soft}» "
+
+# Сокращения для времени: дни, часы, минуты.
+time:
+  units: "д ч мин"
+
+general:
+  only-players: "{#bad}Это команда для игроков."
+  no-player: "{#bad}Игрок {#text}{player} {#bad}здесь ещё не был."
+  not-here: "{#bad}{player} сейчас не в игре."
+  reloaded: "{#good}Файлы перечитаны."
+  reloaded-errors: "{#bad}В файлах есть ошибка, она в консоли. Там, где ошибка, всё работает по-старому."
+  money: "{#good}Баланс {#text}{player}{#good}: {#accent}{price}"
+  other-money: "{#bad}Деньгами управляет другой плагин."
+  help:
+    - "{#main}Systematic"
+    - "{#text}/systematic pebbles give <ник> <число> {#soft}- выдать камушки"
+    - "{#text}/systematic pebbles take <ник> <число> {#soft}- забрать"
+    - "{#text}/systematic pebbles count <ник> {#soft}- сколько с собой"
+    - "{#text}/systematic money <ник> <сумма> {#soft}- баланс, если деньги свои"
+    - "{#text}/systematic reload {#soft}- перечитать файлы"
+
+pebble:
+  # Сам предмет.
+  item:
+    name: "<gradient:#E8ECF1:#9AA4B2>Камушек</gradient>"
+    lore:
+      - "{#soft}Валюта, которую держат в руках"
+      - ""
+      - "{#soft}Хранится только в обычных"
+      - "{#soft}сундуках и бочках"
+      - "{#dark}/kameshki"
+  not-here: "{#bad}Камушки сюда класть нельзя"
+  returned: "{#main}Камушки лежали там, где нельзя. Они снова у тебя: {#accent}{count}"
+  given: "{#good}Камушки выданы: {#text}{player}{#good}, {#accent}{count}"
+  sent: "{#good}Камушки ждут в ящике: {#text}{player}{#good}, {#accent}{count}"
+  taken: "{#good}Камушки забраны: {#text}{player}{#good}, {#accent}{count}"
+  not-so-many: "{#bad}У {#text}{player} {#bad}столько нет."
+  count: "{#text}{player}{#soft}: {#accent}{count}"
+  help:
+    - "{#text}/kameshki {#soft}- всё про камушки"
+    - "{#text}/kameshki exchange {#soft}- биржа"
+    - "{#text}/kameshki sell <число> <цена за один> {#soft}- продать"
+    - "{#text}/kameshki buy <число> {#soft}- купить самые дешёвые"
+    - "{#text}/kameshki box {#soft}- забрать из ящика"
+
+exchange:
+  closed: "{#bad}Биржа сейчас не работает."
+  failed: "{#bad}Не получилось, ничего не изменилось. Скажи администратору."
+  creative: "{#bad}В креативе биржа не работает."
+  refused: "{#bad}Сейчас купить нельзя."
+  few: "{#bad}Столько камушков у тебя нет. {#soft}С собой: {#accent}{count}"
+  most: "{#bad}Больше {count} лотов сразу нельзя."
+  price: "{#bad}Цена за камушек: от {#accent}{min} {#bad}до {#accent}{max}"
+  offered: "{#good}Выставлено: {#accent}{count}{#good} по {#accent}{unit}{#good}. Получишь {#accent}{price}{#good}, когда купят."
+  nothing: "{#soft}Сейчас никто ничего не продаёт."
+  changed: "{#bad}Пока ты думал, лоты изменились. {#soft}Посмотри цену ещё раз."
+  expired: "{#main}Твой лот никто не купил, камушки вернулись."
+  poor: "{#bad}Нужно {#accent}{price}{#bad}, у тебя {#accent}{balance}"
+  bought: "{#good}Куплено камушков: {#accent}{count}{#good} за {#accent}{price}"
+  sold: "{#good}Твои камушки купили: {#accent}{count}{#good}, ты получил {#accent}{price}"
+  cancelled: "{#good}Лот снят, камушки вернулись."
+  gone: "{#soft}Этого лота уже нет."
+  box: "{#main}В ящике ждут камушки: {#accent}{count}{#main}. {#text}/kameshki box"
+  box-empty: "{#soft}В ящике пусто."
+  taken: "{#good}Ты забрал всё из ящика."
+
+ask:
+  amount: "{#main}Сколько камушков? {#soft}Напиши число в чат."
+  price: "{#main}Сколько монет за один камушек? {#soft}Напиши число в чат."
+  number: "{#bad}Нужно число."
+  cancel: "{#soft}Отмена: напиши {#text}cancel"
+  cancelled: "{#soft}Отменено."
+
+gui:
+  common:
+    back: {name: "{#main}Назад"}
+    previous: {name: "{#main}Страница назад"}
+    next: {name: "{#main}Страница вперёд"}
+  main:
+    title: "<gradient:{#deep}:{#dark}>Камушки</gradient>"
+    what:
+      name: "<gradient:{#title}:{#title-end}>Что такое камушки</gradient>"
+      lore:
+        - "{#soft}Это валюта, которую можно"
+        - "{#soft}подержать в руках. Она не лежит"
+        - "{#soft}на счёте: сколько камушков с собой"
+        - "{#soft}и в сундуках, столько и есть."
+        - ""
+        - "{#soft}Их можно передать, потерять"
+        - "{#soft}и найти, как любой предмет."
+        - "{#soft}Поставить как блок нельзя."
+    find:
+      name: "<gradient:{#title}:{#title-end}>Где найти</gradient>"
+      lore:
+        - "{#soft}В сундуках всех построек мира:"
+        - "{#dark}- {#text}подземелья, шахты, храмы"
+        - "{#dark}- {#text}деревни, корабли, порталы, клады"
+        - "{#dark}- {#text}крепости, бастионы, особняки"
+        - "{#dark}- {#text}камеры испытаний и хранилища"
+        - "{#dark}- {#text}древние города и города Края"
+        - ""
+        - "{#soft}Чем опаснее место, тем больше"
+        - "{#soft}камушков. Или купи у игроков."
+    keep:
+      name: "{#good}Где можно хранить"
+      lore:
+        - "{#dark}- {#text}с собой в инвентаре"
+        - "{#dark}- {#text}сундук и сундук-ловушка"
+        - "{#dark}- {#text}медные сундуки"
+        - "{#dark}- {#text}бочка"
+        - ""
+        - "{#soft}Сундук могут открыть другие,"
+        - "{#soft}так что прячь или привать."
+    never:
+      name: "{#bad}Где нельзя"
+      lore:
+        - "{#dark}- {#text}эндер-сундук"
+        - "{#dark}- {#text}шалкеры и мешки"
+        - "{#dark}- {#text}воронки, раздатчики, вагонетки"
+        - "{#dark}- {#text}рамки, полки, стойки, ослы"
+        - "{#dark}- {#text}хранилища и аукцион"
+        - ""
+        - "{#soft}Воронка не вытянет камушки"
+        - "{#soft}даже из обычного сундука."
+    use:
+      name: "<gradient:{#title}:{#title-end}>Зачем они нужны</gradient>"
+      lore:
+        - "{#dark}- {#text}сделки со скупщиком"
+        - "{#dark}- {#text}уникальные крафты"
+        - "{#dark}- {#text}обмен с игроками на монеты"
+    exchange:
+      name: "{#accent}Биржа"
+      lore:
+        - "{#soft}Игроки продают камушки друг другу,"
+        - "{#soft}цену каждый ставит сам."
+        - ""
+        - "{#soft}Дешевле всего: {#accent}{price}"
+        - "{#soft}Сейчас продают: {#accent}{count}"
+        - ""
+        - "{#soft}Первым покупают самый дешёвый лот."
+        - "{#soft}Деньги придут, даже если ты не в игре."
+        - ""
+        - "{#main}ЛКМ {#soft}- открыть"
+    box:
+      name: "{#accent}Ящик"
+      lore:
+        - "{#soft}Ждут тебя: {#accent}{count}"
+        - "{#main}ЛКМ {#soft}- забрать"
+    box-empty:
+      name: "{#main}Ящик"
+      lore:
+        - "{#soft}Сюда попадают камушки, которым"
+        - "{#soft}не хватило места в инвентаре."
+        - "{#soft}Сейчас пусто."
+    stats:
+      name: "{#accent}Твои камушки"
+      lore:
+        - "{#soft}С собой: {#accent}{has}"
+        - "{#soft}Найдено: {#accent}{found}"
+        - "{#soft}Продано: {#accent}{sold} {#soft}за {#accent}{earned}"
+        - "{#soft}Куплено: {#accent}{bought} {#soft}за {#accent}{spent}"
+  market:
+    title: "<gradient:{#deep}:{#dark}>Биржа камушков</gradient>"
+    info:
+      name: "{#text}Рынок"
+      lore:
+        - "{#soft}Самая низкая цена: {#accent}{min}"
+        - "{#soft}Средняя за сутки: {#accent}{avg}"
+        - "{#soft}Продано за сутки: {#accent}{today}"
+        - "{#soft}Сейчас в продаже: {#accent}{count}"
+        - ""
+        - "{#soft}Последние сделки:"
+        - "{sales}"
+    sale: "{#dark}- {#text}{count} {#soft}по {#accent}{price}{#soft}, {time} назад"
+    no-sales: "{#dark}- {#soft}ещё не было"
+    offer:
+      name: "{#accent}{unit} {#soft}за камушек"
+      lore:
+        - "{#soft}В лоте: {#text}{count}"
+        - "{#soft}Весь лот: {#accent}{price}"
+        - "{#soft}Продаёт: {#text}{player}"
+        - ""
+        - "{#main}ЛКМ {#soft}- купить, можно часть"
+    own:
+      name: "{#accent}{unit} {#soft}за камушек"
+      lore:
+        - "{#good}Это твой лот"
+        - "{#soft}Осталось: {#text}{count}"
+        - "{#soft}Получишь: {#accent}{price}"
+        - "{#soft}Вернётся через: {#text}{time}"
+        - ""
+        - "{#main}ПКМ {#soft}- снять, камушки вернутся"
+    empty:
+      name: "{#soft}Пока никто ничего не продаёт"
+    sell:
+      name: "{#text}Продать"
+      lore:
+        - "{#soft}С собой: {#accent}{has}"
+        - "{#soft}Число и цену выбираешь сам."
+        - "{#main}ЛКМ {#soft}- выбрать"
+    buy:
+      name: "{#text}Купить самые дешёвые"
+      lore:
+        - "{#soft}В продаже: {#accent}{count}"
+        - "{#soft}Цена от: {#accent}{price}"
+        - "{#main}ЛКМ {#soft}- выбрать число"
+    box:
+      name: "{#accent}Ящик"
+      lore:
+        - "{#soft}Ждут тебя: {#accent}{count}"
+        - "{#main}ЛКМ {#soft}- забрать"
+    box-empty:
+      name: "{#main}Ящик"
+      lore:
+        - "{#soft}Пусто"
+  number:
+    less: {name: "{#bad}{step}"}
+    more: {name: "{#good}{step}"}
+    amount:
+      name: "{#soft}Число: {#accent}{count}"
+      lore: ["{#main}ЛКМ {#soft}- написать в чат"]
+    price:
+      name: "{#soft}Цена за один: {#accent}{count}"
+      lore: ["{#main}ЛКМ {#soft}- написать в чат"]
+  sell:
+    title: "<gradient:{#deep}:{#dark}>Продать камушки</gradient>"
+    confirm:
+      name: "{#good}Выставить {#accent}{count}"
+      lore:
+        - "{#soft}Цена за один: {#accent}{unit}"
+        - "{#soft}Получишь: {#accent}{price}"
+        - "{#soft}Сбор за лот: {#accent}{fee}"
+        - ""
+        - "{#soft}Самая низкая сейчас: {#accent}{min}"
+        - "{#soft}Средняя за сутки: {#accent}{avg}"
+        - ""
+        - "{#main}ЛКМ {#soft}- выставить"
+    confirm-no:
+      name: "{#dark}Выставить"
+      lore: ["{#soft}Столько камушков с собой нет"]
+  buy:
+    title: "<gradient:{#deep}:{#dark}>Купить камушки</gradient>"
+    part: "{#dark}- {#text}{count} {#soft}по {#accent}{unit}{#soft}, {player}"
+    more: "{#dark}- {#soft}и ещё лотов: {#text}{count}"
+    confirm:
+      name: "{#good}Купить {#accent}{count} {#good}за {#accent}{price}"
+      lore:
+        - "{#soft}В среднем за один: {#accent}{unit}"
+        - "{parts}"
+        - ""
+        - "{#soft}Баланс: {#accent}{balance}"
+        - "{#main}ЛКМ {#soft}- купить"
+    confirm-no:
+      name: "{#dark}Купить {count}"
+      lore:
+        - "{#soft}Нужно: {#accent}{price}"
+        - "{#soft}У тебя: {#accent}{balance}"

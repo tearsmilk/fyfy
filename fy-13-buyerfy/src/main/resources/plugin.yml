@@ -6,7 +6,7 @@ folia-supported: true
 author: tearsmilk
 description: A resource buyer with changing prices, demand, limits, rank multipliers and seasonal goods.
 website: https://github.com/tearsmilk/fyfy
-softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, LuckPerms, Nexo, Oraxen, ItemsAdder, WorldGuard, DeluxeMenus, ChestCommands, Multiverse-Core, StartyFy]
+softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, LuckPerms, Nexo, Oraxen, ItemsAdder, WorldGuard, DeluxeMenus, ChestCommands, Multiverse-Core, StartyFy, Systematic]
 
 commands:
   buyerfy:
