@@ -248,6 +248,7 @@ public final class StartyFyPlugin extends JavaPlugin {
             commands.started();
         }, 1L);
         sched.globalTimer(() -> io(economy.builtIn()::save), 20L * 60);
+        sched.globalTimer(() -> io(economy.builtIn()::sync), 20L); // the money log reaches the disk once a second also through a power cut
         long on = modules.all().stream().filter(Module::on).count();
         getLogger().info(Brand.NAME + " " + getDescription().getVersion() + ": " + on + "/" + modules.all().size() + " modules" + (sched.isFolia() ? ", Folia mode" : ""));
     }
@@ -267,6 +268,7 @@ public final class StartyFyPlugin extends JavaPlugin {
         askers.shutdownNow();
         if (economy != null) {
             io(economy.builtIn()::save);
+            io(economy.builtIn()::close);
         }
         writer.shutdown();
         try {

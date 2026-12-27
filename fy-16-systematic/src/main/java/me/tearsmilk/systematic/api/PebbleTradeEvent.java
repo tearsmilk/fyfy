@@ -5,18 +5,27 @@ import org.bukkit.event.Cancellable;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.player.PlayerEvent;
 
-/** A player is about to buy pebbles of other players for money. Nothing has moved yet. */
+import java.util.UUID;
+
+/** The player is about to sell pebbles to another one who has ordered them. Nothing has moved yet. */
 public final class PebbleTradeEvent extends PlayerEvent implements Cancellable {
 
     private static final HandlerList HANDLERS = new HandlerList();
+    private final UUID buyer;
     private final int amount;
     private final double cost;
     private boolean cancelled;
 
-    public PebbleTradeEvent(Player buyer, int amount, double cost) {
-        super(buyer);
+    public PebbleTradeEvent(Player seller, UUID buyer, int amount, double cost) {
+        super(seller);
+        this.buyer = buyer;
         this.amount = amount;
         this.cost = cost;
+    }
+
+    /** He may be away. */
+    public UUID getBuyer() {
+        return buyer;
     }
 
     public int getAmount() {

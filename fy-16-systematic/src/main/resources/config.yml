@@ -2,9 +2,9 @@
 #  Systematic (fy-16) - автор tearsmilk, лицензия MIT
 #  https://github.com/tearsmilk/fyfy
 # ============================================================================
-#   mechanics/pebbles.yml   камушки: цена, где находятся
+#   mechanics/pebbles.yml   камешки: цена, где находятся
 #   menus.yml               предметы-кнопки в меню
-#   messages_*.yml          все тексты, там же имя и описание камушка
+#   messages_*.yml          все тексты, там же имя и описание камешка
 #   data/exchange.txt       биржа, пишет плагин. Каждая строка - одно изменение
 #
 # После правок: /systematic reload

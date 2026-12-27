@@ -13,14 +13,14 @@ commands:
     usage: /systematic
     permission: systematic.admin
   kameshki:
-    description: Pebbles, what they are and the exchange.
+    description: Pebbles, what they are and the orders of the players.
     usage: /kameshki
-    aliases: [pebbles, kamushki]
+    aliases: [pebbles]
     permission: systematic.use
 
 permissions:
   systematic.use:
-    description: /kameshki and the exchange.
+    description: /kameshki and the orders.
     default: true
   systematic.admin:
     description: Give and take pebbles, reload, pebbles in creative mode.

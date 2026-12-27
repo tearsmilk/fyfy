@@ -290,7 +290,7 @@ public class IdentityLogicTest {
         assertEquals("balances:\n  " + OLD + ": 350.5\n", text(f));
     }
 
-    /** The first try could not write: the second one must not take "nothing left to move" for done. */
+    /** balances.yml cannot be written: the move is in balances.log all the same, once, and balances.yml gets it later. */
     @Test
     public void ownMoneyOnAFullDisk() throws IOException {
         File f = new File(dir.getRoot(), "balances.yml");
@@ -299,14 +299,11 @@ public class IdentityLogicTest {
         File block = new File(dir.getRoot(), "balances.yml.tmp");
         assertTrue(new File(block, "x").mkdirs());
         for (int i = 0; i < 2; i++) {
-            boolean failed = false;
-            try {
-                e.move(OLD, LICENCE);
-            } catch (IOException x) {
-                failed = true;
-            }
-            assertTrue("try " + i, failed);
-            assertTrue(text(f).contains(OLD.toString()));
+            e.move(OLD, LICENCE);
+            assertTrue("try " + i, text(f).contains(OLD.toString()));
+            me.tearsmilk.startyfy.economy.BuiltInEconomy after = economy(); // as after a crash
+            assertEquals(7.0, after.balance(LICENCE), 1e-9);
+            assertEquals(0.0, after.balance(OLD), 1e-9);
         }
         assertTrue(new File(block, "x").delete() && block.delete());
         e.move(OLD, LICENCE);

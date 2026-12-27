@@ -4,21 +4,20 @@ import me.tearsmilk.systematic.SystematicPlugin;
 import me.tearsmilk.systematic.exchange.Exchange;
 import me.tearsmilk.systematic.exchange.Ledger;
 import me.tearsmilk.systematic.money.Bank;
+import me.tearsmilk.systematic.util.Numbers;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.IntConsumer;
 import java.util.function.LongConsumer;
 
-/** /kameshki: what pebbles are, and the market of the players. */
+/** /kameshki: what pebbles are, and the orders of the players. */
 public final class PebbleMenus {
 
-    /** Places for offers. */
+    /** Places for orders. */
     private static final int PAGE = 21;
-    private static final int MOST = 2304;
     private final SystematicPlugin plugin;
 
     public PebbleMenus(SystematicPlugin plugin) {
@@ -56,6 +55,11 @@ public final class PebbleMenus {
         return cents == 0 ? "-" : plugin.cents(cents);
     }
 
+    /** The most that somebody else pays. */
+    private long best(UUID seller) {
+        return ledger().orders().stream().filter(o -> !o.buyer().equals(seller)).mapToLong(Ledger.Order::unit).max().orElse(0);
+    }
+
     public void main(Player viewer) {
         plugin.menuListener().open(viewer, new Menu(icons().title(viewer, "main"), 6, true, m -> {
             frame(m, viewer);
@@ -65,38 +69,36 @@ public final class PebbleMenus {
             button(m, viewer, "main", "keep", 21, Material.CHEST, null);
             button(m, viewer, "main", "never", 23, Material.BARRIER, null);
             button(m, viewer, "main", "use", 25, Material.SMITHING_TABLE, null);
-            button(m, viewer, "main", "exchange", 38, Material.IRON_INGOT, (p, t) -> market(p, 0), "price", price(ledger().lowest()), "count", String.valueOf(ledger().forSale(id)));
-            box(m, viewer, "main", 40);
+            button(m, viewer, "main", "exchange", 38, Material.IRON_INGOT, (p, t) -> market(p, 0, false), "price", price(best(id)), "min", plugin.cents(exchange().least()));
+            button(m, viewer, "main", "leave", 40, Material.REDSTONE_TORCH, null);
             Ledger.Stats s = ledger().stats(id);
-            button(m, viewer, "main", "stats", 42, Material.PAPER, null, "has", String.valueOf(plugin.pebbles().carry().count(viewer)), "found", String.valueOf(s.found()),
+            button(m, viewer, "main", "stats", 42, Material.PAPER, null, "has", String.valueOf(plugin.pebbles().count(viewer)), "found", String.valueOf(s.found()),
                     "sold", String.valueOf(s.sold()), "bought", String.valueOf(s.bought()), "earned", plugin.cents(s.earned()), "spent", plugin.cents(s.spent()));
         }));
     }
 
-    private void box(Menu m, Player viewer, String menu, int slot) {
-        int n = ledger().box(viewer.getUniqueId());
-        button(m, viewer, menu, n > 0 ? "box" : "box-empty", slot, n > 0 ? Material.HOPPER_MINECART : Material.MINECART, n == 0 ? null : (p, t) -> exchange().empty(p), "count", String.valueOf(n));
-    }
-
-    /** All offers, the cheapest first. */
-    public void market(Player viewer, int page) {
-        plugin.menuListener().open(viewer, new Menu(icons().title(viewer, "market"), 6, true, m -> {
+    /** The orders, who pays most first. @param mine only his own */
+    public void market(Player viewer, int page, boolean mine) {
+        plugin.menuListener().open(viewer, new Menu(icons().title(viewer, mine ? "mine" : "market"), 6, true, m -> {
             frame(m, viewer);
             UUID id = viewer.getUniqueId();
-            List<Ledger.Offer> all = ledger().offers();
+            List<Ledger.Order> all = ledger().orders();
+            if (mine) {
+                all.removeIf(o -> !o.buyer().equals(id));
+            }
             long now = System.currentTimeMillis();
             List<String> sales = new ArrayList<>();
-            ledger().lastSales(5).forEach(x -> sales.add(icons().line("gui.market.sale", "count", String.valueOf(x.n()), "price", plugin.cents(x.unit()), "time", ago(now - x.time()))));
-            button(m, viewer, "market", "info", 4, Material.IRON_NUGGET, null, "min", price(ledger().lowest()), "avg", price(ledger().average(now)), "today", String.valueOf(ledger().soldToday(now)),
-                    "count", String.valueOf(all.stream().mapToInt(Ledger.Offer::left).sum()), "sales", sales.isEmpty() ? plugin.messages().raw("gui.market.no-sales", "-") : String.join("\n", sales));
+            ledger().lastSales(5).forEach(x -> sales.add(icons().line("gui.market.sale", "count", String.valueOf(x.n()), "price", plugin.cents(x.unit()), "time", span(now - x.time()))));
+            button(m, viewer, "market", "info", 4, Material.IRON_NUGGET, null, "best", price(best(id)), "avg", price(ledger().average(now)), "today", String.valueOf(ledger().soldToday(now)),
+                    "has", String.valueOf(plugin.pebbles().count(viewer)), "sales", sales.isEmpty() ? icons().line("gui.market.no-sales") : String.join("\n", sales));
+            double days = plugin.pebbles().settings().getDouble("expire-days", 7);
             for (int i = 0; i < PAGE && page * PAGE + i < all.size(); i++) {
-                Ledger.Offer o = all.get(page * PAGE + i);
-                boolean own = o.seller().equals(id);
-                double days = plugin.pebbles().settings().getDouble("expire-days", 7);
-                m.put(10 + i / 7 * 9 + i % 7, icons().button(viewer, "market", own ? "own" : "offer", Material.IRON_NUGGET, "count", String.valueOf(o.left()), "unit", plugin.cents(o.unit()),
-                        "price", plugin.cents(o.left() * o.unit()), "player", ledger().name(o.seller()), "time", days <= 0 ? "-" : ago(o.time() + Math.round(days * 86_400_000L) - now)), (p, t) -> {
+                Ledger.Order o = all.get(page * PAGE + i);
+                boolean own = o.buyer().equals(id);
+                m.put(10 + i / 7 * 9 + i % 7, icons().button(viewer, "market", own ? "own" : "order", Material.IRON_NUGGET, "count", String.valueOf(o.left()), "unit", plugin.cents(o.unit()),
+                        "price", plugin.cents(o.left() * o.unit()), "player", ledger().name(o.buyer()), "time", days <= 0 ? "-" : span(o.time() + Math.round(days * 86_400_000L) - now)), (p, t) -> {
                             if (!own) {
-                                buy(p, o.id(), Math.min(o.left(), 1));
+                                sell(p, o.id(), Math.min(o.left(), Math.max(1, plugin.pebbles().count(p))));
                             } else if (t.isRightClick()) {
                                 exchange().cancel(p, o.id());
                             }
@@ -105,105 +107,100 @@ public final class PebbleMenus {
             if (all.isEmpty()) {
                 m.put(22, icons().button(viewer, "market", "empty", Material.LIGHT_GRAY_DYE), null);
             }
-            button(m, viewer, "common", "back", 45, Material.ARROW, (p, t) -> main(p));
-            button(m, viewer, "market", "sell", 47, Material.IRON_INGOT, (p, t) -> sell(p, Math.max(1, plugin.pebbles().count(p)), exchange().suggested()), "has", String.valueOf(plugin.pebbles().carry().count(viewer)));
-            box(m, viewer, "market", 49);
-            button(m, viewer, "market", "buy", 51, Material.IRON_BLOCK, (p, t) -> buy(p, 0, 1), "count", String.valueOf(ledger().forSale(id)), "price", price(ledger().lowest()));
+            button(m, viewer, "common", "back", 45, Material.ARROW, (p, t) -> {
+                if (mine) {
+                    market(p, 0, false);
+                } else {
+                    main(p);
+                }
+            });
+            button(m, viewer, "market", "create", 49, Material.WRITABLE_BOOK, (p, t) -> order(p, 1, exchange().usual()), "min", plugin.cents(exchange().least()));
+            if (!mine) {
+                button(m, viewer, "market", "mine", 51, Material.CHEST_MINECART, (p, t) -> market(p, 0, true), "count", String.valueOf(all.stream().filter(o -> o.buyer().equals(id)).count()));
+            }
             if (page > 0) {
-                button(m, viewer, "common", "previous", 48, Material.ARROW, (p, t) -> market(p, page - 1));
+                button(m, viewer, "common", "previous", 48, Material.ARROW, (p, t) -> market(p, page - 1, mine));
             }
             if ((page + 1) * PAGE < all.size()) {
-                button(m, viewer, "common", "next", 50, Material.ARROW, (p, t) -> market(p, page + 1));
+                button(m, viewer, "common", "next", 50, Material.ARROW, (p, t) -> market(p, page + 1, mine));
             }
         }));
     }
 
     /** "2 д", "5 ч", "3 мин". */
-    private String ago(long millis) {
+    private String span(long millis) {
         String[] units = plugin.messages().raw("time.units", "d h min").split(" ");
         long min = Math.max(0, millis / 60_000);
         return min >= 1440 ? min / 1440 + " " + units[0] : min >= 60 ? min / 60 + " " + units[1] : min + " " + units[2];
     }
 
-    /** A number with buttons around it; a click on the number itself asks in the chat. */
-    private void steps(Menu m, Player viewer, int middle, String name, int[] steps, long now, long scale, LongConsumer to) {
-        int[] places = {-3, -2, -1, 1, 2, 3};
-        for (int i = 0; i < 6; i++) {
-            int step = steps[i < 3 ? 2 - i : i - 3] * (i < 3 ? -1 : 1);
-            m.put(middle + places[i], icons().button(viewer, "number", step < 0 ? "less" : "more", step < 0 ? Material.RED_DYE : Material.LIME_DYE, "step", (step < 0 ? "-" : "+") + Math.abs(step)),
-                    (p, t) -> to.accept(now + step * scale));
-        }
-        m.put(middle, icons().button(viewer, "number", name, Material.NAME_TAG, "count", scale == 1 ? String.valueOf(now) : plugin.cents(now)), (p, t) -> ask(p, name, scale, now, to));
-    }
-
-    private void ask(Player viewer, String name, long scale, long before, LongConsumer to) {
-        plugin.menuListener().ask(viewer, "ask." + name, text -> {
-            String t = text.replace(',', '.').replace(" ", "");
-            boolean good = scale == 1 ? t.matches("\\d{1,6}") : t.matches("\\d{1,12}(\\.\\d{1,2})?");
-            if (!good) {
-                plugin.messages().send(viewer, "ask.number");
+    /**
+     * A number with three buttons on each side; a click on the number itself asks in the chat.
+     *
+     * @param money the number is a sum in hundredths, the steps are whole coins
+     */
+    private void steps(Menu m, Player viewer, int middle, boolean money, int[] steps, long now, LongConsumer to, String... values) {
+        for (int i = -3; i <= 3; i++) {
+            if (i != 0) {
+                int step = steps[Math.abs(i) - 1] * Integer.signum(i);
+                String shown = (step < 0 ? "-" : "+") + (money ? plugin.money(Math.abs(step)) : String.valueOf(Math.abs(step)));
+                m.put(middle + i, icons().button(viewer, "number", step < 0 ? "less" : "more", step < 0 ? Material.RED_DYE : Material.LIME_DYE, "step", shown), (p, t) -> to.accept(now + (money ? step * 100L : step)));
             }
-            to.accept(good ? Math.round(Double.parseDouble(t) * scale) : before);
-        });
-    }
-
-    /** The seller chooses how many and for how much. */
-    public void sell(Player viewer, int count, long unit) {
-        int has = plugin.pebbles().count(viewer);
-        int n = Math.max(1, Math.min(Math.max(1, has), count));
-        long price = exchange().price(unit);
-        plugin.menuListener().open(viewer, new Menu(icons().title(viewer, "sell"), 6, false, m -> {
-            frame(m, viewer);
-            steps(m, viewer, 13, "amount", new int[] {1, 8, 64}, n, 1, to -> sell(viewer, (int) Math.min(MOST, to), price));
-            steps(m, viewer, 22, "price", new int[] {1, 10, 100}, price, 100, to -> sell(viewer, n, to));
-            long fee = exchange().fee(n, price);
-            boolean can = has >= n;
-            button(m, viewer, "sell", can ? "confirm" : "confirm-no", 40, can ? Material.IRON_BLOCK : Material.LIGHT_GRAY_DYE, !can ? null : (p, t) -> {
-                if (exchange().sell(p, n, price)) {
-                    market(p, 0);
-                }
-            }, "count", String.valueOf(n), "unit", plugin.cents(price), "price", plugin.cents(n * price), "fee", fee == 0 ? "0" : plugin.cents(fee), "min", price(ledger().lowest()),
-                    "avg", price(ledger().average(System.currentTimeMillis())), "has", String.valueOf(has));
-            button(m, viewer, "common", "back", 45, Material.ARROW, (p, t) -> market(p, 0));
+        }
+        String name = money ? "price" : "amount";
+        List<String> words = new ArrayList<>(List.of("count", money ? plugin.cents(now) : String.valueOf(now)));
+        words.addAll(List.of(values));
+        m.put(middle, icons().button(viewer, "number", name, Material.NAME_TAG, words.toArray(new String[0])), (p, t) -> plugin.menuListener().ask(p, "ask." + name, text -> {
+            long said = money ? Numbers.cents(text) : Numbers.count(text);
+            if (said < 0) {
+                plugin.messages().send(p, "ask.number");
+            }
+            to.accept(said < 0 ? now : said);
         }));
     }
 
-    /** The buyer chooses how many and sees what it costs. @param offer 0 = from the cheapest upwards */
-    public void buy(Player viewer, long offer, int count) {
-        Ledger.Offer one = offer == 0 ? null : ledger().offer(offer);
-        int most = offer == 0 ? ledger().forSale(viewer.getUniqueId()) : one == null ? 0 : one.left();
-        if (most == 0) {
-            plugin.messages().send(viewer, offer == 0 ? "exchange.nothing" : "exchange.gone");
-            market(viewer, 0);
-            return;
-        }
-        int n = Math.max(1, Math.min(most, count));
-        List<Ledger.Fill> fills = one == null ? ledger().cheapest(viewer.getUniqueId(), n) : List.of(new Ledger.Fill(offer, n));
-        long cost = exchange().cost(fills);
-        List<String> parts = new ArrayList<>();
-        for (int i = 0; i < fills.size() && i < 6; i++) {
-            Ledger.Offer o = ledger().offer(fills.get(i).offer());
-            parts.add(icons().line("gui.buy.part", "count", String.valueOf(fills.get(i).n()), "unit", plugin.cents(o.unit()), "player", ledger().name(o.seller())));
-        }
-        if (fills.size() > 6) {
-            parts.add(icons().line("gui.buy.more", "count", String.valueOf(fills.size() - 6)));
-        }
-        plugin.menuListener().open(viewer, new Menu(icons().title(viewer, "buy"), 6, false, m -> {
+    /** A new order: how many, and what he pays for one. */
+    public void order(Player viewer, int count, long wish) {
+        int n = Math.max(1, Math.min(exchange().largest(), count));
+        // a price that is not allowed is refused with a word, and the nearest one stands there
+        long unit = exchange().price(viewer, wish) ? wish : Math.max(exchange().least(), Math.min(exchange().most(), wish / 100 * 100));
+        plugin.menuListener().open(viewer, new Menu(icons().title(viewer, "order"), 6, false, m -> {
             frame(m, viewer);
-            IntConsumer to = next -> buy(viewer, offer, next);
-            steps(m, viewer, 13, "amount", new int[] {1, 8, 64}, n, 1, next -> to.accept((int) Math.min(MOST, next)));
+            steps(m, viewer, 13, false, new int[] {1, 8, 64}, n, to -> order(viewer, (int) Math.min(Integer.MAX_VALUE, to), unit));
+            steps(m, viewer, 22, true, new int[] {1000, 10_000, 100_000}, unit, to -> order(viewer, n, to), "min", plugin.cents(exchange().least()), "max", plugin.cents(exchange().most()));
             Bank bank = plugin.bank("");
             double balance = bank == null ? Double.NaN : bank.balance(viewer.getUniqueId());
-            boolean can = balance >= cost / 100D;
-            button(m, viewer, "buy", can ? "confirm" : "confirm-no", 40, can ? Material.IRON_BLOCK : Material.LIGHT_GRAY_DYE, !can ? null : (p, t) -> {
-                if (exchange().buy(p, fills, cost)) {
-                    market(p, 0);
-                } else {
-                    buy(p, offer, n); // with the new price
+            boolean can = balance >= n * unit / 100D;
+            button(m, viewer, "order", can ? "confirm" : "confirm-no", 40, can ? Material.IRON_BLOCK : Material.LIGHT_GRAY_DYE, !can ? null : (p, t) -> {
+                if (exchange().order(p, n, unit)) {
+                    market(p, 0, false);
                 }
-            }, "count", String.valueOf(n), "price", plugin.cents(cost), "unit", plugin.cents(Math.round((double) cost / n)), "parts", String.join("\n", parts), "most", String.valueOf(most),
-                    "balance", Double.isNaN(balance) ? "-" : plugin.money(balance));
-            button(m, viewer, "common", "back", 45, Material.ARROW, (p, t) -> market(p, 0));
+            }, "count", String.valueOf(n), "unit", plugin.cents(unit), "price", plugin.cents(n * unit), "best", price(best(viewer.getUniqueId())),
+                    "avg", price(ledger().average(System.currentTimeMillis())), "balance", Double.isNaN(balance) ? "-" : plugin.money(balance));
+            button(m, viewer, "common", "back", 45, Material.ARROW, (p, t) -> market(p, 0, false));
+        }));
+    }
+
+    /** Pebbles for an order of somebody else. */
+    public void sell(Player viewer, long id, int count) {
+        Ledger.Order o = ledger().order(id);
+        if (o == null) {
+            plugin.messages().send(viewer, "exchange.gone");
+            market(viewer, 0, false);
+            return;
+        }
+        int has = plugin.pebbles().count(viewer);
+        int most = Math.min(has, o.left());
+        int n = Math.max(1, Math.min(Math.max(1, most), count));
+        plugin.menuListener().open(viewer, new Menu(icons().title(viewer, "sell"), 6, false, m -> {
+            frame(m, viewer);
+            steps(m, viewer, 13, false, new int[] {1, 8, 64}, n, to -> sell(viewer, id, (int) Math.min(Integer.MAX_VALUE, to)));
+            boolean can = has >= n;
+            button(m, viewer, "sell", can ? "confirm" : "confirm-no", 31, can ? Material.IRON_BLOCK : Material.LIGHT_GRAY_DYE, !can ? null : (p, t) -> {
+                exchange().sell(p, id, n, o.unit());
+                market(p, 0, false);
+            }, "count", String.valueOf(n), "unit", plugin.cents(o.unit()), "price", plugin.cents(n * o.unit()), "player", ledger().name(o.buyer()), "left", String.valueOf(o.left()), "has", String.valueOf(has));
+            button(m, viewer, "common", "back", 45, Material.ARROW, (p, t) -> market(p, 0, false));
         }));
     }
 }

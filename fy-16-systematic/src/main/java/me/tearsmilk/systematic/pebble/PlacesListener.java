@@ -75,6 +75,11 @@ public final class PlacesListener implements Listener {
         }
     }
 
+    /** The line above the hotbar still belongs to a refusal. */
+    boolean saysSomething(Player p) {
+        return System.currentTimeMillis() - told.getOrDefault(p.getUniqueId(), 0L) < 2000;
+    }
+
     // ---------------------------------------------------------------- hands in an inventory
 
     private static boolean bundle(ItemStack item) {
@@ -105,14 +110,16 @@ public final class PlacesListener implements Listener {
         if (e.getClickedInventory() == null || Places.allowed(top)) {
             return;
         }
-        if (e.getRawSlot() < top.getSize()) {
+        // a crafter says it has one slot more than its window: the first one of the player then looks like one of the crafter
+        boolean goes = lies && e.isShiftClick() && (e.getRawSlot() >= top.getSize() || !Pebble.is(top.getItem(e.getRawSlot())));
+        if (!goes && e.getRawSlot() < top.getSize()) {
             boolean comes = held && e.getAction() != InventoryAction.COLLECT_TO_CURSOR
                     || e.getClick() == ClickType.NUMBER_KEY && Pebble.is(p.getInventory().getItem(e.getHotbarButton()))
                     || e.getClick() == ClickType.SWAP_OFFHAND && Pebble.is(p.getInventory().getItemInOffHand());
             if (comes) {
                 refuse(e, p);
             }
-        } else if (lies && e.isShiftClick() && top.getType() != InventoryType.CRAFTING) { // in his own inventory it goes from one half to the other
+        } else if (goes && top.getType() != InventoryType.CRAFTING) { // in his own inventory it goes from one half to the other
             refuse(e, p);
         }
     }
@@ -132,6 +139,31 @@ public final class PlacesListener implements Listener {
     public void onMove(InventoryMoveItemEvent e) {
         if (Pebble.is(e.getItem()) && on()) {
             e.setCancelled(true);
+            if (e.getDestination().getType() == InventoryType.HOPPER && Places.allowed(e.getSource())) {
+                next(e);
+            }
+        }
+    }
+
+    /** The hopper would stop at the pebbles and never come to what lies behind them. It takes that now. */
+    private static void next(InventoryMoveItemEvent e) {
+        Inventory from = e.getSource();
+        for (int i = 0; i < from.getSize(); i++) {
+            ItemStack item = from.getItem(i);
+            if (item == null || item.isEmpty() || Pebble.is(item)) {
+                continue;
+            }
+            ItemStack some = item.asQuantity(Math.min(e.getItem().getAmount(), item.getAmount()));
+            InventoryMoveItemEvent move = new InventoryMoveItemEvent(from, some.clone(), e.getDestination(), false);
+            if (!move.callEvent()) { // a protection, for example
+                return;
+            }
+            int left = e.getDestination().addItem(some.clone()).values().stream().mapToInt(ItemStack::getAmount).sum();
+            if (left < some.getAmount()) {
+                item.setAmount(item.getAmount() - some.getAmount() + left);
+                from.setItem(i, item.isEmpty() ? null : item);
+                return;
+            }
         }
     }
 

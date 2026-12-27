@@ -1,10 +1,12 @@
 package me.tearsmilk.systematic.pebble;
 
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.Vector;
 
 /** Pebbles on a player. Main thread. */
 public final class Carry {
@@ -84,8 +86,13 @@ public final class Carry {
 
     /** What does not fit lies at his feet. */
     public void drop(Player p, int n) {
-        for (int left = add(p, n); left > 0; left -= 64) {
-            p.getWorld().dropItem(p.getLocation(), pebble.create(left));
+        lay(p.getLocation(), add(p, n));
+    }
+
+    /** On the ground, where they do not roll away. */
+    public void lay(Location at, int n) {
+        for (int left = n; left > 0; left -= 64) {
+            at.getWorld().dropItem(at, pebble.create(left)).setVelocity(new Vector());
         }
     }
 }

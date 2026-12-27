@@ -92,7 +92,7 @@ public final class SystematicPlugin extends JavaPlugin {
         }
         sched.globalLater(pebbles.exchange()::recover, 1L); // the other plugins with the money are there by then
         sched.globalTimer(this::second, 20L);
-        getLogger().info("Systematic " + getDescription().getVersion() + ": pebbles " + (pebbles.isReady() ? "on" : "off") + ", " + ledger.offers().size() + " offers");
+        getLogger().info("Systematic " + getDescription().getVersion() + ": pebbles " + (pebbles.isReady() ? "on" : "off") + ", " + ledger.orders().size() + " orders");
     }
 
     private void command(String name, CommandExecutor how) {
@@ -125,7 +125,7 @@ public final class SystematicPlugin extends JavaPlugin {
 
     private void second() {
         menuListener.refresh();
-        pebbles.exchange().pay();
+        pebbles.second();
         if (++seconds % 30 == 0) {
             pebbles.exchange().expire();
         }

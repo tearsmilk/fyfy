@@ -400,6 +400,13 @@ final class BaseCommands {
             plugin.messages().send(p, "money.self");
         } else if (sum < base.payMin || e == null || e.whole() && sum != Math.rint(sum)) {
             plugin.messages().send(p, e == null ? "money.off" : "money.bad-sum", "min", base.money().show(base.payMin));
+        } else if (e instanceof BuiltInEconomy) { // both sides in one step
+            if (((BuiltInEconomy) e).transfer(p.getUniqueId(), o.getUniqueId(), sum)) {
+                plugin.messages().send(p, "money.paid", "player", o.getName(), "sum", base.money().show(sum));
+                plugin.messages().send(o, "money.got", "player", p.getName(), "sum", base.money().show(sum));
+            } else {
+                plugin.messages().send(p, e.balance(p) < sum ? "money.not-enough" : "money.failed", "sum", base.money().show(Math.max(0, sum - e.balance(p))));
+            }
         } else if (!e.withdraw(p, sum)) {
             plugin.messages().send(p, "money.not-enough", "sum", base.money().show(Math.max(0, sum - e.balance(p))));
         } else if (!e.deposit(o, sum)) {

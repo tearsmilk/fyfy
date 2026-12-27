@@ -1,4 +1,4 @@
-# Предметы-кнопки. item: pebble (камушек), материал, nexo:id, oraxen:id или itemsadder:namespace:id.
+# Предметы-кнопки. item: pebble (камешек), материал, nexo:id, oraxen:id или itemsadder:namespace:id.
 # slot - место в меню от 0 до 53, -1 - убрать кнопку. Можно добавить custom-model-data: 1 и item-model: namespace:id.
 # Тексты и заголовки меню лежат в messages_<язык>.yml (gui.*).
 file-version: 1
@@ -19,20 +19,17 @@ main:
   never: {item: BARRIER, slot: 23}
   use: {item: SMITHING_TABLE, slot: 25}
   exchange: {item: IRON_INGOT, slot: 38}
-  box: {item: HOPPER_MINECART, slot: 40}
-  box-empty: {item: MINECART, slot: 40}
+  leave: {item: REDSTONE_TORCH, slot: 40}
   stats: {item: PAPER, slot: 42}
 
-# Рынок. Сами лоты стоят посередине.
+# Заявки игроков. Сами заявки стоят посередине.
 market:
   info: {item: pebble, slot: 4}
-  offer: {item: IRON_NUGGET}
+  order: {item: IRON_NUGGET}
   own: {item: GOLD_NUGGET}
   empty: {item: LIGHT_GRAY_DYE}
-  sell: {item: IRON_INGOT, slot: 47}
-  box: {item: HOPPER_MINECART, slot: 49}
-  box-empty: {item: MINECART, slot: 49}
-  buy: {item: IRON_BLOCK, slot: 51}
+  create: {item: WRITABLE_BOOK, slot: 49}
+  mine: {item: CHEST_MINECART, slot: 51}
 
 # Число и кнопки вокруг него.
 number:
@@ -41,10 +38,12 @@ number:
   amount: {item: pebble}
   price: {item: IRON_INGOT}
 
-sell:
+# Новая заявка.
+order:
   confirm: {item: IRON_BLOCK, slot: 40}
   confirm-no: {item: LIGHT_GRAY_DYE, slot: 40}
 
-buy:
-  confirm: {item: IRON_BLOCK, slot: 40}
-  confirm-no: {item: LIGHT_GRAY_DYE, slot: 40}
+# Продать в чужую заявку.
+sell:
+  confirm: {item: IRON_BLOCK, slot: 31}
+  confirm-no: {item: LIGHT_GRAY_DYE, slot: 31}

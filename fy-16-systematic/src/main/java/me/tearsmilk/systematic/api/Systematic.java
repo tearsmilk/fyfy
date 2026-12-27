@@ -27,8 +27,8 @@ public final class Systematic {
     private static volatile BiFunction<UUID, String, String> values;
 
     /**
-     * A value for a tab or a scoreboard, the same as %systematic_NAME%: pebble_count, pebble_for_sale, pebble_price_min,
-     * pebble_price_avg24h, pebble_price_last.
+     * A value for a tab or a scoreboard, the same as %systematic_NAME%: pebble_count, pebble_wanted,
+     * pebble_price_max, pebble_price_min (of the orders), pebble_price_avg24h, pebble_price_last.
      *
      * @return null when there is no such value or the plugin is off
      */
@@ -76,6 +76,21 @@ public final class Systematic {
 
         @Override
         public boolean take(Player player, int amount, String reason) {
+            return false;
+        }
+
+        @Override
+        public long hold(Player player, int amount, String reason) {
+            return 0;
+        }
+
+        @Override
+        public boolean confirm(long hold) {
+            return false;
+        }
+
+        @Override
+        public boolean release(long hold) {
             return false;
         }
 

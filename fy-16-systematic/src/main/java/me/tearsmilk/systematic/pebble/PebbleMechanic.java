@@ -32,6 +32,7 @@ public final class PebbleMechanic implements Pebbles, Listener {
     private final Exchange exchange;
     private final PlacesListener places;
     private final LootListener loot;
+    private final LeaveListener leave;
     private volatile ConfigurationSection settings;
     private volatile boolean on;
 
@@ -40,7 +41,13 @@ public final class PebbleMechanic implements Pebbles, Listener {
         this.exchange = new Exchange(plugin, ledger, new Trades(ledger, plugin::bank, plugin.getLogger()), carry);
         this.places = new PlacesListener(plugin, pebble);
         this.loot = new LootListener(plugin, pebble);
-        for (Listener l : new Listener[] {this, places, loot}) {
+        this.leave = new LeaveListener(plugin, places);
+        try {
+            ledger.releaseAll().forEach(h -> plugin.getLogger().info(ledger.name(h.who()) + " gets back " + h.n() + " pebbles: the server died before he had what he paid for"));
+        } catch (IOException e) {
+            full(e);
+        }
+        for (Listener l : new Listener[] {this, places, loot, leave}) {
             Bukkit.getPluginManager().registerEvents(l, plugin);
         }
     }
@@ -63,6 +70,12 @@ public final class PebbleMechanic implements Pebbles, Listener {
         return settings;
     }
 
+    /** Every second. */
+    public void second() {
+        exchange.pay();
+        leave.second();
+    }
+
     public Exchange exchange() {
         return exchange;
     }
@@ -77,7 +90,6 @@ public final class PebbleMechanic implements Pebbles, Listener {
         exchange.join(p); // first of all: nothing may change his inventory before
         if (on) {
             places.tidy(p);
-            plugin.sched().entityLater(p, () -> exchange.news(p), 40);
         }
     }
 
@@ -126,26 +138,75 @@ public final class PebbleMechanic implements Pebbles, Listener {
         return carry.room(player);
     }
 
-    private boolean note(boolean given, Player p, int n, String reason) {
+    private interface Line {
+        long write(long before) throws IOException;
+    }
+
+    /**
+     * Written down with a number, then done, then his file is saved with this number: whatever he gets or pays for it is
+     * saved by somebody else at another time.
+     *
+     * @return the number, 0 = nothing has changed
+     */
+    private long hand(boolean give, Player p, int n, Line line) {
+        main();
+        if (!isReady() || n < 1 || (give ? carry.room(p) : carry.count(p)) < n) {
+            return 0;
+        }
         try {
-            exchange.ledger().note(given, p.getUniqueId(), p.getName(), n, reason);
-            return true;
+            if (!give) {
+                p.saveData(); // his file has them for sure: after a crash they can be taken there
+            }
+            long number = line.write(carry.number(p));
+            if (give) {
+                carry.add(p, n);
+            } else {
+                carry.remove(p, n);
+            }
+            carry.save(p, number);
+            return number;
         } catch (IOException e) {
-            plugin.getLogger().log(Level.SEVERE, "data/exchange.txt cannot be written, is the disk full? Pebbles do not change hands until it works", e);
+            full(e);
+            return 0;
+        }
+    }
+
+    private void full(IOException e) {
+        plugin.getLogger().log(Level.SEVERE, "data/exchange.txt cannot be written, is the disk full? Pebbles do not change hands until it works", e);
+    }
+
+    @Override
+    public boolean take(Player player, int amount, String reason) {
+        return hand(false, player, amount, before -> exchange.ledger().hand(false, player.getUniqueId(), player.getName(), amount, before, reason)) != 0;
+    }
+
+    @Override
+    public long hold(Player player, int amount, String reason) {
+        return hand(false, player, amount, before -> exchange.ledger().hold(player.getUniqueId(), player.getName(), amount, before, reason));
+    }
+
+    @Override
+    public boolean confirm(long hold) {
+        return end(hold, true);
+    }
+
+    @Override
+    public boolean release(long hold) {
+        return end(hold, false);
+    }
+
+    private boolean end(long hold, boolean spent) {
+        try {
+            return exchange.ledger().release(hold, spent);
+        } catch (IOException e) {
+            full(e);
             return false;
         }
     }
 
     @Override
-    public boolean take(Player player, int amount, String reason) {
-        main();
-        return isReady() && amount > 0 && carry.count(player) >= amount && note(false, player, amount, reason) && carry.remove(player, amount) == amount;
-    }
-
-    @Override
     public boolean give(Player player, int amount, String reason) {
-        main();
-        return isReady() && amount > 0 && carry.room(player) >= amount && note(true, player, amount, reason) && carry.add(player, amount) == 0;
+        return hand(true, player, amount, before -> exchange.ledger().hand(true, player.getUniqueId(), player.getName(), amount, before, reason)) != 0;
     }
 
     @Override
@@ -164,7 +225,7 @@ public final class PebbleMechanic implements Pebbles, Listener {
 
     @Override
     public double price() {
-        return exchange.ledger().lowest() / 100D;
+        return exchange.ledger().orders().stream().mapToLong(Ledger.Order::unit).max().orElse(0) / 100D;
     }
 
     @Override

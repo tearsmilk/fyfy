@@ -34,13 +34,27 @@ public interface Pebbles {
      */
     boolean take(Player player, int amount, String reason);
 
+    /**
+     * Like {@link #take}, for a purchase in two steps: hold, hand over what he has paid for, then {@link #confirm}. When
+     * that does not work, {@link #release}. If the server dies before one of them, he gets his pebbles back.
+     *
+     * @return a number for the two methods, 0 = he has fewer; then nothing has changed
+     */
+    long hold(Player player, int amount, String reason);
+
+    /** He has what he has paid for. @return false when the number is not open (any more) */
+    boolean confirm(long hold);
+
+    /** He gets them back, within a second or when he comes. @return false when the number is not open (any more) */
+    boolean release(long hold);
+
     /** All or nothing, nothing is dropped. @return false when there is no room; see {@link #send} */
     boolean give(Player player, int amount, String reason);
 
-    /** Into the box of a player, who may be away. He takes them out in /kameshki. @param name may be null */
+    /** Also for players who are away: he gets them within a second or when he comes, what does not fit lies at his feet. @param name may be null */
     boolean send(UUID player, String name, int amount, String reason);
 
-    /** The lowest price for which one is for sale between players now, 0 = nothing is for sale. Any thread. */
+    /** The most that a player pays another one for a pebble now, 0 = nobody wants any. Any thread. */
     double price();
 
     /** What one has cost on average in the last 24 hours, 0 = nothing was sold. Any thread. */

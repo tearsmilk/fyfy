@@ -25,10 +25,12 @@ final class Values {
                 Player p = who == null ? null : Bukkit.getPlayer(who);
                 return String.valueOf(p == null ? 0 : pebbles.carry().count(p));
             }
-            case "pebble_for_sale":
-                return String.valueOf(ledger.offers().stream().mapToInt(Ledger.Offer::left).sum());
+            case "pebble_wanted":
+                return String.valueOf(ledger.orders().stream().mapToInt(Ledger.Order::left).sum());
+            case "pebble_price_max":
+                return price(ledger.orders().stream().mapToLong(Ledger.Order::unit).max().orElse(0));
             case "pebble_price_min":
-                return price(ledger.lowest());
+                return price(ledger.orders().stream().mapToLong(Ledger.Order::unit).min().orElse(0));
             case "pebble_price_avg24h":
                 return price(ledger.average(System.currentTimeMillis()));
             case "pebble_price_last": {
