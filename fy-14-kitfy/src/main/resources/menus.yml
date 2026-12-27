@@ -5,6 +5,9 @@
 # Предметы разделов меняются в config.yml (categories, icon), предмет кита - в его файле.
 file-version: 1
 
+# Прятать у иконок меню строки, которые игра добавляет сама: содержимое мешочка с полоской, песню пластинки, эффекты зелья и т.п.
+hide-vanilla-tooltip: true
+
 # Рамка вокруг меню и её углы.
 filler: {enabled: true, item: GRAY_STAINED_GLASS_PANE}
 corner: {enabled: true, item: LIGHT_BLUE_STAINED_GLASS_PANE}
