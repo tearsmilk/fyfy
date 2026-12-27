@@ -59,6 +59,10 @@ public final class BuyerCommand implements CommandExecutor, TabCompleter {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] a) {
         String sub = a.length == 0 ? "" : a[0].toLowerCase(Locale.ROOT);
         Player p = sender instanceof Player ? (Player) sender : null;
+        if (sub.equals("offers") && plugin.offers() != null) { // the special offers check rights and answer themselves
+            plugin.offers().command(sender, a);
+            return true;
+        }
         if (!sub.isEmpty() && !PLAYER.contains(sub) && !ADMIN.contains(sub)) {
             say(sender, "general.unknown");
             return true;
@@ -542,7 +546,13 @@ public final class BuyerCommand implements CommandExecutor, TabCompleter {
         List<String> out = new ArrayList<>();
         boolean admin = sender.hasPermission("buyerfy.admin");
         String sub = a[0].toLowerCase(Locale.ROOT);
+        if (sub.equals("offers") && a.length > 1 && plugin.offers() != null) {
+            return plugin.offers().complete(sender, a);
+        }
         if (a.length == 1) {
+            if (plugin.offers() != null) {
+                out.add("offers");
+            }
             out.addAll(PLAYER);
             if (admin) {
                 out.addAll(ADMIN);

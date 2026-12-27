@@ -82,6 +82,7 @@ public final class BuyerFyPlugin extends JavaPlugin {
     private Menus menus;
     private me.tearsmilk.buyerfy.gui.Hub hub;
     private me.tearsmilk.buyerfy.sell.DailyDeal dailyDeal;
+    private me.tearsmilk.buyerfy.offers.Offers offers;
     private AdminMenu adminMenu;
     private MenuListener menuListener;
     private Aliases aliases;
@@ -154,8 +155,10 @@ public final class BuyerFyPlugin extends JavaPlugin {
                 getLogger().warning("daily.log: the daily deal of " + from + " could not move to " + to + ": " + e.getMessage());
                 deal = false;
             }
-            return CompletableFuture.completedFuture(IdentityMoves.what("money", money, "sales and limits", sales, "daily deal", deal));
+            boolean special = offers != null && offers.move(from, to); // the lambda may run before the offers have started
+            return CompletableFuture.completedFuture(IdentityMoves.what("money", money, "sales and limits", sales, "daily deal", deal, "special offers", special));
         });
+        offers = me.tearsmilk.buyerfy.offers.Offers.start(this); // after the moves: a UUID has moved before its join listener asks
         for (Listener l : new Listener[] {settler, menuListener, spots}) {
             getServer().getPluginManager().registerEvents(l, this);
         }
@@ -181,6 +184,9 @@ public final class BuyerFyPlugin extends JavaPlugin {
     public void onDisable() {
         if (menuListener != null) {
             menuListener.closeAll(true);
+        }
+        if (offers != null) {
+            offers.close(); // before the writer and the economy are done
         }
         if (dailyDeal != null) {
             dailyDeal.daily().close();
@@ -421,6 +427,9 @@ public final class BuyerFyPlugin extends JavaPlugin {
         apply();
         spots.load();
         aliases.apply();
+        if (offers != null) {
+            offers.reload();
+        }
     }
 
     /** After a change of a file: prices that still fit stay, the week goes on. */
@@ -710,6 +719,10 @@ public final class BuyerFyPlugin extends JavaPlugin {
 
     public me.tearsmilk.buyerfy.gui.Hub hub() {
         return hub;
+    }
+
+    public me.tearsmilk.buyerfy.offers.Offers offers() {
+        return offers;
     }
 
     public me.tearsmilk.buyerfy.sell.DailyDeal dailyDeal() {

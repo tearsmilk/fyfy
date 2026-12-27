@@ -40,7 +40,13 @@ public final class Hub {
         if (plugin.dailyDeal().on()) {
             button(m, p, "daily", 24, Material.ITEM_FRAME, null, plugin.dailyDeal().values(p));
         }
-        button(m, p, "offers", 31, Material.CHEST, (pl, t) -> soon(pl, "offers"));
+        button(m, p, "offers", 31, Material.CHEST, (pl, t) -> {
+            if (plugin.offers() != null) {
+                plugin.offers().open(pl);
+            } else {
+                soon(pl, "offers");
+            }
+        });
         button(m, p, "black", 36, Material.CHEST, (pl, t) -> soon(pl, "black"));
         button(m, p, "close", 44, Material.ARROW, (pl, t) -> pl.closeInventory());
     }

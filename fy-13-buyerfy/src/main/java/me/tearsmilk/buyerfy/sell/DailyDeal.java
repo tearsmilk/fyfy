@@ -82,20 +82,46 @@ public final class DailyDeal {
         if (currency != null && !currency.isEmpty()) {
             return;
         }
-        long now = Clock.now();
-        Daily.Task t = daily.task(daily.day(now));
-        if (t == null) {
-            return;
-        }
+        Daily.Task t = daily.task(daily.day(Clock.now()));
         double sum = 0;
         for (Deal.Part part : deal.parts) {
-            if (part.goods.currency.isEmpty() && t.counts(part.goods.item, part.goods.key)) {
+            if (t != null && part.goods.currency.isEmpty() && t.counts(part.goods.item, part.goods.key)) {
                 sum += part.sum;
             }
         }
+        add(p, sum);
+    }
+
+    /**
+     * For other parts of the buyer (special offers, black market): one sale that is paid already. Call it only after the
+     * money has arrived, on the thread of the player. It counts for the daily deal when it was paid in the usual money and
+     * the item is one of today's task; finishing the day hands out its reward and tells him at once.
+     *
+     * @param material the material of what was sold, like "COAL"
+     * @param key      its name in the files of that part, or null; a task may name it too
+     * @param sum      the money he got for it, with all multipliers
+     * @param currency "" or null = the usual money; any other does not count
+     */
+    public void sold(Player p, String material, String key, double sum, String currency) {
+        if (currency != null && !currency.isEmpty()) {
+            return;
+        }
+        Daily.Task t = daily.task(daily.day(Clock.now()));
+        if (t != null && material != null && t.counts(material, key == null ? material : key)) {
+            add(p, sum);
+        }
+    }
+
+    /** The same as {@link #sold(Player, String, String, double, String)} in the usual money. */
+    public void recordSale(Player p, String material, String key, double paid) {
+        sold(p, material, key, paid, "");
+    }
+
+    private void add(Player p, double sum) {
         if (sum <= 0) {
             return;
         }
+        long now = Clock.now();
         Daily.Done done;
         try {
             done = daily.earned(p.getUniqueId(), sum, now, random);

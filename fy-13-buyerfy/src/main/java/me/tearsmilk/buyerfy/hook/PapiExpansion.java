@@ -50,6 +50,9 @@ public final class PapiExpansion extends PlaceholderExpansion {
     }
 
     private String answer(OfflinePlayer player, String params) {
+        if (params.toLowerCase(Locale.ROOT).startsWith("offers_")) {
+            return plugin.offers() == null ? null : plugin.offers().placeholder(player, params.substring(7));
+        }
         long now = Clock.now();
         Market market = plugin.market();
         Economy e = plugin.economy().resolve("");
