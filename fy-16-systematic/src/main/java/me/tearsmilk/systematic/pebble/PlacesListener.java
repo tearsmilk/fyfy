@@ -336,10 +336,10 @@ public final class PlacesListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onThrow(PlayerDropItemEvent e) {
         ItemStack item = e.getItemDrop().getItemStack();
-        if (!Pebble.is(item) || !on()) {
+        Player p = e.getPlayer();
+        if (!Pebble.is(item) || !on() || p.isDead()) { // what a plugin adds to the drops of a death, the game lets him "throw"
             return;
         }
-        Player p = e.getPlayer();
         if (plugin.pebbles().settings().getString("throw", "vanish").equalsIgnoreCase("cancel")) {
             e.setCancelled(true);
             plugin.messages().send(p, "pebble.throw-cancel");
