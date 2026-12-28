@@ -3,7 +3,7 @@
 # Если товар входит в несколько категорий, множители этих категорий перемножаются.
 # Тексты и названия: multipliers_<язык>.yml. После правок: /buyer reload
 # Выдать множитель: /buyer multipliers give ник категория уровень стаки
-file-version: 1
+file-version: 2
 
 enabled: true
 
@@ -89,6 +89,16 @@ categories:
       - REDSTONE_BLOCK REDSTONE NAME_TAG GOLDEN_APPLE GOLDEN_CARROT COAL CHARCOAL RAW_COPPER RAW_IRON
       - RAW_GOLD EMERALD LAPIS_LAZULI DIAMOND QUARTZ AMETHYST_SHARD COPPER_INGOT IRON_BLOCK IRON_INGOT
       - GOLD_BLOCK GOLD_INGOT NETHERITE_SCRAP GLISTERING_MELON_SLICE GHAST_TEAR EXPERIENCE_BOTTLE
+  hostile:
+    icon: WIND_CHARGE
+    slot: 20
+    weight: 1
+    goods:
+      - BROWN_MUSHROOM RED_MUSHROOM WITHER_ROSE WITHER_SKELETON_SKULL REDSTONE STRING ENDER_PEARL ARROW TIPPED_ARROW-SLOWNESS
+      - TIPPED_ARROW-POISON TIPPED_ARROW-WEAKNESS CARROT POTATO COOKED_PORKCHOP COOKED_COD ROTTEN_FLESH SPIDER_EYE COAL
+      - EMERALD COPPER_INGOT IRON_INGOT GOLD_INGOT BONE LEATHER SLIME_BALL PRISMARINE_SHARD PRISMARINE_CRYSTALS
+      - NAUTILUS_SHELL BLAZE_ROD BREEZE_ROD SHULKER_SHELL GLASS_BOTTLE GLOWSTONE_DUST GUNPOWDER DRAGON_BREATH SUGAR
+      - MAGMA_CREAM GHAST_TEAR PHANTOM_MEMBRANE
   peaceful:
     icon: TURTLE_EGG
     slot: 21
@@ -163,9 +173,9 @@ menu:
   side: {item: RED_STAINED_GLASS_PANE, slots: [9, 17, 18, 26, 27, 35, 36, 44]}
   info: {item: WRITABLE_BOOK, slot: 8}
   random: {item: CHEST, slot: 40}
-  # У множителей дня и недели значок своей категории.
-  day: {slot: 48}
-  week: {slot: 49}
+  day: {item: BREWING_STAND, slot: 48}
+  # item: "" - значок той категории, которая выпала на эту неделю.
+  week: {item: "", slot: 49}
   mega: {item: COPPER_CHEST, slot: 50}
   back: {item: ARROW, slot: 53}
   # Страницы с товарами категории, товары занимают места 0-44.

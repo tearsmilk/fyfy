@@ -112,15 +112,20 @@ final class MultiplierMenu {
         }
         Lot lot = multipliers.rules().offer(kind, id, period);
         boolean bought = multipliers.bought(id, kind);
-        String icon = multipliers.rules().categories.get(lot.category).icon;
-        page.button(kind, slot, Page.icon(icon, usual), (x, t) -> {
+        Menu.Click click = (x, t) -> {
             if (t.isRightClick()) {
                 goods(x, lot.category, 0);
             } else {
                 multipliers.buy(x, kind, period);
             }
-        }, "category", multipliers.name(lot.category), "level", Multipliers.roman(lot.level), "stacks", multipliers.stacks((long) lot.stacks * Multipliers.STACK),
-                "buy", bought ? text("menu.bought") : buy, "time", multipliers.time(multipliers.rest(kind)));
+        };
+        String[] values = {"category", multipliers.name(lot.category), "level", Multipliers.roman(lot.level), "stacks", multipliers.stacks((long) lot.stacks * Multipliers.STACK),
+                "buy", bought ? text("menu.bought") : buy, "time", multipliers.time(multipliers.rest(kind))};
+        if (kind.equals("week") && multipliers.files().settings().getString("menu.week.item", "").isEmpty()) { // the week looks like its category
+            page.button(kind, slot, Page.icon(multipliers.rules().categories.get(lot.category).icon, usual), click, values);
+        } else {
+            page.button(kind, slot, usual, click, values);
+        }
     }
 
     /** What the multiplier of a category is for. */

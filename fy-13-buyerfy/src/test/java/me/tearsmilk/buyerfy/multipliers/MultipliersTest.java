@@ -2,6 +2,7 @@ package me.tearsmilk.buyerfy.multipliers;
 
 import me.tearsmilk.buyerfy.multipliers.MultiplierRules.Category;
 import me.tearsmilk.buyerfy.multipliers.MultiplierRules.Lot;
+import me.tearsmilk.buyerfy.util.Upgrade;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.Rule;
@@ -70,13 +71,13 @@ public class MultipliersTest {
     @Test
     public void categoriesOfTheJar() {
         MultiplierRules r = jar();
-        assertEquals("{all=0, blocks=105, plants=63, gems=33, peaceful=26, new=62, some=59, inedible=256}",
+        assertEquals("{all=0, blocks=105, plants=63, gems=33, hostile=39, peaceful=26, new=62, some=59, inedible=256}",
                 r.categories.values().stream().map(c -> c.id + "=" + c.goods.size()).collect(Collectors.joining(", ", "{", "}")));
         assertEquals("all of them", "[plants, inedible]", r.of("wheat").toString());
         assertEquals("[blocks, plants, inedible]", r.of("PUMPKIN").toString());
-        assertEquals("[inedible]", r.of("TIPPED_ARROW-POISON").toString());
-        assertEquals("only for everything", "[]", r.of("ROTTEN_FLESH").toString());
-        assertEquals("every icon has its own place", 8, r.categories.values().stream().map(c -> c.slot).distinct().count());
+        assertEquals("[hostile, inedible]", r.of("TIPPED_ARROW-POISON").toString());
+        assertEquals("only for everything", "[]", r.of("BEDROCK").toString());
+        assertEquals("every icon has its own place", 9, r.categories.values().stream().map(c -> c.slot).distinct().count());
     }
 
     /** Whatever a multiplier is for, somebody has to buy it. */
@@ -120,8 +121,8 @@ public class MultipliersTest {
         }
         assertEquals(11_000, n.get("level 1"), 400);
         assertEquals(2_400, n.get("level 3"), 250);
-        assertEquals("rarer than the others", 20_000 * .4 / 7.4, n.get("all"), 150);
-        assertEquals(20_000 / 7.4, n.get("gems"), 250);
+        assertEquals("rarer than the others", 20_000 * .4 / 8.4, n.get("all"), 150);
+        assertEquals(20_000 / 8.4, n.get("gems"), 250);
     }
 
     @Test
@@ -136,7 +137,7 @@ public class MultipliersTest {
             assertEquals(week.category.equals("all") ? 360 : 540, week.stacks);
             seen.add(day.category);
         }
-        assertEquals("all categories come", 8, seen.size());
+        assertEquals("all categories come", 9, seen.size());
         assertTrue("tomorrow another one", new HashSet<>(Arrays.asList(r.offer("day", A, 1).category, r.offer("day", A, 2).category, r.offer("day", A, 3).category, r.offer("day", A, 4).category)).size() > 1);
     }
 
@@ -237,5 +238,32 @@ public class MultipliersTest {
         }
         Collections.sort(out);
         return out;
+    }
+
+    /** What an owner of the first version has: untouched it becomes the new one, his own changes stay. */
+    @Test
+    public void filesOfTheFirstVersion() throws Exception {
+        for (String name : new String[] {"multipliers.yml", "multipliers_ru_ru.yml", "multipliers_en_en.yml"}) {
+            String key = name.equals("multipliers.yml") ? "file-version" : "texts-version";
+            String old = text("old/multipliers/1/" + name);
+            File f = new File(tmp.getRoot(), name);
+            Files.write(f.toPath(), old.getBytes(StandardCharsets.UTF_8));
+            assertEquals(1, Upgrade.version(f, key));
+            assertTrue(Upgrade.file(f, key, old, text(name), true, said) != null);
+            assertEquals(text(name), new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+        }
+        String old = text("old/multipliers/1/multipliers.yml");
+        File f = new File(tmp.getRoot(), "own.yml");
+        Files.write(f.toPath(), old.replace("price: 48", "price: 50").replace("    slot: 21\n    weight: 1", "    slot: 21\n    weight: 5").getBytes(StandardCharsets.UTF_8));
+        Upgrade.file(f, "file-version", old, text("multipliers.yml"), true, said);
+        MultiplierRules r = MultiplierRules.read(YamlConfiguration.loadConfiguration(f), k -> true, said);
+        assertEquals(50, r.price("mega"));
+        assertEquals(5, r.categories.get("peaceful").weight, 0);
+        assertEquals(39, r.categories.get("hostile").goods.size());
+        assertEquals("[]", said.toString());
+    }
+
+    private static String text(String name) throws IOException {
+        return new String(Files.readAllBytes(new File("src/main/resources/" + name).toPath()), StandardCharsets.UTF_8);
     }
 }

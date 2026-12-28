@@ -1,5 +1,5 @@
 # Texts of the multipliers. An empty text "" is not sent.
-texts-version: 1
+texts-version: 2
 # Colours with names are in config.yml (style.palette).
 prefix: "<gradient:{#title}:{#title-end}>Multipliers</gradient> {#soft}» "
 
@@ -27,6 +27,7 @@ categories:
   blocks: "Multiplier for blocks"
   plants: "Multiplier for plants"
   gems: "Multiplier for treasures"
+  hostile: "Multiplier for loot of hostile mobs"
   peaceful: "Multiplier for loot of peaceful mobs"
   new: "Multiplier for new items"
   some: "Multiplier for some goods"

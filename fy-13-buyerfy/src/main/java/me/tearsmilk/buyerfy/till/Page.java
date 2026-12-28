@@ -54,6 +54,20 @@ public final class Page {
         put(files.settings().getInt("menu." + name + ".slot", slot), name, icon, click, values);
     }
 
+    /**
+     * A value may have several lines. They are taken apart before the colours are made: a colour that goes on is not written
+     * again, so the second line would have none, and the game shows that purple and slanted.
+     */
+    static String[] lines(String line, String... values) {
+        String out = line;
+        for (int i = 0; i + 1 < values.length; i += 2) {
+            if (values[i + 1].indexOf('\n') >= 0) {
+                out = out.replace("{" + values[i] + "}", values[i + 1]);
+            }
+        }
+        return out.split("\n");
+    }
+
     /** Texts: menu.NAME.name and menu.NAME.lore. A line that is nothing but {word} disappears when there is nothing to say. */
     public void put(int slot, String name, ItemStack icon, Menu.Click click, String... values) {
         List<String> lore = new ArrayList<>();
@@ -63,7 +77,9 @@ public final class Page {
                 empty |= line.equals("{" + values[i] + "}") && values[i + 1].isEmpty();
             }
             if (!empty) {
-                Collections.addAll(lore, Messages.format(player, line, values).split("\n")); // a value may have several lines
+                for (String one : lines(line, values)) {
+                    lore.add(Messages.format(player, one, values));
+                }
             }
         }
         ItemMeta meta = icon.getItemMeta();
