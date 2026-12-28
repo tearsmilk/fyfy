@@ -1,0 +1,104 @@
+# Texts of trade. A "" line is not sent.
+texts-version: 1
+prefix: "<gradient:{#title}:{#title-end}>{buyer}</gradient> {#soft}» "
+
+off: "{#bad}Trade is closed right now."
+sold: "{#good}Sold: {#text}{item} {#soft}x{amount} {#good}for {#accent}{price}{#good}. {#soft}Still available: {#text}{left}"
+none: "{#bad}You have none of this: {#text}{item}"
+limit: "{#bad}This good is not taken any more: {#text}{item}{#bad}. {#soft}New goods in {#accent}{time}"
+changed: "{#main}The goods have just changed, look again."
+nothing: "{#soft}You have nothing of your goods."
+not-his: "{#bad}This is not one of your goods now: {#text}{item}{#bad}. {#soft}Your goods: {#text}/buyer"
+too-poor: "{#bad}Not enough: it costs {#accent}{price}{#bad}."
+no-amethysts: "{#bad}Amethysts are not available now."
+no-pebbles: "{#bad}Gizmos are not available now."
+failed: "{#bad}That could not be written down, nothing has changed."
+refreshed: "{#good}New goods for {#accent}{price}{#good}."
+refreshed-special: "{#good}New special goods for {#accent}{price}{#good}."
+price-pebbles: "{n} gizmo(s)"
+price-amethysts: "&#B57EDC{n} amethysts ✦"
+
+menu:
+  title: "<gradient:{#deep}:{#dark}>Trading</gradient>"
+  info:
+    name: "<gradient:{#title}:{#title-end}>Useful information</gradient>"
+    lore:
+      - ""
+      - "{#title}▍ {#text}Selling resources in the shop «{buyer}»"
+      - "{#title}▍ {#text}brings a lot of money. In short:"
+      - "{#title}▍ {#text}- ordinary goods change every {#accent}{hours} h"
+      - "{#title}▍ {#text}- special goods change every {#accent}{special-hours} h"
+      - "{#title}▍ {#text}- you can get new goods sooner for gizmos"
+      - "{#title}▍ {#text}  or amethysts; each time it costs more"
+      - "{#title}▍ {#text}- many goods have {#accent}coin multipliers{#text};"
+      - "{#title}▍ {#text}  a good can be in several categories,"
+      - "{#title}▍ {#text}  multipliers of different categories multiply"
+      - ""
+      - "{#title}▍ {#text}The rest you will learn by trading."
+      - "{#title}▍ {#text}Good luck!"
+  good:
+    name: "{#text}{item}"
+    lore:
+      - ""
+      - "{#title}▍ {#text}Available to sell: {#accent}{left}"
+      - "{#title}▍"
+      - "{#title}▍ {#text}Base price for {unit}: {#accent}{price}"
+      - "{#title}▍ {#text}Price with multipliers: {#accent}{with}"
+      - "{#title}▍"
+      - "{#title}▍ {#text}New goods in: {#accent}{time}"
+      - ""
+      - "{#title}► {#text}Right click — sell 1"
+      - "{#title}► {#text}Left click — sell 64"
+      - "{#title}► {#text}Shift + right click — sell all"
+  special:
+    name: "{#accent}{item}"
+    lore:
+      - ""
+      - "{#good}✓ Special offer ✓"
+      - ""
+      - "{#accent}▍ {#text}Available to sell: {#accent}{left}"
+      - "{#accent}▍"
+      - "{#accent}▍ {#text}Base price for {unit}: {#accent}{price}"
+      - "{#accent}▍ {#text}Price with multipliers: {#accent}{with}"
+      - "{#accent}▍"
+      - "{#accent}▍ {#text}New goods in: {#accent}{time}"
+      - ""
+      - "{#accent}► {#text}Right click — sell 1"
+      - "{#accent}► {#text}Left click — sell 64"
+      - "{#accent}► {#text}Shift + right click — sell all"
+  locked:
+    name: "{#bad}✘ Slot closed"
+    lore:
+      - ""
+      - "{#bad}✘ This slot for goods opens after"
+      - "{#bad}   {stages} stages of trade"
+      - "{#bad}   in the shop «{buyer}»!"
+  refresh:
+    name: "{#bad}New goods"
+    lore:
+      - ""
+      - "{#bad}▍ {#text}When the goods do not suit you or are"
+      - "{#bad}▍ {#text}sold out, you can always get new ones."
+      - ""
+      - "{#bad}► {#text}Right click — new goods for {#bad}{pebbles} gizmo(s)"
+      - "{#bad}► {#text}Shift + right click — new goods for &#B57EDC{amethysts} amethysts ✦"
+      - ""
+      - "{#bad}► {#text}Left click — new special goods for {#bad}{special-pebbles} gizmo(s)"
+      - "{#bad}► {#text}Shift + left click — new special goods for &#B57EDC{special-amethysts} amethysts ✦"
+  multipliers:
+    name: "{#bad}Coin multipliers"
+    lore:
+      - ""
+      - "{#bad}▍ {#text}Multipliers make trade"
+      - "{#bad}▍ {#text}even more profitable!"
+      - ""
+      - "{#bad}► {#text}Click to open the section"
+  back: {name: "{#main}← Back", lore: ["{#soft}To the main menu"]}
+  soon:
+    name: "{#bad}Coin multipliers"
+    lore:
+      - ""
+      - "{#title}▍ {#text}This section opens soon."
+
+soon:
+  title: "<gradient:{#deep}:{#dark}>Coin multipliers</gradient>"

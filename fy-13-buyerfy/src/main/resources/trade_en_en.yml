@@ -1,5 +1,5 @@
 # Texts of trade. A "" line is not sent.
-texts-version: 1
+texts-version: 2
 prefix: "<gradient:{#title}:{#title-end}>{buyer}</gradient> {#soft}» "
 
 off: "{#bad}Trade is closed right now."

@@ -40,11 +40,61 @@ public final class Trade {
 
     private Trade(BuyerFyPlugin plugin) throws IOException {
         this.plugin = plugin;
+        earliest(plugin);
         this.files = new Files(plugin, "trade");
         this.ordinary = new Till(plugin, "trade.log", "last-trade");
         this.special = new Till(plugin, "trade-special.log", "last-trade-special");
         this.refreshes = new TradeBook(new File(plugin.getDataFolder(), "trade-refresh.log"), t -> plugin.getLogger().warning(t));
         this.menu = new TradeMenu(plugin, this);
+    }
+
+    /**
+     * Texts saved by the very first jar with the trade page are also version 1, but differ from the version-1 originals
+     * the upgrade compares with: they are first brought to those, the changes of the owner kept, so that the upgrade
+     * does not take the old default lines for his own.
+     */
+    static void earliest(BuyerFyPlugin plugin) {
+        for (String name : new String[] {"trade_ru_ru.yml", "trade_en_en.yml"}) {
+            File file = new File(plugin.getDataFolder(), name);
+            try {
+                String own = file.exists() ? new String(java.nio.file.Files.readAllBytes(file.toPath()), java.nio.charset.StandardCharsets.UTF_8) : null;
+                String next = own == null ? null : earliest(own, resource(plugin, "old/trade/0/" + name), resource(plugin, "old/trade/1/" + name));
+                if (next != null) {
+                    me.tearsmilk.buyerfy.util.SafeFile.write(file, next);
+                }
+            } catch (Exception e) {
+                plugin.getLogger().warning("Could not bring " + name + " up to date: " + e);
+            }
+        }
+    }
+
+    /** Null when the text is not from the earliest jar (it has none of the lines only that jar had). */
+    static String earliest(String own, String first, String second) throws Exception {
+        if (first == null || second == null || java.util.regex.Pattern.compile("(?m)^texts-version:\\s*([2-9]|\\d{2,})").matcher(own).find()) {
+            return null;
+        }
+        boolean found = false;
+        java.util.Set<String> later = new java.util.HashSet<>(java.util.Arrays.asList(second.split("\n")));
+        for (String line : first.replace("\r\n", "\n").split("\n")) {
+            if (!line.trim().isEmpty() && !later.contains(line) && own.replace("\r\n", "\n").contains(line + "\n")) {
+                found = true;
+            }
+        }
+        return found ? me.tearsmilk.buyerfy.util.Upgrade.merge(own, first, second, false, new ArrayList<String>()) : null;
+    }
+
+    private static String resource(BuyerFyPlugin plugin, String name) throws IOException {
+        try (java.io.InputStream in = plugin.getResource(name)) {
+            if (in == null) {
+                return null;
+            }
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] part = new byte[8192];
+            for (int n = in.read(part); n >= 0; n = in.read(part)) {
+                out.write(part, 0, n);
+            }
+            return new String(out.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+        }
     }
 
     /** In onEnable, after the settings, the economy and the stages. */

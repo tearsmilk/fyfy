@@ -1,5 +1,5 @@
 # Тексты Торговли. Строку "" плагин не отправляет.
-texts-version: 1
+texts-version: 2
 prefix: "<gradient:{#title}:{#title-end}>{buyer}</gradient> {#soft}» "
 
 off: "{#bad}Торговля сейчас закрыта."
