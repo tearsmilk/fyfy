@@ -75,6 +75,8 @@ public final class Ledger {
 
     private static final String END = "\t.";
     private static final int LONG = 20_000;
+    /** Bytes: things in trades may be shulker boxes full of books. */
+    private static final int BIG = 16_000_000;
     /** More changes of one player are never open at once: he is saved after each. */
     private static final int OPS = 8;
     private static final int SPENT = 2000;
@@ -97,6 +99,7 @@ public final class Ledger {
     private final Map<String, Ground> ground = new LinkedHashMap<>();
     /** The newest purchases that were confirmed: after a crash the other plugin asks which side of it was the last. */
     private final Set<Long> spent = new LinkedHashSet<>();
+    private final TradeBook trades = new TradeBook(this);
     private long last;
     private FileOutputStream out;
     private boolean unsynced;
@@ -139,7 +142,7 @@ public final class Ledger {
             Files.copy(file.toPath(), copy.toPath(), StandardCopyOption.REPLACE_EXISTING);
             logger.severe(file.getName() + ": " + bad + " lines cannot be read, they do not count. The file as it was: " + copy.getName());
         }
-        if (lines > LONG && holding.isEmpty() && paying.isEmpty() && held.isEmpty()) {
+        if ((lines > LONG || text.length > BIG) && trades.quiet() && holding.isEmpty() && paying.isEmpty() && held.isEmpty()) {
             File old = new File(file.getParentFile(), "old/exchange-" + System.currentTimeMillis() + ".txt");
             Files.createDirectories(old.getParentFile().toPath());
             Files.copy(file.toPath(), old.toPath());
@@ -162,7 +165,8 @@ public final class Ledger {
         return b.append(END).append('\n').toString();
     }
 
-    private void add(Object... fields) throws IOException {
+    /** Written, and then it counts. @throws IOException when it cannot be written: then nothing has changed */
+    synchronized void add(Object... fields) throws IOException {
         if (out == null) {
             throw new IOException("closed");
         }
@@ -347,7 +351,7 @@ public final class Ledger {
             case "=DUE" -> due.put(id(f[2]), number(f[3]));
             case "=OP" -> op(id(f[2]), new Op(number(f[3]), number(f[4]), Integer.parseInt(f[5])));
             case "=STATS" -> stats.put(id(f[2]), new Stats(number(f[3]), number(f[4]), number(f[5]), number(f[6]), number(f[7]), number(f[8])));
-            default -> throw new IllegalArgumentException(f[1]);
+            default -> trades.apply(f);
         }
     }
 
@@ -380,6 +384,7 @@ public final class Ledger {
         merge(money, from, to, Long::sum);
         merge(stats, from, to, Stats::and);
         merge(names, from, to, (a, b) -> a);
+        trades.moved(from, to);
         held.replaceAll((k, h) -> h.who.equals(from) ? new Held(h.id, to, h.n) : h);
         merge(ops, from, to, (a, b) -> {
             List<Op> all = new ArrayList<>(a);
@@ -388,7 +393,7 @@ public final class Ledger {
         });
     }
 
-    private static <T> void merge(Map<UUID, T> map, UUID from, UUID to, BinaryOperator<T> how) {
+    static <T> void merge(Map<UUID, T> map, UUID from, UUID to, BinaryOperator<T> how) {
         T one = map.remove(from);
         if (one != null) {
             map.merge(to, one, how);
@@ -398,6 +403,7 @@ public final class Ledger {
     private String snapshot() {
         StringBuilder b = new StringBuilder(line("=LAST", last));
         names.forEach((k, v) -> b.append(line("=NAME", k, v)));
+        trades.snapshot().forEach(f -> b.append(line(f)));
         orders.values().forEach(o -> b.append(line("=ORDER", o.id, o.buyer, o.left, o.time, o.unit)));
         box.forEach((k, v) -> b.append(line("BOX", k, "", v, "carried over")));
         ground.values().forEach(g -> b.append(line("=GROUND", g.id, g.n, g.world, g.x, g.y, g.z)));
@@ -407,6 +413,26 @@ public final class Ledger {
         ops.forEach((k, v) -> v.forEach(o -> b.append(line("=OP", k, o.seq, o.prev, o.delta))));
         stats.forEach((k, s) -> b.append(line("=STATS", k, s.found, s.sold, s.bought, s.earned, s.spent, s.newBought)));
         return b.toString();
+    }
+
+    // ---------------------------------------------------------------- for the trades
+
+    public TradeBook trades() {
+        return trades;
+    }
+
+    /** The number of a new change. @param prev the one the player carries: the file may be younger than he */
+    long next(long prev) {
+        return Math.max(last, prev) + 1;
+    }
+
+    void seen(long number) {
+        last = Math.max(last, number);
+    }
+
+    /** He gets it as soon as there is an economy, see Trades. */
+    void owe(UUID who, long cents) {
+        due.merge(who, cents, Long::sum);
     }
 
     // ---------------------------------------------------------------- what is there
@@ -605,7 +631,7 @@ public final class Ledger {
 
     /** A new id for the same player. @return false when there is nothing of the old one */
     public synchronized boolean move(UUID from, UUID to) throws IOException {
-        boolean any = !from.equals(to) && (box.containsKey(from) || due.containsKey(from) || money.containsKey(from) || ops.containsKey(from) || stats.containsKey(from)
+        boolean any = !from.equals(to) && (box.containsKey(from) || due.containsKey(from) || money.containsKey(from) || trades.any(from) || ops.containsKey(from) || stats.containsKey(from)
                 || orders.values().stream().anyMatch(o -> o.buyer.equals(from)));
         if (any) {
             add("MOVE", from, to);

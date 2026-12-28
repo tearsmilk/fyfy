@@ -6,6 +6,8 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Texts of the selected language. Keys missing in the user's file come from the bundled one. */
 public final class Messages {
@@ -37,7 +39,32 @@ public final class Messages {
         return format(null, raw(path, path), values);
     }
 
+    private static final Pattern PLURAL = Pattern.compile("\\{([a-z-]+)\\|([^|{}]*)\\|([^|{}]*)\\|([^|{}]*)}");
+
+    /** The word for a number: 1 (21, 31...), 2-4 (22-24...), all others. When the last two are the same it is English: 1, all others. */
+    static String plural(long n, String one, String few, String many) {
+        if (few.equals(many)) {
+            return n == 1 ? one : many;
+        }
+        long a = Math.abs(n) % 100;
+        long b = a % 10;
+        return a >= 11 && a <= 14 ? many : b == 1 ? one : b >= 2 && b <= 4 ? few : many;
+    }
+
+    /** {count|секунду|секунды|секунд}: the word for the number in the value of count. */
+    public static String plurals(String text, String... values) {
+        return text.indexOf('|') < 0 ? text : PLURAL.matcher(text).replaceAll(m -> {
+            for (int i = 0; i + 1 < values.length; i += 2) {
+                if (values[i].equals(m.group(1)) && values[i + 1].matches("\\d{1,18}")) {
+                    return Matcher.quoteReplacement(plural(Long.parseLong(values[i + 1]), m.group(2), m.group(3), m.group(4)));
+                }
+            }
+            return Matcher.quoteReplacement(m.group(4));
+        });
+    }
+
     public static String format(OfflinePlayer player, String text, String... values) {
+        text = plurals(text, values);
         for (int i = 0; i + 1 < values.length; i += 2) {
             text = text.replace("{" + values[i] + "}", values[i + 1]);
         }
@@ -59,7 +86,8 @@ public final class Messages {
         String text = raw(path, path);
         if (!text.isEmpty()) {
             OfflinePlayer player = to instanceof Player ? (Player) to : null;
-            to.sendMessage(format(player, raw("prefix", "")) + format(player, text, values));
+            String own = raw(path.substring(0, Math.max(0, path.indexOf('.'))) + ".prefix", null); // a part may have one of its own
+            to.sendMessage(format(player, own == null ? raw("prefix", "") : own) + format(player, text, values));
         }
     }
 

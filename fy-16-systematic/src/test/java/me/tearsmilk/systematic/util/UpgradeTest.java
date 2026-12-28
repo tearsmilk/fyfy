@@ -51,7 +51,10 @@ public class UpgradeTest {
     @Test
     public void untouchedFilesAreReplaced() throws Exception {
         for (String name : ALL) {
-            for (int v = 1; v <= 2; v++) {
+            for (int v = 1; v <= 3; v++) {
+                if (v == 3 && name.equals("mechanics/pebbles.yml")) {
+                    continue; // has not changed since
+                }
                 assertEquals(name, jar(name), upgrade(v, name, jar("old/" + v + "/" + name)));
             }
             assertFalse(name, jar(name).toLowerCase().contains("камеш"));

@@ -10,8 +10,8 @@ import java.util.function.Function;
 import java.util.logging.Logger;
 
 /**
- * Players could order pebbles for money once. What is left of that time is paid back here. The money lies with another
- * plugin, so every payment is written down before it and after it, and after a crash in between the balance tells whether
+ * Money that the players owe each other: coins of a trade, and what is left of the time when pebbles could be ordered. It
+ * lies with another plugin, so every payment is written down before it and after it, and after a crash in between the balance tells whether
  * it has happened. No Bukkit.
  */
 public final class Trades {
@@ -59,7 +59,7 @@ public final class Trades {
         if (bank == null) {
             if (!due.isEmpty() && !warned) {
                 warned = true;
-                logger.warning(due.size() + " players are owed money from old orders, but there is no economy. They get it as soon as there is one");
+                logger.warning(due.size() + " players are owed money, but there is no economy. They get it as soon as there is one");
             }
             return;
         }
@@ -77,7 +77,7 @@ public final class Trades {
                 ledger.paid(id, done);
                 if (done) {
                     refused.remove(who);
-                    logger.info(ledger.name(who) + " (" + who + ") got " + cents / 100D + " that he was owed from old orders");
+                    logger.info(ledger.name(who) + " (" + who + ") got " + cents / 100D + " that he was owed");
                 } else {
                     refused.put(who, nano);
                     logger.warning("The economy " + bank.id() + " refused to pay " + cents / 100D + " to " + ledger.name(who) + " (" + who + "). It is tried again every minute");
@@ -86,6 +86,28 @@ public final class Trades {
                 failed(e);
             }
         });
+    }
+
+    /**
+     * Takes money for a trade out of his pocket. It is with the trade then, and goes on with it or comes back.
+     *
+     * @return false when he does not have it, or it is not certain; then nothing was taken or {@link #recover} finds out
+     */
+    public boolean take(long trade, UUID who, long cents) {
+        Bank bank = banks.apply("");
+        double before = bank == null || !recover() ? Double.NaN : bank.balance(who);
+        if (Double.isNaN(before) || before < cents / 100D) {
+            return false;
+        }
+        try {
+            long id = ledger.trades().coin(trade, who, cents, bank.id(), before);
+            boolean paid = bank.take(who, cents / 100D);
+            ledger.trades().coin(id, paid);
+            return paid;
+        } catch (IOException e) {
+            failed(e);
+            return false;
+        }
     }
 
     private static boolean same(double a, double b) {
@@ -106,6 +128,19 @@ public final class Trades {
                     unclear(t, now, "was paying " + t.cents() / 100D + " for an order. There is no order now");
                 }
             }
+            for (TradeBook.Coin c : ledger.trades().coins()) {
+                Bank bank = banks.apply(c.bank());
+                double now = bank == null ? Double.NaN : bank.balance(c.who());
+                if (Double.isNaN(now)) {
+                    return false;
+                }
+                boolean paid = same(now, c.before() - c.cents() / 100D);
+                ledger.trades().coin(c.id(), paid);
+                if (!paid && !same(now, c.before())) {
+                    logger.warning("The server died while " + ledger.name(c.who()) + " (" + c.who() + ") was paying " + c.cents() / 100D + " in a trade. The balance was " + c.before()
+                            + " before and is " + now + " now, so it is not clear whether the money has moved. Nothing is given back. Please look yourself.");
+                }
+            }
             for (Ledger.Try t : ledger.paying()) {
                 double now = now(t);
                 if (Double.isNaN(now)) {
@@ -114,9 +149,9 @@ public final class Trades {
                 boolean before = same(now, t.before());
                 ledger.paid(t.id(), !before);
                 if (!before && !same(now, t.before() + t.cents() / 100D)) {
-                    unclear(t, now, "got " + t.cents() / 100D + " from old orders. It is not paid a second time");
+                    unclear(t, now, "got " + t.cents() / 100D + " that he was owed. It is not paid a second time");
                 } else if (!before) {
-                    logger.info(ledger.name(t.who()) + " (" + t.who() + ") had got his " + t.cents() / 100D + " from old orders when the server died");
+                    logger.info(ledger.name(t.who()) + " (" + t.who() + ") had got the " + t.cents() / 100D + " he was owed when the server died");
                 }
             }
             return true;

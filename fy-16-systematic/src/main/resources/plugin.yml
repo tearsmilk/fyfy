@@ -3,7 +3,7 @@ version: '${project.version}'
 main: me.tearsmilk.systematic.SystematicPlugin
 api-version: '26.3'
 author: tearsmilk
-description: The mechanics of the server in one place. The first one is pebbles, a currency you can hold.
+description: The mechanics of the server in one place. Pebbles, a currency you can hold, and trading between players.
 website: https://github.com/tearsmilk/fyfy
 softdepend: [StartyFy, Vault, PlaceholderAPI, Nexo, Oraxen, ItemsAdder]
 
@@ -18,7 +18,15 @@ commands:
     aliases: [kameshki, pebbles]
     permission: systematic.use
 
+  trade:
+    description: Trade things and coins with another player.
+    usage: /trade
+    permission: systematic.trade
+
 permissions:
+  systematic.trade:
+    description: /trade.
+    default: true
   systematic.use:
     description: /shtuka.
     default: true

@@ -37,7 +37,7 @@ public final class Exchange {
         plugin.getLogger().severe("data/exchange.txt cannot be written, is the disk full? " + e);
     }
 
-    /** Everybody gets the money he is owed from old orders, also players who are away. */
+    /** Everybody gets the money he is owed, also players who are away. */
     public void pay() {
         trades.closeOrders();
         trades.payAll();

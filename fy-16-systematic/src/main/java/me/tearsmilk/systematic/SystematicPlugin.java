@@ -4,7 +4,9 @@ import me.tearsmilk.systematic.api.Systematic;
 import me.tearsmilk.systematic.chest.ChestBook;
 import me.tearsmilk.systematic.command.PebblesCommand;
 import me.tearsmilk.systematic.command.SystematicCommand;
+import me.tearsmilk.systematic.command.TradeCommand;
 import me.tearsmilk.systematic.exchange.Ledger;
+import me.tearsmilk.systematic.exchange.Trades;
 import me.tearsmilk.systematic.gui.Icons;
 import me.tearsmilk.systematic.gui.MenuListener;
 import me.tearsmilk.systematic.gui.PebbleMenus;
@@ -13,6 +15,9 @@ import me.tearsmilk.systematic.money.OwnBank;
 import me.tearsmilk.systematic.money.StartyBank;
 import me.tearsmilk.systematic.money.VaultBank;
 import me.tearsmilk.systematic.pebble.PebbleMechanic;
+import me.tearsmilk.systematic.trade.Requests;
+import me.tearsmilk.systematic.trade.TradeListener;
+import me.tearsmilk.systematic.trade.TradeService;
 import me.tearsmilk.systematic.util.IdentityMoves;
 import me.tearsmilk.systematic.util.Messages;
 import me.tearsmilk.systematic.util.Palette;
@@ -48,6 +53,7 @@ import java.util.logging.Level;
 public final class SystematicPlugin extends JavaPlugin {
 
     private static final String PEBBLES = "mechanics/pebbles.yml";
+    private static final String TRADE = "mechanics/trade.yml";
     private Sched sched;
     private volatile Messages messages;
     private Icons icons;
@@ -61,6 +67,8 @@ public final class SystematicPlugin extends JavaPlugin {
     private volatile FileConfiguration settings;
     /** The last one without a mistake. */
     private YamlConfiguration pebbleSettings;
+    private YamlConfiguration tradeSettings;
+    private TradeService trades;
     private boolean correct;
 
     @Override
@@ -81,12 +89,19 @@ public final class SystematicPlugin extends JavaPlugin {
         writer = Executors.newSingleThreadExecutor(r -> new Thread(r, "Systematic files"));
         loadFiles();
         IdentityMoves.start(this, (from, to) -> CompletableFuture.completedFuture(IdentityMoves.what("pebbles", ledger.move(from, to), "chests", book.move(from, to)))); // before our own join
-        pebbles = new PebbleMechanic(this, ledger, book);
+        Trades money = new Trades(ledger, this::bank, getLogger());
+        Requests requests = new Requests();
+        trades = new TradeService(this, ledger.trades(), money);
+        trades.start();
+        getServer().getPluginManager().registerEvents(new TradeListener(this, trades, requests), this); // first: things of a trade are back before the pebbles are counted
+        pebbles = new PebbleMechanic(this, ledger, book, money);
         pebbles.load(pebbleSettings);
         pebbleMenus = new PebbleMenus(this);
         getServer().getPluginManager().registerEvents(menuListener, this);
         command("systematic", new SystematicCommand(this));
         command("shtuka", new PebblesCommand(this));
+        command("trade", new TradeCommand(this, trades, ledger.trades(), requests));
+        sched.globalTimer(trades::tick, 5L);
         Systematic.pebbles(pebbles);
         Systematic.values(new Values(pebbles)::of);
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
@@ -107,6 +122,9 @@ public final class SystematicPlugin extends JavaPlugin {
         Systematic.values(null);
         if (menuListener != null) {
             menuListener.closeAll(true);
+        }
+        if (pebbles != null) {
+            trades.close(); // the players are saved after this
         }
         if (writer != null) {
             writer.shutdown();
@@ -131,6 +149,7 @@ public final class SystematicPlugin extends JavaPlugin {
     private void second() {
         menuListener.refresh();
         pebbles.second();
+        trades.second();
         writer.execute(() -> {
             try {
                 ledger.sync();
@@ -181,7 +200,7 @@ public final class SystematicPlugin extends JavaPlugin {
 
     /** Files of an older version: the new ones with the changes of the owner in them. The jar has the old originals. */
     private void upgrade() {
-        for (String name : new String[] {"config.yml", "menus.yml", PEBBLES, "messages_ru_ru.yml", "messages_en_en.yml"}) {
+        for (String name : new String[] {"config.yml", "menus.yml", PEBBLES, TRADE, "messages_ru_ru.yml", "messages_en_en.yml"}) {
             boolean texts = name.startsWith("messages");
             List<String> lost = new ArrayList<>();
             String key = texts ? "texts-version" : "file-version";
@@ -217,7 +236,7 @@ public final class SystematicPlugin extends JavaPlugin {
     private void loadFiles() {
         correct = true;
         upgrade();
-        for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml", "menus.yml", PEBBLES}) {
+        for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml", "menus.yml", PEBBLES, TRADE}) {
             if (!new File(getDataFolder(), name).exists()) {
                 saveResource(name, false);
             }
@@ -242,6 +261,10 @@ public final class SystematicPlugin extends JavaPlugin {
         } else if (pebbleSettings == null) {
             getLogger().severe(PEBBLES + ": the settings of the jar are used until the file is correct.");
             pebbleSettings = bundled(PEBBLES);
+        }
+        YamlConfiguration trade = readFile(TRADE);
+        if (trade != null || tradeSettings == null) {
+            tradeSettings = trade != null ? trade : bundled(TRADE);
         }
     }
 
@@ -317,6 +340,31 @@ public final class SystematicPlugin extends JavaPlugin {
         String key = getConfig().getString("sounds." + what);
         if (key != null && !key.isEmpty()) {
             p.playSound(p.getLocation(), key.toLowerCase(Locale.ROOT), 0.7f, 1f);
+        }
+    }
+
+    public YamlConfiguration tradeSettings() {
+        return tradeSettings;
+    }
+
+    /** Something with a file. */
+    public interface Writing {
+        void run() throws IOException;
+    }
+
+    /** On the thread of the files. While the plugin goes off, at once. */
+    public void write(Writing what) {
+        Runnable task = () -> {
+            try {
+                what.run();
+            } catch (IOException e) {
+                getLogger().log(Level.WARNING, "A file could not be written", e);
+            }
+        };
+        if (writer.isShutdown()) {
+            task.run();
+        } else {
+            writer.execute(task);
         }
     }
 

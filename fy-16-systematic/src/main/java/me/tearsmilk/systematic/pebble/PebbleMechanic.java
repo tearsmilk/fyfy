@@ -43,10 +43,10 @@ public final class PebbleMechanic implements Pebbles, Listener {
     private volatile ConfigurationSection settings;
     private volatile boolean on;
 
-    public PebbleMechanic(SystematicPlugin plugin, Ledger ledger, ChestBook book) {
+    public PebbleMechanic(SystematicPlugin plugin, Ledger ledger, ChestBook book, Trades money) {
         this.book = book;
         this.plugin = plugin;
-        this.exchange = new Exchange(plugin, ledger, new Trades(ledger, plugin::bank, plugin.getLogger()), carry);
+        this.exchange = new Exchange(plugin, ledger, money, carry);
         this.places = new PlacesListener(plugin, pebble, chest);
         this.chests = new ChestListener(plugin, chest, book);
         this.loot = new LootListener(plugin, pebble);
@@ -145,6 +145,11 @@ public final class PebbleMechanic implements Pebbles, Listener {
     @Override
     public ItemStack create(int amount) {
         return pebble.create(amount);
+    }
+
+    /** With the present look, when it is one. */
+    public ItemStack fresh(ItemStack item) {
+        return pebble.fresh(item);
     }
 
     @Override

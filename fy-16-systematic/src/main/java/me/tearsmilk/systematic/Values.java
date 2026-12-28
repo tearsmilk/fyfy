@@ -27,6 +27,8 @@ final class Values {
                 Player p = who == null ? null : Bukkit.getPlayer(who);
                 return String.valueOf(p == null ? 0 : pebbles.carry().count(p));
             }
+            case "trade_count":
+                return String.valueOf(who == null ? 0 : pebbles.exchange().ledger().trades().done(who));
             case "pebble_stored":
                 return String.valueOf(pebbles.chests().top().stream().filter(x -> x.owner().equals(who)).mapToInt(ChestBook.Place::count).sum());
             default:

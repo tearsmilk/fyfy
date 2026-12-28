@@ -77,13 +77,19 @@ public final class Icons {
         }
     }
 
+    /** Glass of the frame for a window that is not a {@link Menu}; null when the owner has switched it off. */
+    public ItemStack pane(Player player, String kind) {
+        Material def = kind.equals("corner") ? Material.WHITE_STAINED_GLASS_PANE : Material.LIGHT_GRAY_STAINED_GLASS_PANE;
+        return yaml.getBoolean(kind + ".enabled", true) ? text(look(kind, def), player, " ", Collections.emptyList()) : null;
+    }
+
     public int slot(String menu, String button, int def) {
         return yaml.getInt(menu + "." + button + ".slot", def);
     }
 
     /** One text with its words filled in, raw: it goes into another one. */
     public String line(String path, String... values) {
-        String text = plugin.messages().raw(path, "");
+        String text = Messages.plurals(plugin.messages().raw(path, ""), values);
         for (int i = 0; i + 1 < values.length; i += 2) {
             text = text.replace("{" + values[i] + "}", values[i + 1]);
         }

@@ -1,5 +1,5 @@
 # Texts of Systematic in English. An empty text "" is not sent.
-texts-version: 3
+texts-version: 4
 # Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Your own ones work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Gizmos</gradient> {#soft}» "
@@ -80,6 +80,59 @@ exchange:
   bought: "{#good}The Gizmos you bought before have arrived: {#accent}{count}"
   arrived: "{#good}You got gizmos: {#accent}{count}"
   dropped: "{#bad}No room in your inventory, gizmos lie at your feet: {#accent}{count}"
+
+trade:
+  prefix: "<gradient:{#title}:{#title-end}>Trade</gradient> {#soft}» "
+  off: "{#bad}Trading is switched off now."
+  asked: "{#good}Request sent to {#text}{player}{#good}. {#soft}It is open for {#accent}{time} {#soft}{time|second|seconds|seconds}."
+  request: "{#text}{player} {#main}wants to trade. {#soft}You have {#accent}{time} {#soft}{time|second|seconds|seconds} to answer."
+  accept: "{#good}[Accept]"
+  deny: "{#bad}[Decline]"
+  denied: "{#bad}{player} does not want to trade."
+  denied-self: "{#soft}Request declined: {#text}{player}"
+  no-request: "{#bad}There is no such request, or its time is over."
+  no-requests: "{#bad}{player} takes no requests now."
+  wait: "{#bad}Wait {#accent}{time} {#bad}more {time|second|seconds|seconds}."
+  self: "{#bad}You cannot trade with yourself."
+  busy: "{#bad}{player} is trading with somebody already."
+  busy-self: "{#bad}You are trading already. {#soft}To stop: {#text}/trade cancel"
+  far: "{#bad}You are too far from each other. {#soft}At most {#accent}{count} {#soft}{count|block|blocks|blocks}, in one world."
+  creative: "{#bad}There is no trading in creative mode."
+  not-now: "{#bad}You cannot trade now."
+  none: "{#soft}You are not trading with anybody."
+  toggled-off: "{#main}You get no more trade requests. {#soft}To get them again: {#text}/trade toggle"
+  toggled-on: "{#good}You get trade requests again."
+  ignored: "{#main}You get no more requests from {#text}{player}"
+  not-ignored: "{#good}You get requests from this player again: {#text}{player}"
+  changed: "{#bad}The offer has changed! {#soft}Look at it and click \"Ready\" again."
+  look: "{#bad}The offer has just changed, look first."
+  full: "{#bad}There is no room for more things in this trade."
+  no-room: "{#bad}There is no room in your inventory."
+  untradeable: "{#bad}This cannot be traded."
+  type: "{#main}How many coins do you offer? {#soft}Type a number, like {#text}25000 {#soft}or {#text}25k{#soft}. To keep it: {#text}cancel"
+  number: "{#bad}That is not a whole number."
+  poor: "{#bad}You do not have that many coins. {#soft}At most: {#accent}{balance}"
+  poor-now: "{#bad}You do not have that many coins any more."
+  no-money: "{#bad}Coins do not work now, trade things."
+  no-coins: "{#bad}The trade is off: not enough coins. {#soft}Everybody has his things again."
+  cancelled: "{#main}The trade is off. {#soft}Everybody has his things again."
+  stopped: "{#main}The trade was stopped, the server goes down. {#soft}Everybody has his things again."
+  failed: "{#bad}It did not work, everybody keeps his things. Tell an admin."
+  dropped: "{#bad}Your inventory is full, {#accent}{count} {#bad}{count|item lies|items lie|items lie} at your feet!"
+  done: "{#good}Traded with {#text}{player}"
+  # What he gave and got. Empty = say nothing.
+  gave: "{#dark}- {#soft}given: "
+  got: "{#dark}- {#soft}received: "
+  thing: "{#accent}{count} {#soft}x {#text}"
+  coins: "{#accent}{price}"
+  nothing: "{#dark}nothing"
+  help:
+    - "{#main}Trading with another player"
+    - "{#text}/trade <player> {#soft}- ask somebody"
+    - "{#text}/trade accept {#soft}and {#text}/trade deny {#soft}- answer a request"
+    - "{#text}/trade cancel {#soft}- stop, everybody gets his things back"
+    - "{#text}/trade toggle {#soft}- take requests or not"
+    - "{#text}/trade ignore <player> {#soft}- take none from one player"
 
 gui:
   common:
@@ -169,3 +222,58 @@ gui:
     close: {name: "{#main}Close"}
   craft:
     title: "<gradient:{#deep}:{#dark}>Crafting</gradient>"
+  trade:
+    title: "<gradient:{#deep}:{#dark}>Trade with {player}</gradient>"
+    # Parts of the descriptions.
+    countdown: "{#good}▍ Trade in {#accent}{time} {#good}{time|second|seconds|seconds}"
+    changed: "{#bad}▍ The offer has changed!"
+    tax: "{#accent}▍ {#soft}Tax {tax}%, {player} gets {#accent}{price}"
+    his-tax: "{#accent}▍ {#soft}Tax {tax}%, you get {#accent}{price}"
+    coins:
+      name: "{#main}Your coins: {#accent}{price}"
+      lore:
+        - "{tax}"
+        - ""
+        - "{#accent}▍ {#text}Left click: {#accent}+{small}"
+        - "{#accent}▍ {#text}Right click: {#accent}-{small}"
+        - "{#accent}▍ {#text}Shift + left click: {#accent}+{big}"
+        - "{#accent}▍ {#text}Shift + right click: {#accent}-{big}"
+        - "{#accent}▍ {#text}Q: type the sum in the chat"
+    his-coins:
+      name: "{#main}Coins of {player}: {#accent}{price}"
+      lore:
+        - "{tax}"
+    ready-no:
+      name: "{#bad}Not ready"
+      lore:
+        - "{changed}"
+        - ""
+        - "{#accent}▍ {#text}Look at the offer on the right"
+        - "{#accent}▍ {#text}and click when it is fine"
+    ready-yes:
+      name: "{#good}Ready"
+      lore:
+        - "{time}"
+        - ""
+        - "{#accent}▍ {#text}Click to think again"
+    his-ready-no:
+      name: "{#bad}{player}: not ready"
+      lore: []
+    his-ready-yes:
+      name: "{#good}{player}: ready"
+      lore:
+        - "{time}"
+    info:
+      name: "{#accent}How it works"
+      lore:
+        - ""
+        - "{#accent}▍ {#text}Your things are on the left, those"
+        - "{#accent}▍ {#text}of {player} on the right."
+        - "{#accent}▍ {#text}Click a thing in your inventory to"
+        - "{#accent}▍ {#text}offer it: left click the whole stack,"
+        - "{#accent}▍ {#text}right click one. In the same way you"
+        - "{#accent}▍ {#text}take it back."
+        - "{#accent}▍ "
+        - "{#accent}▍ {#text}When both are ready a countdown runs."
+        - "{#accent}▍ {#text}Any change stops it."
+        - "{#accent}▍ {#text}Close the window and all comes back."

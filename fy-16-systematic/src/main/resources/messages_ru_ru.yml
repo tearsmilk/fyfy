@@ -1,5 +1,5 @@
 # Тексты Systematic на русском. Строку "" плагин не отправляет.
-texts-version: 3
+texts-version: 4
 # Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Штуковины</gradient> {#soft}» "
@@ -80,6 +80,59 @@ exchange:
   bought: "{#good}Пришли Штуковины, которые ты купил раньше: {#accent}{count}"
   arrived: "{#good}Ты получил Штуковины: {#accent}{count}"
   dropped: "{#bad}В инвентаре нет места, на земле рядом лежат Штуковины: {#accent}{count}"
+
+trade:
+  prefix: "<gradient:{#title}:{#title-end}>Обмен</gradient> {#soft}» "
+  off: "{#bad}Обмен сейчас выключен."
+  asked: "{#good}Приглашение отправлено: {#text}{player}{#good}. {#soft}Ждём {#accent}{time} {#soft}{time|секунду|секунды|секунд}."
+  request: "{#text}{player} {#main}предлагает обмен. {#soft}Ответить можно {#accent}{time} {#soft}{time|секунду|секунды|секунд}."
+  accept: "{#good}[Принять]"
+  deny: "{#bad}[Отклонить]"
+  denied: "{#bad}{player} не хочет меняться."
+  denied-self: "{#soft}Приглашение отклонено: {#text}{player}"
+  no-request: "{#bad}Такого приглашения нет, или его время вышло."
+  no-requests: "{#bad}{player} сейчас не принимает приглашения."
+  wait: "{#bad}Подожди ещё {#accent}{time} {#bad}{time|секунду|секунды|секунд}."
+  self: "{#bad}С собой меняться нельзя."
+  busy: "{#bad}{player} уже с кем-то меняется."
+  busy-self: "{#bad}Ты уже меняешься. {#soft}Закончить: {#text}/trade cancel"
+  far: "{#bad}Вы слишком далеко друг от друга. {#soft}Можно до {#accent}{count} {#soft}{count|блока|блоков|блоков} в одном мире."
+  creative: "{#bad}В творческом режиме меняться нельзя."
+  not-now: "{#bad}Сейчас обмен невозможен."
+  none: "{#soft}Ты сейчас ни с кем не меняешься."
+  toggled-off: "{#main}Приглашения к обмену больше не приходят. {#soft}Вернуть: {#text}/trade toggle"
+  toggled-on: "{#good}Приглашения к обмену снова приходят."
+  ignored: "{#main}Приглашения от этого игрока больше не придут: {#text}{player}"
+  not-ignored: "{#good}Приглашения от этого игрока снова приходят: {#text}{player}"
+  changed: "{#bad}Предложение изменилось! {#soft}Проверь его и нажми «Готов» ещё раз."
+  look: "{#bad}Предложение только что изменилось, сначала посмотри."
+  full: "{#bad}Больше вещей в обмен не помещается."
+  no-room: "{#bad}В инвентаре нет места."
+  untradeable: "{#bad}Эту вещь обменять нельзя."
+  type: "{#main}Сколько монет предлагаешь? {#soft}Напиши число в чат, например {#text}25000 {#soft}или {#text}25k{#soft}. Не менять: {#text}cancel"
+  number: "{#bad}Это не целое число."
+  poor: "{#bad}Столько монет у тебя нет. {#soft}Самое большее: {#accent}{balance}"
+  poor-now: "{#bad}У тебя уже нет столько монет."
+  no-money: "{#bad}Монеты сейчас не работают, меняйтесь вещами."
+  no-coins: "{#bad}Обмен отменён: монет не хватило. {#soft}Все вещи вернулись."
+  cancelled: "{#main}Обмен отменён. {#soft}Все вещи вернулись."
+  stopped: "{#main}Обмен прерван, сервер останавливается. {#soft}Все вещи вернулись."
+  failed: "{#bad}Не получилось, все вещи остались у своих хозяев. Скажи администратору."
+  dropped: "{#bad}Инвентарь полон, рядом на земле лежит {#accent}{count} {#bad}{count|предмет|предмета|предметов}!"
+  done: "{#good}Обмен состоялся: {#text}{player}"
+  # Что отдал и что получил. Пусто = не писать.
+  gave: "{#dark}- {#soft}отдано: "
+  got: "{#dark}- {#soft}получено: "
+  thing: "{#accent}{count} {#soft}x {#text}"
+  coins: "{#accent}{price}"
+  nothing: "{#dark}ничего"
+  help:
+    - "{#main}Обмен с другим игроком"
+    - "{#text}/trade <ник> {#soft}- предложить обмен"
+    - "{#text}/trade accept {#soft}и {#text}/trade deny {#soft}- ответить на приглашение"
+    - "{#text}/trade cancel {#soft}- прервать обмен, все вещи вернутся"
+    - "{#text}/trade toggle {#soft}- принимать приглашения или нет"
+    - "{#text}/trade ignore <ник> {#soft}- не принимать от одного игрока"
 
 gui:
   common:
@@ -169,3 +222,58 @@ gui:
     close: {name: "{#main}Закрыть"}
   craft:
     title: "<gradient:{#deep}:{#dark}>Создание</gradient>"
+  trade:
+    title: "<gradient:{#deep}:{#dark}>Обмен с {player}</gradient>"
+    # Кусочки описаний.
+    countdown: "{#good}▍ Обмен через {#accent}{time} {#good}{time|секунду|секунды|секунд}"
+    changed: "{#bad}▍ Предложение изменилось!"
+    tax: "{#accent}▍ {#soft}Комиссия {tax}%, {player} получит {#accent}{price}"
+    his-tax: "{#accent}▍ {#soft}Комиссия {tax}%, ты получишь {#accent}{price}"
+    coins:
+      name: "{#main}Ваши монеты: {#accent}{price}"
+      lore:
+        - "{tax}"
+        - ""
+        - "{#accent}▍ {#text}ЛКМ: {#accent}+{small}"
+        - "{#accent}▍ {#text}ПКМ: {#accent}-{small}"
+        - "{#accent}▍ {#text}Shift + ЛКМ: {#accent}+{big}"
+        - "{#accent}▍ {#text}Shift + ПКМ: {#accent}-{big}"
+        - "{#accent}▍ {#text}Q: написать сумму в чат"
+    his-coins:
+      name: "{#main}Монеты игрока {player}: {#accent}{price}"
+      lore:
+        - "{tax}"
+    ready-no:
+      name: "{#bad}Не готов"
+      lore:
+        - "{changed}"
+        - ""
+        - "{#accent}▍ {#text}Проверь предложение справа"
+        - "{#accent}▍ {#text}и нажми, когда всё устроит"
+    ready-yes:
+      name: "{#good}Готов"
+      lore:
+        - "{time}"
+        - ""
+        - "{#accent}▍ {#text}Нажми, чтобы передумать"
+    his-ready-no:
+      name: "{#bad}{player}: не готов"
+      lore: []
+    his-ready-yes:
+      name: "{#good}{player}: готов"
+      lore:
+        - "{time}"
+    info:
+      name: "{#accent}Как это работает"
+      lore:
+        - ""
+        - "{#accent}▍ {#text}Слева твои вещи, справа вещи"
+        - "{#accent}▍ {#text}игрока {player}."
+        - "{#accent}▍ {#text}Нажми на вещь в инвентаре, и она"
+        - "{#accent}▍ {#text}ляжет в обмен: ЛКМ - вся стопка,"
+        - "{#accent}▍ {#text}ПКМ - одна штука. Так же её можно"
+        - "{#accent}▍ {#text}забрать обратно."
+        - "{#accent}▍ "
+        - "{#accent}▍ {#text}Готовы оба - начнётся отсчёт."
+        - "{#accent}▍ {#text}Любое изменение его сбросит."
+        - "{#accent}▍ {#text}Закроешь окно - всё вернётся."
