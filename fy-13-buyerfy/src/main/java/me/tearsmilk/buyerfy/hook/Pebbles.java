@@ -32,6 +32,7 @@ public final class Pebbles {
         final Method hold;
         final Method confirm;
         final Method release;
+        final Method confirmed;
 
         Api(Plugin plugin) throws ReflectiveOperationException {
             this.plugin = plugin;
@@ -48,6 +49,13 @@ public final class Pebbles {
             hold = type.getMethod("hold", Player.class, int.class, String.class);
             confirm = type.getMethod("confirm", long.class);
             release = type.getMethod("release", long.class);
+            Method c;
+            try {
+                c = type.getMethod("wasConfirmed", long.class);
+            } catch (NoSuchMethodException e) {
+                c = null; // an older Systematic
+            }
+            confirmed = c;
         }
     }
 
@@ -176,6 +184,16 @@ public final class Pebbles {
         Api a = api();
         try {
             return a != null && hold != 0 && (Boolean) call(a.release, hold);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** Whether this hold was confirmed (paid); false also when it was released or Systematic cannot say. */
+    public static boolean wasConfirmed(long hold) {
+        Api a = api();
+        try {
+            return a != null && a.confirmed != null && hold != 0 && (Boolean) call(a.confirmed, hold);
         } catch (ReflectiveOperationException | RuntimeException e) {
             return false;
         }

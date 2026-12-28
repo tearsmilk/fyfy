@@ -84,8 +84,8 @@ public class TradeTest {
         assertEquals(0, b.count(A, "ordinary", 5));
         Map<String, Long> sold = new HashMap<>();
         sold.put("COAL", 300L);
-        b.refreshed(A, "ordinary", 5, 1, "pebbles", sold);
-        b.refreshed(A, "ordinary", 5, 2, "amethysts", sold);
+        b.done(b.paying(A, "ordinary", 5, 1, "pebbles", 11, 0, sold));
+        b.done(b.paying(A, "ordinary", 5, 2, "amethysts", 0, 500, sold));
         assertEquals(2, b.count(A, "ordinary", 5));
         assertEquals(0, b.count(A, "special", 5));
         assertEquals(300, b.offset(A, "ordinary", 5, "COAL"));
@@ -101,5 +101,40 @@ public class TradeTest {
         List<String> out = new ArrayList<>();
         g.forEach(x -> out.add(x.key));
         return out;
+    }
+
+    @Test
+    public void aCrashWhileARefreshIsPaid() throws Exception {
+        File f = new File(dir.getRoot(), "trade-refresh.log");
+        TradeBook b = new TradeBook(f, t -> { });
+        Map<String, Long> sold = new HashMap<>();
+        sold.put("COAL", 40L);
+        // gizmos: the P line is written and the hold confirmed, then the server dies before the D line
+        long gizmos = b.paying(A, "ordinary", 7, 1, "pebbles", 501, 0, sold);
+        // amethysts: P line, then the server dies (taken or not)
+        long amethysts = b.paying(B, "special", 3, 49, "amethysts", 0, 200, sold);
+        assertEquals("nothing counts before it is settled", 0, b.count(A, "ordinary", 7));
+        b.close();
+        TradeBook again = new TradeBook(f, t -> { });
+        assertEquals(2, again.pending().size());
+        TradeBook.Pending pg = again.pending().get(0);
+        TradeBook.Pending pa = again.pending().get(1);
+        assertEquals(gizmos, pg.id);
+        assertEquals(501, pg.hold);
+        assertEquals(amethysts, pa.id);
+        assertEquals(200, pa.before, 0);
+        assertEquals("gizmos confirmed: the refresh counts", Trade.Settle.COUNT, Trade.settle(pg, true, Double.NaN));
+        assertEquals("gizmos given back by Systematic: forgotten", Trade.Settle.FORGET, Trade.settle(pg, false, Double.NaN));
+        assertEquals("amethysts taken without a refresh: back to him", Trade.Settle.REFUND, Trade.settle(pa, false, 151));
+        assertEquals("amethysts not taken: forgotten", Trade.Settle.FORGET, Trade.settle(pa, false, 200));
+        again.done(pg.id);
+        again.drop(pa.id);
+        assertEquals(1, again.count(A, "ordinary", 7));
+        assertEquals(40, again.offset(A, "ordinary", 7, "COAL"));
+        again.close();
+        TradeBook third = new TradeBook(f, t -> { });
+        assertTrue("settled once for good", third.pending().isEmpty());
+        assertEquals(1, third.count(A, "ordinary", 7));
+        assertEquals(0, third.count(B, "special", 3));
     }
 }

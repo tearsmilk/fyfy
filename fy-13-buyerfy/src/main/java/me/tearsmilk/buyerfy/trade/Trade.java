@@ -56,6 +56,7 @@ public final class Trade {
             throw new IllegalStateException("trade-refresh.log cannot be read: " + e.getMessage(), e);
         }
         t.reload();
+        t.settle();
         t.tick();
         t.ordinary.start();
         t.special.start();
@@ -334,14 +335,29 @@ public final class Trade {
                 refuse(p, "no-amethysts");
                 return;
             }
+            double before = e.balance(p);
+            if (cost > 0 && (Double.isNaN(before) || before < cost)) {
+                refuse(p, "too-poor", "price", what);
+                return;
+            }
+            long n;
+            try {
+                n = refreshes.paying(id, part.id, round, cost, "amethysts", 0, before, sold); // a crash from here on is settled at the next start
+            } catch (IOException ex) {
+                plugin.getLogger().warning("trade-refresh.log cannot be written: " + ex.getMessage());
+                refuse(p, "failed");
+                return;
+            }
             if (cost > 0 && !e.withdraw(p, cost)) {
+                drop(n);
                 refuse(p, "too-poor", "price", what);
                 return;
             }
             try {
-                refreshes.refreshed(id, part.id, round, cost, "amethysts", sold);
+                refreshes.done(n);
             } catch (IOException ex) {
                 e.deposit(p, cost);
+                drop(n);
                 plugin.getLogger().warning("trade-refresh.log cannot be written, the amethysts of " + p.getName() + " are given back: " + ex.getMessage());
                 refuse(p, "failed");
                 return;
@@ -359,18 +375,88 @@ public final class Trade {
                     return;
                 }
             }
+            long n;
             try {
-                refreshes.refreshed(id, part.id, round, cost, "pebbles", sold);
+                n = refreshes.paying(id, part.id, round, cost, "pebbles", hold, 0, sold); // a crash from here on is settled at the next start
             } catch (IOException ex) {
                 Pebbles.release(hold);
                 plugin.getLogger().warning("trade-refresh.log cannot be written, the gizmos of " + p.getName() + " are given back: " + ex.getMessage());
                 refuse(p, "failed");
                 return;
             }
-            Pebbles.confirm(hold);
+            if (hold != 0 && !Pebbles.confirm(hold)) {
+                drop(n);
+                refuse(p, "failed");
+                return;
+            }
+            try {
+                refreshes.done(n);
+            } catch (IOException ex) {
+                // the gizmos are taken and the P line is there: the next start finds the hold confirmed and lets the refresh count
+                plugin.getLogger().warning("trade-refresh.log: the refresh of " + p.getName() + " counts after the next start: " + ex.getMessage());
+            }
         }
         plugin.sound(p, "sold");
         texts().send(p, part == rules.special ? "refreshed-special" : "refreshed", "price", what);
+    }
+
+    private void drop(long n) {
+        try {
+            refreshes.drop(n);
+        } catch (IOException e) {
+            plugin.getLogger().warning("trade-refresh.log: " + e.getMessage());
+        }
+    }
+
+    /** What to do with a refresh whose payment was not settled when the server stopped. */
+    enum Settle { COUNT, FORGET, REFUND }
+
+    /**
+     * @param confirmed gizmos: whether Systematic says the hold was paid (it gives back every open hold when it starts)
+     * @param balance   amethysts: his balance now, NaN = unknown
+     */
+    static Settle settle(TradeBook.Pending p, boolean confirmed, double balance) {
+        if (p.paid <= 0) {
+            return Settle.COUNT;
+        }
+        if (p.currency.equals("pebbles")) {
+            return confirmed ? Settle.COUNT : Settle.FORGET;
+        }
+        if (!Double.isNaN(balance) && Math.abs(balance - (p.before - p.paid)) < 0.5) {
+            return Settle.REFUND; // taken, but the refresh was never written
+        }
+        return Settle.FORGET;
+    }
+
+    /** At the start: refreshes a crash has left half paid. */
+    private void settle() {
+        for (TradeBook.Pending p : refreshes.pending()) {
+            Economy e = p.currency.equals("amethysts") ? plugin.economy().resolve("rubies") : null;
+            if (p.currency.equals("amethysts") && (e == null || !e.available())) {
+                continue; // StartyFy is not there yet: the next start
+            }
+            OfflinePlayer o = org.bukkit.Bukkit.getOfflinePlayer(p.player);
+            Settle what = settle(p, Pebbles.wasConfirmed(p.hold), e == null ? Double.NaN : e.balance(o));
+            try {
+                switch (what) {
+                    case COUNT:
+                        refreshes.done(p.id);
+                        plugin.getLogger().info("Trade: a refresh of " + p.player + " was paid before the server stopped, it counts");
+                        break;
+                    case REFUND:
+                        if (e.deposit(o, p.paid)) {
+                            refreshes.drop(p.id);
+                            plugin.getLogger().info("Trade: " + p.player + " gets back " + p.paid + " amethysts for a refresh the server did not finish");
+                        }
+                        break;
+                    default:
+                        refreshes.drop(p.id);
+                        plugin.getLogger().info("Trade: a refresh of " + p.player + " was not paid before the server stopped, it is forgotten");
+                }
+            } catch (IOException ex) {
+                plugin.getLogger().warning("trade-refresh.log: " + ex.getMessage());
+            }
+        }
     }
 
     // ---------------------------------------------------------------- the way in
