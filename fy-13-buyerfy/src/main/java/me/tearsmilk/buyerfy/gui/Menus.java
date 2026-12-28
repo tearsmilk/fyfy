@@ -72,8 +72,12 @@ public final class Menus {
         }
     }
 
-    /** Trading: the choice of a category. */
+    /** Trading: the new page of trade; the old choice of a category only without it. */
     public void trade(Player p) {
+        if (plugin.trade() != null) {
+            plugin.trade().open(p);
+            return;
+        }
         if (may(p)) {
             int[] page = {0};
             plugin.menuListener().open(p, new Menu(plugin.icons().title(p, "main"), 6, true, m -> drawMain(m, p, page)));

@@ -95,7 +95,7 @@ long hold = pebbles.hold(player, 5, "MyShop"); // 0 = у него меньше
 if (hold != 0 && giveTheGoods(player)) pebbles.confirm(hold); else pebbles.release(hold);
 ```
 
-Ещё: `count`, `room`, `take`, `give`, `send` (и тем, кого нет на сервере), `create`, `icon` (картинка для меню, не настоящая Штуковина). Если сервер упадёт между `hold` и `confirm`, Штуковины вернутся игроку.
+Ещё: `count`, `room`, `take`, `give`, `send` (и тем, кого нет на сервере), `create`, `icon` (картинка для меню, не настоящая Штуковина). Если сервер упадёт между `hold` и `confirm`, Штуковины вернутся игроку; `wasConfirmed(номер)` скажет после запуска, успела ли оплата пройти.
 
 Событие: `PebbleLootEvent` (Штуковины в сундуке), его можно отменить.
 

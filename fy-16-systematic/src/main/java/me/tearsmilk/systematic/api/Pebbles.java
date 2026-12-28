@@ -48,6 +48,12 @@ public interface Pebbles {
     /** He gets them back, within a second or when he comes. @return false when the number is not open (any more) */
     boolean release(long hold);
 
+    /**
+     * For the time after a crash: whether {@link #confirm} had worked for this number. Otherwise the pebbles went back to
+     * the player. Known for the last 2000 purchases. Any thread.
+     */
+    boolean wasConfirmed(long hold);
+
     /** All or nothing, nothing is dropped. @return false when there is no room; see {@link #send} */
     boolean give(Player player, int amount, String reason);
 

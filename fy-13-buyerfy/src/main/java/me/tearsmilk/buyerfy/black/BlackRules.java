@@ -9,6 +9,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -159,6 +160,12 @@ public final class BlackRules {
                 out.add(new Good(key, PlayerRoll.price(g.goods.get(key), spread / 100, seed, key)));
             }
         }
+        return out;
+    }
+
+    Set<String> keys() {
+        Set<String> out = new LinkedHashSet<>();
+        categories.forEach(c -> c.groups.forEach(g -> out.addAll(g.goods.keySet())));
         return out;
     }
 

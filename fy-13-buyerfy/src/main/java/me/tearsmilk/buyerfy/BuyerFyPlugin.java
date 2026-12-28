@@ -84,6 +84,8 @@ public final class BuyerFyPlugin extends JavaPlugin {
     private me.tearsmilk.buyerfy.sell.DailyDeal dailyDeal;
     private me.tearsmilk.buyerfy.offers.Offers offers;
     private me.tearsmilk.buyerfy.stages.Stages stages;
+    private me.tearsmilk.buyerfy.trade.Trade trade;
+    private me.tearsmilk.buyerfy.multipliers.Multipliers multipliers;
     private me.tearsmilk.buyerfy.black.Black black;
     private AdminMenu adminMenu;
     private MenuListener menuListener;
@@ -159,12 +161,16 @@ public final class BuyerFyPlugin extends JavaPlugin {
             }
             boolean special = offers != null && offers.move(from, to); // the lambda may run before the offers have started
             boolean stage = stages != null && stages.move(from, to);
+            boolean trading = trade != null && trade.move(from, to);
+            boolean boosts = multipliers != null && multipliers.move(from, to);
             boolean market = black != null && black.move(from, to);
-            return CompletableFuture.completedFuture(IdentityMoves.what("money", money, "sales and limits", sales, "daily deal", deal, "special offers", special, "trade stages", stage, "black market", market));
+            return CompletableFuture.completedFuture(IdentityMoves.what("money", money, "sales and limits", sales, "daily deal", deal, "special offers", special, "trade stages", stage, "black market", market, "trade", trading, "multipliers", boosts));
         });
         stages = me.tearsmilk.buyerfy.stages.Stages.start(this);
+        trade = me.tearsmilk.buyerfy.trade.Trade.start(this);
         offers = me.tearsmilk.buyerfy.offers.Offers.start(this); // after the moves: a UUID has moved before its join listener asks
         black = me.tearsmilk.buyerfy.black.Black.start(this);
+        multipliers = me.tearsmilk.buyerfy.multipliers.Multipliers.start(this);
         for (Listener l : new Listener[] {settler, menuListener, spots}) {
             getServer().getPluginManager().registerEvents(l, this);
         }
@@ -196,6 +202,12 @@ public final class BuyerFyPlugin extends JavaPlugin {
         }
         if (black != null) {
             black.close();
+        }
+        if (trade != null) {
+            trade.close();
+        }
+        if (multipliers != null) {
+            multipliers.close();
         }
         if (stages != null) {
             stages.close();
@@ -447,6 +459,12 @@ public final class BuyerFyPlugin extends JavaPlugin {
         }
         if (black != null) {
             black.reload();
+        }
+        if (trade != null) {
+            trade.reload();
+        }
+        if (multipliers != null) {
+            multipliers.reload();
         }
     }
 
@@ -737,6 +755,26 @@ public final class BuyerFyPlugin extends JavaPlugin {
 
     public me.tearsmilk.buyerfy.gui.Hub hub() {
         return hub;
+    }
+
+    /** Goods keys (large letters, the form of till/Goods.item) of items.yml, season.yml and both pools of trade. */
+    public java.util.Collection<String> goodsKeys() {
+        if (trade != null) {
+            return trade.keys();
+        }
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        for (Goods g : catalog.goods) {
+            out.add(g.match == Goods.Match.PLAIN ? g.item.toUpperCase(Locale.ROOT) : g.key);
+        }
+        return out;
+    }
+
+    public me.tearsmilk.buyerfy.multipliers.Multipliers multipliers() {
+        return multipliers;
+    }
+
+    public me.tearsmilk.buyerfy.trade.Trade trade() {
+        return trade;
     }
 
     public me.tearsmilk.buyerfy.black.Black black() {

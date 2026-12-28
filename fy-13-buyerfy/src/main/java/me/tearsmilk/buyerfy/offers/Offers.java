@@ -15,9 +15,12 @@ import org.bukkit.entity.Player;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Special offers: precious goods that change every few hours. Every player has his own ones with his own prices, and can
@@ -80,7 +83,12 @@ public final class Offers {
     }
 
     public List<OfferRules.Good> goods(UUID player) {
-        return rules.goods(book().roll(player), book().round().id, plugin.stages() == null ? 0 : plugin.stages().offerSlots(player));
+        return rules.goods(book().roll(player), book().round().id);
+    }
+
+    /** Everything that may come up here. */
+    public Set<String> keys() {
+        return rules.tiers.values().stream().flatMap(t -> t.items.stream()).map(i -> i.key).collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     int left(UUID player, OfferRules.Good g) {
@@ -91,8 +99,9 @@ public final class Offers {
         return plugin.economy().resolve(files.settings().getString("currency", ""));
     }
 
-    double multiplier(Player p) {
-        return plugin.market().multiplier(p.getUniqueId(), plugin.seller().rank(p), Clock.now());
+    /** For so many items: some multipliers are only for a number of them. */
+    double multiplier(Player p, String key, int amount) {
+        return plugin.stages().multiplier(p, Goods.material(key), key, amount);
     }
 
     SaleBook book() {
@@ -140,7 +149,7 @@ public final class Offers {
             refuse(p, "none", "item", files.name(key));
             return;
         }
-        double sum = OfferRules.sum(g.price, amount, multiplier(p));
+        double sum = OfferRules.sum(g.price, amount, multiplier(p, key, amount));
         String currency = files.settings().getString("currency", "");
         till.sell(p, key, round, amount, sum, currency, economy -> {
             texts().send(p, "sold", "item", files.name(key), "amount", String.valueOf(amount), "price", plugin.money(economy, sum), "left", String.valueOf(left - amount), "limit", String.valueOf(g.tier.limit));

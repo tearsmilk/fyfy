@@ -104,6 +104,7 @@ help:
     - "{#text}/buyerfy eco <give, take, set, get> <игрок> [сумма], export <deluxemenus, chestcommands>, info, reload"
     - "{#text}/buyerfy offers refresh {#soft}- сменить заманчивые предложения у всех сразу"
     - "{#text}/buyerfy black refresh {#soft}- сменить товары чёрного рынка у всех сразу"
+    - "{#text}/buyerfy multipliers give <игрок> <категория> <уровень> <стаки> {#soft}- выдать множитель"
     - "{#text}/buyerfy stages reset <игрок> {#soft}- начать этапы игрока заново"
 
 admin:

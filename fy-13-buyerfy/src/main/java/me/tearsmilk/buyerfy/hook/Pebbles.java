@@ -29,6 +29,9 @@ public final class Pebbles {
         final Method take;
         final Method give;
         final Method send;
+        final Method hold;
+        final Method confirm;
+        final Method release;
 
         Api(Plugin plugin) throws ReflectiveOperationException {
             this.plugin = plugin;
@@ -42,6 +45,9 @@ public final class Pebbles {
             take = type.getMethod("take", Player.class, int.class, String.class);
             give = type.getMethod("give", Player.class, int.class, String.class);
             send = type.getMethod("send", UUID.class, String.class, int.class, String.class);
+            hold = type.getMethod("hold", Player.class, int.class, String.class);
+            confirm = type.getMethod("confirm", long.class);
+            release = type.getMethod("release", long.class);
         }
     }
 
@@ -143,5 +149,40 @@ public final class Pebbles {
         } catch (ReflectiveOperationException | RuntimeException e) {
             return false;
         }
+    }
+
+    /** Takes them for a purchase in two steps; 0 = he has fewer or it is not possible. Main thread. If the server dies before confirm, he gets them back. */
+    public static long hold(Player p, int amount, String reason) {
+        Api a = api();
+        try {
+            return a == null || !Bukkit.isPrimaryThread() || amount <= 0 ? 0 : (Long) call(a.hold, p, amount, reason);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return 0;
+        }
+    }
+
+    /** He has what he paid for. */
+    public static boolean confirm(long hold) {
+        Api a = api();
+        try {
+            return a != null && hold != 0 && (Boolean) call(a.confirm, hold);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** He gets them back. */
+    public static boolean release(long hold) {
+        Api a = api();
+        try {
+            return a != null && hold != 0 && (Boolean) call(a.release, hold);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** How many he carries, -1 = unknown. */
+    public static int carried(Player p) {
+        return count(p);
     }
 }

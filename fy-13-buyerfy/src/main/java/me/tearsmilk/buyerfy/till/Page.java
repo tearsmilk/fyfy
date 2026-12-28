@@ -63,7 +63,7 @@ public final class Page {
                 empty |= line.equals("{" + values[i] + "}") && values[i + 1].isEmpty();
             }
             if (!empty) {
-                lore.add(Messages.format(player, line, values));
+                Collections.addAll(lore, Messages.format(player, line, values).split("\n")); // a value may have several lines
             }
         }
         ItemMeta meta = icon.getItemMeta();

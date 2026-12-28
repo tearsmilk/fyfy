@@ -10,15 +10,14 @@
 #                 money: сумма   amethysts: аметисты StartyFy   command: команда консоли ({player})
 #                 multiplier: {level: 1, stacks: 100, scope: all}  - множитель продаж на столько стаков (scope - all или раздел items.yml)
 #                 limit: 640       - больше предметов к лимиту продаж в Торговле
-#                 trade-slot: 1    - +1 товар в Торговле
-#                 offer-slot: 1    - +1 товар в Заманчивых предложениях
+#                 (ячейки Торговли открываются числом выполненных этапов, см. trade.yml)
 enabled: true
 
 # Уровни множителей: сколько процентов к цене продажи.
 multiplier-levels:
-  1: 10
-  2: 20
-  3: 30
+  1: 5
+  2: 10
+  3: 15
 
 # Товары для этапов с category. text продолжает "Заработать N, продавая ...".
 categories:
@@ -55,7 +54,7 @@ stages:
   - sum: 10000
     rewards:
       - {text: "Заряд ветра x12", item: "WIND_CHARGE 12"}
-      - {text: "+1 слот особых товаров", offer-slot: 1}
+      - {text: "Множитель I ур. на всё на 150 стаков", multiplier: {level: 1, stacks: 150}}
   - sum: 15000
     rewards:
       - {text: "Зловещий ключ испытаний x2", item: "OMINOUS_TRIAL_KEY 2"}
@@ -78,7 +77,7 @@ stages:
     rewards:
       - {text: "Шалкеровый панцирь x4", item: "SHULKER_SHELL 4"}
       - {text: "+640 предметов к макс. объёму", limit: 640}
-      - {text: "+1 слот для торговли", trade-slot: 1}
+      - {text: "10 аметистов", amethysts: 10}
   - sum: 50000
     rewards:
       - {text: "Золотое яблоко x8", item: "GOLDEN_APPLE 8"}
@@ -99,7 +98,7 @@ stages:
   - sum: 125000
     rewards:
       - {text: "Тотем бессмертия x1", item: "TOTEM_OF_UNDYING 1"}
-      - {text: "+1 слот для торговли", trade-slot: 1}
+      - {text: "+640 предметов к макс. объёму", limit: 640}
   - sum: 150000
     rewards:
       - {text: "Зачарованное золотое яблоко x1", item: "ENCHANTED_GOLDEN_APPLE 1"}
@@ -116,7 +115,7 @@ stages:
   - sum: 200000
     rewards:
       - {text: "Незеритовый слиток x2", item: "NETHERITE_INGOT 2"}
-      - {text: "+1 слот особых товаров", offer-slot: 1}
+      - {text: "Множитель II ур. на всё на 200 стаков", multiplier: {level: 2, stacks: 200}}
   - sum: 225000
     category: piglins
     rewards:
@@ -133,14 +132,14 @@ stages:
   - sum: 350000
     rewards:
       - {text: "Незеритовый слиток x3", item: "NETHERITE_INGOT 3"}
-      - {text: "+1 слот для торговли", trade-slot: 1}
+      - {text: "+1280 предметов к макс. объёму", limit: 1280}
   - sum: 400000
     rewards:
       - {text: "Элитры x1", item: "ELYTRA 1"}
   - sum: 450000
     rewards:
       - {text: "+1280 предметов к макс. объёму", limit: 1280}
-      - {text: "+1 слот особых товаров", offer-slot: 1}
+      - {text: "Зловещий ключ испытаний x3", item: "OMINOUS_TRIAL_KEY 3"}
   - sum: 500000
     rewards:
       - text: "Случайное яйцо призыва:"
@@ -155,7 +154,7 @@ stages:
   - sum: 750000
     rewards:
       - {text: "250 аметистов", amethysts: 250}
-      - {text: "+1 слот для торговли", trade-slot: 1}
+      - {text: "+1920 предметов к макс. объёму", limit: 1920}
   - sum: 1000000
     rewards:
       - {text: "Булава x1", item: "MACE 1"}

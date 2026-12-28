@@ -104,6 +104,7 @@ help:
     - "{#text}/buyerfy eco <give, take, set, get> <player> [sum], export <deluxemenus, chestcommands>, info, reload"
     - "{#text}/buyerfy offers refresh {#soft}- new special offers for everybody now"
     - "{#text}/buyerfy black refresh {#soft}- new black market goods for everybody now"
+    - "{#text}/buyerfy multipliers give <player> <category> <level> <stacks> {#soft}- give a multiplier"
     - "{#text}/buyerfy stages reset <player> {#soft}- start the stages of a player again"
 
 admin:

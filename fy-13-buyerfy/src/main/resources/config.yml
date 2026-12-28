@@ -172,9 +172,11 @@ daily:
       sum: 12000
       items: [ROTTEN_FLESH, BONE, STRING, SPIDER_EYE, GUNPOWDER, ENDER_PEARL, SLIME_BALL, BLAZE_ROD, GHAST_TEAR, MAGMA_CREAM, PHANTOM_MEMBRANE, ARROW]
   # Награда за выполненный день: одна случайная, weight - вес. text - как она написана в меню.
-  # money: сумма, amethysts: аметисты StartyFy, item: "МАТЕРИАЛ число", command: команда консоли ({player}).
+  # money: сумма, amethysts: аметисты StartyFy, item: "МАТЕРИАЛ число", command: команда консоли ({player}),
+  # multiplier: {level: 1, stacks: 60, scope: all} - множитель продаж (уровни в stages.yml), scope - all или категория множителей.
   rewards:
     - {weight: 30, text: "10 000 монет", money: 10000}
+    - {weight: 15, text: "Множитель I ур. на всё на 60 стаков", multiplier: {level: 1, stacks: 60, scope: all}}
     - {weight: 20, text: "20 аметистов", amethysts: 20}
     - {weight: 20, text: "32 золотых слитка", item: "GOLD_INGOT 32"}
     - {weight: 15, text: "8 алмазов", item: "DIAMOND 8"}

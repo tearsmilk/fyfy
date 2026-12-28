@@ -26,7 +26,9 @@ import java.util.function.Consumer;
  * C uuid stage .                             the reward of this stage is his (written before it is handed out)
  * G uuid stage .                             it has been handed out
  * P uuid limit trade offers .                perks that are numbers: more sale limit, slots in trade, slots in offers
- * B uuid level scope items .                 a sale multiplier: so many items may still be sold with it
+ * B uuid level scope items [source] .        a sale multiplier: so many items may still be sold with it; source "" = stages
+ * H uuid level scope source items hold .     a multiplier granted against a payment that is not settled yet
+ * K hold 1|0 .                               the payment is settled: kept, or the grant taken away again
  * M from to .                                everything of him has another UUID</pre>
  */
 public final class StageBook {
@@ -73,18 +75,43 @@ public final class StageBook {
         }
     }
 
-    /** A sale multiplier he owns: level, where it counts ("" = everything, else a category of the goods), items left. */
+    /** A sale multiplier he owns: level, where it counts ("" = everything, else a category of the goods), items left, where it came from ("" = stages). */
     public static final class Buff {
         public final int level;
         public final String scope;
         public final long items;
+        public final String source;
 
-        Buff(int level, String scope, long items) {
+        Buff(int level, String scope, long items, String source) {
             this.level = level;
             this.scope = scope;
             this.items = items;
+            this.source = source == null ? "" : source;
+        }
+
+        String id() {
+            return level + " " + scope + " " + source;
         }
     }
+
+    /** A grant against a payment: whom, which buff, how many. */
+    private static final class Grant {
+        final UUID player;
+        final int level;
+        final String scope;
+        final String source;
+        final long items;
+
+        Grant(UUID player, int level, String scope, String source, long items) {
+            this.player = player;
+            this.level = level;
+            this.scope = scope;
+            this.source = source;
+            this.items = items;
+        }
+    }
+
+    private final Map<Long, Grant> pending = new LinkedHashMap<>();
 
     private static final String END = "\t.";
     private static final State NEW = new State(0, 0, 0);
@@ -163,7 +190,7 @@ public final class StageBook {
         put(id, NEW);
         setPerks(id, NONE);
         for (Buff b : buffs(id)) {
-            setBuff(id, b.level, b.scope, 0);
+            setBuff(id, b.level, b.scope, b.source, 0);
         }
     }
 
@@ -199,8 +226,71 @@ public final class StageBook {
     }
 
     public synchronized void addBuff(UUID id, int level, String scope, long items) throws IOException {
-        Buff had = buffs.getOrDefault(id, Collections.<String, Buff>emptyMap()).get(level + " " + scope);
-        setBuff(id, level, scope, (had == null ? 0 : had.items) + items);
+        addBuff(id, level, scope, "", items);
+    }
+
+    public synchronized void addBuff(UUID id, int level, String scope, String source, long items) throws IOException {
+        Buff had = buffs.getOrDefault(id, Collections.<String, Buff>emptyMap()).get(new Buff(level, scope, 0, source).id());
+        setBuff(id, level, scope, source, (had == null ? 0 : had.items) + items);
+    }
+
+    /** Items left on all buffs of this source. */
+    public synchronized long left(UUID id, String source) {
+        long n = 0;
+        for (Buff b : buffs(id)) {
+            n += b.source.equals(source == null ? "" : source) ? b.items : 0;
+        }
+        return n;
+    }
+
+    /**
+     * A buff given against a payment, in one line: it counts at once; {@link #settled} keeps it or takes it away.
+     *
+     * @param hold the number of the payment, 0 = none (then it is simply given)
+     */
+    public synchronized void grant(UUID id, int level, String scope, long items, String source, long hold) throws IOException {
+        String src = source == null ? "" : source;
+        if (hold == 0) {
+            addBuff(id, level, scope, src, items);
+            return;
+        }
+        if (pending.containsKey(hold)) {
+            throw new IOException("the payment " + hold + " has a grant already");
+        }
+        write("H\t" + id + "\t" + level + "\t" + (scope.isEmpty() ? "*" : scope) + "\t" + (src.isEmpty() ? "-" : src) + "\t" + items + "\t" + hold);
+        add(id, level, scope, src, items);
+        pending.put(hold, new Grant(id, level, scope, src, items));
+    }
+
+    /** The payment is settled: keep = the grant stays, else it is taken away again (what is left of it). */
+    public synchronized void settled(long hold, boolean keep) throws IOException {
+        Grant g = pending.get(hold);
+        if (g == null) {
+            return;
+        }
+        write("K\t" + hold + "\t" + (keep ? 1 : 0));
+        pending.remove(hold);
+        if (!keep) {
+            add(g.player, g.level, g.scope, g.source, -g.items);
+        }
+    }
+
+    /** Payments with a grant that were not settled, also from before a crash. */
+    public synchronized List<Long> pending() {
+        return new ArrayList<>(pending.keySet());
+    }
+
+    /** In memory only, below 0 = 0. */
+    private void add(UUID id, int level, String scope, String source, long items) {
+        Map<String, Buff> mine = buffs.computeIfAbsent(id, k -> new LinkedHashMap<>());
+        Buff key = new Buff(level, scope, 0, source);
+        Buff had = mine.get(key.id());
+        long now = Math.max(0, (had == null ? 0 : had.items) + items);
+        if (now <= 0) {
+            mine.remove(key.id());
+        } else {
+            mine.put(key.id(), new Buff(level, scope, now, source));
+        }
     }
 
     /**
@@ -209,31 +299,74 @@ public final class StageBook {
      * @param category of the goods, or null when it has none (then only those for everything)
      */
     public synchronized Buff best(UUID id, String category) {
-        Buff best = null;
+        List<Buff> o = order(id, category);
+        return o.isEmpty() ? null : o.get(0);
+    }
+
+    /** The buffs that count for goods of this category, in the order they price a sale: the highest level first, the one for the category before the one for everything. */
+    public synchronized List<Buff> order(UUID id, String category) {
+        List<Buff> out = new ArrayList<>();
         for (Buff b : buffs(id)) {
-            if (b.items > 0 && (b.scope.isEmpty() || b.scope.equalsIgnoreCase(category == null ? "" : category)) && (best == null || b.level > best.level
-                    || b.level == best.level && b.scope.length() > best.scope.length())) {
-                best = b;
+            if (b.items > 0 && (b.scope.isEmpty() || b.scope.equalsIgnoreCase(category == null ? "" : category))) {
+                out.add(b);
             }
         }
-        return best;
+        sort(out);
+        return out;
     }
 
-    /** Items were sold with the best buff for their category: it has so many fewer left. */
+    /** Only the buffs of exactly this scope ("" = everything), best first. */
+    public synchronized List<Buff> only(UUID id, String scope) {
+        List<Buff> out = new ArrayList<>();
+        for (Buff b : buffs(id)) {
+            if (b.items > 0 && b.scope.equalsIgnoreCase(scope == null ? "" : scope)) {
+                out.add(b);
+            }
+        }
+        sort(out);
+        return out;
+    }
+
+    private static void sort(List<Buff> out) {
+        out.sort((x, y) -> x.level != y.level ? Integer.compare(y.level, x.level) : x.scope.length() != y.scope.length() ? Integer.compare(y.scope.length(), x.scope.length())
+                : x.source.compareTo(y.source));
+    }
+
+    /** Items were sold: every buff in {@link #order} uses up what it priced, the first ones first. */
     public synchronized void consume(UUID id, String category, long items) throws IOException {
-        Buff b = best(id, category);
-        if (b != null && items > 0) {
-            setBuff(id, b.level, b.scope, Math.max(0, b.items - items));
+        use(id, order(id, category), items);
+    }
+
+    /** Items were sold: in every one of these scopes ("" = everything always) the buffs use up what they priced, best first. */
+    public synchronized void consumeAll(UUID id, java.util.Collection<String> scopes, long items) throws IOException {
+        java.util.Set<String> all = new java.util.LinkedHashSet<>();
+        all.add("");
+        scopes.forEach(x -> all.add(x.toLowerCase(java.util.Locale.ROOT)));
+        for (String scope : all) {
+            use(id, only(id, scope), items);
         }
     }
 
-    private void setBuff(UUID id, int level, String scope, long items) throws IOException {
-        write("B\t" + id + "\t" + level + "\t" + (scope.isEmpty() ? "*" : scope) + "\t" + items);
+    private void use(UUID id, List<Buff> order, long items) throws IOException {
+        long rest = items;
+        for (Buff b : order) {
+            if (rest <= 0) {
+                break;
+            }
+            long used = Math.min(rest, b.items);
+            setBuff(id, b.level, b.scope, b.source, b.items - used);
+            rest -= used;
+        }
+    }
+
+    private void setBuff(UUID id, int level, String scope, String source, long items) throws IOException {
+        write("B\t" + id + "\t" + level + "\t" + (scope.isEmpty() ? "*" : scope) + "\t" + items + "\t" + (source.isEmpty() ? "-" : source));
         Map<String, Buff> mine = buffs.computeIfAbsent(id, k -> new LinkedHashMap<>());
+        Buff b = new Buff(level, scope, items, source);
         if (items <= 0) {
-            mine.remove(level + " " + scope);
+            mine.remove(b.id());
         } else {
-            mine.put(level + " " + scope, new Buff(level, scope, items));
+            mine.put(b.id(), b);
         }
     }
 
@@ -260,6 +393,7 @@ public final class StageBook {
         if (b != null) {
             buffs.put(to, b);
         }
+        pending.replaceAll((hold, g) -> g.player.equals(from) ? new Grant(to, g.level, g.scope, g.source, g.items) : g);
     }
 
     // ---------------------------------------------------------------- the file
@@ -286,7 +420,7 @@ public final class StageBook {
                 }
                 String[] f = line.substring(0, line.length() - END.length()).split("\t", -1);
                 try {
-                    UUID id = f.length > 1 ? UUID.fromString(f[1]) : null;
+                    UUID id = f.length > 1 && !f[0].equals("K") ? UUID.fromString(f[1]) : null;
                     switch (f[0]) {
                         case "S":
                             states.put(id, new State(Integer.parseInt(f[2]), Double.parseDouble(f[3]), Long.parseLong(f[4])));
@@ -303,15 +437,30 @@ public final class StageBook {
                         case "B":
                             String scope = f[3].equals("*") ? "" : f[3];
                             long items = Long.parseLong(f[4]);
+                            String source = f.length > 5 && !f[5].equals("-") ? f[5] : ""; // old lines have none
                             Map<String, Buff> mine = buffs.computeIfAbsent(id, k -> new LinkedHashMap<>());
+                            Buff x = new Buff(Integer.parseInt(f[2]), scope, items, source);
                             if (items <= 0) {
-                                mine.remove(f[2] + " " + scope);
+                                mine.remove(x.id());
                             } else {
-                                mine.put(f[2] + " " + scope, new Buff(Integer.parseInt(f[2]), scope, items));
+                                mine.put(x.id(), x);
                             }
+                            break;
+                        case "H":
+                            String hs = f[3].equals("*") ? "" : f[3];
+                            String src = f[4].equals("-") ? "" : f[4];
+                            long n = Long.parseLong(f[5]);
+                            add(id, Integer.parseInt(f[2]), hs, src, n);
+                            pending.put(Long.parseLong(f[6]), new Grant(id, Integer.parseInt(f[2]), hs, src, n));
                             break;
                         case "M":
                             moveInMemory(id, UUID.fromString(f[2]));
+                            break;
+                        case "K":
+                            Grant g = pending.remove(Long.parseLong(f[1]));
+                            if (g != null && f[2].equals("0")) {
+                                add(g.player, g.level, g.scope, g.source, -g.items);
+                            }
                             break;
                         default:
                     }
@@ -325,8 +474,24 @@ public final class StageBook {
         StringBuilder b = new StringBuilder("# written by BuyerFy, do not edit\n");
         states.forEach((id, s) -> b.append("S\t").append(id).append('\t').append(s.done).append('\t').append(s.progress).append('\t').append(s.claimed).append(END).append('\n'));
         perks.forEach((id, p) -> b.append("P\t").append(id).append('\t').append(p.limit).append('\t').append(p.trade).append('\t').append(p.offers).append(END).append('\n'));
-        buffs.forEach((id, all) -> all.values().forEach(x -> b.append("B\t").append(id).append('\t').append(x.level).append('\t').append(x.scope.isEmpty() ? "*" : x.scope)
-                .append('\t').append(x.items).append(END).append('\n')));
+        // a pending grant is written as its H line; the B line of its buff holds what is there without it
+        Map<UUID, Map<String, Buff>> without = new HashMap<>();
+        buffs.forEach((id, all) -> without.put(id, new LinkedHashMap<>(all)));
+        pending.forEach((hold, g) -> {
+            Map<String, Buff> mine = without.computeIfAbsent(g.player, k -> new LinkedHashMap<>());
+            Buff key = new Buff(g.level, g.scope, 0, g.source);
+            Buff had = mine.get(key.id());
+            long rest = Math.max(0, (had == null ? 0 : had.items) - g.items);
+            if (rest <= 0) {
+                mine.remove(key.id());
+            } else {
+                mine.put(key.id(), new Buff(g.level, g.scope, rest, g.source));
+            }
+        });
+        without.forEach((id, all) -> all.values().forEach(x -> b.append("B\t").append(id).append('\t').append(x.level).append('\t').append(x.scope.isEmpty() ? "*" : x.scope)
+                .append('\t').append(x.items).append('\t').append(x.source.isEmpty() ? "-" : x.source).append(END).append('\n')));
+        pending.forEach((hold, g) -> b.append("H\t").append(g.player).append('\t').append(g.level).append('\t').append(g.scope.isEmpty() ? "*" : g.scope).append('\t')
+                .append(g.source.isEmpty() ? "-" : g.source).append('\t').append(g.items).append('\t').append(hold).append(END).append('\n'));
         Files.createDirectories(file.getAbsoluteFile().getParentFile().toPath());
         SafeFile.write(file, b.toString());
         out = new FileOutputStream(file, true);

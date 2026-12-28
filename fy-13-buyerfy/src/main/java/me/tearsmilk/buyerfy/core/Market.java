@@ -493,11 +493,25 @@ public final class Market {
         return b == null || b.until <= now ? null : b;
     }
 
-    /** Sale multipliers a player has won (trade stages): his factor for goods of a category, null = for everything; 1 = none. */
-    private volatile java.util.function.BiFunction<UUID, String, Double> buffs = (player, category) -> 1D;
+    /** Sale multipliers a player has won (trade stages), on top of rank and boosters. */
+    public interface Own {
+        /**
+         * @param base   rank and boosters
+         * @param amount how many items are sold: a multiplier counts only for the items it has left
+         * @return the average multiplier of these items
+         */
+        double multiplier(UUID player, String category, int amount, double base);
+    }
 
-    public void buffs(java.util.function.BiFunction<UUID, String, Double> b) {
-        buffs = b == null ? (player, category) -> 1D : b;
+    private volatile Own buffs = (player, category, amount, base) -> base;
+
+    public void buffs(Own b) {
+        buffs = b == null ? (player, category, amount, base) -> base : b;
+    }
+
+    /** Whether boosters (and the multipliers of players) multiply, else the highest counts. */
+    public synchronized boolean multiplies() {
+        return rules.boostersMultiply;
     }
 
     /** What the price of normal goods is multiplied with: rank, boosters and his multipliers for everything. */
@@ -505,18 +519,25 @@ public final class Market {
         return multiplier(player, rank, now, null);
     }
 
-    /** The same for goods of one category: a multiplier of his for that category counts too. */
+    /** The same for one piece of goods of one category: a multiplier of his for that category counts too. */
     public synchronized double multiplier(UUID player, double rank, long now, String category) {
+        return multiplier(player, rank, now, category, 1);
+    }
+
+    /** The average multiplier of so many pieces: his own multipliers only for the pieces they have left. */
+    public synchronized double multiplier(UUID player, double rank, long now, String category, int amount) {
+        double base = boosted(player, rank, now);
+        return player == null ? base : buffs.multiplier(player, category, Math.max(1, amount), base);
+    }
+
+    /** Rank and boosters, without the multipliers of the player. */
+    public synchronized double boosted(UUID player, double rank, long now) {
         double out = rank;
         for (UUID id : new UUID[] {player, ALL}) {
             Booster b = booster(id, now);
             if (b != null) {
                 out = rules.boostersMultiply ? out * b.multiplier : Math.max(out, b.multiplier);
             }
-        }
-        double own = player == null ? 1 : buffs.apply(player, category);
-        if (own > 1) {
-            out = rules.boostersMultiply ? out * own : Math.max(out, own);
         }
         return out;
     }
@@ -559,7 +580,7 @@ public final class Market {
                 int left = (r.season ? noSeasonLimit : noLimit) ? -1 : left(player, g, r.season);
                 int n = left < 0 ? rest : Math.min(rest, left);
                 if (n > 0) {
-                    Deal.Part part = take(player, g, r.season, n, i, r.season ? deal.multiplier : multiplier(player, rank, now, g.category), now);
+                    Deal.Part part = take(player, g, r.season, n, i, r.season ? deal.multiplier : multiplier(player, rank, now, g.category, n), now);
                     deal.parts.add(part);
                     sum += part.sum;
                     rest -= n;

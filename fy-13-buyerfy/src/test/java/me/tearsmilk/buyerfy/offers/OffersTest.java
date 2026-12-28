@@ -70,11 +70,11 @@ public class OffersTest {
         OfferRules r = jar();
         Set<String> all = new HashSet<>();
         for (int i = 0; i < 500; i++) {
-            List<Good> goods = r.goods(player(i), 9, 0);
+            List<Good> goods = r.goods(player(i), 9);
             assertEquals(14, goods.size());
             assertEquals("no item twice", 14, goods.stream().map(g -> g.key).distinct().count());
             assertEquals("7 4 1 2", r.tiers.values().stream().map(t -> String.valueOf(goods.stream().filter(g -> g.tier == t).count())).collect(Collectors.joining(" ")));
-            assertEquals("the menu, a restart", text(goods), text(jar().goods(player(i), 9, 0)));
+            assertEquals("the menu, a restart", text(goods), text(jar().goods(player(i), 9)));
             all.add(text(goods));
             for (Good g : goods) {
                 double base = g.tier.items.stream().filter(x -> x.key.equals(g.key)).findFirst().get().base;
@@ -82,25 +82,12 @@ public class OffersTest {
             }
         }
         assertEquals("nobody has the same", 500, all.size());
-        assertNotEquals("the next round", text(r.goods(player(1), 9, 0)), text(r.goods(player(1), 10, 0)));
+        assertNotEquals("the next round", text(r.goods(player(1), 9)), text(r.goods(player(1), 10)));
         long emerald = 0;
         for (int i = 0; i < 4000; i++) {
-            emerald += r.goods(player(i), 3, 0).stream().filter(g -> g.key.equals("EMERALD")).count();
+            emerald += r.goods(player(i), 3).stream().filter(g -> g.key.equals("EMERALD")).count();
         }
         assertEquals("everything has the same chance: 7 of 16", 1750, emerald, 120);
-    }
-
-    @Test
-    public void morePlacesMoveNothing() {
-        OfferRules r = jar();
-        for (int i = 0; i < 100; i++) {
-            List<Good> usual = r.goods(player(i), 2, 0);
-            List<Good> more = r.goods(player(i), 2, 3);
-            assertEquals(17, more.stream().map(g -> g.key).distinct().count());
-            assertEquals(text(usual), text(more.subList(0, 14)));
-            assertEquals("common", more.get(16).tier.id);
-            assertEquals("never more than there is", 23, r.goods(player(i), 2, 99).size());
-        }
     }
 
     @Test
@@ -122,8 +109,8 @@ public class OffersTest {
         assertEquals("[COAL]", r.tiers.get("a").items.stream().map(i -> i.key).collect(Collectors.toList()).toString());
         assertEquals("[SAND]", r.tiers.get("b").items.stream().map(i -> i.key).collect(Collectors.toList()).toString());
         assertEquals(problems.toString(), 11, problems.size());
-        assertEquals("fewer than wanted", 2, r.goods(A, 1, 0).size());
-        assertEquals("nothing at all", 0, OfferRules.read(new YamlConfiguration(), k -> true, problems).goods(A, 1, 0).size());
+        assertEquals("fewer than wanted", 2, r.goods(A, 1).size());
+        assertEquals("nothing at all", 0, OfferRules.read(new YamlConfiguration(), k -> true, problems).goods(A, 1).size());
     }
 
     @Test

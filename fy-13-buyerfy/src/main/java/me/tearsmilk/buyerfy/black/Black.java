@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -96,13 +97,18 @@ public final class Black {
         return rules.goods(book().roll(player), book().round().id, c);
     }
 
+    /** Everything that may come up here. */
+    public Set<String> keys() {
+        return rules.keys();
+    }
+
     private BlackRules.Good good(UUID player, String key) {
         return rules.good(book().roll(player), book().round().id, key);
     }
 
     /** What he gets for so many now. */
     double sum(Player p, BlackRules.Good g, long amount) {
-        return rules.sum(g, book().sold(p.getUniqueId(), g.key).earned, amount, plugin.market().multiplier(p.getUniqueId(), plugin.seller().rank(p), Clock.now()));
+        return rules.sum(g, book().sold(p.getUniqueId(), g.key).earned, amount, plugin.stages().multiplier(p, Goods.material(g.key), g.key, (int) amount));
     }
 
     Economy economy() {

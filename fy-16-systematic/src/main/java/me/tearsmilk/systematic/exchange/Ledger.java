@@ -12,8 +12,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BinaryOperator;
 import java.util.logging.Logger;
@@ -68,6 +70,7 @@ public final class Ledger {
     private static final int LONG = 20_000;
     /** More changes of one player are never open at once: he is saved after each. */
     private static final int OPS = 8;
+    private static final int SPENT = 2000;
     /** Hundredths; more is not exact any more in the money of other plugins. */
     private static final long MOST = 1_000_000_000_000_00L;
 
@@ -83,6 +86,8 @@ public final class Ledger {
     private final Map<Long, Try> holding = new LinkedHashMap<>();
     private final Map<Long, Try> paying = new LinkedHashMap<>();
     private final Map<Long, Held> held = new LinkedHashMap<>();
+    /** The newest purchases that were confirmed: after a crash the other plugin asks which side of it was the last. */
+    private final Set<Long> spent = new LinkedHashSet<>();
     private long last;
     private FileOutputStream out;
     private boolean unsynced;
@@ -277,7 +282,13 @@ public final class Ledger {
                 names.put(h.who, f[4]);
                 last = Math.max(last, h.id);
             }
-            case "SPENT" -> held.remove(number(f[2]));
+            case "SPENT", "=SPENT" -> { // a hold that was confirmed
+                held.remove(number(f[2]));
+                spent.add(number(f[2]));
+                if (spent.size() > SPENT) {
+                    spent.remove(spent.iterator().next());
+                }
+            }
             case "FREED" -> {
                 Held h = held.remove(number(f[2]));
                 box.merge(h.who, h.n, Integer::sum);
@@ -345,6 +356,7 @@ public final class Ledger {
         names.forEach((k, v) -> b.append(line("=NAME", k, v)));
         orders.values().forEach(o -> b.append(line("=ORDER", o.id, o.buyer, o.left, o.time, o.unit)));
         box.forEach((k, v) -> b.append(line("BOX", k, "", v, "carried over")));
+        spent.forEach(x -> b.append(line("=SPENT", x)));
         due.forEach((k, v) -> b.append(line("=DUE", k, v)));
         money.forEach((k, v) -> b.append(line("MONEY", k, v)));
         ops.forEach((k, v) -> v.forEach(o -> b.append(line("=OP", k, o.seq, o.prev, o.delta))));
@@ -479,6 +491,10 @@ public final class Ledger {
         }
         add(spent ? "SPENT" : "FREED", id);
         return true;
+    }
+
+    public synchronized boolean spent(long id) {
+        return spent.contains(id);
     }
 
     /** The server has died in between: nobody will end these any more. @return what goes back */

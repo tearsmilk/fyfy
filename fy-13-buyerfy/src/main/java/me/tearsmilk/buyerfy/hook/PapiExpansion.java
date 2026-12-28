@@ -53,6 +53,12 @@ public final class PapiExpansion extends PlaceholderExpansion {
         if (params.equalsIgnoreCase("stage")) {
             return plugin.stages() == null ? null : plugin.stages().placeholder(player, params);
         }
+        if (params.toLowerCase(Locale.ROOT).startsWith("multipliers_")) {
+            return plugin.multipliers() == null ? null : plugin.multipliers().placeholder(player, params.substring(12));
+        }
+        if (params.toLowerCase(Locale.ROOT).startsWith("trade_")) {
+            return plugin.trade() == null ? null : plugin.trade().placeholder(player, params.substring(6));
+        }
         if (params.toLowerCase(Locale.ROOT).startsWith("black_")) {
             return plugin.black() == null ? null : plugin.black().placeholder(player, params.substring(6));
         }

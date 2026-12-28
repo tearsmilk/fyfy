@@ -311,12 +311,14 @@ public class LedgerTest {
         assertTrue(ledger.release(two, false));
         assertFalse(ledger.release(two, true));
         assertEquals("only the second came back", 6, ledger.box(A));
+        assertTrue(ledger.spent(one) && !ledger.spent(two) && !ledger.spent(three));
         again(); // it died before the third was confirmed
         assertEquals("[" + three + "]", ledger.releaseAll().stream().map(Ledger.Held::id).toList().toString());
         assertEquals("[]", ledger.releaseAll().toString());
         assertEquals(13, ledger.box(A));
         assertFalse(ledger.release(three, true));
         again();
+        assertTrue("known also after a crash", ledger.spent(one) && !ledger.spent(two) && !ledger.spent(three));
         assertEquals("[]", ledger.releaseAll().toString());
         assertEquals(13, ledger.box(A));
         assertEquals("his file may not know that they were taken", 3, ledger.open(A, 0).size());
@@ -395,6 +397,9 @@ public class LedgerTest {
             ledger.box(B, "Bob", 2, "x");
             carried = ledger.out(B, 2, carried);
         }
+        long paid = ledger.hold(B, "Bob", 1, carried, "x");
+        ledger.release(paid, true);
+        carried = paid;
         ledger.found(A, "Ann", 3, "x");
         int before = Files.readAllLines(file.toPath()).size();
         again();
@@ -405,6 +410,7 @@ public class LedgerTest {
         assertEquals(200L, (long) ledger.due().get(B));
         assertEquals(3, ledger.stats(A).found());
         assertEquals(0, ledger.open(B, carried).size());
+        assertTrue(ledger.spent(paid));
         assertTrue("numbers go on", ledger.hand(true, B, "Bob", 1, 0, "x") > carried);
         trades.closeOrders();
         again();

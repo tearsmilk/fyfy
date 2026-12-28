@@ -1,0 +1,426 @@
+package me.tearsmilk.buyerfy.trade;
+
+import me.tearsmilk.buyerfy.BuyerFyPlugin;
+import me.tearsmilk.buyerfy.core.Clock;
+import me.tearsmilk.buyerfy.economy.Economy;
+import me.tearsmilk.buyerfy.hook.Pebbles;
+import me.tearsmilk.buyerfy.till.Files;
+import me.tearsmilk.buyerfy.till.Goods;
+import me.tearsmilk.buyerfy.till.SaleBook;
+import me.tearsmilk.buyerfy.till.Till;
+import me.tearsmilk.buyerfy.util.Messages;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Trade: ordinary goods (refreshed every few hours) and special goods (more seldom), own goods and prices for every
+ * player, slots that open with trade stages, and refreshes paid with gizmos (Systematic) or amethysts (StartyFy). Files:
+ * trade.yml, trade_LANGUAGE.yml, trade.log, trade-special.log and trade-refresh.log.
+ */
+public final class Trade {
+
+    private final BuyerFyPlugin plugin;
+    private final Files files;
+    private final Till ordinary;
+    private final Till special;
+    private final TradeBook refreshes;
+    private final TradeMenu menu;
+    private volatile TradeRules rules;
+
+    private Trade(BuyerFyPlugin plugin) throws IOException {
+        this.plugin = plugin;
+        this.files = new Files(plugin, "trade");
+        this.ordinary = new Till(plugin, "trade.log", "last-trade");
+        this.special = new Till(plugin, "trade-special.log", "last-trade-special");
+        this.refreshes = new TradeBook(new File(plugin.getDataFolder(), "trade-refresh.log"), t -> plugin.getLogger().warning(t));
+        this.menu = new TradeMenu(plugin, this);
+    }
+
+    /** In onEnable, after the settings, the economy and the stages. */
+    public static Trade start(BuyerFyPlugin plugin) {
+        Trade t;
+        try {
+            t = new Trade(plugin);
+        } catch (IOException e) {
+            throw new IllegalStateException("trade-refresh.log cannot be read: " + e.getMessage(), e);
+        }
+        t.reload();
+        t.tick();
+        t.ordinary.start();
+        t.special.start();
+        plugin.sched().globalTimer(t::tick, 20L);
+        return t;
+    }
+
+    public void close() {
+        ordinary.close();
+        special.close();
+        refreshes.close();
+    }
+
+    public void reload() {
+        if (files.reload() || rules == null) {
+            List<TradeRules.Pooled> items = new ArrayList<>();
+            for (me.tearsmilk.buyerfy.core.Goods g : plugin.catalog().goods) {
+                if (g.match == me.tearsmilk.buyerfy.core.Goods.Match.PLAIN && g.currency.isEmpty()) {
+                    List<String> cats = new ArrayList<>();
+                    cats.add(g.category.toLowerCase(Locale.ROOT));
+                    items.add(new TradeRules.Pooled(g.item.toUpperCase(Locale.ROOT), g.min, g.max, -1, cats));
+                }
+            }
+            TradeRules next = new TradeRules(files.settings(), items, k -> Goods.item(k) != null);
+            next.problems.forEach(p -> plugin.getLogger().warning("trade.yml, " + p));
+            rules = next;
+        }
+    }
+
+    TradeRules rules() {
+        return rules;
+    }
+
+    Files files() {
+        return files;
+    }
+
+    Messages texts() {
+        return files.texts();
+    }
+
+    /** All goods keys of the buyer's own lists: items.yml, season.yml and both pools of trade. */
+    public Set<String> keys() {
+        Set<String> out = new LinkedHashSet<>();
+        for (me.tearsmilk.buyerfy.core.Goods g : plugin.catalog().goods) {
+            out.add(g.match == me.tearsmilk.buyerfy.core.Goods.Match.PLAIN ? g.item.toUpperCase(Locale.ROOT) : g.key);
+        }
+        if (plugin.catalog().season != null) {
+            for (me.tearsmilk.buyerfy.core.Goods g : plugin.catalog().season) {
+                out.add(g.match == me.tearsmilk.buyerfy.core.Goods.Match.PLAIN ? g.item.toUpperCase(Locale.ROOT) : g.key);
+            }
+        }
+        rules.ordinary.pool.forEach(p -> out.add(p.key));
+        rules.special.pool.forEach(p -> out.add(p.key));
+        return out;
+    }
+
+    // ---------------------------------------------------------------- rounds
+
+    private void tick() {
+        TradeRules r = rules;
+        if (!r.enabled) {
+            return;
+        }
+        try {
+            if (ordinary.book().tick(r.ordinary.period(), Clock.now(), false)) {
+                plugin.getLogger().info("Trade: round " + ordinary.book().round().id + " of the ordinary goods has begun");
+            }
+            if (special.book().tick(r.special.period(), Clock.now(), false)) {
+                plugin.getLogger().info("Trade: round " + special.book().round().id + " of the special goods has begun");
+            }
+        } catch (IOException e) {
+            plugin.getLogger().warning("trade.log cannot be written: " + e.getMessage());
+        }
+    }
+
+    Till till(TradeRules.Part part) {
+        return part == rules.special ? special : ordinary;
+    }
+
+    SaleBook book(TradeRules.Part part) {
+        return till(part).book();
+    }
+
+    /** Milliseconds until the next round of this part. */
+    long rest(TradeRules.Part part, long now) {
+        return Math.max(0, book(part).round().end - now);
+    }
+
+    /** His goods of this part, one per place of {@link TradeRules.Part#places()}. */
+    List<TradeRules.Good> goods(UUID id, TradeRules.Part part) {
+        SaleBook b = book(part);
+        long round = b.round().id;
+        return rules.goods(part, b.roll(id), round, refreshes.count(id, part.id, round));
+    }
+
+    /** Finished trade stages. */
+    int stages(UUID id) {
+        return plugin.stages() == null ? 0 : plugin.stages().finished(id);
+    }
+
+    /** Whether the place with this index is open for him. */
+    boolean open(UUID id, TradeRules.Part part, int index) {
+        List<Integer> places = part.places();
+        if (index >= places.size()) {
+            return false;
+        }
+        Integer need = part.locked.get(places.get(index));
+        return need == null || stages(id) >= need;
+    }
+
+    /** How many of it he can still sell in this round. */
+    int left(UUID id, TradeRules.Part part, TradeRules.Good g) {
+        SaleBook b = book(part);
+        long round = b.round().id;
+        long sold = b.sold(id, g.key).amount - refreshes.offset(id, part.id, round, g.key);
+        int bonus = plugin.stages() == null ? 0 : plugin.stages().limitBonus(id);
+        return (int) Math.max(0, g.amount + bonus - Math.max(0, sold));
+    }
+
+    Economy economy() {
+        return plugin.economy().resolve(rules.currency);
+    }
+
+    /** The price of so many pieces with all his multipliers; a multiplier only for the pieces it has left. */
+    double price(Player p, TradeRules.Good g, int amount) {
+        double m = plugin.stages() != null ? plugin.stages().multiplier(p, Goods.material(g.key), g.key, amount)
+                : plugin.market().multiplier(p.getUniqueId(), plugin.seller().rank(p), Clock.now());
+        return Math.floor(g.price * amount * m * 100) / 100;
+    }
+
+    // ---------------------------------------------------------------- selling
+
+    private void refuse(Player p, String path, String... values) {
+        texts().send(p, path, values);
+        plugin.sound(p, "refused");
+    }
+
+    /** Where this good stands for him now: ordinary first. Null = not his, or its place is not open. */
+    private Object[] find(UUID id, String key) {
+        for (TradeRules.Part part : new TradeRules.Part[] {rules.ordinary, rules.special}) {
+            List<TradeRules.Good> all = goods(id, part);
+            for (int i = 0; i < all.size(); i++) {
+                if (all.get(i).key.equalsIgnoreCase(key) && open(id, part, i)) {
+                    return new Object[] {part, all.get(i)};
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * On the thread of the player.
+     *
+     * @param round the one he has seen
+     * @param wish  how many; fewer when he has fewer or nothing more is available
+     * @return whether something was sold
+     */
+    boolean sell(Player p, TradeRules.Part part, String key, long round, int wish) {
+        if (!rules.enabled || !till(part).may(p)) {
+            return false;
+        }
+        UUID id = p.getUniqueId();
+        List<TradeRules.Good> all = goods(id, part);
+        TradeRules.Good g = null;
+        for (int i = 0; i < all.size(); i++) {
+            if (all.get(i).key.equals(key) && open(id, part, i)) {
+                g = all.get(i);
+            }
+        }
+        if (g == null || round != book(part).round().id) {
+            refuse(p, "changed");
+            return false;
+        }
+        int left = left(id, part, g);
+        if (left == 0) {
+            refuse(p, "limit", "item", files.name(key), "time", plugin.time(rest(part, Clock.now())));
+            return false;
+        }
+        int amount = Math.min(Math.min(wish, left), Goods.count(p, key));
+        if (amount < 1) {
+            refuse(p, "none", "item", files.name(key));
+            return false;
+        }
+        double sum = price(p, g, amount);
+        String currency = rules.currency;
+        int rest = left - amount;
+        boolean[] done = {false};
+        till(part).sell(p, key, round, amount, sum, currency, economy -> {
+            done[0] = true;
+            texts().send(p, "sold", "item", files.name(key), "amount", String.valueOf(amount), "price", plugin.money(economy, sum), "left", String.valueOf(rest));
+            // daily deal, stages and the multipliers he has used up
+            plugin.dailyDeal().sold(p, Goods.material(key), key, sum, currency, amount);
+        });
+        return done[0];
+    }
+
+    /** /buyer sell: hand, all or a good, with one, stack, all or a number. */
+    public void sellCommand(Player p, String what, int amount) {
+        UUID id = p.getUniqueId();
+        List<String> keys = new ArrayList<>();
+        if (what.equalsIgnoreCase("all")) {
+            for (TradeRules.Part part : new TradeRules.Part[] {rules.ordinary, rules.special}) {
+                List<TradeRules.Good> all = goods(id, part);
+                for (int i = 0; i < all.size(); i++) {
+                    if (open(id, part, i) && !keys.contains(all.get(i).key)) {
+                        keys.add(all.get(i).key);
+                    }
+                }
+            }
+        } else if (what.equalsIgnoreCase("hand")) {
+            keys.add(p.getInventory().getItemInMainHand().getType().name());
+        } else {
+            keys.add(what.toUpperCase(Locale.ROOT));
+        }
+        boolean known = false;
+        for (String key : keys) {
+            Object[] at = find(id, key);
+            if (at == null || keys.size() > 1 && Goods.count(p, key) == 0) {
+                continue;
+            }
+            known = true;
+            TradeRules.Part part = (TradeRules.Part) at[0];
+            sell(p, part, key, book(part).round().id, amount);
+        }
+        if (!known) {
+            refuse(p, keys.size() > 1 ? "nothing" : "not-his", "item", keys.isEmpty() ? "-" : files.name(keys.get(0)));
+        }
+    }
+
+    /** Tab words: his goods that are open. */
+    public List<String> words(Player p) {
+        List<String> out = new ArrayList<>();
+        for (TradeRules.Part part : new TradeRules.Part[] {rules.ordinary, rules.special}) {
+            List<TradeRules.Good> all = goods(p.getUniqueId(), part);
+            for (int i = 0; i < all.size(); i++) {
+                if (open(p.getUniqueId(), part, i)) {
+                    out.add(all.get(i).key.toLowerCase(Locale.ROOT));
+                }
+            }
+        }
+        return out;
+    }
+
+    // ---------------------------------------------------------------- refresh
+
+    /** What his next refresh of this part costs. */
+    long cost(UUID id, TradeRules.Part part, boolean amethysts) {
+        long round = book(part).round().id;
+        return rules.cost(amethysts ? part.amethysts : part.pebbles, refreshes.count(id, part.id, round));
+    }
+
+    /**
+     * A new set of goods for him in this round, paid with gizmos or amethysts. Gizmos are held, the refresh is written down,
+     * then they are taken for good; amethysts are taken, then the refresh is written down, and given back when it cannot be.
+     */
+    void refresh(Player p, TradeRules.Part part, boolean amethysts) {
+        if (!rules.enabled || !till(part).may(p)) {
+            return;
+        }
+        UUID id = p.getUniqueId();
+        SaleBook b = book(part);
+        long round = b.round().id;
+        long cost = cost(id, part, amethysts);
+        Map<String, Long> sold = new LinkedHashMap<>();
+        for (TradeRules.Pooled g : part.pool) {
+            long n = b.sold(id, g.key).amount;
+            if (n > 0) {
+                sold.put(g.key, n);
+            }
+        }
+        String what = texts().raw(amethysts ? "price-amethysts" : "price-pebbles", "{n}").replace("{n}", String.valueOf(cost));
+        if (amethysts) {
+            Economy e = plugin.economy().resolve("rubies");
+            if (e == null || !e.available()) {
+                refuse(p, "no-amethysts");
+                return;
+            }
+            if (cost > 0 && !e.withdraw(p, cost)) {
+                refuse(p, "too-poor", "price", what);
+                return;
+            }
+            try {
+                refreshes.refreshed(id, part.id, round, cost, "amethysts", sold);
+            } catch (IOException ex) {
+                e.deposit(p, cost);
+                plugin.getLogger().warning("trade-refresh.log cannot be written, the amethysts of " + p.getName() + " are given back: " + ex.getMessage());
+                refuse(p, "failed");
+                return;
+            }
+        } else {
+            long hold = 0;
+            if (cost > 0) {
+                if (!Pebbles.ready()) {
+                    refuse(p, "no-pebbles");
+                    return;
+                }
+                hold = Pebbles.hold(p, (int) Math.min(Integer.MAX_VALUE, cost), "BuyerFy: refresh of the trade");
+                if (hold == 0) {
+                    refuse(p, "too-poor", "price", what);
+                    return;
+                }
+            }
+            try {
+                refreshes.refreshed(id, part.id, round, cost, "pebbles", sold);
+            } catch (IOException ex) {
+                Pebbles.release(hold);
+                plugin.getLogger().warning("trade-refresh.log cannot be written, the gizmos of " + p.getName() + " are given back: " + ex.getMessage());
+                refuse(p, "failed");
+                return;
+            }
+            Pebbles.confirm(hold);
+        }
+        plugin.sound(p, "sold");
+        texts().send(p, part == rules.special ? "refreshed-special" : "refreshed", "price", what);
+    }
+
+    // ---------------------------------------------------------------- the way in
+
+    public void open(Player p) {
+        String no = p.hasPermission("buyerfy.use") ? plugin.places().why(p) : "general.no-permission";
+        if (no != null) {
+            plugin.messages().send(p, no);
+        } else if (!rules.enabled) {
+            texts().send(p, "off");
+        } else {
+            book(rules.ordinary).seen(p.getUniqueId());
+            book(rules.special).seen(p.getUniqueId());
+            menu.open(p);
+        }
+    }
+
+    public boolean move(UUID from, UUID to) {
+        boolean a = ordinary.move(from, to);
+        boolean b = special.move(from, to);
+        boolean c;
+        try {
+            c = refreshes.move(from, to);
+        } catch (IOException e) {
+            plugin.getLogger().warning("trade-refresh.log: " + e.getMessage());
+            c = false;
+        }
+        return a || b || c;
+    }
+
+    /** trade_time, trade_special_time, trade_left_KEY, trade_price_KEY (one piece). Null when there is no such. */
+    public String placeholder(OfflinePlayer p, String params) {
+        String what = params.toLowerCase(Locale.ROOT);
+        long now = Clock.now();
+        if (what.equals("time")) {
+            return plugin.time(rest(rules.ordinary, now));
+        }
+        if (what.equals("special_time")) {
+            return plugin.time(rest(rules.special, now));
+        }
+        if (p == null || !(what.startsWith("left_") || what.startsWith("price_"))) {
+            return null;
+        }
+        String key = params.substring(params.indexOf('_') + 1).toUpperCase(Locale.ROOT);
+        Object[] at = find(p.getUniqueId(), key);
+        if (at == null) {
+            return "-";
+        }
+        TradeRules.Part part = (TradeRules.Part) at[0];
+        TradeRules.Good g = (TradeRules.Good) at[1];
+        return what.startsWith("left_") ? String.valueOf(left(p.getUniqueId(), part, g)) : BuyerFyPlugin.number(g.price);
+    }
+}

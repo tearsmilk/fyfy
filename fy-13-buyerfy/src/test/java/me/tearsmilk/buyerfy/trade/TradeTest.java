@@ -1,0 +1,105 @@
+package me.tearsmilk.buyerfy.trade;
+
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertTrue;
+
+public class TradeTest {
+
+    @Rule
+    public TemporaryFolder dir = new TemporaryFolder();
+
+    private static final UUID A = new UUID(0, 1);
+    private static final UUID B = new UUID(0, 2);
+
+    private static TradeRules bundled() {
+        List<TradeRules.Pooled> items = Arrays.asList(new TradeRules.Pooled("COAL", 1, 2, -1, Collections.singletonList("ores")),
+                new TradeRules.Pooled("TORCH", 9, 9, -1, Collections.<String>emptyList()));
+        return new TradeRules(YamlConfiguration.loadConfiguration(new File("src/main/resources/trade.yml")), items, k -> true);
+    }
+
+    @Test
+    public void theBundledFileAndItsPlaces() {
+        TradeRules r = bundled();
+        assertEquals(new ArrayList<String>(), r.problems);
+        assertEquals(Arrays.asList(2, 3, 4, 5, 6, 11, 12, 13, 14, 15), r.ordinary.places());
+        assertEquals(Arrays.asList(30, 31, 32, 29, 33), r.special.places());
+        assertEquals(Integer.valueOf(25), r.ordinary.locked.get(15));
+        assertEquals(Integer.valueOf(24), r.special.locked.get(33));
+        assertTrue("items.yml goods are ordinary goods too", r.ordinary.pool.stream().anyMatch(p -> p.key.equals("COAL")));
+        assertTrue("trade.yml wins for the same key", r.ordinary.pool.stream().filter(p -> p.key.equals("TORCH")).findFirst().get().max < 1);
+        assertEquals(6 * 3_600_000L, r.ordinary.period());
+        assertEquals(8 * 3_600_000L, r.special.period());
+    }
+
+    @Test
+    public void ownGoodsPerPlayerRoundAndRefresh() {
+        TradeRules r = bundled();
+        List<TradeRules.Good> a = r.goods(r.ordinary, A, 3, 0);
+        assertEquals(10, a.size());
+        assertEquals(10, a.stream().map(g -> g.key).distinct().count());
+        assertEquals(keys(a), keys(r.goods(r.ordinary, A, 3, 0)));
+        assertNotEquals(keys(a), keys(r.goods(r.ordinary, B, 3, 0)));
+        assertNotEquals("a refresh rolls a new set", keys(a), keys(r.goods(r.ordinary, A, 3, 1)));
+        assertNotEquals(keys(a), keys(r.goods(r.ordinary, A, 4, 0)));
+        for (TradeRules.Good g : a) {
+            TradeRules.Pooled p = r.ordinary.pool.stream().filter(x -> x.key.equals(g.key)).findFirst().get();
+            assertTrue(g.key + " " + g.price, g.price >= p.min * 0.85 - 1e-9 && g.price <= p.max * 1.15 + 1e-9);
+            assertEquals(16384, g.amount);
+        }
+        assertEquals(5, r.goods(r.special, A, 3, 0).size());
+    }
+
+    @Test
+    public void everyRefreshCostsMore() {
+        TradeRules r = bundled();
+        assertEquals(1, r.cost(1, 0));
+        assertEquals(2, r.cost(1, 1));
+        assertEquals(3, r.cost(1, 2));
+        assertEquals(49, r.cost(49, 0));
+        assertEquals(74, r.cost(49, 1));
+        assertEquals(111, r.cost(49, 2));
+        assertEquals(6, r.cost(4, 1));
+        assertEquals(0, r.cost(0, 5));
+    }
+
+    @Test
+    public void refreshesAreKeptAndCountFromTheRound() throws Exception {
+        File f = new File(dir.getRoot(), "trade-refresh.log");
+        TradeBook b = new TradeBook(f, t -> { });
+        assertEquals(0, b.count(A, "ordinary", 5));
+        Map<String, Long> sold = new HashMap<>();
+        sold.put("COAL", 300L);
+        b.refreshed(A, "ordinary", 5, 1, "pebbles", sold);
+        b.refreshed(A, "ordinary", 5, 2, "amethysts", sold);
+        assertEquals(2, b.count(A, "ordinary", 5));
+        assertEquals(0, b.count(A, "special", 5));
+        assertEquals(300, b.offset(A, "ordinary", 5, "COAL"));
+        TradeBook again = new TradeBook(f, t -> { }); // no close: as after kill -9
+        assertEquals(2, again.count(A, "ordinary", 5));
+        assertEquals("a new round begins with nothing", 0, again.count(A, "ordinary", 6));
+        assertEquals(0, again.offset(A, "ordinary", 6, "COAL"));
+        assertTrue(again.move(A, B));
+        assertEquals(2, new TradeBook(f, t -> { }).count(B, "ordinary", 5));
+    }
+
+    private static List<String> keys(List<TradeRules.Good> g) {
+        List<String> out = new ArrayList<>();
+        g.forEach(x -> out.add(x.key));
+        return out;
+    }
+}

@@ -62,6 +62,10 @@ public final class Daily {
         public final long amethysts;
         public final String item;
         public final String command;
+        /** A sale multiplier: level (0 = none), stacks, scope ("" = everything). */
+        public int level;
+        public long stacks;
+        public String scope = "";
 
         public Reward(int weight, String text, double money, long amethysts, String item, String command) {
             this.weight = weight;

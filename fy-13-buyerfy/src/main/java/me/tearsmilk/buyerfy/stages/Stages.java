@@ -31,6 +31,8 @@ public final class Stages {
     private final StageMenu menu;
     private final Random random = new Random();
     private volatile StageRules rules = new StageRules(null);
+    /** The multiplier categories of a goods key or material, without "" (everything), which always counts. */
+    private volatile java.util.function.Function<String, java.util.Collection<String>> scopes;
 
     private Stages(BuyerFyPlugin plugin, StageBook book) {
         this.plugin = plugin;
@@ -42,7 +44,7 @@ public final class Stages {
         try {
             Stages s = new Stages(plugin, new StageBook(new File(plugin.getDataFolder(), "stages.log"), t -> plugin.getLogger().warning(t)));
             s.reload();
-            plugin.market().buffs(s::factor);
+            plugin.market().buffs(s::split);
             return s;
         } catch (IOException e) {
             throw new IllegalStateException("stages.log cannot be read: " + e.getMessage(), e);
@@ -185,6 +187,11 @@ public final class Stages {
 
     // ---------------------------------------------------------------- perks: the API of the other parts
 
+    /** How many stages he has finished. */
+    public int finished(UUID player) {
+        return book.state(player).done;
+    }
+
     /** Items more that he may sell in trade per rotation. */
     public int limitBonus(UUID player) {
         return book.perks(player).limit;
@@ -200,10 +207,160 @@ public final class Stages {
         return book.perks(player).offers;
     }
 
-    /** His sale multiplier for goods of a category (null = only those for everything count); 1 = none. */
+    /** His best sale multiplier for goods of a category (null = only those for everything count); 1 = none. For display. */
     public double factor(UUID player, String category) {
         StageBook.Buff b = book.best(player, category);
         return b == null ? 1 : 1 + rules.percent(b.level) / 100D;
+    }
+
+    /**
+     * The average multiplier of the next amount items: every buff of his only for the items it has left, the best ones
+     * first, the rest with rank and boosters alone. {@link #consume} uses them up in the same order.
+     */
+    double split(UUID player, String category, int amount, double base) {
+        return split(book.order(player, category), rules, plugin.market().multiplies(), amount, base);
+    }
+
+    static double split(List<StageBook.Buff> order, StageRules rules, boolean multiply, int amount, double base) {
+        if (amount <= 0) {
+            return base;
+        }
+        double total = 0;
+        long rest = amount;
+        for (StageBook.Buff b : order) {
+            if (rest <= 0) {
+                break;
+            }
+            long n = Math.min(rest, b.items);
+            double f = 1 + rules.percent(b.level) / 100D;
+            total += n * (multiply ? base * f : Math.max(base, f));
+            rest -= n;
+        }
+        total += rest * base;
+        return total / amount;
+    }
+
+    /**
+     * For every part of the buyer: the average multiplier (rank, boosters and his multipliers) of the next amount items of
+     * goods of this category (null = goods without one). Multiply the price of one piece times amount with it. After the
+     * sale is paid, call {@link #consume} with the same category and amount.
+     */
+    public double multiplier(Player p, String category, int amount) {
+        return plugin.market().multiplier(p.getUniqueId(), plugin.seller().rank(p), me.tearsmilk.buyerfy.core.Clock.now(), category, amount);
+    }
+
+    // ---------------------------------------------------------------- multipliers of several categories
+
+    /** Set by the multiplier part: the categories of a goods key or material (without "", which always counts). */
+    public void scopes(java.util.function.Function<String, java.util.Collection<String>> f) {
+        scopes = f;
+    }
+
+    /** The categories of a good: "" (everything) and those of the multiplier part, else the category given. */
+    java.util.List<String> scopesOf(String material, String key, String category) {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        out.add("");
+        java.util.function.Function<String, java.util.Collection<String>> f = scopes;
+        if (f != null) {
+            for (String k : new String[] {key, material}) {
+                java.util.Collection<String> c = k == null ? null : f.apply(k);
+                if (c != null) {
+                    c.forEach(x -> out.add(x.toLowerCase(java.util.Locale.ROOT)));
+                }
+            }
+        } else if (category != null && !category.isEmpty()) {
+            out.add(category.toLowerCase(java.util.Locale.ROOT));
+        }
+        return new ArrayList<>(out);
+    }
+
+    /**
+     * The average multiplier of the next amount pieces of a good: rank and boosters, and per piece the product over all
+     * categories of the good of the buff that covers this piece in its category (the best one first, then the next, then 1).
+     * After the sale is paid: {@link #consume(UUID, String, String, long)} with the same good and amount.
+     */
+    public double multiplier(Player p, String material, String key, int amount) {
+        double base = plugin.market().boosted(p.getUniqueId(), plugin.seller().rank(p), me.tearsmilk.buyerfy.core.Clock.now());
+        List<List<StageBook.Buff>> per = new ArrayList<>();
+        for (String scope : scopesOf(material, key, null)) {
+            per.add(book.only(p.getUniqueId(), scope));
+        }
+        return average(per, rules, plugin.market().multiplies(), amount, base);
+    }
+
+    /** The average over amount pieces of base combined with the product of the factors of every category at that piece. */
+    static double average(List<List<StageBook.Buff>> per, StageRules rules, boolean multiply, int amount, double base) {
+        if (amount <= 0) {
+            return base;
+        }
+        int n = per.size();
+        int[] at = new int[n];
+        long[] used = new long[n];
+        long done = 0;
+        double total = 0;
+        while (done < amount) {
+            double product = 1;
+            long step = amount - done;
+            for (int c = 0; c < n; c++) {
+                List<StageBook.Buff> list = per.get(c);
+                while (at[c] < list.size() && used[c] >= list.get(at[c]).items) {
+                    used[c] -= list.get(at[c]).items;
+                    at[c]++;
+                }
+                if (at[c] < list.size()) {
+                    product *= 1 + rules.percent(list.get(at[c]).level) / 100D;
+                    step = Math.min(step, list.get(at[c]).items - used[c]);
+                }
+            }
+            double m = multiply ? base * product : Math.max(base, product);
+            total += step * m;
+            done += step;
+            for (int c = 0; c < n; c++) {
+                if (at[c] < per.get(c).size()) {
+                    used[c] += step;
+                }
+            }
+        }
+        return total / amount;
+    }
+
+    /** After a paid sale: in every category of the good its buffs use up what they priced, the best first. */
+    public void consume(UUID player, String material, String key, long amount) {
+        try {
+            book.consumeAll(player, scopesOf(material, key, null), amount);
+        } catch (IOException e) {
+            plugin.getLogger().warning("stages.log: " + e.getMessage());
+        }
+    }
+
+    /** A multiplier given against a payment (hold 0 = none); source "" = stages, others are kept apart. See {@link #settled}. */
+    public void grant(UUID id, int level, String scope, long items, String source, long hold) throws IOException {
+        book.grant(id, level, scope == null || scope.equalsIgnoreCase("all") ? "" : scope.toLowerCase(java.util.Locale.ROOT), items, source, hold);
+    }
+
+    /** true = the payment arrived, the grant stays; false = it is taken away again. */
+    public void settled(long hold, boolean keep) throws IOException {
+        book.settled(hold, keep);
+    }
+
+    /** Payments with a grant that are not settled, also from before a crash. */
+    public List<Long> pending() {
+        return book.pending();
+    }
+
+    /** Items left on his multipliers of this source. */
+    public long left(UUID id, String source) {
+        return book.left(id, source);
+    }
+
+    /** All his multipliers: level, scope ("" = everything), items left, source. */
+    public List<StageBook.Buff> buffs(UUID id) {
+        return book.buffs(id);
+    }
+
+    /** Percent of a level. */
+    public double percent(int level) {
+        return rules.percent(level);
     }
 
     /** After a paid sale that his multiplier made dearer: so many items fewer are left on it. */

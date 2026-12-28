@@ -59,9 +59,17 @@ public final class DailyDeal {
         }
         for (Map<?, ?> m : y.getMapList("rewards")) {
             Object w = m.get("weight");
-            r.rewards.add(new Daily.Reward(w instanceof Number ? ((Number) w).intValue() : 1, String.valueOf(m.get("text") == null ? "" : m.get("text")),
+            Daily.Reward reward = new Daily.Reward(w instanceof Number ? ((Number) w).intValue() : 1, String.valueOf(m.get("text") == null ? "" : m.get("text")),
                     m.get("money") instanceof Number ? ((Number) m.get("money")).doubleValue() : 0, m.get("amethysts") instanceof Number ? ((Number) m.get("amethysts")).longValue() : 0,
-                    m.get("item") == null ? null : String.valueOf(m.get("item")), m.get("command") == null ? null : String.valueOf(m.get("command"))));
+                    m.get("item") == null ? null : String.valueOf(m.get("item")), m.get("command") == null ? null : String.valueOf(m.get("command")));
+            if (m.get("multiplier") instanceof Map) {
+                Map<?, ?> x = (Map<?, ?>) m.get("multiplier");
+                reward.level = x.get("level") instanceof Number ? ((Number) x.get("level")).intValue() : 0;
+                reward.stacks = x.get("stacks") instanceof Number ? ((Number) x.get("stacks")).longValue() : 0;
+                Object scope = x.get("scope");
+                reward.scope = scope == null || String.valueOf(scope).equalsIgnoreCase("all") ? "" : String.valueOf(scope).toLowerCase(java.util.Locale.ROOT);
+            }
+            r.rewards.add(reward);
         }
         if (r.enabled && r.tasks.isEmpty()) {
             problems.add("config.yml, daily.tasks: there is no task, the daily deal is off");
@@ -94,7 +102,7 @@ public final class DailyDeal {
             if (plugin.stages() != null) {
                 plugin.stages().earned(p, part.goods.item, part.goods.key, part.sum);
                 if (!part.season) { // seasonal goods have one price for all, no multiplier made them dearer
-                    plugin.stages().consume(p.getUniqueId(), part.goods.category, part.amount);
+                    plugin.stages().consume(p.getUniqueId(), part.goods.item, part.goods.key, part.amount);
                 }
             }
         }
@@ -123,7 +131,7 @@ public final class DailyDeal {
         if (plugin.stages() != null) {
             plugin.stages().earned(p, material, key, sum);
             if (amount > 0) {
-                plugin.stages().consume(p.getUniqueId(), null, amount);
+                plugin.stages().consume(p.getUniqueId(), material, key, amount);
             }
         }
         Daily.Task t = daily.task(daily.day(Clock.now()));
@@ -191,6 +199,13 @@ public final class DailyDeal {
                         p.getWorld().dropItem(p.getLocation(), left);
                     }
                 }
+            }
+        }
+        if (r.level > 0 && r.stacks > 0 && plugin.stages() != null) {
+            try {
+                plugin.stages().grant(p.getUniqueId(), r.level, r.scope, r.stacks * 64, "", 0);
+            } catch (IOException e) {
+                plugin.getLogger().warning("Daily deal: the multiplier of " + p.getName() + " could not be written down: " + e.getMessage());
             }
         }
         if (r.command != null && !r.command.trim().isEmpty()) {

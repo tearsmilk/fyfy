@@ -44,7 +44,7 @@ public class StagesTest {
             assertTrue("rising sums at " + (i + 1), r.stages.get(i).sum > r.stages.get(i - 1).sum);
         }
         assertNotNull(r.stages.get(7).category);
-        assertEquals(30, r.percent(3), 0);
+        assertEquals(15, r.percent(3), 0);
         Set<Integer> slots = new HashSet<>();
         for (int i = 0; i < 29; i++) {
             slots.add(StageRules.slot(i));
@@ -137,5 +137,58 @@ public class StagesTest {
         third.reset(B);
         assertEquals(0, open().perks(B).limit);
         assertNull(open().best(B, null));
+    }
+
+    @Test
+    public void aMultiplierOnlyForTheItemsItHasLeft() throws Exception {
+        StageRules r = new StageRules(YamlConfiguration.loadConfiguration(new File("src/main/resources/stages.yml")));
+        StageBook b = open();
+        b.addBuff(A, 3, "", 1);      // +30%, one item left
+        b.addBuff(A, 1, "", 640);    // +10%, ten stacks
+        List<StageBook.Buff> order = b.order(A, null);
+        assertEquals(3, order.get(0).level);
+        // 30 stacks: 1 item at 1.15, 640 at 1.05, the rest at 1.0
+        double avg = Stages.split(order, r, true, 1920, 1.0);
+        assertEquals((1 * 1.15 + 640 * 1.05 + 1279 * 1.0) / 1920, avg, 1e-12);
+        assertEquals("one piece: the best one", 1.15, Stages.split(order, r, true, 1, 1.0), 1e-12);
+        assertEquals("with a rank of 2 that multiplies", 2.3, Stages.split(order, r, true, 1, 2.0), 1e-12);
+        assertEquals("highest counts: 1.15 is below the rank", 2.0, Stages.split(order, r, false, 1, 2.0), 1e-12);
+        b.consume(A, null, 1920);
+        assertTrue("each used up by what it priced", b.buffs(A).isEmpty());
+        b.addBuff(A, 2, "ores", 10);
+        b.addBuff(A, 1, "", 100);
+        b.consume(A, "ores", 30);
+        assertEquals(1, b.buffs(A).size());
+        assertEquals(80, b.best(A, null).items);
+    }
+
+    @Test
+    public void categoriesMultiplyEachOtherAndGrantsSettle() throws Exception {
+        StageRules r = new StageRules(YamlConfiguration.loadConfiguration(new File("src/main/resources/stages.yml")));
+        StageBook b = open();
+        b.addBuff(A, 3, "", 10);        // everything +15% for 10
+        b.addBuff(A, 1, "ores", 30);    // ores +5% for 30
+        b.addBuff(A, 2, "ores", 5);     // ores +10% for 5 (better: first)
+        List<List<StageBook.Buff>> per = Arrays.asList(b.only(A, ""), b.only(A, "ores"));
+        // pieces 1-5: 1.15*1.10, 6-10: 1.15*1.05, 11-35: 1.00*1.05, 36-40: 1
+        double want = (5 * 1.15 * 1.10 + 5 * 1.15 * 1.05 + 25 * 1.05 + 5 * 1.0) / 40;
+        assertEquals(want, Stages.average(per, r, true, 40, 1.0), 1e-12);
+        b.consumeAll(A, Arrays.asList("ores"), 40);
+        assertTrue("all used up in both categories", b.buffs(A).isEmpty());
+        b.grant(A, 2, "", 64, "random", 77);
+        assertEquals(64, b.left(A, "random"));
+        assertEquals(Arrays.asList(77L), b.pending());
+        StageBook again = open(); // a crash before the payment was settled
+        assertEquals(Arrays.asList(77L), again.pending());
+        assertEquals(64, again.left(A, "random"));
+        again.settled(77, false);
+        assertEquals(0, again.left(A, "random"));
+        again.grant(A, 1, "", 128, "day", 78);
+        again.settled(78, true);
+        again.close(); // one instance per file at a time, as on the server
+        StageBook third = open();
+        assertTrue(third.pending().isEmpty());
+        assertEquals(128, third.left(A, "day"));
+        assertEquals("sources are kept apart", 0, third.left(A, ""));
     }
 }

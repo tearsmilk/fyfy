@@ -218,6 +218,11 @@ public final class PebbleMechanic implements Pebbles, Listener {
         return end(hold, false);
     }
 
+    @Override
+    public boolean wasConfirmed(long hold) {
+        return exchange.ledger().spent(hold);
+    }
+
     private boolean end(long hold, boolean spent) {
         try {
             return exchange.ledger().release(hold, spent);

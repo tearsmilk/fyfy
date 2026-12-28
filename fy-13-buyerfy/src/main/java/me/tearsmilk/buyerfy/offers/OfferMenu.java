@@ -38,17 +38,11 @@ final class OfferMenu {
         SaleBook.Round round = offers.book().round();
         offers.book().seen(id); // the round may have changed while the page is open
         List<Integer> slots = offers.files().settings().getIntegerList("menu.goods");
-        for (int slot = 37; slot < 44; slot++) { // for places he has earned
-            if (!slots.contains(slot)) {
-                slots.add(slot);
-            }
-        }
-        double multiplier = offers.multiplier(p);
         Economy economy = offers.economy();
         int i = 0;
         for (OfferRules.Good g : offers.goods(id)) {
             if (i < slots.size()) {
-                good(page, slots.get(i++), g, round.id, offers.left(id, g), multiplier, economy);
+                good(page, p, slots.get(i++), g, round.id, offers.left(id, g), economy);
             }
         }
         long hours = Math.max(1, Math.round((round.end - round.start) / 3_600_000D));
@@ -56,11 +50,11 @@ final class OfferMenu {
         page.button("back", 53, Material.ARROW, (x, t) -> plugin.menus().open(x));
     }
 
-    private void good(Page page, int slot, OfferRules.Good g, long round, int left, double multiplier, Economy economy) {
+    private void good(Page page, Player p, int slot, OfferRules.Good g, long round, int left, Economy economy) {
         String color = "&" + g.tier.color;
         int many = Math.min(g.tier.bulk, left);
-        String one = left == 0 ? "" : line("menu.good.one", color, price(g, 1, multiplier, economy), 1);
-        String more = many < 2 ? "" : line("menu.good.many", color, price(g, many, multiplier, economy), many);
+        String one = left == 0 ? "" : line("menu.good.one", color, price(p, g, 1, economy), 1);
+        String more = many < 2 ? "" : line("menu.good.many", color, price(p, g, many, economy), many);
         String over = left > 0 ? "" : line("menu.good.over", color, "", 0);
         page.put(slot, "good", Goods.item(g.key), (x, t) -> {
             if (t.isLeftClick()) {
@@ -72,8 +66,8 @@ final class OfferMenu {
                 "limit", String.valueOf(g.tier.limit), "one", one, "many", more, "over", over);
     }
 
-    private String price(OfferRules.Good g, int amount, double multiplier, Economy economy) {
-        return plugin.money(economy, OfferRules.sum(g.price, amount, multiplier));
+    private String price(Player p, OfferRules.Good g, int amount, Economy economy) {
+        return plugin.money(economy, OfferRules.sum(g.price, amount, offers.multiplier(p, g.key, amount)));
     }
 
     private String line(String path, String color, String price, int amount) {

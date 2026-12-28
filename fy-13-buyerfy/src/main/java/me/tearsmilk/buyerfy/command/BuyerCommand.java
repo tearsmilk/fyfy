@@ -71,6 +71,10 @@ public final class BuyerCommand implements CommandExecutor, TabCompleter {
             plugin.black().command(sender, a);
             return true;
         }
+        if (sub.equals("multipliers") && plugin.multipliers() != null) {
+            plugin.multipliers().command(sender, a);
+            return true;
+        }
         if (!sub.isEmpty() && !PLAYER.contains(sub) && !ADMIN.contains(sub)) {
             say(sender, "general.unknown");
             return true;
@@ -256,6 +260,17 @@ public final class BuyerCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sell(Player p, String[] a) {
+        if (plugin.trade() != null) { // into the goods of trade: hand, all or a good, with one, stack, all or a number
+            String w = a.length > 1 ? a[1] : "";
+            String n = a.length > 2 ? a[2].toLowerCase(Locale.ROOT) : "all";
+            int amount = n.equals("all") ? Integer.MAX_VALUE : n.equals("one") ? 1 : n.equals("stack") ? 64 : n.matches("\\d{1,9}") ? Integer.parseInt(n) : 0;
+            if (w.isEmpty() || amount < 1) {
+                say(p, "sell.usage");
+            } else {
+                plugin.trade().sellCommand(p, w, amount);
+            }
+            return;
+        }
         String what = a.length > 1 ? a[1] : "";
         int amount = Integer.MAX_VALUE;
         Goods g = null;
@@ -563,6 +578,9 @@ public final class BuyerCommand implements CommandExecutor, TabCompleter {
         if (sub.equals("black") && a.length > 1 && plugin.black() != null) {
             return plugin.black().complete(sender, a);
         }
+        if (sub.equals("multipliers") && a.length > 1 && plugin.multipliers() != null) {
+            return plugin.multipliers().complete(sender, a);
+        }
         if (a.length == 1) {
             if (plugin.offers() != null) {
                 out.add("offers");
@@ -573,9 +591,19 @@ public final class BuyerCommand implements CommandExecutor, TabCompleter {
             if (plugin.black() != null) {
                 out.add("black");
             }
+            if (plugin.multipliers() != null) {
+                out.add("multipliers");
+            }
             out.addAll(PLAYER);
             if (admin) {
                 out.addAll(ADMIN);
+            }
+        } else if (sub.equals("sell") && plugin.trade() != null && sender instanceof Player) {
+            if (a.length == 2) {
+                out.addAll(Arrays.asList("hand", "all"));
+                out.addAll(plugin.trade().words((Player) sender));
+            } else if (a.length == 3) {
+                out.addAll(Arrays.asList("one", "stack", "all"));
             }
         } else if (sub.equals("sell")) {
             if (a.length == 2) {

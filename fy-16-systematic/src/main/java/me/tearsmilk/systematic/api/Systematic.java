@@ -95,6 +95,11 @@ public final class Systematic {
         }
 
         @Override
+        public boolean wasConfirmed(long hold) {
+            return false;
+        }
+
+        @Override
         public boolean give(Player player, int amount, String reason) {
             return false;
         }
