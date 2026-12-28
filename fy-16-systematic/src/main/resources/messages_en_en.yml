@@ -218,7 +218,8 @@ gui:
         - "{#main}▍ &famong the finished ones for {#accent}3 hours&f."
         - ""
         - "{#main}▍ &fOr trade them with {#accent}other players&f,"
-        - "{#main}▍ &fin person or in the chat."
+        - "{#main}▍ &fwrite {#accent}/trade name&f, and a window"
+        - "{#main}▍ &ffor things and coins opens."
     close: {name: "{#main}Close"}
   craft:
     title: "<gradient:{#deep}:{#dark}>Crafting</gradient>"

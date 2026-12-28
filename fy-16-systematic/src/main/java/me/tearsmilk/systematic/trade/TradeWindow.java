@@ -92,9 +92,9 @@ final class TradeWindow {
         long his = s.deal.coins(1 - side);
         long[] steps = steps();
         put(out, p, "coins", 45, Material.GOLD_INGOT, 1, "price", plugin.money(mine), "small", plugin.money(steps[0]), "big", plugin.money(steps[1]),
-                "tax", tax <= 0 || mine == 0 ? "" : icons.line("gui.trade.tax", "tax", String.valueOf(tax), "price", plugin.money(Deal.after(mine, tax)), "player", other.getName()));
+                "tax", tax <= 0 || mine == 0 ? "" : icons.line("gui.trade.tax", "tax", TradeService.percent(tax), "price", plugin.money(Deal.after(mine, tax)), "player", other.getName()));
         put(out, p, "his-coins", 53, Material.GOLD_INGOT, 1, "player", other.getName(), "price", plugin.money(his),
-                "tax", tax <= 0 || his == 0 ? "" : icons.line("gui.trade.his-tax", "tax", String.valueOf(tax), "price", plugin.money(Deal.after(his, tax))));
+                "tax", tax <= 0 || his == 0 ? "" : icons.line("gui.trade.his-tax", "tax", TradeService.percent(tax), "price", plugin.money(Deal.after(his, tax))));
         String time = s.shown == 0 ? "" : icons.line("gui.trade.countdown", "time", String.valueOf(s.shown));
         ready(out, p, s.deal.ready(side), "ready", 47, s, time, s.deal.justChanged(1 - side, now) ? icons.line("gui.trade.changed") : "", other);
         ready(out, p, s.deal.ready(1 - side), "his-ready", 51, s, time, "", other);

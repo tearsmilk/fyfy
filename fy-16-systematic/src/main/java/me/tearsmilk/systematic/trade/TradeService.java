@@ -92,6 +92,11 @@ public final class TradeService {
         return Math.max(0, Math.min(100, settings().getDouble("tax", 0)));
     }
 
+    /** 10 and not 10.0. */
+    static String percent(double tax) {
+        return tax == Math.rint(tax) ? String.valueOf((long) tax) : String.valueOf(tax);
+    }
+
     private void say(Player p, String path, String... values) {
         plugin.messages().send(p, path, values);
     }
@@ -422,7 +427,7 @@ public final class TradeService {
         }
         money.payAll();
         String line = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS) + "  " + s.players[0].getName() + " gave: " + plain(gave.get(0), s.deal.coins(0)) + "  |  " + s.players[1].getName() + " gave: "
-                + plain(gave.get(1), s.deal.coins(1)) + (tax > 0 ? "  |  tax " + tax + "%" : "");
+                + plain(gave.get(1), s.deal.coins(1)) + (tax > 0 ? "  |  tax " + percent(tax) + "%" : "");
         plugin.write(() -> {
             File file = new File(plugin.getDataFolder(), "logs/trades.txt");
             Files.createDirectories(file.getParentFile().toPath());
