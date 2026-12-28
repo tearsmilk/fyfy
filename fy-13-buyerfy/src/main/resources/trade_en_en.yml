@@ -15,6 +15,9 @@ no-pebbles: "{#bad}Gizmos are not available now."
 failed: "{#bad}That could not be written down, nothing has changed."
 refreshed: "{#good}New goods for {#accent}{price}{#good}."
 refreshed-special: "{#good}New special goods for {#accent}{price}{#good}."
+volume-limit: "{#bad}No more volume this round: {#text}{spent} / {limit} {limit|gizmo|gizmos|gizmos}{#bad}. {#soft}New limit in {#accent}{time}{#soft}; trade stages raise it."
+volume-no-pebbles: "{#bad}You need {n} {n|gizmo|gizmos|gizmos} in your inventory."
+volume-bought: "{#good}Volume of {#text}{item} {#good}raised by {#accent}{pieces} {pieces|piece|pieces|pieces}{#good} until your goods change. {#soft}Bought: {#text}{spent} / {limit}"
 price-pebbles: "{n} {n|gizmo|gizmos|gizmos}"
 price-amethysts: "&#B57EDC{n} {n|amethyst|amethysts|amethysts} ✦"
 
@@ -50,6 +53,10 @@ menu:
       - "{#title}► {#text}Right click — sell 1"
       - "{#title}► {#text}Left click — sell 64"
       - "{#title}► {#text}Shift + left click — sell all"
+      - "{#title}► {#text}Shift + right click — more volume for {n} {n|gizmo|gizmos|gizmos}: {#accent}+{extra} {extra|piece|pieces|pieces} {#soft}(≈ {coins})"
+      - "{#soft}   The gizmo must be in your inventory; the extra"
+      - "{#soft}   lasts until your goods change"
+      - "{#soft}   Volume bought: {#text}{spent} / {limit} {limit|gizmo|gizmos|gizmos}"
   special:
     name: "{#accent}{item}"
     lore:
@@ -66,6 +73,10 @@ menu:
       - "{#accent}► {#text}Right click — sell 1"
       - "{#accent}► {#text}Left click — sell 64"
       - "{#accent}► {#text}Shift + left click — sell all"
+      - "{#accent}► {#text}Shift + right click — more volume for {n} {n|gizmo|gizmos|gizmos}: {#accent}+{extra} {extra|piece|pieces|pieces} {#soft}(≈ {coins})"
+      - "{#soft}   The gizmo must be in your inventory; the extra"
+      - "{#soft}   lasts until your goods change"
+      - "{#soft}   Volume bought: {#text}{spent} / {limit} {limit|gizmo|gizmos|gizmos}"
   locked:
     name: "{#bad}✘ Slot closed"
     lore:

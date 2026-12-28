@@ -137,4 +137,52 @@ public class TradeTest {
         assertEquals(1, third.count(A, "ordinary", 7));
         assertEquals(0, third.count(B, "special", 3));
     }
+
+    @Test
+    public void volumeIsWorthTheCoinsAtHisBasePrice() {
+        TradeRules r = bundled();
+        assertEquals(10000, r.volumeCoins, 0);
+        assertEquals(16, r.volumeLimit);
+        TradeRules.Good cheap = new TradeRules.Good("COBBLESTONE", 0.25, 100, Collections.<String>emptyList());
+        TradeRules.Good dear = new TradeRules.Good("DIAMOND", 41.0, 100, Collections.<String>emptyList());
+        assertEquals("cheap goods: many pieces", 40000, r.volume(cheap));
+        assertEquals("dear goods: few, rounded up", 244, r.volume(dear));
+        r.coins = false;
+        assertEquals("stacks mode", 12 * 64, r.volume(dear));
+    }
+
+    @Test
+    public void boughtVolumeLastsUntilTheGoodsChangeAndTheLimitPerRound() throws Exception {
+        File f = new File(dir.getRoot(), "trade-refresh.log");
+        TradeBook b = new TradeBook(f, t -> { });
+        long n = b.volume(A, "ordinary", 5, 0, "COAL", 4000, 31, 1, 5);
+        assertEquals("pending counts against the limit at once", 1, b.spent(A, 5));
+        assertEquals("but not as volume before it is paid", 0, b.extra(A, "ordinary", 5, 0, "COAL")[0]);
+        b.done(n);
+        b.done(b.volume(A, "ordinary", 5, 0, "COAL", 4000, 32, 1, 5));
+        assertEquals(8000, b.extra(A, "ordinary", 5, 0, "COAL")[0]);
+        assertEquals(2, b.spent(A, 5));
+        assertEquals("a new round of the ordinary goods: the limit starts again", 0, b.spent(A, 6));
+        b.done(b.paying(A, "ordinary", 5, 1, "pebbles", 33, 0, new HashMap<String, Long>()));
+        assertEquals("after a paid refresh the goods are new: the volume is gone", 0, b.extra(A, "ordinary", 5, 1, "COAL")[0]);
+        assertEquals("the limit is not reset by a refresh", 2, b.spent(A, 5));
+        assertEquals("another round: gone", 0, b.extra(A, "ordinary", 6, 0, "COAL")[0]);
+        // a crash after the gizmos were held and the V line written
+        long open = b.volume(B, "special", 2, 0, "DIAMOND", 244, 40, 1, 5);
+        b.close();
+        TradeBook again = new TradeBook(f, t -> { });
+        assertEquals(1, again.volumes().size());
+        assertEquals(open, again.volumes().get(0).id);
+        assertEquals(40, again.volumes().get(0).hold);
+        assertEquals(2, again.spent(A, 5));
+        again.drop(open); // Systematic gave the gizmos back
+        assertEquals(0, again.spent(B, 5));
+        again.done(again.volume(B, "special", 2, 0, "DIAMOND", 244, 41, 1, 5));
+        again.close();
+        TradeBook third = new TradeBook(f, t -> { });
+        assertTrue(third.volumes().isEmpty());
+        assertEquals(244, third.extra(B, "special", 2, 0, "DIAMOND")[0]);
+        assertEquals(1, third.spent(B, 5));
+        assertEquals("compaction drops volume of goods that have changed", 0, third.extra(A, "ordinary", 5, 0, "COAL")[0]);
+    }
 }

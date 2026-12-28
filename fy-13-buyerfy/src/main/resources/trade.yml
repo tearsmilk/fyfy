@@ -166,6 +166,17 @@ refresh:
   ordinary: {pebbles: 1, amethysts: 49}
   special: {pebbles: 4, amethysts: 69}
 
+# Докупка объёма: Shift + ПКМ по товару прибавляет к «Доступно к торговле» этого товара до смены товаров.
+#   mode    - coins: столько штук, сколько стоят coins монет по начальной цене игрока; stacks: всегда stacks стаков
+#   pebbles - сколько Штуковин за одну докупку
+#   limit   - сколько Штуковин игрок может потратить на докупку за один набор обычных товаров (этапы прибавляют)
+extra-volume:
+  mode: coins
+  coins: 10000
+  stacks: 12
+  pebbles: 1
+  limit: 16
+
 # Вид меню: 5 строк. item - материал, slots - места стёкол.
 menu:
   filler: {item: LIGHT_GRAY_STAINED_GLASS_PANE, slots: [1, 7, 10, 16, 21, 23, 28, 34, 37, 38, 39, 40, 41, 42, 43]}

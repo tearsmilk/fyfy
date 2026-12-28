@@ -53,6 +53,7 @@ public final class StageRules {
         public int limit;
         public int trade;
         public int offers;
+        public int volume;
 
         Reward(String text, String item) {
             this.text = text;
@@ -149,6 +150,7 @@ public final class StageRules {
         r.limit = (int) number(m.get("limit"));
         r.trade = (int) number(m.get("trade-slot"));
         r.offers = (int) number(m.get("offer-slot"));
+        r.volume = (int) number(m.get("volume-limit"));
         return r;
     }
 

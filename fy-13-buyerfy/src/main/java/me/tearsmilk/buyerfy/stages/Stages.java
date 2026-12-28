@@ -51,9 +51,42 @@ public final class Stages {
         }
     }
 
+    /** Untouched entries of the stages.yml of an older jar and what they are now (the limit of gizmos for volume in trade). */
+    static final String[][] UPGRADES = {
+        {"      - {text: \"20 аметистов\", amethysts: 20}\n      - {text: \"+640 предметов к макс. объёму\", limit: 640}",
+            "      - {text: \"+16 к лимиту докупки объёма\", volume-limit: 16}\n      - {text: \"+640 предметов к макс. объёму\", limit: 640}"},
+        {"      - {text: \"Незеритовый слиток x2\", item: \"NETHERITE_INGOT 2\"}\n      - {text: \"Множитель II ур. на всё на 200 стаков\", multiplier: {level: 2, stacks: 200}}",
+            "      - {text: \"Незеритовый слиток x2\", item: \"NETHERITE_INGOT 2\"}\n      - {text: \"+32 к лимиту докупки объёма\", volume-limit: 32}"},
+    };
+
+    /** The text with every untouched old entry replaced; the same object when there is nothing to do. */
+    static String upgrade(String text) {
+        String out = text.replace("\r\n", "\n");
+        boolean changed = false;
+        for (String[] u : UPGRADES) {
+            if (out.contains(u[0])) {
+                out = out.replace(u[0], u[1]);
+                changed = true;
+            }
+        }
+        return changed ? out : text;
+    }
+
     public void reload() {
-        if (!new File(plugin.getDataFolder(), "stages.yml").exists()) {
+        File file = new File(plugin.getDataFolder(), "stages.yml");
+        if (!file.exists()) {
             plugin.saveResource("stages.yml", false);
+        } else {
+            try {
+                String text = new String(java.nio.file.Files.readAllBytes(file.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+                String next = upgrade(text);
+                if (next != text) {
+                    me.tearsmilk.buyerfy.util.SafeFile.write(file, next);
+                    plugin.getLogger().info("stages.yml: the new rewards (limit of gizmos for volume) are in the untouched stages, your own changes are kept");
+                }
+            } catch (IOException e) {
+                plugin.getLogger().warning("stages.yml could not be brought up to date: " + e.getMessage());
+            }
         }
         YamlConfiguration y = plugin.read("stages.yml");
         StageRules next = new StageRules(y != null ? y : plugin.bundled("stages.yml"));
@@ -152,8 +185,8 @@ public final class Stages {
             if (w.level > 0) {
                 book.addBuff(p.getUniqueId(), w.level, w.scope, w.stacks * 64);
             }
-            if (w.limit != 0 || w.trade != 0 || w.offers != 0) {
-                book.addPerks(p.getUniqueId(), w.limit, w.trade, w.offers);
+            if (w.limit != 0 || w.trade != 0 || w.offers != 0 || w.volume != 0) {
+                book.addPerks(p.getUniqueId(), w.limit, w.trade, w.offers, w.volume);
             }
         } catch (IOException e) {
             plugin.getLogger().log(Level.WARNING, "stages.log could not be written: a perk of " + p.getName() + " is lost, give it again", e);
@@ -195,6 +228,11 @@ public final class Stages {
     /** Items more that he may sell in trade per rotation. */
     public int limitBonus(UUID player) {
         return book.perks(player).limit;
+    }
+
+    /** More gizmos he may spend on volume of trade per round. */
+    public int volumeBonus(UUID player) {
+        return book.perks(player).volume;
     }
 
     /** Goods more in his trade assortment. */

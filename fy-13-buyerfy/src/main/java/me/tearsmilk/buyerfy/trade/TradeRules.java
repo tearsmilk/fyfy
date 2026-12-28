@@ -89,6 +89,13 @@ public final class TradeRules {
     public double growth = 1.5;
     public final Part ordinary = new Part("ordinary");
     public final Part special = new Part("special");
+    /** More volume of a good for gizmos: coins = worth so many coins at his base price, else so many stacks. */
+    public boolean coins = true;
+    public double volumeCoins = 10000;
+    public int volumeStacks = 12;
+    public int volumePebbles = 1;
+    /** Gizmos a player may spend on volume in one round of the ordinary goods (stages add to it). */
+    public int volumeLimit = 16;
     public final List<String> problems = new ArrayList<>();
 
     /**
@@ -102,6 +109,11 @@ public final class TradeRules {
         spread = Math.max(0, Math.min(90, y.getDouble("spread", 15)));
         unit = Math.max(1, y.getInt("unit", 16));
         growth = Math.max(1, y.getDouble("refresh.growth", 1.5));
+        coins = !"stacks".equalsIgnoreCase(y.getString("extra-volume.mode", "coins"));
+        volumeCoins = Math.max(1, y.getDouble("extra-volume.coins", 10000));
+        volumeStacks = Math.max(1, y.getInt("extra-volume.stacks", 12));
+        volumePebbles = Math.max(1, y.getInt("extra-volume.pebbles", 1));
+        volumeLimit = Math.max(0, y.getInt("extra-volume.limit", 16));
         part(y, ordinary, 6, 16384, new int[] {2, 3, 4, 5, 6}, 1, 49, known);
         part(y, special, 8, 8192, new int[] {30, 31, 32}, 4, 69, known);
         java.util.Set<String> have = new java.util.HashSet<>();
@@ -187,6 +199,11 @@ public final class TradeRules {
             out.add(new Good(g.key, PlayerRoll.price(g.min, g.max, spread / 100D, PlayerRoll.seed(roll, turn, module), g.key), g.amount > 0 ? g.amount : p.amount, g.categories));
         }
         return out;
+    }
+
+    /** Pieces one purchase of volume adds to this good: worth the coins at his base price, or the stacks. */
+    public long volume(Good g) {
+        return coins ? (long) Math.ceil(volumeCoins / Math.max(0.0001, g.price) - 1e-9) : (long) volumeStacks * 64;
     }
 
     /** What the next refresh costs after so many in this round: the base, grown with every one, rounded up. */

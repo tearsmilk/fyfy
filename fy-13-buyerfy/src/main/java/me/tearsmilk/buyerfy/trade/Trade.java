@@ -168,13 +168,100 @@ public final class Trade {
         return need == null || stages(id) >= need;
     }
 
-    /** How many of it he can still sell in this round. */
+    /** How many of it he can still sell in this round: its amount, the bonus of the stages and the volume he has bought. */
     int left(UUID id, TradeRules.Part part, TradeRules.Good g) {
         SaleBook b = book(part);
         long round = b.round().id;
         long sold = b.sold(id, g.key).amount - refreshes.offset(id, part.id, round, g.key);
         int bonus = plugin.stages() == null ? 0 : plugin.stages().limitBonus(id);
-        return (int) Math.max(0, g.amount + bonus - Math.max(0, sold));
+        long bought = refreshes.extra(id, part.id, round, refreshes.count(id, part.id, round), g.key)[0];
+        return (int) Math.min(Integer.MAX_VALUE, Math.max(0, g.amount + bonus + bought - Math.max(0, sold)));
+    }
+
+    /** For the stages book. */
+    public int volumeLimitOf(UUID id) {
+        return volumeLimit(id);
+    }
+
+    /** Gizmos he may spend on volume in a round of the ordinary goods. */
+    int volumeLimit(UUID id) {
+        return rules.volumeLimit + (plugin.stages() == null ? 0 : plugin.stages().volumeBonus(id));
+    }
+
+    /** Gizmos he has spent on volume in this round of the ordinary goods. */
+    long volumeSpent(UUID id) {
+        return refreshes.spent(id, book(rules.ordinary).round().id);
+    }
+
+    private final Map<UUID, Long> lastVolume = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * More volume of one good for gizmos, until his goods change. Gizmos are held, the purchase is written down, then
+     * they are taken for good; a crash in between is settled at the next start.
+     */
+    void buyVolume(Player p, TradeRules.Part part, String key, long round) {
+        if (!rules.enabled || !till(part).may(p)) {
+            return;
+        }
+        UUID id = p.getUniqueId();
+        long now = System.currentTimeMillis();
+        Long last = lastVolume.get(id);
+        if (last != null && now - last < 1000) {
+            return; // a double click buys once
+        }
+        lastVolume.put(id, now);
+        List<TradeRules.Good> all = goods(id, part);
+        TradeRules.Good g = null;
+        for (int i = 0; i < all.size(); i++) {
+            if (all.get(i).key.equals(key) && open(id, part, i)) {
+                g = all.get(i);
+            }
+        }
+        if (g == null || round != book(part).round().id) {
+            refuse(p, "changed");
+            return;
+        }
+        int pebbles = rules.volumePebbles;
+        long limitRound = book(rules.ordinary).round().id;
+        long spent = refreshes.spent(id, limitRound);
+        int limit = volumeLimit(id);
+        if (spent + pebbles > limit) {
+            refuse(p, "volume-limit", "spent", String.valueOf(spent), "limit", String.valueOf(limit), "time", plugin.time(rest(rules.ordinary, Clock.now())));
+            return;
+        }
+        if (!Pebbles.ready()) {
+            refuse(p, "no-pebbles");
+            return;
+        }
+        long hold = Pebbles.hold(p, pebbles, "BuyerFy: more volume of " + key);
+        if (hold == 0) {
+            refuse(p, "volume-no-pebbles", "n", String.valueOf(pebbles));
+            return;
+        }
+        long pieces = rules.volume(g);
+        int refresh = refreshes.count(id, part.id, round);
+        long n;
+        try {
+            n = refreshes.volume(id, part.id, round, refresh, key, pieces, hold, pebbles, limitRound);
+        } catch (IOException e) {
+            Pebbles.release(hold);
+            plugin.getLogger().warning("trade-refresh.log cannot be written, the gizmos of " + p.getName() + " are given back: " + e.getMessage());
+            refuse(p, "failed");
+            return;
+        }
+        if (!Pebbles.confirm(hold)) {
+            drop(n);
+            refuse(p, "failed");
+            return;
+        }
+        try {
+            refreshes.done(n);
+        } catch (IOException e) {
+            plugin.getLogger().warning("trade-refresh.log: the volume of " + p.getName() + " counts after the next start: " + e.getMessage());
+        }
+        plugin.sound(p, "sold");
+        texts().send(p, "volume-bought", "item", files.name(key), "pieces", String.valueOf(pieces), "n", String.valueOf(pebbles), "spent", String.valueOf(spent + pebbles),
+                "limit", String.valueOf(limit));
     }
 
     Economy economy() {
@@ -428,8 +515,21 @@ public final class Trade {
         return Settle.FORGET;
     }
 
-    /** At the start: refreshes a crash has left half paid. */
+    /** At the start: refreshes and volume a crash has left half paid. */
     private void settle() {
+        for (TradeBook.Volume v : refreshes.volumes()) {
+            try {
+                if (Pebbles.wasConfirmed(v.hold)) {
+                    refreshes.done(v.id);
+                    plugin.getLogger().info("Trade: more volume of " + v.key + " for " + v.player + " was paid before the server stopped, it counts");
+                } else {
+                    refreshes.drop(v.id);
+                    plugin.getLogger().info("Trade: more volume of " + v.key + " for " + v.player + " was not paid before the server stopped, it is forgotten");
+                }
+            } catch (IOException e) {
+                plugin.getLogger().warning("trade-refresh.log: " + e.getMessage());
+            }
+        }
         for (TradeBook.Pending p : refreshes.pending()) {
             Economy e = p.currency.equals("amethysts") ? plugin.economy().resolve("rubies") : null;
             if (p.currency.equals("amethysts") && (e == null || !e.available())) {

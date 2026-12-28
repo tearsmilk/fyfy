@@ -105,6 +105,10 @@ final class StageMenu {
         if (k.offers != 0) {
             b.append(b.length() == 0 ? "" : "\n").append(line("stages.perk-offers", "{#soft}- {#text}+{n} слот особых товаров", "n", String.valueOf(k.offers)));
         }
+        if (plugin.trade() != null) {
+            int n = plugin.trade().volumeLimitOf(p.getUniqueId());
+            b.append(b.length() == 0 ? "" : "\n").append(line("stages.perk-volume", "{#soft}- {#text}Лимит докупки объёма: {n}", "n", String.valueOf(n)));
+        }
         return b.length() == 0 ? line("stages.buffs-none", "{#soft}- нет") : b.toString();
     }
 

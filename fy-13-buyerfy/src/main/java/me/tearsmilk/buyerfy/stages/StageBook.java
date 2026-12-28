@@ -25,7 +25,7 @@ import java.util.function.Consumer;
  * <pre>S uuid done progress claimed .           stages: how many are done, money of the active one, taken rewards (bits)
  * C uuid stage .                             the reward of this stage is his (written before it is handed out)
  * G uuid stage .                             it has been handed out
- * P uuid limit trade offers .                perks that are numbers: more sale limit, slots in trade, slots in offers
+ * P uuid limit trade offers [volume] .       perks that are numbers: more sale limit, slots in trade, slots in offers, gizmos for volume
  * B uuid level scope items [source] .        a sale multiplier: so many items may still be sold with it; source "" = stages
  * H uuid level scope source items hold .     a multiplier granted against a payment that is not settled yet
  * K hold 1|0 .                               the payment is settled: kept, or the grant taken away again
@@ -67,11 +67,18 @@ public final class StageBook {
         public final int limit;
         public final int trade;
         public final int offers;
+        /** More gizmos he may spend on volume of trade per round. */
+        public final int volume;
 
         Perks(int limit, int trade, int offers) {
+            this(limit, trade, offers, 0);
+        }
+
+        Perks(int limit, int trade, int offers, int volume) {
             this.limit = limit;
             this.trade = trade;
             this.offers = offers;
+            this.volume = volume;
         }
     }
 
@@ -211,12 +218,16 @@ public final class StageBook {
     }
 
     public synchronized void addPerks(UUID id, int limit, int trade, int offers) throws IOException {
+        addPerks(id, limit, trade, offers, 0);
+    }
+
+    public synchronized void addPerks(UUID id, int limit, int trade, int offers, int volume) throws IOException {
         Perks p = perks(id);
-        setPerks(id, new Perks(p.limit + limit, p.trade + trade, p.offers + offers));
+        setPerks(id, new Perks(p.limit + limit, p.trade + trade, p.offers + offers, p.volume + volume));
     }
 
     private void setPerks(UUID id, Perks p) throws IOException {
-        write("P\t" + id + "\t" + p.limit + "\t" + p.trade + "\t" + p.offers);
+        write("P\t" + id + "\t" + p.limit + "\t" + p.trade + "\t" + p.offers + "\t" + p.volume);
         perks.put(id, p);
     }
 
@@ -432,7 +443,7 @@ public final class StageBook {
                             open.remove(id + " " + f[2]);
                             break;
                         case "P":
-                            perks.put(id, new Perks(Integer.parseInt(f[2]), Integer.parseInt(f[3]), Integer.parseInt(f[4])));
+                            perks.put(id, new Perks(Integer.parseInt(f[2]), Integer.parseInt(f[3]), Integer.parseInt(f[4]), f.length > 5 ? Integer.parseInt(f[5]) : 0));
                             break;
                         case "B":
                             String scope = f[3].equals("*") ? "" : f[3];
@@ -473,7 +484,8 @@ public final class StageBook {
                 + " was taken, but the server stopped before it was handed out. It is not given again; give it by hand if he did not get it."));
         StringBuilder b = new StringBuilder("# written by BuyerFy, do not edit\n");
         states.forEach((id, s) -> b.append("S\t").append(id).append('\t').append(s.done).append('\t').append(s.progress).append('\t').append(s.claimed).append(END).append('\n'));
-        perks.forEach((id, p) -> b.append("P\t").append(id).append('\t').append(p.limit).append('\t').append(p.trade).append('\t').append(p.offers).append(END).append('\n'));
+        perks.forEach((id, p) -> b.append("P\t").append(id).append('\t').append(p.limit).append('\t').append(p.trade).append('\t').append(p.offers).append('\t').append(p.volume)
+                .append(END).append('\n'));
         // a pending grant is written as its H line; the B line of its buff holds what is there without it
         Map<UUID, Map<String, Buff>> without = new HashMap<>();
         buffs.forEach((id, all) -> without.put(id, new LinkedHashMap<>(all)));

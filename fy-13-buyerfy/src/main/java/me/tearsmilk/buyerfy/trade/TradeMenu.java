@@ -79,12 +79,18 @@ final class TradeMenu {
                     double base = Math.floor(g.price * unit * 100) / 100;
                     double with = trade.price(p, g, unit);
                     put(m, p, slot, part == r.special ? "special" : "good", icon == null ? new ItemStack(Material.PAPER) : icon, (x, t) -> {
-                        int wish = t == ClickType.SHIFT_LEFT ? Integer.MAX_VALUE : t == ClickType.RIGHT || t == ClickType.SHIFT_RIGHT ? 1 : t == ClickType.LEFT ? 64 : 0;
+                        if (t == ClickType.SHIFT_RIGHT) {
+                            trade.buyVolume(x, part, g.key, round);
+                            return;
+                        }
+                        int wish = t == ClickType.SHIFT_LEFT ? Integer.MAX_VALUE : t == ClickType.RIGHT ? 1 : t == ClickType.LEFT ? 64 : 0;
                         if (wish > 0) {
                             trade.sell(x, part, g.key, round, wish);
                         }
                     }, "item", trade.files().name(g.key), "left", String.valueOf(trade.left(id, part, g)), "unit", String.valueOf(unit),
-                            "price", plugin.money(economy, base), "with", plugin.money(economy, with), "time", time);
+                            "price", plugin.money(economy, base), "with", plugin.money(economy, with), "time", time,
+                            "extra", String.valueOf(r.volume(g)), "coins", plugin.money(economy, r.coins ? r.volumeCoins : r.volume(g) * g.price), "n", String.valueOf(r.volumePebbles),
+                            "spent", String.valueOf(trade.volumeSpent(id)), "limit", String.valueOf(trade.volumeLimit(id)));
                 }
             }
         }

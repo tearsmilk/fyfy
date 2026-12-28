@@ -15,6 +15,9 @@ no-pebbles: "{#bad}Штуковины сейчас недоступны."
 failed: "{#bad}Не получилось записать, ничего не изменилось."
 refreshed: "{#good}Товары обновлены за {#accent}{price}{#good}."
 refreshed-special: "{#good}Особые товары обновлены за {#accent}{price}{#good}."
+volume-limit: "{#bad}Докупка объёма на этот набор исчерпана: {#text}{spent} / {limit} {limit|Штуковина|Штуковины|Штуковин}{#bad}. {#soft}Новый лимит через {#accent}{time}{#soft}; этапы торговли его поднимают."
+volume-no-pebbles: "{#bad}Нужна {n} {n|Штуковина|Штуковины|Штуковин} в инвентаре."
+volume-bought: "{#good}Объём {#text}{item} {#good}увеличен на {#accent}{pieces} {pieces|штуку|штуки|штук}{#good} до смены товаров. {#soft}Докупка: {#text}{spent} / {limit}"
 price-pebbles: "{n} {n|Штуковину|Штуковины|Штуковин}"
 price-amethysts: "&#B57EDC{n} {n|аметист|аметиста|аметистов} ✦"
 
@@ -51,6 +54,10 @@ menu:
       - "{#title}► {#text}ПКМ — продать 1 шт"
       - "{#title}► {#text}ЛКМ — продать 64 шт"
       - "{#title}► {#text}Shift + ЛКМ — продать всё"
+      - "{#title}► {#text}Shift + ПКМ — увеличить объём за {n} {n|Штуковину|Штуковины|Штуковин}: {#accent}+{extra} {extra|штуку|штуки|штук} {#soft}(≈ {coins})"
+      - "{#soft}   Штуковина должна быть в инвентаре; прибавка"
+      - "{#soft}   действует до смены товаров"
+      - "{#soft}   Докупка объёма: {#text}{spent} / {limit} {limit|Штуковина|Штуковины|Штуковин}"
   special:
     name: "{#accent}{item}"
     lore:
@@ -67,6 +74,10 @@ menu:
       - "{#accent}► {#text}ПКМ — продать 1 шт"
       - "{#accent}► {#text}ЛКМ — продать 64 шт"
       - "{#accent}► {#text}Shift + ЛКМ — продать всё"
+      - "{#accent}► {#text}Shift + ПКМ — увеличить объём за {n} {n|Штуковину|Штуковины|Штуковин}: {#accent}+{extra} {extra|штуку|штуки|штук} {#soft}(≈ {coins})"
+      - "{#soft}   Штуковина должна быть в инвентаре; прибавка"
+      - "{#soft}   действует до смены товаров"
+      - "{#soft}   Докупка объёма: {#text}{spent} / {limit} {limit|Штуковина|Штуковины|Штуковин}"
   locked:
     name: "{#bad}✘ Ячейка закрыта"
     lore:

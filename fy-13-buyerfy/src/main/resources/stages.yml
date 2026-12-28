@@ -10,6 +10,7 @@
 #                 money: сумма   amethysts: аметисты StartyFy   command: команда консоли ({player})
 #                 multiplier: {level: 1, stacks: 100, scope: all}  - множитель продаж на столько стаков (scope - all или раздел items.yml)
 #                 limit: 640       - больше предметов к лимиту продаж в Торговле
+#                 volume-limit: 16 - больше Штуковин на докупку объёма в Торговле за набор
 #                 (ячейки Торговли открываются числом выполненных этапов, см. trade.yml)
 enabled: true
 
@@ -66,7 +67,7 @@ stages:
   - sum: 25000
     category: fishing
     rewards:
-      - {text: "20 аметистов", amethysts: 20}
+      - {text: "+16 к лимиту докупки объёма", volume-limit: 16}
       - {text: "+640 предметов к макс. объёму", limit: 640}
   - sum: 30000
     rewards:
@@ -115,7 +116,7 @@ stages:
   - sum: 200000
     rewards:
       - {text: "Незеритовый слиток x2", item: "NETHERITE_INGOT 2"}
-      - {text: "Множитель II ур. на всё на 200 стаков", multiplier: {level: 2, stacks: 200}}
+      - {text: "+32 к лимиту докупки объёма", volume-limit: 32}
   - sum: 225000
     category: piglins
     rewards:

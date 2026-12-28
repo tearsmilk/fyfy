@@ -191,4 +191,30 @@ public class StagesTest {
         assertEquals(128, third.left(A, "day"));
         assertEquals("sources are kept apart", 0, third.left(A, ""));
     }
+
+    @Test
+    public void theVolumePerkAndTheUpgradeOfAnOldFile() throws Exception {
+        StageBook b = open();
+        b.addPerks(A, 0, 0, 0, 16);
+        b.addPerks(A, 640, 0, 0, 32);
+        b.close();
+        StageBook again = open();
+        assertEquals(48, again.perks(A).volume);
+        assertEquals(640, again.perks(A).limit);
+        String now = new String(java.nio.file.Files.readAllBytes(new File("src/main/resources/stages.yml").toPath()), java.nio.charset.StandardCharsets.UTF_8);
+        String old = now;
+        for (String[] u : Stages.UPGRADES) {
+            old = old.replace(u[1], u[0]);
+        }
+        assertTrue(old.contains("20 аметистов") && !old.contains("volume-limit: 16}"));
+        assertEquals(now, Stages.upgrade(old));
+        assertTrue("nothing to do a second time", Stages.upgrade(now) == now);
+        String own = old.replace("{text: \"20 аметистов\", amethysts: 20}", "{text: \"25 аметистов\", amethysts: 25}");
+        String up = Stages.upgrade(own);
+        assertTrue("his own stage 8 stays", up.contains("25 аметистов") && !up.contains("volume-limit: 16}"));
+        assertTrue("the untouched stage 18 gets its reward", up.contains("volume-limit: 32}"));
+        StageRules r = new StageRules(YamlConfiguration.loadConfiguration(new File("src/main/resources/stages.yml")));
+        assertEquals(16, r.rewards.get(7).get(0).volume);
+        assertEquals(32, r.rewards.get(17).get(1).volume);
+    }
 }

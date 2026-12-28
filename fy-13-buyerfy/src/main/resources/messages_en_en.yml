@@ -172,6 +172,7 @@ stages:
   perk-limit: "{#soft}- {#text}+{n} items of sale limit"
   perk-trade: "{#soft}- {#text}+{n} trade {n|slot|slots|slots}"
   perk-offers: "{#soft}- {#text}+{n} special offer {n|slot|slots|slots}"
+  perk-volume: "{#soft}- {#text}Volume limit: {#accent}{n} {#text}{n|gizmo|gizmos|gizmos} per round"
   buffs-none: "{#soft}- none yet"
 
 gui:

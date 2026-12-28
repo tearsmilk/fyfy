@@ -22,6 +22,9 @@ import java.util.function.Consumer;
  * D id .                                                                the payment arrived: the refresh counts
  * X id .                                                                it did not: forgotten
  * R uuid part round count paid currency [key=sold ...] .                a refresh of an older version, counts
+ * V id uuid part round refresh key pieces hold pebbles limit-round .       more volume of one good being paid with gizmos
+ * E uuid part round refresh key pieces purchases .                     volume bought (written by the start for the running sets)
+ * S uuid limit-round gizmos .                                          gizmos spent on volume in a round of the ordinary goods
  * M from to .</pre>
  *
  * A refresh is paid in three steps: the P line, the payment, the D line. A crash in between leaves the P line, and at the
@@ -69,6 +72,44 @@ public final class TradeBook {
     }
 
     private final Map<Long, Pending> pending = new java.util.LinkedHashMap<>();
+
+    /** More volume of one good for the running set of goods, being paid. */
+    public static final class Volume {
+        public final long id;
+        public final UUID player;
+        public final String part;
+        public final long round;
+        public final int refresh;
+        public final String key;
+        public final long pieces;
+        public final long hold;
+        public final long pebbles;
+        /** The round of the ordinary goods: the limit of gizmos counts per that round. */
+        public final long limitRound;
+
+        Volume(long id, UUID player, String part, long round, int refresh, String key, long pieces, long hold, long pebbles, long limitRound) {
+            this.id = id;
+            this.player = player;
+            this.part = part;
+            this.round = round;
+            this.refresh = refresh;
+            this.key = key;
+            this.pieces = pieces;
+            this.hold = hold;
+            this.pebbles = pebbles;
+            this.limitRound = limitRound;
+        }
+
+        String where() {
+            return player + " " + part + " " + round + " " + refresh + " " + key;
+        }
+    }
+
+    private final Map<Long, Volume> volumes = new java.util.LinkedHashMap<>();
+    /** "uuid part round refresh key" -> [pieces, purchases] */
+    private final Map<String, long[]> extra = new HashMap<>();
+    /** "uuid" -> [limit round, gizmos spent in it] */
+    private final Map<UUID, long[]> spent = new HashMap<>();
     private long last;
 
     private static final String END = "\t.";
@@ -133,23 +174,100 @@ public final class TradeBook {
         return n;
     }
 
-    /** The payment arrived: the refresh counts from now on. */
+    /** The payment arrived: the refresh or the volume counts from now on. */
     public synchronized void done(long n) throws IOException {
         Pending p = pending.get(n);
-        if (p == null) {
+        Volume v = volumes.get(n);
+        if (p == null && v == null) {
             return;
         }
         write("D\t" + n);
-        pending.remove(n);
-        apply(p);
+        if (p != null) {
+            pending.remove(n);
+            apply(p);
+        } else {
+            volumes.remove(n);
+            apply(v);
+        }
     }
 
     /** It was not paid: as if it had not been. */
     public synchronized void drop(long n) throws IOException {
-        if (pending.containsKey(n)) {
+        if (pending.containsKey(n) || volumes.containsKey(n)) {
             write("X\t" + n);
             pending.remove(n);
+            volumes.remove(n);
         }
+    }
+
+    /**
+     * The first step of buying more volume of a good, after the gizmos are held. Counts against the limit at once, also
+     * before it is settled, so that two clicks cannot pass the limit together.
+     *
+     * @return the id for {@link #done} or {@link #drop}
+     */
+    public synchronized long volume(UUID id, String part, long round, int refresh, String key, long pieces, long hold, long pebbles, long limitRound) throws IOException {
+        long n = Math.max(last + 1, System.currentTimeMillis() * 1000);
+        write("V\t" + n + "\t" + id + "\t" + part + "\t" + round + "\t" + refresh + "\t" + key + "\t" + pieces + "\t" + hold + "\t" + pebbles + "\t" + limitRound);
+        last = n;
+        volumes.put(n, new Volume(n, id, part, round, refresh, key, pieces, hold, pebbles, limitRound));
+        return n;
+    }
+
+    /** Volume bought for this good in this set of goods: pieces and how many purchases. */
+    public synchronized long[] extra(UUID id, String part, long round, int refresh, String key) {
+        long[] e = extra.get(id + " " + part + " " + round + " " + refresh + " " + key);
+        return e == null ? new long[] {0, 0} : e.clone();
+    }
+
+    /** Gizmos he has spent on volume in this round of the ordinary goods, those being paid included. */
+    public synchronized long spent(UUID id, long limitRound) {
+        long[] s = spent.get(id);
+        long n = s != null && s[0] == limitRound ? s[1] : 0;
+        for (Volume v : volumes.values()) {
+            n += v.player.equals(id) && v.limitRound == limitRound ? v.pebbles : 0;
+        }
+        return n;
+    }
+
+    /** Purchases of volume whose payment was not settled, also from before a crash. */
+    public synchronized java.util.List<Volume> volumes() {
+        return new java.util.ArrayList<>(volumes.values());
+    }
+
+    private boolean moveVolume(UUID from, UUID to) {
+        boolean any = false;
+        for (Map.Entry<Long, Volume> e : volumes.entrySet()) {
+            Volume v = e.getValue();
+            if (v.player.equals(from)) {
+                e.setValue(new Volume(v.id, to, v.part, v.round, v.refresh, v.key, v.pieces, v.hold, v.pebbles, v.limitRound));
+                any = true;
+            }
+        }
+        for (String k : new java.util.ArrayList<>(extra.keySet())) {
+            if (k.startsWith(from + " ")) {
+                extra.put(to + k.substring(from.toString().length()), extra.remove(k));
+                any = true;
+            }
+        }
+        long[] s = spent.remove(from);
+        if (s != null) {
+            spent.put(to, s);
+            any = true;
+        }
+        return any;
+    }
+
+    private void apply(Volume v) {
+        long[] e = extra.computeIfAbsent(v.where(), k -> new long[2]);
+        e[0] += v.pieces;
+        e[1]++;
+        long[] s = spent.get(v.player);
+        if (s == null || s[0] != v.limitRound) {
+            s = new long[] {v.limitRound, 0};
+            spent.put(v.player, s);
+        }
+        s[1] += v.pebbles;
     }
 
     /** Refreshes whose payment was not settled, also from before a crash. */
@@ -179,6 +297,7 @@ public final class TradeBook {
                 any = true;
             }
         }
+        any |= moveVolume(from, to);
         if (any) {
             write("M\t" + from + "\t" + to);
         }
@@ -222,17 +341,32 @@ public final class TradeBook {
                         long n = Long.parseLong(f[1]);
                         pending.put(n, new Pending(n, UUID.fromString(f[2]), f[3], Long.parseLong(f[4]), Long.parseLong(f[5]), f[6], Long.parseLong(f[7]), Double.parseDouble(f[8]), sold));
                         last = Math.max(last, n);
+                    } else if (f[0].equals("V")) {
+                        long n = Long.parseLong(f[1]);
+                        volumes.put(n, new Volume(n, UUID.fromString(f[2]), f[3], Long.parseLong(f[4]), Integer.parseInt(f[5]), f[6], Long.parseLong(f[7]), Long.parseLong(f[8]),
+                                Long.parseLong(f[9]), Long.parseLong(f[10])));
+                        last = Math.max(last, n);
+                    } else if (f[0].equals("E")) {
+                        extra.put(f[1] + " " + f[2] + " " + f[3] + " " + f[4] + " " + f[5], new long[] {Long.parseLong(f[6]), Long.parseLong(f[7])});
+                    } else if (f[0].equals("S")) {
+                        spent.put(UUID.fromString(f[1]), new long[] {Long.parseLong(f[2]), Long.parseLong(f[3])});
                     } else if (f[0].equals("D")) {
                         Pending p = pending.remove(Long.parseLong(f[1]));
                         if (p != null) {
                             apply(p);
                         }
+                        Volume v = volumes.remove(Long.parseLong(f[1]));
+                        if (v != null) {
+                            apply(v);
+                        }
                     } else if (f[0].equals("X")) {
                         pending.remove(Long.parseLong(f[1]));
+                        volumes.remove(Long.parseLong(f[1]));
                     } else if (f[0].equals("M")) {
                         UUID from = UUID.fromString(f[1]);
                         UUID to = UUID.fromString(f[2]);
                         pending.replaceAll((n, p) -> p.player.equals(from) ? new Pending(p.id, to, p.part, p.round, p.paid, p.currency, p.hold, p.before, p.sold) : p);
+                        moveVolume(from, to);
                         for (String part : new String[] {"ordinary", "special"}) {
                             Refresh r = all.remove(UUID.fromString(f[1]) + " " + part);
                             if (r != null) {
@@ -252,6 +386,19 @@ public final class TradeBook {
             r.offsets.forEach((key, v) -> b.append('\t').append(key).append('=').append(v));
             b.append(END).append('\n');
         });
+        extra.forEach((k, e) -> { // what belongs to a set of goods he may still have: his last refresh or later
+            String[] w = k.split(" ");
+            Refresh r = all.get(w[0] + " " + w[1]);
+            long round = Long.parseLong(w[2]);
+            if (r == null || round > r.round || round == r.round && Integer.parseInt(w[3]) >= r.count) {
+                b.append("E\t").append(w[0]).append('\t').append(w[1]).append('\t').append(w[2]).append('\t').append(w[3]).append('\t').append(w[4]).append('\t')
+                        .append(e[0]).append('\t').append(e[1]).append(END).append('\n');
+            }
+        });
+        spent.forEach((id, x) -> b.append("S\t").append(id).append('\t').append(x[0]).append('\t').append(x[1]).append(END).append('\n'));
+        volumes.values().forEach(v -> b.append("V\t").append(v.id).append('\t').append(v.player).append('\t').append(v.part).append('\t').append(v.round).append('\t')
+                .append(v.refresh).append('\t').append(v.key).append('\t').append(v.pieces).append('\t').append(v.hold).append('\t').append(v.pebbles).append('\t')
+                .append(v.limitRound).append(END).append('\n'));
         pending.values().forEach(p -> {
             b.append("P\t").append(p.id).append('\t').append(p.player).append('\t').append(p.part).append('\t').append(p.round).append('\t').append(p.paid)
                     .append('\t').append(p.currency).append('\t').append(p.hold).append('\t').append(p.before);
