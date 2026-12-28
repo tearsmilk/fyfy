@@ -36,6 +36,10 @@ public class FactsTest {
     public void onlyWhatIsUsed() {
         assertEquals(new LinkedHashSet<>(Arrays.asList("kills", "x")), Facts.used(Arrays.asList("a {kills}", null, "{x} {name}", "deaths")));
         assertEquals(new LinkedHashSet<>(Arrays.asList("rubies", "top_balance_1_name", "rank_kills")), Facts.used(Arrays.asList("{rubies} {top_balance_1_name}", "{rank_kills}{topping}")));
+        assertEquals("the words of ClanFy", new LinkedHashSet<>(Arrays.asList("clan_tag", "clan_level", "clan_treasury")), Facts.used(Arrays.asList("{clan_tag}{name}", "{clan_level} {clan_treasury}", "{clan}")));
+        me.tearsmilk.startyfy.hook.Placeholders words = new me.tearsmilk.startyfy.hook.Placeholders();
+        assertEquals("no ClanFy: empty", "", words.get(null, "clan_tag"));
+        assertEquals("a word ClanFy does not offer here", null, words.get(null, "clan_role"));
         assertTrue(Facts.used(Arrays.asList("{ping}")).isEmpty());
     }
 

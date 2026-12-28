@@ -40,7 +40,11 @@ public final class SystematicCommand implements TabExecutor {
     public boolean onCommand(CommandSender s, Command command, String label, String[] a) {
         String what = a.length == 0 ? "" : a[0].toLowerCase(Locale.ROOT);
         if (what.equals("reload") && a.length == 1) {
-            say(s, plugin.reloadAll() ? "general.reloaded" : "general.reloaded-errors");
+            boolean fine = plugin.reloadAll();
+            say(s, fine ? "general.reloaded" : "general.reloaded-errors");
+            if (!fine) {
+                plugin.errors().forEach(e -> say(s, "general.reloaded-error", "error", e));
+            }
         } else if (what.equals("pebbles") && a.length > 2) {
             pebbles(s, a);
         } else if (what.equals("money") && a.length == 3) {

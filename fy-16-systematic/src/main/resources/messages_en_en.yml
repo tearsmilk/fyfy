@@ -10,6 +10,7 @@ general:
   not-here: "{#bad}{player} is not online."
   reloaded: "{#good}The files were read again."
   reloaded-errors: "{#bad}There is an error in the files, see the console. What is wrong works as before."
+  reloaded-error: "{#bad}» {#text}{error}"
   money: "{#good}Balance of {#text}{player}{#good}: {#accent}{price}"
   other-money: "{#bad}Another plugin has the money."
   help:

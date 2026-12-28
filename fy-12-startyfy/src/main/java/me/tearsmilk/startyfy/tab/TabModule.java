@@ -194,7 +194,7 @@ public final class TabModule extends Module implements Listener {
         every(2L, this::tick);
         Listener yumi = new Listener() { };
         listen(yumi);
-        Yumi.listen(plugin, yumi, id -> { // any thread: his look at once, then everybody learns it
+        java.util.function.Consumer<java.util.UUID> changedLook = id -> { // any thread: his look at once, then everybody learns it
             Player changed = Bukkit.getPlayer(id);
             if (changed != null && on()) {
                 plugin.sched().entity(changed, () -> {
@@ -206,7 +206,9 @@ public final class TabModule extends Module implements Listener {
                     }
                 });
             }
-        });
+        };
+        Yumi.listen(plugin, yumi, changedLook);
+        me.tearsmilk.startyfy.hook.Clans.listen(plugin, yumi, changedLook); // {clan_...} in the tab, above heads, on the board
         command("board", "sidebar").everyone().player((p, a) -> {
             boolean off = noBoard.add(p.getUniqueId());
             if (!off) {

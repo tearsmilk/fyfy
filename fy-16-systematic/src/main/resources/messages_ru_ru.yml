@@ -10,6 +10,7 @@ general:
   not-here: "{#bad}{player} сейчас не в игре."
   reloaded: "{#good}Файлы перечитаны."
   reloaded-errors: "{#bad}В файлах есть ошибка, она в консоли. Там, где ошибка, всё работает по-старому."
+  reloaded-error: "{#bad}» {#text}{error}"
   money: "{#good}Баланс {#text}{player}{#good}: {#accent}{price}"
   other-money: "{#bad}Деньгами управляет другой плагин."
   help:

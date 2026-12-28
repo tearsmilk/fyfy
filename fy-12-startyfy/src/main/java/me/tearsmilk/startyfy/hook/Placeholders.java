@@ -14,6 +14,11 @@ public final class Placeholders {
 
     private final Map<String, BiFunction<OfflinePlayer, String, String>> words = new ConcurrentHashMap<>();
 
+    public Placeholders() {
+        // {clan_tag}, {clan_name}, ... from ClanFy; "" without it or without a clan
+        add("clan", (p, rest) -> !Clans.WORDS.contains(rest) ? null : p == null ? "" : Clans.value(p.getUniqueId(), rest));
+    }
+
     /** @param answer gets the player (may be null) and what follows "WORD_" (may be empty); null = unknown. Any thread, must be fast. */
     public void add(String word, BiFunction<OfflinePlayer, String, String> answer) {
         words.put(word, answer);

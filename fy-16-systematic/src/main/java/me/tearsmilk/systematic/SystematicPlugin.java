@@ -70,6 +70,8 @@ public final class SystematicPlugin extends JavaPlugin {
     private YamlConfiguration tradeSettings;
     private TradeService trades;
     private boolean correct;
+    /** What was wrong at the last reading of the files, for the one who asked: "config.yml: ...". */
+    private final List<String> errors = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     @Override
     public void onEnable() {
@@ -165,6 +167,8 @@ public final class SystematicPlugin extends JavaPlugin {
     /** @return whether all of them are correct */
     public boolean reloadAll() {
         menuListener.closeAll(false);
+        correct = true; // before config.yml is read: its mistake counts too
+        errors.clear();
         reloadConfig();
         loadFiles();
         pebbles.load(pebbleSettings);
@@ -233,8 +237,12 @@ public final class SystematicPlugin extends JavaPlugin {
         }
     }
 
+    /** The mistakes found by the last {@link #reloadAll}. */
+    public List<String> errors() {
+        return new ArrayList<>(errors);
+    }
+
     private void loadFiles() {
-        correct = true;
         upgrade();
         for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml", "menus.yml", PEBBLES, TRADE}) {
             if (!new File(getDataFolder(), name).exists()) {
@@ -298,6 +306,8 @@ public final class SystematicPlugin extends JavaPlugin {
             return SafeFile.parse(Files.readAllBytes(new File(getDataFolder(), name).toPath()));
         } catch (IOException | InvalidConfigurationException e) {
             correct = false;
+            String why = String.valueOf(e.getMessage()).replaceAll("\\s+", " ").trim();
+            errors.add(name + ": " + (why.length() > 300 ? why.substring(0, 300) + "..." : why));
             getLogger().severe(name + " has an error and was not loaded: " + e.getMessage());
             return null;
         }

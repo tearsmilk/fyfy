@@ -379,17 +379,25 @@ public final class ChatModule extends Module implements Listener {
         return looks.get(looks.size() - 1);
     }
 
+    /** The words of the format and {clan_tag}, {clan_name}, {clan_level}, {clan_points}, {clan_treasury} ("" without ClanFy or a clan). */
+    private static String[] with(String[] values, Player p) {
+        String[] clan = me.tearsmilk.startyfy.hook.Clans.values(p.getUniqueId());
+        String[] out = java.util.Arrays.copyOf(values, values.length + clan.length);
+        System.arraycopy(clan, 0, out, values.length, clan.length);
+        return out;
+    }
+
     private BaseComponent[] line(Player p, boolean all, String text, Collection<Player> readers, List<Player> called) {
         Ranks r = Ranks.of(p);
         Look look = look(p, r.group);
         Look usual = looks.get(looks.size() - 1);
         String format = all ? look.global == null ? usual.global : look.global : look.local == null ? usual.local : look.local;
-        String[] values = {"prefix", r.prefix, "suffix", r.suffix, "group", r.title, "world", p.getWorld().getName()};
+        String[] values = with(new String[] {"prefix", r.prefix, "suffix", r.suffix, "group", r.title, "world", p.getWorld().getName()}, p);
         String whole = Messages.format(p, format.replace("{name}", "\u0002").replace("{text}", "\u0003"), values);
         String typed = Painter.typed(text, p.hasPermission("startyfy.chat.color"), p.hasPermission("startyfy.chat.format"), p.hasPermission("startyfy.chat.hex"));
         StringBuilder tip = new StringBuilder();
         for (String h : hover) {
-            tip.append(tip.length() == 0 ? "" : "\n").append(Messages.format(p, h, "name", p.getName(), "prefix", r.prefix, "suffix", r.suffix, "group", r.title, "world", p.getWorld().getName()));
+            tip.append(tip.length() == 0 ? "" : "\n").append(Messages.format(p, h, with(new String[] {"name", p.getName(), "prefix", r.prefix, "suffix", r.suffix, "group", r.title, "world", p.getWorld().getName()}, p)));
         }
         List<BaseComponent> out = new ArrayList<>();
         StringBuilder before = new StringBuilder();
