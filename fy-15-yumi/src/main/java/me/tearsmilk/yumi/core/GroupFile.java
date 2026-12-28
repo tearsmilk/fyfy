@@ -108,6 +108,59 @@ public final class GroupFile {
         return node.startsWith("-") ? node.substring(1).trim() : node;
     }
 
+    // ---------------------------------------------------------------- upgrade
+
+    /** The version of the groups of the jar; a file without the key is of version 1. */
+    public static final int VERSION = 2;
+    private static final String VERSION_KEY = "groups-version";
+    private static final String[] CHAOS = {"weight: 5", "display: \"<gradient:#B0BEC5:#546E7A>ᴄʜᴀᴏꜱ</gradient>\"", "prefix: \"{display} &f\"", "suffix: \"\"", "inherit: true",
+        "parents: []", "permissions: []"};
+
+    /**
+     * A file of an older jar gets the groups that came later, once: version 2 brings chaos, below aura. A group of that
+     * name the owner already has stays as it is. The version is written, so a group he deletes later does not come back.
+     *
+     * @return the same object when there is nothing to do
+     */
+    public static String upgrade(String text) throws InvalidConfigurationException {
+        YamlConfiguration y = yaml(text);
+        if (y.getInt(VERSION_KEY, 1) >= VERSION || y.getConfigurationSection(TOP) == null) {
+            return text;
+        }
+        String nl = text.contains("\r\n") ? "\r\n" : "\n";
+        String out = text.replace("\r\n", "\n");
+        boolean has = false;
+        for (String key : y.getConfigurationSection(TOP).getKeys(false)) {
+            has |= key.equalsIgnoreCase("chaos");
+        }
+        if (!has) {
+            java.util.regex.Matcher aura = java.util.regex.Pattern.compile("(?m)^([ \\t]+)aura:[ \\t]*(#.*)?$").matcher(out);
+            if (aura.find()) {
+                String in = aura.group(1);
+                StringBuilder b = new StringBuilder(in).append("# Стартовая группа.\n").append(in).append("chaos:\n");
+                for (String line : CHAOS) {
+                    b.append(in).append(in).append(line).append('\n');
+                }
+                out = out.substring(0, aura.start()) + b.append('\n') + out.substring(aura.start());
+            } else {
+                for (String line : CHAOS) {
+                    int at = line.indexOf(": ");
+                    out = YamlText.set(out, line.substring(at + 2), TOP, "chaos", line.substring(0, at));
+                }
+            }
+        }
+        java.util.regex.Matcher top = java.util.regex.Pattern.compile("(?m)^" + VERSION_KEY + ":.*$").matcher(out);
+        if (top.find()) {
+            out = out.substring(0, top.start()) + VERSION_KEY + ": " + VERSION + out.substring(top.end());
+        } else {
+            java.util.regex.Matcher groups = java.util.regex.Pattern.compile("(?m)^" + TOP + ":").matcher(out);
+            String line = "# Версия файла: по ней Yumi добавляет новые группы один раз. Не меняй.\n" + VERSION_KEY + ": " + VERSION + "\n\n";
+            out = groups.find() ? out.substring(0, groups.start()) + line + out.substring(groups.start()) : out + "\n" + line;
+        }
+        yaml(out); // it must still be read
+        return nl.equals("\n") ? out : out.replace("\n", nl);
+    }
+
     // ---------------------------------------------------------------- changes
 
     /** @param value as it stands behind the key, null = delete */

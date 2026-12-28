@@ -100,6 +100,7 @@ public final class YumiPlugin extends JavaPlugin implements Listener {
         service = new Service(book, System::currentTimeMillis, YumiPlugin::children, YumiPlugin::look, new Told());
         access = new Access(this);
         loadFiles();
+        upgradeGroups();
         if (!loadGroups()) {
             getLogger().severe("groups.yml: the groups of the jar are used until the file is correct. Everybody keeps what he was given.");
             try {
@@ -300,6 +301,22 @@ public final class YumiPlugin extends JavaPlugin implements Listener {
     private static String look(String text) {
         String done = Colors.parse(Palette.apply(text) + "|");
         return done.substring(0, done.length() - 1);
+    }
+
+    /** groups.yml of an older jar gets the new groups once; his own lines and comments stay, the old file beside it. */
+    private void upgradeGroups() {
+        try {
+            String text = groupFile.text();
+            String next = GroupFile.upgrade(text);
+            if (next != text) {
+                File old = new File(getDataFolder(), "groups-before-update-" + System.currentTimeMillis() + ".yml");
+                java.nio.file.Files.write(old.toPath(), text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                groupFile.write(next);
+                getLogger().info("groups.yml is brought up to date (version " + GroupFile.VERSION + ", the group chaos unless you had it), your own lines are kept. The old file is " + old.getName());
+            }
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().warning("groups.yml could not be brought up to date, it is used as it is: " + e.getMessage());
+        }
     }
 
     /** @return false when the file has a mistake; then everything stays as it is */

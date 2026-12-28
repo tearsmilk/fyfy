@@ -15,6 +15,9 @@
 #
 # Цвета: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>
 
+# Версия файла: по ней Yumi добавляет новые группы один раз. Не меняй.
+groups-version: 2
+
 groups:
 
   # Есть у каждого.
@@ -22,6 +25,16 @@ groups:
     display: "Игрок"
     prefix: ""
     suffix: ""
+    permissions: []
+
+  # Стартовая группа.
+  chaos:
+    weight: 5
+    display: "<gradient:#B0BEC5:#546E7A>ᴄʜᴀᴏꜱ</gradient>"
+    prefix: "{display} &f"
+    suffix: ""
+    inherit: true
+    parents: []
     permissions: []
 
   aura:
