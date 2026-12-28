@@ -59,13 +59,25 @@ public final class Trade {
             try {
                 String own = file.exists() ? new String(java.nio.file.Files.readAllBytes(file.toPath()), java.nio.charset.StandardCharsets.UTF_8) : null;
                 String next = own == null ? null : earliest(own, resource(plugin, "old/trade/0/" + name), resource(plugin, "old/trade/1/" + name));
-                if (next != null) {
+                next = own == null ? null : withoutAbout(next == null ? own : next, resource(plugin, name));
+                if (next != null && !next.equals(own)) {
                     me.tearsmilk.buyerfy.util.SafeFile.write(file, next);
                 }
             } catch (Exception e) {
                 plugin.getLogger().warning("Could not bring " + name + " up to date: " + e);
             }
         }
+    }
+
+    /** The line about more volume had the worth in coins behind it once, "(≈ 10 000)", and was too long. Only where it is untouched. */
+    static String withoutAbout(String own, String now) {
+        String out = own;
+        for (String line : now == null ? new String[0] : now.split("\r?\n")) {
+            if (line.contains("+{extra}") && line.endsWith("\"")) {
+                out = out.replace(line.substring(0, line.length() - 1) + " {#soft}(≈ {coins})\"", line);
+            }
+        }
+        return out;
     }
 
     /** Null when the text is not from the earliest jar (it has none of the lines only that jar had). */

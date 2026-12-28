@@ -73,4 +73,23 @@ public class TradeUpgradeTest {
             assertTrue(up.contains("{spent} / {limit}") && !up.contains("(ы)") && !up.contains("gizmo(s)"));
         }
     }
+
+    /** The worth in coins behind the line about more volume is gone, also in the files he has; nothing else changes. */
+    @Test
+    public void theLineAboutMoreVolumeIsShorter() throws Exception {
+        for (String lang : new String[] {"ru_ru", "en_en"}) {
+            String now = read("trade_" + lang + ".yml");
+            assertTrue(!now.contains("≈"));
+            String before = now.replaceAll("(\\+\\{extra}.*)\"", "$1 {#soft}(≈ {coins})\"");
+            assertEquals(2, before.split("≈", -1).length - 1);
+            assertEquals("untouched: exactly the new file", now, Trade.withoutAbout(before, now));
+            assertEquals("a second time nothing", now, Trade.withoutAbout(now, now));
+            assertEquals("a file of Windows", now.replace("\n", "\r\n"), Trade.withoutAbout(before.replace("\n", "\r\n"), now));
+            String first = before.substring(0, before.indexOf("≈")) + "~" + before.substring(before.indexOf("≈") + 1); // his own sign in one of the two
+            String up = Trade.withoutAbout(first, now);
+            assertTrue("his line stays", up.contains("(~ {coins})") && !up.contains("≈"));
+            String other = before.replaceFirst("(?m)^off: .*$", "off: \"mine\"");
+            assertEquals("other changes stay", now.replaceFirst("(?m)^off: .*$", "off: \"mine\""), Trade.withoutAbout(other, now));
+        }
+    }
 }
