@@ -328,7 +328,7 @@ public final class Trade {
                 sold.put(g.key, n);
             }
         }
-        String what = texts().raw(amethysts ? "price-amethysts" : "price-pebbles", "{n}").replace("{n}", String.valueOf(cost));
+        String what = Messages.plurals(texts().raw(amethysts ? "price-amethysts" : "price-pebbles", "{n}"), "n", String.valueOf(cost)).replace("{n}", String.valueOf(cost));
         if (amethysts) {
             Economy e = plugin.economy().resolve("rubies");
             if (e == null || !e.available()) {

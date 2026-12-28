@@ -68,8 +68,8 @@ public final class Page {
         }
         ItemMeta meta = icon.getItemMeta();
         if (meta != null) {
-            meta.setDisplayName(Messages.format(player, files.texts().raw("menu." + name + ".name", ""), values));
-            meta.setLore(lore.isEmpty() ? Collections.<String>emptyList() : lore);
+            me.tearsmilk.buyerfy.util.Translate.name(meta, Messages.format(player, files.texts().raw("menu." + name + ".name", ""), values));
+            me.tearsmilk.buyerfy.util.Translate.lore(meta, lore.isEmpty() ? Collections.<String>emptyList() : lore);
             meta.addItemFlags(ItemFlag.values());
             icon.setItemMeta(meta);
         }

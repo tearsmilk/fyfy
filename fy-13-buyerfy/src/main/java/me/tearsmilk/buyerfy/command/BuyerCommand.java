@@ -460,7 +460,7 @@ public final class BuyerCommand implements CommandExecutor, TabCompleter {
             DateTimeFormatter time = DateTimeFormatter.ofPattern(plugin.messages().raw("history.time", "dd.MM HH:mm")).withZone(ZoneId.systemDefault());
             for (Sale s : found.subList(from, Math.min(found.size(), from + size))) {
                 String goods = s.parts.stream().map(x -> (x.season ? plugin.messages().raw("history.season-mark", "*") : "") + name(x) + " {#soft}\u00d7" + x.amount).collect(Collectors.joining("{#soft}, "));
-                sender.sendMessage(plugin.messages().get("history.line", "time", time.format(Instant.ofEpochMilli(s.time)), "goods", goods, "amount", String.valueOf(s.amount()),
+                me.tearsmilk.buyerfy.util.Translate.send(sender, plugin.messages().get("history.line", "time", time.format(Instant.ofEpochMilli(s.time)), "goods", goods, "amount", String.valueOf(s.amount()),
                         "sum", plugin.money(plugin.economy().resolve(s.economy), s.sum), "x", BuyerFyPlugin.number(s.multiplier),
                         "state", "D".equals(ends.get(s.id)) ? "" : plugin.messages().raw("history.open", "?")));
             }

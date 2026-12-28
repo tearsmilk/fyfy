@@ -77,6 +77,6 @@ public final class Files {
     public String name(String key) {
         String text = texts.raw("items." + key, null);
         text = text == null ? plugin.messages().raw("items." + key, null) : text;
-        return text == null ? Goods.name(key) : text;
+        return text == null ? me.tearsmilk.buyerfy.util.Translate.token(key) : text; // the game shows it in the language of the player
     }
 }

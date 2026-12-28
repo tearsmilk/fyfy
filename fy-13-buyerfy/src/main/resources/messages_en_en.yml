@@ -166,12 +166,12 @@ stages:
   state-locked: "\n{#bad}✘ Finish the stages\n{#bad}   before this one first!"
   reward-line: "{#soft}- {#text}{reward}"
   reward-option: "{#soft}   - {#text}{reward}"
-  buff-line: "{#soft}- {#text}Multiplier {level} (+{percent}%) {scope}: {#accent}{stacks} {#text}stacks left"
+  buff-line: "{#soft}- {#text}Multiplier {level} (+{percent}%) {scope}: {#accent}{stacks} {#text}{stacks|stack|stacks|stacks} left"
   buff-all: "on everything"
   buff-category: "on {category}"
   perk-limit: "{#soft}- {#text}+{n} items of sale limit"
-  perk-trade: "{#soft}- {#text}+{n} trade slot(s)"
-  perk-offers: "{#soft}- {#text}+{n} special offer slot(s)"
+  perk-trade: "{#soft}- {#text}+{n} trade {n|slot|slots|slots}"
+  perk-offers: "{#soft}- {#text}+{n} special offer {n|slot|slots|slots}"
   buffs-none: "{#soft}- none yet"
 
 gui:

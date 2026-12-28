@@ -15,8 +15,8 @@ no-pebbles: "{#bad}Gizmos are not available now."
 failed: "{#bad}That could not be written down, nothing has changed."
 refreshed: "{#good}New goods for {#accent}{price}{#good}."
 refreshed-special: "{#good}New special goods for {#accent}{price}{#good}."
-price-pebbles: "{n} gizmo(s)"
-price-amethysts: "&#B57EDC{n} amethysts ✦"
+price-pebbles: "{n} {n|gizmo|gizmos|gizmos}"
+price-amethysts: "&#B57EDC{n} {n|amethyst|amethysts|amethysts} ✦"
 
 menu:
   title: "<gradient:{#deep}:{#dark}>Trading</gradient>"
@@ -49,7 +49,7 @@ menu:
       - ""
       - "{#title}► {#text}Right click — sell 1"
       - "{#title}► {#text}Left click — sell 64"
-      - "{#title}► {#text}Shift + right click — sell all"
+      - "{#title}► {#text}Shift + left click — sell all"
   special:
     name: "{#accent}{item}"
     lore:
@@ -65,13 +65,13 @@ menu:
       - ""
       - "{#accent}► {#text}Right click — sell 1"
       - "{#accent}► {#text}Left click — sell 64"
-      - "{#accent}► {#text}Shift + right click — sell all"
+      - "{#accent}► {#text}Shift + left click — sell all"
   locked:
     name: "{#bad}✘ Slot closed"
     lore:
       - ""
       - "{#bad}✘ This slot for goods opens after"
-      - "{#bad}   {stages} stages of trade"
+      - "{#bad}   {stages} {stages|stage|stages|stages} of trade"
       - "{#bad}   in the shop «{buyer}»!"
   refresh:
     name: "{#bad}New goods"
@@ -80,11 +80,11 @@ menu:
       - "{#bad}▍ {#text}When the goods do not suit you or are"
       - "{#bad}▍ {#text}sold out, you can always get new ones."
       - ""
-      - "{#bad}► {#text}Right click — new goods for {#bad}{pebbles} gizmo(s)"
-      - "{#bad}► {#text}Shift + right click — new goods for &#B57EDC{amethysts} amethysts ✦"
+      - "{#bad}► {#text}Left click — new goods for {#bad}{pebbles} {pebbles|gizmo|gizmos|gizmos}"
+      - "{#bad}► {#text}Shift + left click — new goods for &#B57EDC{amethysts} {amethysts|amethyst|amethysts|amethysts} ✦"
       - ""
-      - "{#bad}► {#text}Left click — new special goods for {#bad}{special-pebbles} gizmo(s)"
-      - "{#bad}► {#text}Shift + left click — new special goods for &#B57EDC{special-amethysts} amethysts ✦"
+      - "{#bad}► {#text}Right click — new special goods for {#bad}{special-pebbles} {special-pebbles|gizmo|gizmos|gizmos}"
+      - "{#bad}► {#text}Shift + right click — new special goods for &#B57EDC{special-amethysts} {special-amethysts|amethyst|amethysts|amethysts} ✦"
   multipliers:
     name: "{#bad}Coin multipliers"
     lore:

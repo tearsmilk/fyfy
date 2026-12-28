@@ -15,8 +15,8 @@ no-pebbles: "{#bad}Штуковины сейчас недоступны."
 failed: "{#bad}Не получилось записать, ничего не изменилось."
 refreshed: "{#good}Товары обновлены за {#accent}{price}{#good}."
 refreshed-special: "{#good}Особые товары обновлены за {#accent}{price}{#good}."
-price-pebbles: "{n} Штуковин(ы)"
-price-amethysts: "&#B57EDC{n} аметистов ✦"
+price-pebbles: "{n} {n|Штуковину|Штуковины|Штуковин}"
+price-amethysts: "&#B57EDC{n} {n|аметист|аметиста|аметистов} ✦"
 
 menu:
   title: "<gradient:{#deep}:{#dark}>Торговля</gradient>"
@@ -50,7 +50,7 @@ menu:
       - ""
       - "{#title}► {#text}ПКМ — продать 1 шт"
       - "{#title}► {#text}ЛКМ — продать 64 шт"
-      - "{#title}► {#text}Shift + ПКМ — продать всё"
+      - "{#title}► {#text}Shift + ЛКМ — продать всё"
   special:
     name: "{#accent}{item}"
     lore:
@@ -66,13 +66,13 @@ menu:
       - ""
       - "{#accent}► {#text}ПКМ — продать 1 шт"
       - "{#accent}► {#text}ЛКМ — продать 64 шт"
-      - "{#accent}► {#text}Shift + ПКМ — продать всё"
+      - "{#accent}► {#text}Shift + ЛКМ — продать всё"
   locked:
     name: "{#bad}✘ Ячейка закрыта"
     lore:
       - ""
       - "{#bad}✘ Эта ячейка для товаров откроется"
-      - "{#bad}   после выполнения {stages} этапов торговли"
+      - "{#bad}   после выполнения {stages} {stages|этапа|этапов|этапов} торговли"
       - "{#bad}   в лавке «{buyer}»!"
   refresh:
     name: "{#bad}Обновить ассортимент предложений"
@@ -81,11 +81,11 @@ menu:
       - "{#bad}▍ {#text}Если товары не подходят или закончились,"
       - "{#bad}▍ {#text}их всегда можно обновить."
       - ""
-      - "{#bad}► {#text}ПКМ — обновить товары за {#bad}{pebbles} Штуковин(ы)"
-      - "{#bad}► {#text}Shift + ПКМ — обновить товары за &#B57EDC{amethysts} аметистов ✦"
+      - "{#bad}► {#text}ЛКМ — обновить товары за {#bad}{pebbles} {pebbles|Штуковину|Штуковины|Штуковин}"
+      - "{#bad}► {#text}Shift + ЛКМ — обновить товары за &#B57EDC{amethysts} {amethysts|аметист|аметиста|аметистов} ✦"
       - ""
-      - "{#bad}► {#text}ЛКМ — обновить особые товары за {#bad}{special-pebbles} Штуковин(ы)"
-      - "{#bad}► {#text}Shift + ЛКМ — обновить особые товары за &#B57EDC{special-amethysts} аметистов ✦"
+      - "{#bad}► {#text}ПКМ — обновить особые товары за {#bad}{special-pebbles} {special-pebbles|Штуковину|Штуковины|Штуковин}"
+      - "{#bad}► {#text}Shift + ПКМ — обновить особые товары за &#B57EDC{special-amethysts} {special-amethysts|аметист|аметиста|аметистов} ✦"
   multipliers:
     name: "{#bad}Множители монет"
     lore:

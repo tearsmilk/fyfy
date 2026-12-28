@@ -166,12 +166,12 @@ stages:
   state-locked: "\n{#bad}✘ Сперва необходимо выполнить\n{#bad}   предыдущие этапы!"
   reward-line: "{#soft}- {#text}{reward}"
   reward-option: "{#soft}   - {#text}{reward}"
-  buff-line: "{#soft}- {#text}Множитель {level} ур. (+{percent}%) {scope}: ещё {#accent}{stacks} {#text}ст."
+  buff-line: "{#soft}- {#text}Множитель {level} ур. (+{percent}%) {scope}: ещё {#accent}{stacks} {#text}{stacks|стак|стака|стаков}"
   buff-all: "на всё"
   buff-category: "на раздел {category}"
-  perk-limit: "{#soft}- {#text}+{n} предметов к макс. объёму"
-  perk-trade: "{#soft}- {#text}+{n} слот(а) для торговли"
-  perk-offers: "{#soft}- {#text}+{n} слот(а) особых товаров"
+  perk-limit: "{#soft}- {#text}+{n} {n|предмет|предмета|предметов} к макс. объёму"
+  perk-trade: "{#soft}- {#text}+{n} {n|слот|слота|слотов} для торговли"
+  perk-offers: "{#soft}- {#text}+{n} {n|слот|слота|слотов} особых товаров"
   buffs-none: "{#soft}- пока нет"
 
 gui:

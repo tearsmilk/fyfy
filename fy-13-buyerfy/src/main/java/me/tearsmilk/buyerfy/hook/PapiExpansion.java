@@ -45,7 +45,7 @@ public final class PapiExpansion extends PlaceholderExpansion {
 
     @Override
     public String onRequest(OfflinePlayer player, String params) {
-        String text = answer(player, params);
+        String text = me.tearsmilk.buyerfy.util.Translate.plain(answer(player, params));
         return text == null ? null : Colors.parse(me.tearsmilk.buyerfy.util.Palette.apply(text));
     }
 

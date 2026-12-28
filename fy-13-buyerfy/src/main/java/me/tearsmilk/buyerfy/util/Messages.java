@@ -38,7 +38,47 @@ public final class Messages {
         return format(null, raw(path, path), values);
     }
 
+    private static final java.util.regex.Pattern PLURAL = java.util.regex.Pattern.compile("\\{([a-z0-9-]+)\\|([^|{}]*)\\|([^|{}]*)\\|([^|{}]*)}");
+
+    /**
+     * The form of a word for a number, as in Russian: 1 (21, 31...) - one, 2-4 (22-24...) - few, otherwise - many. English
+     * texts give "gizmo|gizmos|gizmos".
+     */
+    public static String plural(long n, String one, String few, String many) {
+        if (few.equals(many)) { // English: one or many
+            return Math.abs(n) == 1 ? one : many;
+        }
+        long a = Math.abs(n) % 100;
+        long b = a % 10;
+        return a >= 11 && a <= 14 ? many : b == 1 ? one : b >= 2 && b <= 4 ? few : many;
+    }
+
+    /** {word|one|few|many}: the form for the number in the value of word (spaces and commas in it do not count). */
+    public static String plurals(String text, String... values) {
+        if (text == null || text.indexOf('|') < 0) {
+            return text;
+        }
+        java.util.regex.Matcher m = PLURAL.matcher(text);
+        StringBuffer out = new StringBuffer();
+        while (m.find()) {
+            String value = null;
+            for (int i = 0; i + 1 < values.length; i += 2) {
+                value = values[i].equals(m.group(1)) ? values[i + 1] : value;
+            }
+            String digits = value == null ? "" : value.replaceAll("\u00a7.", "").replaceAll("[^0-9.-]", "");
+            long n;
+            try {
+                n = digits.isEmpty() ? 0 : (long) Math.floor(Double.parseDouble(digits));
+            } catch (NumberFormatException e) {
+                n = 0;
+            }
+            m.appendReplacement(out, java.util.regex.Matcher.quoteReplacement(value == null ? m.group() : plural(n, m.group(2), m.group(3), m.group(4))));
+        }
+        return m.appendTail(out).toString();
+    }
+
     public static String format(OfflinePlayer player, String text, String... values) {
+        text = plurals(text, values);
         for (int i = 0; i + 1 < values.length; i += 2) {
             text = text.replace("{" + values[i] + "}", values[i + 1]);
         }
@@ -60,7 +100,7 @@ public final class Messages {
         String text = raw(path, path);
         if (!text.isEmpty()) {
             OfflinePlayer player = to instanceof Player ? (Player) to : null;
-            to.sendMessage(format(player, raw("prefix", "")) + format(player, text, values));
+            Translate.send(to, format(player, raw("prefix", "")) + format(player, text, values)); // names of items in his language
         }
     }
 
@@ -68,7 +108,7 @@ public final class Messages {
     public void sendList(CommandSender to, String path, String... values) {
         OfflinePlayer player = to instanceof Player ? (Player) to : null;
         for (String line : yaml.getStringList(path)) {
-            to.sendMessage(format(player, line, values));
+            Translate.send(to, format(player, line, values));
         }
     }
 }

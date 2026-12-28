@@ -26,7 +26,7 @@ final class StageMenu {
     }
 
     private String line(String key, String def, String... values) {
-        String text = plugin.messages().raw(key, def);
+        String text = me.tearsmilk.buyerfy.util.Messages.plurals(plugin.messages().raw(key, def), values);
         for (int i = 0; i + 1 < values.length; i += 2) {
             text = text.replace("{" + values[i] + "}", values[i + 1]);
         }

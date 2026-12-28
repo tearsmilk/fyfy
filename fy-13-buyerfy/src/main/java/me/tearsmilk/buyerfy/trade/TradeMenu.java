@@ -44,11 +44,11 @@ final class TradeMenu {
         long now = Clock.now();
         page.button("info", 8, Material.WRITABLE_BOOK, null, "hours", String.valueOf(r.ordinary.hours), "special-hours", String.valueOf(r.special.hours));
         UUID id = p.getUniqueId();
-        page.button("refresh", 22, Material.BEDROCK, (x, t) -> {
+        page.button("refresh", 22, Material.BEDROCK, (x, t) -> { // left: ordinary goods, right: special goods; with shift for amethysts
             boolean shift = t.isShiftClick();
-            if (t.isRightClick()) {
+            if (t.isLeftClick()) {
                 trade.refresh(x, r.ordinary, shift);
-            } else if (t.isLeftClick()) {
+            } else if (t.isRightClick()) {
                 trade.refresh(x, r.special, shift);
             }
         }, "pebbles", String.valueOf(trade.cost(id, r.ordinary, false)), "amethysts", String.valueOf(trade.cost(id, r.ordinary, true)),
@@ -79,7 +79,7 @@ final class TradeMenu {
                     double base = Math.floor(g.price * unit * 100) / 100;
                     double with = trade.price(p, g, unit);
                     put(m, p, slot, part == r.special ? "special" : "good", icon == null ? new ItemStack(Material.PAPER) : icon, (x, t) -> {
-                        int wish = t == ClickType.SHIFT_RIGHT ? Integer.MAX_VALUE : t == ClickType.RIGHT ? 1 : t == ClickType.LEFT ? 64 : 0;
+                        int wish = t == ClickType.SHIFT_LEFT ? Integer.MAX_VALUE : t == ClickType.RIGHT || t == ClickType.SHIFT_RIGHT ? 1 : t == ClickType.LEFT ? 64 : 0;
                         if (wish > 0) {
                             trade.sell(x, part, g.key, round, wish);
                         }
@@ -98,8 +98,8 @@ final class TradeMenu {
         }
         ItemMeta meta = icon.getItemMeta();
         if (meta != null) {
-            meta.setDisplayName(Messages.format(p, trade.texts().raw("menu." + name + ".name", ""), values));
-            meta.setLore(lore);
+            me.tearsmilk.buyerfy.util.Translate.name(meta, Messages.format(p, trade.texts().raw("menu." + name + ".name", ""), values));
+            me.tearsmilk.buyerfy.util.Translate.lore(meta, lore);
             meta.addItemFlags(ItemFlag.values());
             icon.setItemMeta(meta);
         }
