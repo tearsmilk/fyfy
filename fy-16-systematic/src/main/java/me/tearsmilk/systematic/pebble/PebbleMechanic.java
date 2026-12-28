@@ -39,6 +39,7 @@ public final class PebbleMechanic implements Pebbles, Listener {
     private final ChestListener chests;
     private final LootListener loot;
     private final LeaveListener leave;
+    private final GroundListener ground;
     private volatile ConfigurationSection settings;
     private volatile boolean on;
 
@@ -49,13 +50,14 @@ public final class PebbleMechanic implements Pebbles, Listener {
         this.places = new PlacesListener(plugin, pebble, chest);
         this.chests = new ChestListener(plugin, chest, book);
         this.loot = new LootListener(plugin, pebble);
-        this.leave = new LeaveListener(plugin, places);
+        this.ground = new GroundListener(plugin, ledger, pebble, carry);
+        this.leave = new LeaveListener(plugin, places, ground);
         try {
             ledger.releaseAll().forEach(h -> plugin.getLogger().info(ledger.name(h.who()) + " gets back " + h.n() + " pebbles: the server died before he had what he paid for"));
         } catch (IOException e) {
             full(e);
         }
-        for (Listener l : new Listener[] {this, places, loot, leave, chests}) {
+        for (Listener l : new Listener[] {this, places, loot, leave, ground, chests}) {
             Bukkit.getPluginManager().registerEvents(l, plugin);
         }
     }
@@ -93,6 +95,7 @@ public final class PebbleMechanic implements Pebbles, Listener {
     /** All chunks that are there already. */
     public void checkChests() {
         chests.checkAll();
+        ground.checkAll();
     }
 
     public ChestBook chests() {

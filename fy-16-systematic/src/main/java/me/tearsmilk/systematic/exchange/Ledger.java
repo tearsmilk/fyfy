@@ -41,6 +41,13 @@ public final class Ledger {
     public record Held(long id, UUID who, int n) {}
 
     /**
+     * Pebbles somebody has left on the ground when he went. Only what is here may lie there, and all of it does.
+     *
+     * @param id the item entity carries it
+     */
+    public record Ground(String id, int n, String world, double x, double y, double z) {}
+
+    /**
      * A change of an inventory.
      *
      * @param prev  the number he carried before
@@ -71,6 +78,7 @@ public final class Ledger {
     /** More changes of one player are never open at once: he is saved after each. */
     private static final int OPS = 8;
     private static final int SPENT = 2000;
+    private static final int STACK = 64;
     /** Hundredths; more is not exact any more in the money of other plugins. */
     private static final long MOST = 1_000_000_000_000_00L;
 
@@ -86,6 +94,7 @@ public final class Ledger {
     private final Map<Long, Try> holding = new LinkedHashMap<>();
     private final Map<Long, Try> paying = new LinkedHashMap<>();
     private final Map<Long, Held> held = new LinkedHashMap<>();
+    private final Map<String, Ground> ground = new LinkedHashMap<>();
     /** The newest purchases that were confirmed: after a crash the other plugin asks which side of it was the last. */
     private final Set<Long> spent = new LinkedHashSet<>();
     private long last;
@@ -293,6 +302,41 @@ public final class Ledger {
                 Held h = held.remove(number(f[2]));
                 box.merge(h.who, h.n, Integer::sum);
             }
+            case "DROPPED" -> { // number uuid name n prev world x y z: he went, they lie there in stacks
+                int n = amount(f[5]);
+                long seq = number(f[2]);
+                double x = Double.parseDouble(f[8]);
+                double y = Double.parseDouble(f[9]);
+                double z = Double.parseDouble(f[10]);
+                op(id(f[3]), new Op(seq, number(f[6]), -n));
+                for (int i = 0; n > 0; i++, n -= STACK) {
+                    String id = seq + "-" + i;
+                    ground.put(id, new Ground(id, Math.min(STACK, n), f[7], x, y, z));
+                }
+                names.put(id(f[3]), f[4]);
+                last = Math.max(last, seq);
+            }
+            case "PICKED" -> { // number uuid name n prev ground: from the ground into his inventory
+                int n = amount(f[5]);
+                Ground g = ground.get(f[7]);
+                if (g.n < n) {
+                    throw new IllegalArgumentException("only " + g.n + " lie there");
+                }
+                op(id(f[3]), new Op(number(f[2]), number(f[6]), n));
+                if (g.n == n) {
+                    ground.remove(g.id);
+                } else {
+                    ground.put(g.id, new Ground(g.id, g.n - n, g.world, g.x, g.y, g.z));
+                }
+                names.put(id(f[3]), f[4]);
+                last = Math.max(last, number(f[2]));
+            }
+            case "GONE" -> { // ground: burnt, despawned, fallen out of the world
+                if (ground.remove(f[2]) == null) {
+                    throw new IllegalArgumentException("nothing lies there");
+                }
+            }
+            case "=GROUND" -> ground.put(f[2], new Ground(f[2], amount(f[3]), f[4], Double.parseDouble(f[5]), Double.parseDouble(f[6]), Double.parseDouble(f[7])));
             case "LEFT", "THROWN", "=SALE" -> { } // uuid name n where: only to know it. And what one has cost once
             case "MONEY" -> money.put(id(f[2]), number(f[3])); // uuid now
             case "MOVE" -> moved(id(f[2]), id(f[3]));
@@ -356,6 +400,7 @@ public final class Ledger {
         names.forEach((k, v) -> b.append(line("=NAME", k, v)));
         orders.values().forEach(o -> b.append(line("=ORDER", o.id, o.buyer, o.left, o.time, o.unit)));
         box.forEach((k, v) -> b.append(line("BOX", k, "", v, "carried over")));
+        ground.values().forEach(g -> b.append(line("=GROUND", g.id, g.n, g.world, g.x, g.y, g.z)));
         spent.forEach(x -> b.append(line("=SPENT", x)));
         due.forEach((k, v) -> b.append(line("=DUE", k, v)));
         money.forEach((k, v) -> b.append(line("MONEY", k, v)));
@@ -510,9 +555,43 @@ public final class Ledger {
         add("THROWN", who, name, n, where);
     }
 
-    /** They lie on the ground now. */
-    public synchronized void left(UUID who, String name, int n, String where) throws IOException {
-        add("LEFT", who, name, n, where);
+    /** He goes, and they lie on the ground from now on. @return the new number for him, see {@link #ground(long)} */
+    public synchronized long drop(UUID who, String name, int n, long prev, String world, double x, double y, double z) throws IOException {
+        long id = Math.max(last, prev) + 1;
+        add("DROPPED", id, who, name, n, prev, world, x, y, z);
+        return id;
+    }
+
+    /** From the ground into his inventory. @return the new number for him; 0 = not so many of it lie there (any more) */
+    public synchronized long pick(UUID who, String name, int n, long prev, String ground) throws IOException {
+        Ground g = this.ground.get(ground);
+        if (g == null || n < 1 || g.n < n) {
+            return 0;
+        }
+        long id = Math.max(last, prev) + 1;
+        add("PICKED", id, who, name, n, prev, ground);
+        return id;
+    }
+
+    /** Nobody can pick them up any more. */
+    public synchronized void gone(String id) throws IOException {
+        if (ground.containsKey(id)) {
+            add("GONE", id);
+        }
+    }
+
+    /** Null when there is nothing (any more). */
+    public synchronized Ground ground(String id) {
+        return ground.get(id);
+    }
+
+    public synchronized List<Ground> ground() {
+        return new ArrayList<>(ground.values());
+    }
+
+    /** The stacks of one {@link #drop}. */
+    public synchronized List<Ground> ground(long drop) {
+        return ground.values().stream().filter(g -> g.id.startsWith(drop + "-")).toList();
     }
 
     /** The money of this plugin itself. @return false when it would be below 0 */

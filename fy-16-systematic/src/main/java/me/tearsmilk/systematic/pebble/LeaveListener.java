@@ -3,14 +3,13 @@ package me.tearsmilk.systematic.pebble;
 import me.tearsmilk.systematic.SystematicPlugin;
 import me.tearsmilk.systematic.util.Login;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.ItemStack;
 
-import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -20,12 +19,14 @@ public final class LeaveListener implements Listener {
 
     private final SystematicPlugin plugin;
     private final PlacesListener places;
+    private final GroundListener ground;
     /** They have logged in. Before that it may be somebody who only uses the name: he cannot make them drop. */
     private final Set<UUID> known = new HashSet<>();
 
-    public LeaveListener(SystematicPlugin plugin, PlacesListener places) {
+    public LeaveListener(SystematicPlugin plugin, PlacesListener places, GroundListener ground) {
         this.plugin = plugin;
         this.places = places;
+        this.ground = ground;
     }
 
     /** First of all: another plugin may already forget here that he had logged in. */
@@ -37,24 +38,8 @@ public final class LeaveListener implements Listener {
             return;
         }
         places.tidy(p); // also out of bundles
-        Carry carry = plugin.pebbles().carry();
-        int n = carry.remove(p, Integer.MAX_VALUE);
-        if (Pebble.is(p.getItemOnCursor())) {
-            n += p.getItemOnCursor().getAmount();
-            p.setItemOnCursor(null);
-        }
-        if (n == 0) {
-            return;
-        }
-        Location at = p.getLocation();
-        carry.lay(at, n);
-        String where = at.getWorld().getName() + " " + at.getBlockX() + " " + at.getBlockY() + " " + at.getBlockZ();
-        plugin.getLogger().info(p.getName() + " has left, his " + n + " pebbles lie at " + where);
-        try {
-            plugin.pebbles().exchange().ledger().left(p.getUniqueId(), p.getName(), n, where);
-        } catch (IOException x) {
-            plugin.getLogger().warning("data/exchange.txt cannot be written: " + x);
-        }
+        ItemStack cursor = p.getItemOnCursor();
+        ground.leave(p, Pebble.is(cursor) ? cursor.getAmount() : 0);
     }
 
     /** Every second. */
