@@ -147,7 +147,19 @@ public final class BourseBook {
     }
 
     void moved(UUID from, UUID to) {
-        orders.replaceAll((k, o) -> o.owner.equals(from) ? new Order(o.id, to, o.name, o.wanted, o.left, o.rate, o.since) : o);
+        boolean has = orders.values().stream().anyMatch(o -> o.owner.equals(to));
+        for (Order o : new ArrayList<>(orders.values())) {
+            if (o.owner.equals(from)) {
+                if (has) { // one order a player: the moved one ends, its coins are owed back
+                    orders.remove(o.id);
+                    ledger.owe(to, o.coins() * 100);
+                    notes.computeIfAbsent(to, k -> new ArrayList<>()).add(new Note("ended", "", o.left, o.coins()));
+                } else {
+                    orders.put(o.id, new Order(o.id, to, o.name, o.wanted, o.left, o.rate, o.since));
+                    has = true;
+                }
+            }
+        }
         paying.replaceAll((k, p) -> p.who.equals(from) ? new Paying(p.id, to, p.name, p.n, p.rate, p.cents, p.bank, p.before) : p);
         List<Note> n = notes.remove(from);
         if (n != null) {
@@ -192,15 +204,15 @@ public final class BourseBook {
         }
     }
 
-    /** The highest rate of an active order or of one being paid for, 0 = none. */
+    /**
+     * The highest rate of an active order, 0 = none. A payment left open by a crash does not count: a new order is paid in
+     * the same tick as it is written, so two can never take the same rate.
+     */
     public long top() {
         synchronized (ledger) {
             long top = 0;
             for (Order o : orders.values()) {
                 top = Math.max(top, o.rate);
-            }
-            for (Paying p : paying.values()) {
-                top = Math.max(top, p.rate);
             }
             return top;
         }

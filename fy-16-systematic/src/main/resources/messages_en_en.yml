@@ -377,6 +377,7 @@ gui:
     next:
       name: "&#E8ECF1Next page ►"
       lore: []
+    changed: "&#DC143C● The numbers changed &#9AA4B2— click to update"
     # Why not: a line instead of the action.
     why:
       ok: ""
@@ -389,6 +390,8 @@ gui:
       rate-changed: "&#DC143C● The rate has just changed"
       no-economy: "&#DC143C● Coins cannot be used now"
       busy: "&#DC143C● Wait, the last action is still going on"
+      order-changed: "&#DC143C● The order got smaller: {left} {left|credit|credits|credits} left"
+      pending: "&#DC143C● The order appears in a second, the coins are safe"
       failed: "&#DC143C● That did not work, nothing has changed"
   bourse-sell:
     title: "&#555555Selling credits"
@@ -451,7 +454,7 @@ gui:
         - "&#DC143C┃"
         - "&#DC143C┃ &#E8ECF1The coins are taken at once, the"
         - "&#DC143C┃ &#E8ECF1credits come when someone sells."
-        - "&#DC143C┃ &#E8ECF1After 48 h what is unsold comes"
+        - "&#DC143C┃ &#E8ECF1After {hours} h what is unsold comes"
         - "&#DC143C┃ &#E8ECF1back as coins at your rate."
         - "&#DC143C┃ &#E8ECF1To cancel, close the inventory."
         - "&#DC143C┃"
@@ -530,6 +533,8 @@ bourse:
     too-few: "&#DC143CNot fewer than &#FFD54F{min} &#DC143Ccredits."
     not-enough-coins: "&#DC143CNot enough coins: at &#FFD54F{rate} &#DC143Cyou need enough for &#FFD54F{min} &#DC143Ccredits."
     not-enough-credits: "&#DC143CNot enough credits: at least &#FFD54F{min}&#DC143C."
+    order-changed: "&#DC143CThe order got smaller: it wants only &#FFD54F{left} &#DC143Cmore."
+    pending: "&#DC143CThe coins are taken but not written down yet: the order appears as soon as it is."
     has-order: "&#DC143CYou have an order already. Cancel it or wait for its end."
     own-order: "&#DC143CThis is your own order."
     no-order: "&#DC143CThis order is gone."

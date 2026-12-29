@@ -25,10 +25,9 @@ public class StepsTest {
     }
 
     @Test
-    public void nothingWhenEvenTheLeastIsTooMuch() {
-        assertEquals(0, Steps.change(5, 5, 5, 4));
-        assertEquals(0, Steps.start(5, 0));
-        assertEquals(5, Steps.start(5, 100));
+    public void theLeastWhenEvenThatIsTooMuch() {
+        assertEquals(5, Steps.change(5, 5, 5, 4)); // as the preview of the core keeps it, so the window does not flicker
+        assertEquals(5, Steps.change(0, 50, 5, 0));
     }
 
     @Test

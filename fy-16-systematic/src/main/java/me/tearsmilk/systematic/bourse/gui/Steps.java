@@ -8,18 +8,9 @@ public final class Steps {
 
     private Steps() {}
 
-    /** 0 when even the least is too much: then nothing can be done. */
-    public static long start(long least, long most) {
-        return most < least ? 0 : least;
-    }
-
-    /** The amount after a button, kept between the least and the most; 0 when even the least is too much. */
+    /** The amount after a button, kept between the least and the most; the least when even that is too much (the window then says why). */
     public static long change(long now, long by, long least, long most) {
-        if (most < least) {
-            return 0;
-        }
-        long n = now + by;
-        return Math.max(least, Math.min(most, n));
+        return Math.max(least, Math.min(now + by, Math.max(least, most)));
     }
 
     /** The amount after the window was drawn again: somebody else may have sold or bought meanwhile. */

@@ -89,8 +89,8 @@ public final class BourseMenus {
     private final class Board {
         private final Player p;
         private int page;
-        /** The first click on "cancel my order" only asks; a second one within a few seconds does it. */
-        private long armed;
+        /** The first click on "cancel my order" only asks; a second one a moment later does it. */
+        private final TwoClicks sure = new TwoClicks();
 
         Board(Player p) {
             this.p = p;
@@ -111,6 +111,11 @@ public final class BourseMenus {
                 String actions = own ? icons().line("gui.bourse.order.own") : icons().line("gui.bourse.order.actions");
                 long id = o.id();
                 m.put(i, credit(p, MAIN, "order", o.left(), values(o, "actions", actions)), own ? null : (pl, t) -> {
+                    if (bourse().order(id) == null) { // sold out or ended just now
+                        plugin.messages().send(pl, "gui.bourse.why.no-order");
+                        plugin.sound(pl, "refused");
+                        return;
+                    }
                     plugin.sound(pl, "request");
                     new Amount(pl, false, id, t.isLeftClick() ? Integer.MAX_VALUE : 0).show();
                 });
@@ -124,18 +129,18 @@ public final class BourseMenus {
                         new Amount(pl, true, 0, 0).show();
                     });
 
-            boolean asking = armed > System.currentTimeMillis();
             if (mine == null) {
                 m.put(icons().slot(MAIN, "mine", 45), icons().button(p, MAIN, "mine-none", Material.ENDER_CHEST), null);
             } else {
+                long id = mine.id();
+                boolean asking = sure.asking(System.currentTimeMillis(), id); // as it is drawn: the click answers what he saw
                 String[] v = values(mine, "time", left(b.expires(mine) - System.currentTimeMillis()), "state",
                         icons().line(asking ? "gui.bourse.mine.sure" : "gui.bourse.mine.cancel"));
                 m.put(icons().slot(MAIN, "mine", 45), icons().button(p, MAIN, "mine", Material.ENDER_CHEST, v), (pl, t) -> {
-                    if (armed > System.currentTimeMillis()) {
-                        armed = 0;
+                    BourseBook.Order now = bourse().mine(pl.getUniqueId());
+                    if (now != null && now.id() == id && sure.click(System.currentTimeMillis(), id, asking)) {
                         bourse().cancel(pl);
                     } else {
-                        armed = System.currentTimeMillis() + 5000;
                         plugin.sound(pl, "request");
                     }
                 });
@@ -165,9 +170,14 @@ public final class BourseMenus {
         private final Player p;
         private final boolean buy;
         private final long order;
-        /** What he has chosen; the preview keeps it between the least and the most. */
+        /** What he has chosen. Only his own clicks change it: a redraw every second must not change what a click does. */
         private int n;
+        /** The rate he has seen and confirms (making an order); likewise only his own clicks change it. */
+        private long rate;
+        private boolean fresh = true;
+        /** An action is on its way or done: a second click queued in the same moment does nothing. */
         private boolean done;
+        private String title;
 
         /** @param n at the start: 0 = the least, Integer.MAX_VALUE = all */
         Amount(Player p, boolean buy, long order, int n) {
@@ -178,12 +188,42 @@ public final class BourseMenus {
         }
 
         void show() {
-            plugin.menuListener().open(p, new Menu(icons().title(p, buy ? BUY : SELL), 3, true, this::draw));
+            title = icons().title(p, buy ? BUY : SELL);
+            plugin.menuListener().open(p, new Menu(title, 3, true, this::draw));
         }
 
+        /** To the board, unless he has closed this window meanwhile. */
         private void back() {
             done = true;
-            plugin.sched().entity(p, () -> open(p));
+            plugin.sched().entity(p, () -> {
+                if (p.getOpenInventory().getTopInventory().getSize() == 27 && title.equals(p.getOpenInventory().getTitle())) {
+                    open(p);
+                }
+            });
+        }
+
+        /** What a click on the credit does, decided when it was drawn. */
+        private void act(Player pl, boolean stale, int count, long seen, int fresher, long fresherRate) {
+            if (done) {
+                return;
+            }
+            if (stale) { // what he sees is old: the click shows the new numbers first, nothing is sold or bought
+                n = fresher;
+                rate = fresherRate;
+                plugin.sound(pl, "refused");
+                return;
+            }
+            done = true;
+            Bourse.Result r = buy ? bourse().create(pl, count, seen) : bourse().fill(pl, order, count);
+            if (r == Bourse.Result.OK || r == Bourse.Result.NO_ORDER || r == Bourse.Result.PENDING) { // PENDING: his order comes by itself
+                back();
+            } else {
+                done = false; // the window stays; the redraw after the click shows the reason
+                if (r == Bourse.Result.RATE_CHANGED || r == Bourse.Result.ORDER_CHANGED) {
+                    rate = 0;
+                    fresh = true;
+                }
+            }
         }
 
         private void draw(Menu m) {
@@ -195,45 +235,49 @@ public final class BourseMenus {
             glass(m, p, menu, 0, 1, 2, 3, 4, 5, 6, 7, 8, 19, 20, 21, 22, 23, 24, 25, 26);
             int least;
             int most;
+            int shown;
+            long shownRate;
+            boolean stale;
             Bourse.Result result;
             String[] values;
             long credits = b.credits(p.getUniqueId());
             if (buy) {
                 Bourse.CreatePreview v = b.previewCreate(p, n);
+                if (fresh) {
+                    n = v.n();
+                    rate = v.rate();
+                    fresh = false;
+                }
                 least = b.min();
                 most = v.max();
-                n = v.n();
+                shown = n;
+                shownRate = rate;
+                stale = v.n() != n || v.rate() != rate;
                 result = v.result();
-                values = new String[] {"n", String.valueOf(v.n()), "cost", coins(v.cost()), "rate", coins(v.rate()), "min", String.valueOf(least)};
-                long rate = v.rate();
-                int count = v.n();
-                m.put(CENTER, credit(p, menu, "order", count, with(values, "state", result == Bourse.Result.OK ? icons().line("gui.bourse-buy.order.click") : why(result, values))),
-                        result != Bourse.Result.OK ? null : (pl, t) -> {
-                            Bourse.Result r = bourse().create(pl, count, rate);
-                            if (r == Bourse.Result.OK) {
-                                back();
-                            }
-                        });
+                long cost = Steps.coins(n, rate);
+                values = new String[] {"n", String.valueOf(n), "cost", coins(Math.max(0, cost)), "rate", coins(rate), "min", String.valueOf(least)};
+                fill(m, menu, values, stale, result, shown, shownRate, v.n(), v.rate());
             } else {
                 Bourse.FillPreview v = b.previewFill(p, order, n);
                 if (v.order() == null) {
-                    back(); // sold out or gone meanwhile; the main menu shows what there is now
+                    plugin.messages().send(p, "gui.bourse.why.no-order");
+                    back(); // sold out or gone meanwhile; the board shows what there is now
                     return;
+                }
+                if (fresh) {
+                    n = v.n();
+                    fresh = false;
                 }
                 least = v.min();
                 most = v.max();
-                n = v.n();
+                shown = n;
+                shownRate = v.order().rate(); // an order keeps its rate
+                stale = v.n() != n;
                 result = v.result();
-                values = new String[] {"player", v.order().name(), "n", String.valueOf(v.n()), "receive", coins(v.receive()), "rate", coins(v.order().rate()), "min",
-                        String.valueOf(least)};
-                int count = v.n();
-                m.put(CENTER, credit(p, menu, "order", count, with(values, "state", result == Bourse.Result.OK ? icons().line("gui.bourse-sell.order.click") : why(result, values))),
-                        result != Bourse.Result.OK ? null : (pl, t) -> {
-                            Bourse.Result r = bourse().fill(pl, order, count);
-                            if (r == Bourse.Result.OK || r == Bourse.Result.NO_ORDER) {
-                                back();
-                            }
-                        });
+                long receive = Steps.coins(n, shownRate);
+                values = new String[] {"player", v.order().name(), "n", String.valueOf(n), "receive", coins(Math.max(0, receive)), "rate", coins(shownRate), "min",
+                        String.valueOf(least), "left", String.valueOf(v.order().left())};
+                fill(m, menu, values, stale, result, shown, shownRate, v.n(), shownRate);
             }
             for (int i = 0; i < Steps.BUTTONS.length; i++) {
                 int by = Steps.BUTTONS[i];
@@ -242,10 +286,19 @@ public final class BourseMenus {
                         String.valueOf(Math.abs(by))), (pl, t) -> {
                             int before = n;
                             n = (int) Steps.change(n, by, least, most);
+                            if (buy) {
+                                rate = bourse().nextRate(); // he acts and sees the window again before he can confirm
+                            }
                             plugin.sound(pl, n == before ? "refused" : "request");
                         });
             }
-            m.put(HELP, icons().button(p, menu, "help", Material.WRITABLE_BOOK, "credits", String.valueOf(credits), "coins", coins(b.coins(p)), "min", String.valueOf(b.min())), null);
+            m.put(HELP, icons().button(p, menu, "help", Material.WRITABLE_BOOK, "credits", String.valueOf(credits), "coins", coins(b.coins(p)), "min", String.valueOf(b.min()),
+                    "hours", b.rules().hoursText()), null);
+        }
+
+        private void fill(Menu m, String menu, String[] values, boolean stale, Bourse.Result result, int count, long seen, int fresher, long fresherRate) {
+            String state = stale ? icons().line("gui.bourse.changed") : result == Bourse.Result.OK ? icons().line("gui." + menu + ".order.click") : why(result, values);
+            m.put(CENTER, credit(p, menu, "order", count, with(values, "state", state)), stale || result == Bourse.Result.OK ? (pl, t) -> act(pl, stale, count, seen, fresher, fresherRate) : null);
         }
     }
 

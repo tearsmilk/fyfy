@@ -55,4 +55,12 @@ public class BourseTextsTest {
         assertTrue(Messages.plurals(line, "n", "3").endsWith("кредита"));
         assertTrue(Messages.plurals(line, "n", "25").endsWith("кредитов"));
     }
+
+    @Test
+    public void theBuyHelpSaysTheHoursOfTheSettings() {
+        for (String lang : new String[] {"ru_ru", "en_en"}) {
+            String help = String.join("\n", texts(lang).getStringList("gui.bourse-buy.help.lore"));
+            assertTrue(lang, help.contains("{hours}") && !help.contains("48"));
+        }
+    }
 }

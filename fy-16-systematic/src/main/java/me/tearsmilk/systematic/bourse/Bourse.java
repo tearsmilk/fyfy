@@ -25,7 +25,7 @@ import java.util.logging.Level;
  */
 public final class Bourse implements Listener {
 
-    public enum Result { OK, TOO_FEW, NOT_ENOUGH_COINS, NOT_ENOUGH_CREDITS, HAS_ORDER, OWN_ORDER, NO_ORDER, RATE_CHANGED, NO_ECONOMY, BUSY, FAILED }
+    public enum Result { OK, TOO_FEW, NOT_ENOUGH_COINS, NOT_ENOUGH_CREDITS, ORDER_CHANGED, HAS_ORDER, OWN_ORDER, NO_ORDER, RATE_CHANGED, NO_ECONOMY, BUSY, PENDING, FAILED }
 
     /** @param coins his balance, whole coins; @param max the most he can order at this rate */
     public record CreatePreview(int n, long rate, long cost, long coins, int max, Result result) {}
@@ -61,6 +61,9 @@ public final class Bourse implements Listener {
     private final Trades money;
     private final CreditsService credits;
     private volatile Rules rules = Rules.of(null);
+    /** Payments whose result is known but could not be written yet: written before anything is guessed from a balance. */
+    private final java.util.Map<Long, Boolean> known = new java.util.concurrent.ConcurrentHashMap<>();
+    private long warned;
 
     public Bourse(SystematicPlugin plugin, Ledger ledger, Trades money, CreditsService credits) {
         this.plugin = plugin;
@@ -181,9 +184,7 @@ public final class Bourse implements Listener {
 
     /** @param rate the one he saw: when another order came first he has to look again */
     public Result create(Player p, int n, long rate) {
-        if (!recover()) {
-            return refuse(p, Result.FAILED);
-        }
+        recover(); // what cannot be settled now stays open and blocks only its own player
         CreatePreview v = previewCreate(p, n);
         if (v.result() != Result.OK) {
             return refuse(p, v.result(), "min", n(rules.min()), "rate", plugin.money(v.rate()));
@@ -220,7 +221,9 @@ public final class Bourse implements Listener {
         try {
             book.paid(pay, paid);
         } catch (IOException e) {
-            broken(e); // settled at the next start by the balance
+            broken(e);
+            known.put(pay, paid); // written as soon as the disk takes it, every second
+            return refuse(p, paid ? Result.PENDING : Result.FAILED);
         }
         if (!paid) {
             return refuse(p, Result.NOT_ENOUGH_COINS, "min", n(rules.min()), "rate", plugin.money(rate));
@@ -238,8 +241,11 @@ public final class Bourse implements Listener {
         if (n < v.min()) {
             return refuse(p, Result.TOO_FEW, "min", n(v.min()));
         }
-        if (n > v.max()) {
+        if (n > v.credits()) {
             return refuse(p, Result.NOT_ENOUGH_CREDITS, "min", n(v.min()));
+        }
+        if (n > v.order().left()) { // somebody sold to it in between
+            return refuse(p, Result.ORDER_CHANGED, "left", n(v.order().left()), "min", n(v.min()));
         }
         BourseBook.Order o = v.order();
         UUID id = p.getUniqueId();
@@ -248,7 +254,8 @@ public final class Bourse implements Listener {
         try {
             if (!book.fill(orderId, id, p.getName(), n)) { // somebody was faster
                 BourseBook.Order now = book.order(orderId);
-                return refuse(p, now == null ? Result.NO_ORDER : Result.NOT_ENOUGH_CREDITS, "min", n(v.min()));
+                return now == null ? refuse(p, Result.NO_ORDER, "min", n(v.min()))
+                        : now.left() < n ? refuse(p, Result.ORDER_CHANGED, "left", n(now.left()), "min", n(v.min())) : refuse(p, Result.NOT_ENOUGH_CREDITS, "min", n(v.min()));
             }
         } catch (IOException e) {
             broken(e);
@@ -297,6 +304,9 @@ public final class Bourse implements Listener {
 
     /** Every second: orders whose time is up end, their coins go back. */
     public void second() {
+        if (!book.paying().isEmpty()) {
+            recover();
+        }
         long now = System.currentTimeMillis();
         boolean any = false;
         for (BourseBook.Order o : book.orders()) {
@@ -321,29 +331,53 @@ public final class Bourse implements Listener {
         }
     }
 
-    /** At the start and before every new order: a payment the server died in. @return whether nothing is open any more */
+    /**
+     * At the start, every second while one is open, and before every new order: payments the server died in, or whose
+     * result could not be written. A known result is written first; only an unknown one is judged by the balance. One that
+     * cannot be settled stays open and blocks only its own player.
+     *
+     * @return whether nothing is open any more
+     */
     public boolean recover() {
+        boolean all = true;
         for (BourseBook.Paying p : book.paying()) {
+            Boolean result = known.get(p.id());
+            if (result != null) {
+                try {
+                    book.paid(p.id(), result);
+                    known.remove(p.id());
+                    plugin.getLogger().info("Exchange: the order of " + p.name() + " " + (result ? "counts now" : "does not count, nothing was taken"));
+                    Player owner = Bukkit.getPlayer(p.who());
+                    if (owner != null && result) {
+                        say(owner, "bourse.created", "n", n(p.n()), "rate", plugin.money(p.rate()), "cost", plugin.money(p.cents() / 100D), "hours", rules.hoursText());
+                    }
+                } catch (IOException e) {
+                    all = false; // still no disk: next second
+                }
+                continue;
+            }
             Bank bank = plugin.bank(p.bank());
             double now = bank == null ? Double.NaN : bank.balance(p.who());
-            if (Double.isNaN(now)) {
-                return false;
+            Settled s = Double.isNaN(now) ? Settled.UNCLEAR : settle(p, now);
+            if (s == Settled.UNCLEAR) {
+                all = false;
+                if (System.currentTimeMillis() - warned > 600_000) {
+                    warned = System.currentTimeMillis();
+                    plugin.getLogger().warning("Exchange: a payment of " + p.cents() / 100D + " by " + p.name() + " (" + p.who() + ") for an order of " + p.n() + " credits is open since the server stopped. "
+                            + (bank == null ? "The economy " + p.bank() + " is not there now." : "The balance was " + p.before() + " and is " + now + ", so it is not clear whether it was taken.")
+                            + " It stays open (he cannot order until then); please look yourself.");
+                }
+                continue;
             }
-            Settled s = settle(p, now);
             try {
                 book.paid(p.id(), s == Settled.PAID);
+                plugin.getLogger().info("Exchange: the order of " + p.name() + " that was being paid when the server stopped " + (s == Settled.PAID ? "counts" : "does not count, nothing was taken"));
             } catch (IOException e) {
                 broken(e);
-                return false;
-            }
-            if (s == Settled.UNCLEAR) {
-                plugin.getLogger().warning("Exchange: the server died while " + p.name() + " (" + p.who() + ") was paying " + p.cents() / 100D + " for an order of " + p.n()
-                        + " credits. The balance was " + p.before() + " and is " + now + ", so it is not clear. The order does not count; please look yourself.");
-            } else {
-                plugin.getLogger().info("Exchange: the order of " + p.name() + " that was being paid when the server stopped " + (s == Settled.PAID ? "counts" : "does not count, nothing was taken"));
+                all = false;
             }
         }
-        return true;
+        return all;
     }
 
     /** By the balance: the sum is gone, it is there, or neither. */

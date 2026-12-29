@@ -106,7 +106,7 @@ public class BourseBookTest {
     public void aCrashWhileTheCoinsAreTaken() throws IOException {
         long id = book().pay(A, "Ann", 5, 100_000, "builtin", 1_000_000);
         assertTrue(book().busy(A));
-        assertEquals("the rate is taken already", 100_000, book().top());
+        assertEquals("an open payment does not raise the rate", 0, book().top());
         again();
         assertEquals(1, book().paying().size());
         BourseBook.Paying p = book().paying().get(0);
@@ -128,6 +128,20 @@ public class BourseBookTest {
         assertTrue(ledger.move(A, C));
         again();
         assertEquals(C, book().order(id).owner());
+    }
+
+    @Test
+    public void aNewIdThatHasAnOrderAlreadyKeepsOne() throws IOException {
+        long old = order(A, 5, 100_000);
+        long now = order(C, 7, 100_001);
+        assertTrue(ledger.move(A, C));
+        assertEquals("one order a player", 1, book().orders().stream().filter(o -> o.owner().equals(C)).count());
+        assertEquals(now, book().mine(C).id());
+        assertNull(book().order(old));
+        assertEquals("the coins of the other one are owed back", 5 * 100_000 * 100L, owed(C));
+        again();
+        assertEquals(1, book().orders().size());
+        assertEquals(5 * 100_000 * 100L, owed(C));
     }
 
     /** Credits never appear or vanish, coins neither: what was paid is in orders or owed. Also cut at any line. */
