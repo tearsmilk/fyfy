@@ -128,4 +128,36 @@ public class MarketRulesTest {
         MarketRules.Auto a = MarketRules.Auto.DEFAULT.upTo(1_000_000_000);
         org.junit.Assert.assertEquals("1000 100 1000 1 1000000000", a.minus() + " " + a.smallMinus() + " " + a.border() + " " + a.min() + " " + a.max());
     }
+
+    @Test
+    public void thePriceIsForAllAndAPieceCostsAtLeastOne() {
+        assertFalse(MarketRules.tooCheap(40_000, false, 47));
+        assertFalse(MarketRules.tooCheap(47, false, 47));
+        assertTrue(MarketRules.tooCheap(46, false, 47));
+        assertFalse("a whole lot may cost less", MarketRules.tooCheap(10, true, 47));
+        assertFalse(MarketRules.tooCheap(1, false, 1));
+    }
+
+    /** 47 pieces for 40 000: 851 a piece by the division; bought in batches the seller gets exactly 40 000, nobody pays 0. */
+    @Test
+    public void piecesAddUpToTheTotalExactly() {
+        assertEquals(852, Lot.cost(40_000, 47, 1)); // 851.06, rounded up; the last buyers pay less
+        java.util.Random r = new java.util.Random(7);
+        for (int round = 0; round < 20_000; round++) {
+            int amount = 1 + r.nextInt(99);
+            long total = amount + (long) r.nextInt(r.nextBoolean() ? 200 : 2_000_000);
+            long left = total;
+            long paid = 0;
+            for (int pieces = amount; pieces > 0; ) {
+                int n = 1 + r.nextInt(pieces);
+                long cost = Lot.cost(left, pieces, n);
+                assertTrue("never free: " + total + "/" + amount, cost >= n);
+                assertTrue("never above what is left", cost <= left);
+                paid += cost;
+                left -= cost;
+                pieces -= n;
+            }
+            assertEquals(total, paid);
+        }
+    }
 }

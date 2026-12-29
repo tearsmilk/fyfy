@@ -101,19 +101,14 @@ public final class Market implements MarketActions {
 
     @Override
     public void sell(Player player, long price, boolean full) {
+        // the price is for everything in his hand; one piece costs the division, see Lot.cost
         ItemStack hand = player.getInventory().getItemInMainHand();
-        long most = plugin.getConfig().getLong("max-price", 1_000_000_000);
-        if (hand.isEmpty() || full || hand.getAmount() == 1 || plugin.goods().isTitle(hand)) {
-            plugin.selling().market(player, price, full); // it says itself what is wrong
-            return;
-        }
-        long total = MarketRules.total(price, false, hand.getAmount(), most);
-        if (total < 0) {
-            plugin.tell(player, "market.total-too-high", null, hand.getAmount(), "price", plugin.money(price), "max", plugin.money(most));
+        if (!hand.isEmpty() && MarketRules.tooCheap(price, full, hand.getAmount())) {
+            plugin.tell(player, "market.too-cheap", null, hand.getAmount(), "price", plugin.money(price), "least", plugin.money(hand.getAmount()));
             plugin.sound(player, "refused");
             return;
         }
-        plugin.selling().market(player, total, false);
+        plugin.selling().market(player, price, full); // it checks the hand and the most a lot may cost
     }
 
     @Override
@@ -142,8 +137,15 @@ public final class Market implements MarketActions {
             plugin.sound(player, "refused");
             return;
         }
-        plugin.tell(player, "market.auto-price", null, hand.getAmount(), "price", plugin.money(piece));
-        sell(player, piece, false);
+        long most = plugin.getConfig().getLong("max-price", 1_000_000_000);
+        long total = MarketRules.total(piece, false, hand.getAmount(), most); // the market rule is for one piece
+        if (total < 0) {
+            plugin.tell(player, "market.total-too-high", null, hand.getAmount(), "price", plugin.money(piece), "max", plugin.money(most));
+            plugin.sound(player, "refused");
+            return;
+        }
+        plugin.tell(player, "market.auto-price", null, hand.getAmount(), "price", plugin.money(piece), "total", plugin.money(total));
+        plugin.selling().market(player, total, false);
     }
 
     static MarketRules.Auto auto(FileConfiguration c) {

@@ -1,12 +1,12 @@
-texts-version: 1
+texts-version: 2
 # Команды /ah (/фр). Цвета с именами: config.yml, style.palette.
 command:
   help:
     - ""
     - "<gradient:{#title}:{#title-end}>Помощь по системе аукциона:</gradient>"
     - "{#text}/ah {#dark}- {#soft}открыть меню аукциона"
-    - "{#text}/ah sell <цена> {#dark}- {#soft}выставить товар на Рынок"
-    - "{#text}/ah sell <цена> full {#dark}- {#soft}выставить товар (весь лот)"
+    - "{#text}/ah sell <цена за всё> {#dark}- {#soft}выставить товар на Рынок"
+    - "{#text}/ah sell <цена за всё> full {#dark}- {#soft}выставить товар (весь лот)"
     - "{#text}/ah sell <цена> <шаг> [время] {#dark}- {#soft}выставить товар (Ставки)"
     - "{#text}/ah sell auto {#dark}- {#soft}продать по цене рынка {#accent}(PREMIUM)"
     - "{#text}/ah search [название] {#dark}- {#soft}найти предметы"
@@ -17,8 +17,8 @@ command:
   sell-usage:
     - ""
     - "{#text}Возьмите предмет в руку и напишите:"
-    - "{#text}/ah sell <цена> {#dark}- {#soft}цена за 1 шт., можно купить поштучно"
-    - "{#text}/ah sell <цена> full {#dark}- {#soft}цена за весь лот, только целиком"
+    - "{#text}/ah sell <цена> {#dark}- {#soft}цена за всё в руке, можно купить поштучно"
+    - "{#text}/ah sell <цена> full {#dark}- {#soft}цена за всё в руке, только целиком"
     - "{#text}/ah sell <нач. цена> <шаг> [время] {#dark}- {#soft}на ставки"
     - "{#text}/ah sell auto {#dark}- {#soft}дешевле всех на рынке {#accent}(PREMIUM)"
     - "{#soft}Суммы: {#accent}1000{#soft}, {#accent}50k{#soft}, {#accent}2m{#soft}. Время: {#accent}30m{#soft}, {#accent}6h{#soft}."

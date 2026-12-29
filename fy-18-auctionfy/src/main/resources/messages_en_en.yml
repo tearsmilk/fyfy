@@ -1,5 +1,5 @@
 # Texts of AuctionFy in English. A line "" is not sent.
-texts-version: 2
+texts-version: 3
 # Named colours are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end} {#silver} {#silver-end} {#accent-light} {#bar} {#window}.
 # Your own work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 # {n|item|items|items} - the word for the number n. {item} - the name of the thing, the game translates it.
@@ -159,7 +159,7 @@ gui:
         - ""
         - "{#bar}┃ <gradient:{#silver}:{#silver-end}>To put things on the market,</gradient>"
         - "{#bar}┃ <gradient:{#silver}:{#silver-end}>just write the command:</gradient>"
-        - "{#bar}┃ {#accent}/ah sell <price of 1 piece>"
+        - "{#bar}┃ {#accent}/ah sell <price of all>"
         - "{#bar}┃"
         - "{#bar}┃ <gradient:{#silver}:{#silver-end}>To sell them only as a whole,</gradient>"
         - "{#bar}┃ <gradient:{#silver}:{#silver-end}>without buying by the piece:</gradient>"

@@ -1,5 +1,5 @@
 # Тексты AuctionFy на русском. Строку "" плагин не отправляет.
-texts-version: 2
+texts-version: 3
 # Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end} {#silver} {#silver-end} {#accent-light} {#bar} {#window}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 # {n|предмет|предмета|предметов} - слово к числу n. {item} - название предмета, игра переводит его сама.
@@ -159,7 +159,7 @@ gui:
         - ""
         - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Чтобы выставить предметы на торги,</gradient>"
         - "{#bar}┃ <gradient:{#silver}:{#silver-end}>нужно просто написать команду:</gradient>"
-        - "{#bar}┃ {#accent}/ah sell <цена за 1 шт.>"
+        - "{#bar}┃ {#accent}/ah sell <цена за всё>"
         - "{#bar}┃"
         - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Если вы хотите выставить предметы</gradient>"
         - "{#bar}┃ <gradient:{#silver}:{#silver-end}>без поштучной возможности покупки:</gradient>"

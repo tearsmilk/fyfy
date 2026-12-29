@@ -43,6 +43,14 @@ public final class MarketRules {
         return total < 1 || total > max ? -1 : total;
     }
 
+    /**
+     * A price for all pieces that leaves less than 1 coin for a piece: buying them one by one, the last ones would be
+     * free. Only whole lots may cost so little.
+     */
+    public static boolean tooCheap(long total, boolean full, int amount) {
+        return !full && amount > 1 && total < amount;
+    }
+
     /** What one piece of a lot costs, as the tooltip shows it. */
     public static long unit(Lot lot) {
         return lot.cost(1);

@@ -1,12 +1,12 @@
-texts-version: 1
+texts-version: 2
 # The commands /ah (/фр). Named colours: config.yml, style.palette.
 command:
   help:
     - ""
     - "<gradient:{#title}:{#title-end}>Auction help:</gradient>"
     - "{#text}/ah {#dark}- {#soft}open the auction"
-    - "{#text}/ah sell <price> {#dark}- {#soft}put up on the Market"
-    - "{#text}/ah sell <price> full {#dark}- {#soft}put up (the whole lot)"
+    - "{#text}/ah sell <price of all> {#dark}- {#soft}put up on the Market"
+    - "{#text}/ah sell <price of all> full {#dark}- {#soft}put up (the whole lot)"
     - "{#text}/ah sell <price> <step> [time] {#dark}- {#soft}put up (Bids)"
     - "{#text}/ah sell auto {#dark}- {#soft}sell at the market price {#accent}(PREMIUM)"
     - "{#text}/ah search [name] {#dark}- {#soft}find items"
@@ -17,8 +17,8 @@ command:
   sell-usage:
     - ""
     - "{#text}Take the item in your hand and write:"
-    - "{#text}/ah sell <price> {#dark}- {#soft}price of 1 piece, others may buy some"
-    - "{#text}/ah sell <price> full {#dark}- {#soft}price of all, sold whole only"
+    - "{#text}/ah sell <price> {#dark}- {#soft}price of all in your hand, others may buy some"
+    - "{#text}/ah sell <price> full {#dark}- {#soft}price of all in your hand, sold whole only"
     - "{#text}/ah sell <start> <step> [time] {#dark}- {#soft}for bids"
     - "{#text}/ah sell auto {#dark}- {#soft}cheaper than all on the market {#accent}(PREMIUM)"
     - "{#soft}Sums: {#accent}1000{#soft}, {#accent}50k{#soft}, {#accent}2m{#soft}. Time: {#accent}30m{#soft}, {#accent}6h{#soft}."

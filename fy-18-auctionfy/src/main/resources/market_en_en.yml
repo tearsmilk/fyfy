@@ -1,5 +1,5 @@
 # Texts of the market: lots with a price, bought whole or by the piece, /ah sell.
-texts-version: 2
+texts-version: 3
 
 market:
   # Below the item in the auction list. A line that is only {unit} or {hints} disappears when there is nothing to say.
@@ -37,10 +37,12 @@ market:
     hours: "{n}h "
     minutes: "{n}m "
     seconds: "{n}s"
-  total-too-high: "{#bad}{price} {#bad}a piece makes more than {max}{#bad} in all. {#soft}Sell fewer pieces or ask less."
+  total-too-high: "{#bad}The market price {price} {#bad}a piece makes more than {max}{#bad} in all. {#soft}Sell fewer pieces."
+  # The price is for all in the hand; less than 1 coin a piece only for a whole lot (full).
+  too-cheap: "{#bad}For {n} pieces the price must be at least {least}{#bad}: 1 coin a piece or more. {#soft}Or sell it whole: {#text}/ah sell <price> full"
   auto-denied: "{#bad}Selling at the market price needs a privilege."
-  auto-none: "{#bad}Nobody sells this item now. {#soft}Name a price yourself: {#text}/ah sell <price>"
-  auto-price: "{#soft}Market price per piece: {#accent}{price}"
+  auto-none: "{#bad}Nobody sells this item now. {#soft}Name a price yourself: {#text}/ah sell <price of all>"
+  auto-price: "{#soft}Market price per piece: {#accent}{price}{#soft}, for all: {#accent}{total}"
 
 gui:
   market-buy:

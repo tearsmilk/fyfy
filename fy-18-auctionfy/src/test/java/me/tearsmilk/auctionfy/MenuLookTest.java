@@ -22,7 +22,7 @@ public class MenuLookTest {
 
     private static final String[] FILES = {"messages", "market", "bids"};
     /** Lines of these go to the chat, which is wide. */
-    private static final Pattern CHAT = Pattern.compile("(prefix|say|sell|news|time|sorts|categories)(\\..*)?|market\\.(total-too-high|auto-.*|time\\..*)|bids\\.ended");
+    private static final Pattern CHAT = Pattern.compile("(prefix|say|sell|news|time|sorts|categories)(\\..*)?|market\\.(total-too-high|too-cheap|auto-.*|time\\..*)|bids\\.ended");
     /** About 38 letters of the font of the game. */
     private static final int WIDEST = 38 * 6;
 
@@ -138,14 +138,14 @@ public class MenuLookTest {
                 String name = f + "_" + lang + ".yml";
                 String before = Files.readString(new File("src/main/resources/old/1/" + name).toPath());
                 String now = Files.readString(new File("src/main/resources/" + name).toPath());
-                assertTrue(name, yaml(name).getInt("texts-version") == 2);
+                assertTrue(name, yaml(name).getInt("texts-version") >= 2);
                 String own = before.replaceFirst("(?m)^prefix: .*$", "prefix: \"MINE \"").replaceFirst("(?m)^(  [a-z-]+:\\n    [a-z-]+: )\".*\"$", "$1\"MINE\"");
                 List<String> lost = new ArrayList<>();
                 String out = me.tearsmilk.auctionfy.util.Upgrade.merge(own, before, now, false, lost);
                 YamlConfiguration y = new YamlConfiguration();
                 y.loadFromString(out);
                 assertEquals(name, List.of(), lost);
-                assertEquals(name, 2, y.getInt("texts-version"));
+                assertEquals(name, yaml(name).getInt("texts-version"), y.getInt("texts-version"));
                 if (f.equals("messages")) {
                     assertEquals("MINE ", y.getString("prefix"));
                     assertTrue(y.getStringList("gui.main.help.lore").contains("{#bar}┃"));
