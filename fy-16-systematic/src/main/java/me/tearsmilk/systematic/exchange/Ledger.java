@@ -92,6 +92,8 @@ public final class Ledger {
     private final Map<UUID, Stats> stats = new HashMap<>();
     private final Map<UUID, String> names = new HashMap<>();
     private final Map<UUID, Long> money = new HashMap<>();
+    /** Whole credits. */
+    private final Map<UUID, Long> credits = new HashMap<>();
     /** Money for an order that is being taken. */
     private final Map<Long, Try> holding = new LinkedHashMap<>();
     private final Map<Long, Try> paying = new LinkedHashMap<>();
@@ -343,6 +345,20 @@ public final class Ledger {
             case "=GROUND" -> ground.put(f[2], new Ground(f[2], amount(f[3]), f[4], Double.parseDouble(f[5]), Double.parseDouble(f[6]), Double.parseDouble(f[7])));
             case "LEFT", "THROWN", "=SALE" -> { } // uuid name n where: only to know it. And what one has cost once
             case "MONEY" -> money.put(id(f[2]), number(f[3])); // uuid now
+            case "CREDITS" -> { // uuid name before now reason: written before it counts, so after a crash it is there or it never was
+                long now = Long.parseLong(f[5]);
+                if (now < 0) {
+                    throw new IllegalArgumentException(f[5]);
+                }
+                if (now == 0) {
+                    credits.remove(id(f[2]));
+                } else {
+                    credits.put(id(f[2]), now);
+                }
+                if (!f[3].isEmpty()) {
+                    names.put(id(f[2]), f[3]);
+                }
+            }
             case "MOVE" -> moved(id(f[2]), id(f[3]));
             // what a long file becomes
             case "=LAST" -> last = number(f[2]);
@@ -382,6 +398,7 @@ public final class Ledger {
         merge(box, from, to, Integer::sum);
         merge(due, from, to, Long::sum);
         merge(money, from, to, Long::sum);
+        merge(credits, from, to, Long::sum);
         merge(stats, from, to, Stats::and);
         merge(names, from, to, (a, b) -> a);
         trades.moved(from, to);
@@ -410,6 +427,7 @@ public final class Ledger {
         spent.forEach(x -> b.append(line("=SPENT", x)));
         due.forEach((k, v) -> b.append(line("=DUE", k, v)));
         money.forEach((k, v) -> b.append(line("MONEY", k, v)));
+        credits.forEach((k, v) -> b.append(line("CREDITS", k, "", v, v, "carried over")));
         ops.forEach((k, v) -> v.forEach(o -> b.append(line("=OP", k, o.seq, o.prev, o.delta))));
         stats.forEach((k, s) -> b.append(line("=STATS", k, s.found, s.sold, s.bought, s.earned, s.spent, s.newBought)));
         return b.toString();
@@ -629,9 +647,31 @@ public final class Ledger {
         return true;
     }
 
+    /** Whole credits of a player, also of one who is away. */
+    public synchronized long credits(UUID who) {
+        return credits.getOrDefault(who, 0L);
+    }
+
+    /**
+     * More or fewer credits: one line, written before it counts.
+     *
+     * @param name may be null
+     * @return the new balance, or -1 when it would be below 0 or too big; then nothing has changed
+     * @throws IOException when it cannot be written: then nothing has changed
+     */
+    public synchronized long credits(UUID who, String name, long delta, String reason) throws IOException {
+        long before = credits(who);
+        long now = before + delta;
+        if (delta == 0 || now < 0 || delta > 0 && now < before || now > MOST) {
+            return delta == 0 ? before : -1;
+        }
+        add("CREDITS", who, name == null ? "" : name, before, now, reason == null ? "" : reason);
+        return now;
+    }
+
     /** A new id for the same player. @return false when there is nothing of the old one */
     public synchronized boolean move(UUID from, UUID to) throws IOException {
-        boolean any = !from.equals(to) && (box.containsKey(from) || due.containsKey(from) || money.containsKey(from) || trades.any(from) || ops.containsKey(from) || stats.containsKey(from)
+        boolean any = !from.equals(to) && (box.containsKey(from) || due.containsKey(from) || money.containsKey(from) || credits.containsKey(from) || trades.any(from) || ops.containsKey(from) || stats.containsKey(from)
                 || orders.values().stream().anyMatch(o -> o.buyer.equals(from)));
         if (any) {
             add("MOVE", from, to);

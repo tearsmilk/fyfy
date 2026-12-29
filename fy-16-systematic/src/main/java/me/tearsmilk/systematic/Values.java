@@ -23,6 +23,8 @@ final class Values {
     /** Null = there is no such value. */
     String of(UUID who, String name) {
         switch (name) {
+            case "credits":
+                return String.valueOf(me.tearsmilk.systematic.api.Systematic.credits(who));
             case "pebble_count": {
                 Player p = who == null ? null : Bukkit.getPlayer(who);
                 return String.valueOf(p == null ? 0 : pebbles.carry().count(p));

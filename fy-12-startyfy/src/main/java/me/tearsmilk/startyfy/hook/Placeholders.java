@@ -17,6 +17,8 @@ public final class Placeholders {
     public Placeholders() {
         // {clan_tag}, {clan_name}, ... from ClanFy; "" without it or without a clan
         add("clan", (p, rest) -> !Clans.WORDS.contains(rest) ? null : p == null ? "" : Clans.value(p.getUniqueId(), rest));
+        // {credits} from Systematic; "0" without it
+        add("credits", (p, rest) -> !rest.isEmpty() ? null : p == null ? "0" : Credits.value(p.getUniqueId()));
     }
 
     /** @param answer gets the player (may be null) and what follows "WORD_" (may be empty); null = unknown. Any thread, must be fast. */

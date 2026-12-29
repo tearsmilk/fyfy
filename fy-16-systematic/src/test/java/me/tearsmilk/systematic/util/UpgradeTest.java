@@ -51,8 +51,8 @@ public class UpgradeTest {
     @Test
     public void untouchedFilesAreReplaced() throws Exception {
         for (String name : ALL) {
-            for (int v = 1; v <= 3; v++) {
-                if (v == 3 && name.equals("mechanics/pebbles.yml")) {
+            for (int v = 1; v <= 4; v++) {
+                if (v == 3 && name.equals("mechanics/pebbles.yml") || v == 4 && !name.startsWith("messages")) {
                     continue; // has not changed since
                 }
                 assertEquals(name, jar(name), upgrade(v, name, jar("old/" + v + "/" + name)));
@@ -83,6 +83,18 @@ public class UpgradeTest {
         y.loadFromString(upgrade(2, "messages_ru_ru.yml", jar("old/2/messages_ru_ru.yml").replace("ordered: \"", "ordered: \"!").replace("title: \"{#main}Больше", "title: \"!Больше")));
         assertTrue(y.getString("top.title").startsWith("!"));
         assertFalse(y.contains("exchange.ordered"));
+        assertEquals("[]", lost.toString());
+    }
+
+    @Test
+    public void textsOfVersionFourGetTheCredits() throws Exception {
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString(upgrade(4, "messages_ru_ru.yml", jar("old/4/messages_ru_ru.yml").replace("not-here: \"", "not-here: \"!")));
+        assertTrue("his line stays", y.getString("pebble.not-here").startsWith("!"));
+        assertEquals(5, y.getInt("texts-version"));
+        assertTrue(y.getString("credits.own").contains("{n|кредит|кредита|кредитов}"));
+        assertEquals(4, y.getStringList("credits.help").size());
+        assertTrue(y.getString("general.reloaded-error") != null);
         assertEquals("[]", lost.toString());
     }
 }

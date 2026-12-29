@@ -371,6 +371,28 @@ public class LedgerTest {
     }
 
     @Test
+    public void credits() throws IOException {
+        assertEquals(0, ledger.credits(A));
+        assertEquals(5, ledger.credits(A, "Ann", 5, "test"));
+        assertEquals(12, ledger.credits(A, "Ann", 7, "test"));
+        assertEquals("never below 0, nothing changes", -1, ledger.credits(A, "Ann", -13, "test"));
+        assertEquals(2, ledger.credits(A, "Ann", -10, "test"));
+        assertEquals(-1, ledger.credits(B, "Bob", -1, "test"));
+        again();
+        assertEquals("written before it counted: all of it is there after a restart", 2, ledger.credits(A));
+        assertEquals("Ann", ledger.name(A));
+        ledger.close();
+        java.nio.file.Files.writeString(file.toPath(), "1\tCREDITS\t" + A + "\tAnn\t2\t50\tcut off", java.nio.file.StandardOpenOption.APPEND);
+        again();
+        assertEquals("a line the server did not finish never was", 2, ledger.credits(A));
+        assertEquals(3, ledger.credits(A, "Ann", 1, "after"));
+        assertTrue(ledger.move(A, C));
+        again();
+        assertEquals(0, ledger.credits(A));
+        assertEquals("they go with the new id", 3, ledger.credits(C));
+    }
+
+    @Test
     public void aNewId() throws IOException {
         long id = order(A, "Ann", 5, 9);
         ledger.box(A, "Ann", 2, "x");

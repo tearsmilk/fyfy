@@ -1,0 +1,281 @@
+# Texts of Systematic in English. An empty text "" is not sent.
+texts-version: 4
+# Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
+# Your own ones work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
+prefix: "<gradient:{#title}:{#title-end}>Gizmos</gradient> {#soft}» "
+
+general:
+  only-players: "{#bad}This command is for players."
+  no-player: "{#bad}{#text}{player} {#bad}has not been here yet."
+  not-here: "{#bad}{player} is not online."
+  reloaded: "{#good}The files were read again."
+  reloaded-errors: "{#bad}There is an error in the files, see the console. What is wrong works as before."
+  reloaded-error: "{#bad}» {#text}{error}"
+  money: "{#good}Balance of {#text}{player}{#good}: {#accent}{price}"
+  other-money: "{#bad}Another plugin has the money."
+  help:
+    - "{#main}Systematic"
+    - "{#text}/systematic pebbles give <name> <number> {#soft}- give gizmos"
+    - "{#text}/systematic pebbles take <name> <number> {#soft}- take"
+    - "{#text}/systematic pebbles count <name> {#soft}- how many he carries"
+    - "{#text}/systematic money <name> <sum> {#soft}- the balance, when the money is ours"
+    - "{#text}/systematic reload {#soft}- read the files again"
+
+pebble:
+  off: "{#bad}Gizmos are switched off now."
+  # The item itself.
+  item:
+    name: "<gradient:#E8ECF1:#9AA4B2>Gizmo</gradient>"
+    lore:
+      - "{#soft}A precious thing that"
+      - "{#soft}opens many doors"
+      - ""
+      - "{#bad}▍ &fCan only be kept in your inventory"
+      - "{#bad}▍ &fand in a Gizmo chest"
+      - "{#bad}▍ &fThrown away it vanishes"
+      - ""
+      - "{#dark}/shtuka"
+  # Above the hotbar while he carries some. "" = say nothing.
+  bar: "<gradient:#E8ECF1:#9AA4B2>Gizmos: {count}</gradient> {#dark}- &#DC143Cwill drop when you leave the server"
+  not-here: "{#bad}Gizmos cannot be put here"
+  special-only: "{#bad}Gizmos can only be kept in a Gizmo chest"
+  thrown: "{#bad}Throwing Gizmos away is forbidden! Gone: {#accent}{count}"
+  throw-cancel: "{#bad}Throwing Gizmos away is forbidden."
+  returned: "{#main}Gizmos were in a wrong place. You have them again: {#accent}{count}"
+  given: "{#good}Gizmos given: {#text}{player}{#good}, {#accent}{count}"
+  sent: "{#good}Gizmos come when he joins: {#text}{player}{#good}, {#accent}{count}"
+  taken: "{#good}Gizmos taken: {#text}{player}{#good}, {#accent}{count}"
+  not-so-many: "{#bad}{#text}{player} {#bad}has not so many."
+  count: "{#text}{player}{#soft}: {#accent}{count}"
+  help:
+    - "{#text}/shtuka {#soft}- all about gizmos"
+    - "{#text}/shtuka top {#soft}- who has most in his chests"
+    - "{#text}/shtuka stats {#soft}- your Gizmos"
+  stats:
+    - "{#main}Your Gizmos"
+    - "{#dark}- {#soft}you carry: {#accent}{has}"
+    - "{#dark}- {#soft}found: {#accent}{found}"
+
+# The Gizmo chest.
+chest:
+  item:
+    name: "<gradient:{#title}:{#title-end}>Gizmo chest</gradient>"
+    lore:
+      - "{#accent}▍ &fThe only chest"
+      - "{#accent}▍ &fthat takes Gizmos"
+      - ""
+      - "{#bad}▍ &fNot in the Nether, not in the End,"
+      - "{#bad}▍ &fnot deep down at the bedrock"
+  world: "{#bad}A Gizmo chest cannot stand in the Nether or the End."
+  deep: "{#bad}A Gizmo chest cannot stand so deep. {#soft}From height {#accent}{count} {#soft}on it can"
+  region: "{#bad}The claim {#text}{region} {#bad}cannot have more than {#accent}{count} {#bad}Gizmo chests."
+  area: "{#bad}Not more than {#accent}{count} {#bad}Gizmo chests near each other."
+
+top:
+  title: "{#main}Most Gizmos in chests:"
+  line: "{#dark}{place}. {#text}{player} {#soft}- {#accent}{count}"
+  empty: "{#soft}Nobody has Gizmos in chests yet."
+
+exchange:
+  failed: "{#bad}It did not work, nothing has changed. Tell an admin."
+  bought: "{#good}The Gizmos you bought before have arrived: {#accent}{count}"
+  arrived: "{#good}You got gizmos: {#accent}{count}"
+  dropped: "{#bad}No room in your inventory, gizmos lie at your feet: {#accent}{count}"
+
+trade:
+  prefix: "<gradient:{#title}:{#title-end}>Trade</gradient> {#soft}» "
+  off: "{#bad}Trading is switched off now."
+  asked: "{#good}Request sent to {#text}{player}{#good}. {#soft}It is open for {#accent}{time} {#soft}{time|second|seconds|seconds}."
+  request: "{#text}{player} {#main}wants to trade. {#soft}You have {#accent}{time} {#soft}{time|second|seconds|seconds} to answer."
+  accept: "{#good}[Accept]"
+  deny: "{#bad}[Decline]"
+  denied: "{#bad}{player} does not want to trade."
+  denied-self: "{#soft}Request declined: {#text}{player}"
+  no-request: "{#bad}There is no such request, or its time is over."
+  no-requests: "{#bad}{player} takes no requests now."
+  wait: "{#bad}Wait {#accent}{time} {#bad}more {time|second|seconds|seconds}."
+  self: "{#bad}You cannot trade with yourself."
+  busy: "{#bad}{player} is trading with somebody already."
+  busy-self: "{#bad}You are trading already. {#soft}To stop: {#text}/trade cancel"
+  far: "{#bad}You are too far from each other. {#soft}At most {#accent}{count} {#soft}{count|block|blocks|blocks}, in one world."
+  creative: "{#bad}There is no trading in creative mode."
+  not-now: "{#bad}You cannot trade now."
+  none: "{#soft}You are not trading with anybody."
+  toggled-off: "{#main}You get no more trade requests. {#soft}To get them again: {#text}/trade toggle"
+  toggled-on: "{#good}You get trade requests again."
+  ignored: "{#main}You get no more requests from {#text}{player}"
+  not-ignored: "{#good}You get requests from this player again: {#text}{player}"
+  changed: "{#bad}The offer has changed! {#soft}Look at it and click \"Ready\" again."
+  look: "{#bad}The offer has just changed, look first."
+  full: "{#bad}There is no room for more things in this trade."
+  no-room: "{#bad}There is no room in your inventory."
+  untradeable: "{#bad}This cannot be traded."
+  type: "{#main}How many coins do you offer? {#soft}Type a number, like {#text}25000 {#soft}or {#text}25k{#soft}. To keep it: {#text}cancel"
+  number: "{#bad}That is not a whole number."
+  poor: "{#bad}You do not have that many coins. {#soft}At most: {#accent}{balance}"
+  poor-now: "{#bad}You do not have that many coins any more."
+  no-money: "{#bad}Coins do not work now, trade things."
+  no-coins: "{#bad}The trade is off: not enough coins. {#soft}Everybody has his things again."
+  cancelled: "{#main}The trade is off. {#soft}Everybody has his things again."
+  stopped: "{#main}The trade was stopped, the server goes down. {#soft}Everybody has his things again."
+  failed: "{#bad}It did not work, everybody keeps his things. Tell an admin."
+  dropped: "{#bad}Your inventory is full, {#accent}{count} {#bad}{count|item lies|items lie|items lie} at your feet!"
+  done: "{#good}Traded with {#text}{player}"
+  # What he gave and got. Empty = say nothing.
+  gave: "{#dark}- {#soft}given: "
+  got: "{#dark}- {#soft}received: "
+  thing: "{#accent}{count} {#soft}x {#text}"
+  coins: "{#accent}{price}"
+  nothing: "{#dark}nothing"
+  help:
+    - "{#main}Trading with another player"
+    - "{#text}/trade <player> {#soft}- ask somebody"
+    - "{#text}/trade accept {#soft}and {#text}/trade deny {#soft}- answer a request"
+    - "{#text}/trade cancel {#soft}- stop, everybody gets his things back"
+    - "{#text}/trade toggle {#soft}- take requests or not"
+    - "{#text}/trade ignore <player> {#soft}- take none from one player"
+
+gui:
+  common:
+    back: {name: "{#main}Back"}
+  # The help. The bar ▍ at the start of a line is the colour of the section.
+  main:
+    title: "<gradient:{#deep}:{#dark}>Help — «Gizmos»</gradient>"
+    what:
+      name: "<gradient:{#title}:{#title-end}>Gizmo</gradient>"
+      lore:
+        - "{#soft}Nobody knows what it is,"
+        - "{#soft}but everybody wants it..."
+        - ""
+        - "{#title}▍ &fThis page tells you what"
+        - "{#title}▍ <gradient:{#title}:{#title-end}>Gizmos</gradient>&f are for, where they"
+        - "{#title}▍ &fcome from and what they are worth."
+        - ""
+        - "{#soft}You carry: {#accent}{has}"
+        - "{#soft}In your chests: {#accent}{stored}"
+        - "{#soft}Place in the top: {#accent}{place}"
+    chest:
+      name: "<gradient:{#title}:{#title-end}>Gizmo chest</gradient>"
+      lore:
+        - ""
+        - "{#accent}▍ &fThe only place in a base"
+        - "{#accent}▍ &fwhere <gradient:{#title}:{#title-end}>Gizmos</gradient>&f lie."
+        - "{#accent}▍ &fThe top of the players counts it."
+        - "{#accent}▍ &fThere {#bad}cannot be &fmore"
+        - "{#accent}▍ &fthan {#accent}{count} in one claim&f."
+        - ""
+        - "{#accent}► &fClick to see the recipe"
+    grief:
+      name: "{#bad}Raiding"
+      lore:
+        - ""
+        - "{#bad}▍ <gradient:{#title}:{#title-end}>Gizmos</gradient>&f are kept only"
+        - "{#bad}▍ &fin a {#accent}Gizmo chest&f. It cannot stand"
+        - "{#bad}▍ &fin the {#bad}Nether&f, in the &#B57EDCEnd"
+        - "{#bad}▍ &for deep down at the bedrock."
+        - "{#bad}▍ &fThrowing them away is {#bad}forbidden&f:"
+        - "{#bad}▍ &fthey {#bad}vanish at once&f."
+        - "{#bad}▍ &fLeave the server with them and"
+        - "{#bad}▍ &fthey {#bad}drop on the ground&f."
+        - ""
+        - "{#bad}▍ &fSo they surely lie in somebody's"
+        - "{#bad}▍ &fbase. A good reason for a visit"
+        - "{#bad}▍ &fwith some {#accent}dynamite&f?"
+    value:
+      name: "{#accent}Value"
+      lore:
+        - ""
+        - "{#accent}▍ &fWhat <gradient:{#title}:{#title-end}>Gizmos</gradient>&f do:"
+        - "{#accent}▍ &fthey level up the {#accent}Buyer&f,"
+        - "{#accent}▍ &fbring him new goods"
+        - "{#accent}▍ &fand help you to a fortune."
+        - "{#accent}▍ &fAnd that is not all!"
+    find:
+      name: "{#accent}Where from"
+      lore:
+        - ""
+        - "{#accent}▍ &fLook for <gradient:{#title}:{#title-end}>Gizmos</gradient>&f in the chests"
+        - "{#accent}▍ &fof all structures: from dungeons"
+        - "{#accent}▍ &fto bastions and end cities."
+        - "{#accent}▍ &fThe more dangerous, the more."
+        - ""
+        - "{#accent}▍ &fMost of them are at {#accent}server events&f:"
+        - "{#accent}▍ {#accent}12 to 30&f at once."
+        - "{#accent}▍ &fBe ready to fight for each one!"
+    amethysts:
+      name: "&#B57EDCAmethysts"
+      lore:
+        - ""
+        - "&#B57EDC▍ &fThere is one more use for"
+        - "&#B57EDC▍ &fevery <gradient:{#title}:{#title-end}>Gizmo</gradient>&f: you can"
+        - "&#B57EDC▍ &#B57EDCtrade it for amethysts&f."
+    earn:
+      name: "{#main}Earning"
+      lore:
+        - ""
+        - "{#main}▍ <gradient:{#title}:{#title-end}>Gizmos</gradient>&f can be sold."
+        - "{#main}▍ &fPut them up for {#accent}auction&f: a lot"
+        - "{#main}▍ &fis active for {#accent}30 minutes&f, then it is"
+        - "{#main}▍ &famong the finished ones for {#accent}3 hours&f."
+        - ""
+        - "{#main}▍ &fOr trade them with {#accent}other players&f,"
+        - "{#main}▍ &fwrite {#accent}/trade name&f, and a window"
+        - "{#main}▍ &ffor things and coins opens."
+    close: {name: "{#main}Close"}
+  craft:
+    title: "<gradient:{#deep}:{#dark}>Crafting</gradient>"
+  trade:
+    title: "<gradient:{#deep}:{#dark}>Trade with {player}</gradient>"
+    # Parts of the descriptions.
+    countdown: "{#good}▍ Trade in {#accent}{time} {#good}{time|second|seconds|seconds}"
+    changed: "{#bad}▍ The offer has changed!"
+    tax: "{#accent}▍ {#soft}Tax {tax}%, {player} gets {#accent}{price}"
+    his-tax: "{#accent}▍ {#soft}Tax {tax}%, you get {#accent}{price}"
+    coins:
+      name: "{#main}Your coins: {#accent}{price}"
+      lore:
+        - "{tax}"
+        - ""
+        - "{#accent}▍ {#text}Left click: {#accent}+{small}"
+        - "{#accent}▍ {#text}Right click: {#accent}-{small}"
+        - "{#accent}▍ {#text}Shift + left click: {#accent}+{big}"
+        - "{#accent}▍ {#text}Shift + right click: {#accent}-{big}"
+        - "{#accent}▍ {#text}Q: type the sum in the chat"
+    his-coins:
+      name: "{#main}Coins of {player}: {#accent}{price}"
+      lore:
+        - "{tax}"
+    ready-no:
+      name: "{#bad}Not ready"
+      lore:
+        - "{changed}"
+        - ""
+        - "{#accent}▍ {#text}Look at the offer on the right"
+        - "{#accent}▍ {#text}and click when it is fine"
+    ready-yes:
+      name: "{#good}Ready"
+      lore:
+        - "{time}"
+        - ""
+        - "{#accent}▍ {#text}Click to think again"
+    his-ready-no:
+      name: "{#bad}{player}: not ready"
+      lore: []
+    his-ready-yes:
+      name: "{#good}{player}: ready"
+      lore:
+        - "{time}"
+    info:
+      name: "{#accent}How it works"
+      lore:
+        - ""
+        - "{#accent}▍ {#text}Your things are on the left, those"
+        - "{#accent}▍ {#text}of {player} on the right."
+        - "{#accent}▍ {#text}Click a thing in your inventory to"
+        - "{#accent}▍ {#text}offer it: left click the whole stack,"
+        - "{#accent}▍ {#text}right click one. In the same way you"
+        - "{#accent}▍ {#text}take it back."
+        - "{#accent}▍ "
+        - "{#accent}▍ {#text}When both are ready a countdown runs."
+        - "{#accent}▍ {#text}Any change stops it."
+        - "{#accent}▍ {#text}Close the window and all comes back."

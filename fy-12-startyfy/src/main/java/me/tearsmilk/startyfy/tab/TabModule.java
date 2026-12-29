@@ -209,6 +209,7 @@ public final class TabModule extends Module implements Listener {
         };
         Yumi.listen(plugin, yumi, changedLook);
         me.tearsmilk.startyfy.hook.Clans.listen(plugin, yumi, changedLook); // {clan_...} in the tab, above heads, on the board
+        me.tearsmilk.startyfy.hook.Credits.listen(plugin, yumi, changedLook); // {credits}
         command("board", "sidebar").everyone().player((p, a) -> {
             boolean off = noBoard.add(p.getUniqueId());
             if (!off) {

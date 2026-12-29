@@ -24,10 +24,48 @@ public final class Systematic {
         pebbles = next == null ? OFF : next;
     }
 
+    private static final Credits NO_CREDITS = new Credits() {
+        @Override
+        public boolean isReady() {
+            return false;
+        }
+
+        @Override
+        public long balance(UUID player) {
+            return 0;
+        }
+
+        @Override
+        public long give(UUID player, String name, long amount, String reason) {
+            return -1;
+        }
+
+        @Override
+        public long take(UUID player, String name, long amount, String reason) {
+            return -1;
+        }
+    };
+    private static volatile Credits credits = NO_CREDITS;
+
+    /** The credits. Never null; {@link Credits#isReady()} says whether they work. */
+    public static Credits credits() {
+        return credits;
+    }
+
+    /** Set by the plugin itself. */
+    public static void credits(Credits next) {
+        credits = next == null ? NO_CREDITS : next;
+    }
+
+    /** Whole credits of a player, 0 while the plugin is off. */
+    public static long credits(UUID player) {
+        return credits.balance(player);
+    }
+
     private static volatile BiFunction<UUID, String, String> values;
 
     /**
-     * A value for a tab or a scoreboard, the same as %systematic_NAME%: pebble_count,
+     * A value for a tab or a scoreboard, the same as %systematic_NAME%: credits, pebble_count,
      * trade_count (finished trades), pebble_stored (in his special chests), pebble_top_1_name, pebble_top_1_count and so on.
      *
      * @return null when there is no such value or the plugin is off

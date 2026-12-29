@@ -69,6 +69,7 @@ public final class SystematicPlugin extends JavaPlugin {
     private YamlConfiguration pebbleSettings;
     private YamlConfiguration tradeSettings;
     private TradeService trades;
+    private me.tearsmilk.systematic.credits.CreditsService credits;
     private boolean correct;
     /** What was wrong at the last reading of the files, for the one who asked: "config.yml: ...". */
     private final List<String> errors = new java.util.concurrent.CopyOnWriteArrayList<>();
@@ -103,8 +104,11 @@ public final class SystematicPlugin extends JavaPlugin {
         command("systematic", new SystematicCommand(this));
         command("shtuka", new PebblesCommand(this));
         command("trade", new TradeCommand(this, trades, ledger.trades(), requests));
+        credits = new me.tearsmilk.systematic.credits.CreditsService(this, ledger);
+        command("credits", new me.tearsmilk.systematic.command.CreditsCommand(this, credits));
         sched.globalTimer(trades::tick, 5L);
         Systematic.pebbles(pebbles);
+        Systematic.credits(credits);
         Systematic.values(new Values(pebbles)::of);
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
             sched.globalLater(() -> new PapiExpansion(this).register(), 1L);
@@ -121,6 +125,7 @@ public final class SystematicPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         Systematic.pebbles(null);
+        Systematic.credits((me.tearsmilk.systematic.api.Credits) null);
         Systematic.values(null);
         if (menuListener != null) {
             menuListener.closeAll(true);

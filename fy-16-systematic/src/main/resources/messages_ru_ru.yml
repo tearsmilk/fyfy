@@ -1,5 +1,5 @@
 # Тексты Systematic на русском. Строку "" плагин не отправляет.
-texts-version: 4
+texts-version: 5
 # Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Штуковины</gradient> {#soft}» "
@@ -279,3 +279,21 @@ gui:
         - "{#accent}▍ {#text}Готовы оба - начнётся отсчёт."
         - "{#accent}▍ {#text}Любое изменение его сбросит."
         - "{#accent}▍ {#text}Закроешь окно - всё вернётся."
+
+# Кредиты: /credits. Числа золотые.
+credits:
+  prefix: "<gradient:#FFE082:#FFB300>Кредиты</gradient> {#soft}» "
+  own: "{#soft}У тебя {#accent}{n} {#soft}{n|кредит|кредита|кредитов}."
+  given: "{#good}Выдано {#text}{player}{#good}: {#accent}{n} {#good}{n|кредит|кредита|кредитов}. {#soft}Теперь {#accent}{has}{#soft}."
+  taken: "{#good}Снято у {#text}{player}{#good}: {#accent}{n} {#good}{n|кредит|кредита|кредитов}. {#soft}Осталось {#accent}{has}{#soft}."
+  got: "{#good}Тебе выдано {#accent}{n} {#good}{n|кредит|кредита|кредитов}. {#soft}Теперь {#accent}{has}{#soft}."
+  lost: "{#bad}У тебя снято {#accent}{n} {#bad}{n|кредит|кредита|кредитов}. {#soft}Осталось {#accent}{has}{#soft}."
+  not-so-many: "{#bad}У {#text}{player} {#bad}только {#accent}{has} {#bad}{has|кредит|кредита|кредитов}, ничего не снято."
+  no-player: "{#bad}Игрок {#text}{player} {#bad}здесь ещё не был."
+  bad-number: "{#bad}{text} - не число от 1."
+  failed: "{#bad}Не получилось записать, ничего не изменилось."
+  help:
+    - "{#main}Кредиты"
+    - "{#text}/credits {#soft}- сколько у тебя"
+    - "{#text}/credits give <ник> <число> {#soft}- выдать"
+    - "{#text}/credits take <ник> <число> {#soft}- снять"

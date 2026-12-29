@@ -18,12 +18,24 @@ commands:
     aliases: [kameshki, pebbles]
     permission: systematic.use
 
+  credits:
+    description: Credits.
+    usage: /credits
+    aliases: [credit]
+    permission: systematic.credits
+
   trade:
     description: Trade things and coins with another player.
     usage: /trade
     permission: systematic.trade
 
 permissions:
+  systematic.credits:
+    description: /credits, his own.
+    default: true
+  systematic.credits.admin:
+    description: /credits give and take.
+    default: op
   systematic.trade:
     description: /trade.
     default: true

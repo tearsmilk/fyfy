@@ -40,6 +40,8 @@ public class FactsTest {
         me.tearsmilk.startyfy.hook.Placeholders words = new me.tearsmilk.startyfy.hook.Placeholders();
         assertEquals("no ClanFy: empty", "", words.get(null, "clan_tag"));
         assertEquals("a word ClanFy does not offer here", null, words.get(null, "clan_role"));
+        assertEquals(new LinkedHashSet<>(Arrays.asList("credits")), Facts.used(Arrays.asList("К: {credits}")));
+        assertEquals("no Systematic: 0", "0", words.get(null, "credits"));
         assertTrue(Facts.used(Arrays.asList("{ping}")).isEmpty());
     }
 

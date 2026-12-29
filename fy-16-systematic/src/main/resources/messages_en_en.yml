@@ -1,5 +1,5 @@
 # Texts of Systematic in English. An empty text "" is not sent.
-texts-version: 4
+texts-version: 5
 # Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Your own ones work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Gizmos</gradient> {#soft}» "
@@ -279,3 +279,21 @@ gui:
         - "{#accent}▍ {#text}When both are ready a countdown runs."
         - "{#accent}▍ {#text}Any change stops it."
         - "{#accent}▍ {#text}Close the window and all comes back."
+
+# Credits: /credits. Numbers are gold.
+credits:
+  prefix: "<gradient:#FFE082:#FFB300>Credits</gradient> {#soft}» "
+  own: "{#soft}You have {#accent}{n} {#soft}{n|credit|credits|credits}."
+  given: "{#good}Given to {#text}{player}{#good}: {#accent}{n} {#good}{n|credit|credits|credits}. {#soft}Now {#accent}{has}{#soft}."
+  taken: "{#good}Taken from {#text}{player}{#good}: {#accent}{n} {#good}{n|credit|credits|credits}. {#soft}Left {#accent}{has}{#soft}."
+  got: "{#good}You got {#accent}{n} {#good}{n|credit|credits|credits}. {#soft}Now {#accent}{has}{#soft}."
+  lost: "{#bad}{#accent}{n} {#bad}{n|credit was|credits were|credits were} taken from you. {#soft}Left {#accent}{has}{#soft}."
+  not-so-many: "{#text}{player} {#bad}has only {#accent}{has} {#bad}{has|credit|credits|credits}, nothing was taken."
+  no-player: "{#text}{player} {#bad}has never been here."
+  bad-number: "{#bad}{text} is not a number from 1."
+  failed: "{#bad}That could not be written down, nothing has changed."
+  help:
+    - "{#main}Credits"
+    - "{#text}/credits {#soft}- how many you have"
+    - "{#text}/credits give <name> <number> {#soft}- give"
+    - "{#text}/credits take <name> <number> {#soft}- take"
