@@ -25,6 +25,7 @@ import java.util.logging.Level;
  */
 public final class Bourse implements Listener {
 
+    /** HAS_ORDER is never returned any more (a player may have many orders); it stays for old callers. */
     public enum Result { OK, TOO_FEW, NOT_ENOUGH_COINS, NOT_ENOUGH_CREDITS, ORDER_CHANGED, HAS_ORDER, OWN_ORDER, NO_ORDER, RATE_CHANGED, NO_ECONOMY, BUSY, PENDING, FAILED }
 
     /** @param coins his balance, whole coins; @param max the most he can order at this rate */
@@ -91,6 +92,13 @@ public final class Bourse implements Listener {
         return book.order(id);
     }
 
+    /** His active orders, the newest first. A player may have any number of them. */
+    public List<BourseBook.Order> myOrders(UUID player) {
+        return book.mineAll(player);
+    }
+
+    /** @deprecated a player may have many: {@link #myOrders}. His newest, or null. */
+    @Deprecated
     public BourseBook.Order mine(UUID player) {
         return book.mine(player);
     }
@@ -99,10 +107,13 @@ public final class Bourse implements Listener {
         return o.since() + rules.lifetime();
     }
 
-    /** What a new order gets now. */
+    /**
+     * What a new order gets now: the rate of the top order plus the credits that order asked for (times step coins), so
+     * the rate grows with the credits that are wanted. Without orders: the base.
+     */
     public long nextRate() {
-        long top = book.top();
-        return top == 0 ? rules.base() : top + rules.step();
+        BourseBook.Order top = book.topOrder();
+        return top == null ? rules.base() : top.rate() + Math.max(1, (long) top.wanted() * rules.step());
     }
 
     public long bestRate() {
@@ -141,8 +152,6 @@ public final class Bourse implements Listener {
         UUID id = p.getUniqueId();
         if (plugin.bank("") == null) {
             r = Result.NO_ECONOMY;
-        } else if (book.mine(id) != null) {
-            r = Result.HAS_ORDER;
         } else if (book.busy(id)) {
             r = Result.BUSY;
         } else if (max < min) {
@@ -208,7 +217,7 @@ public final class Bourse implements Listener {
         long pay;
         try {
             synchronized (ledger) { // nobody else may take this rate in between
-                if (nextRate() != rate || book.mine(id) != null || book.busy(id)) {
+                if (nextRate() != rate || book.busy(id)) {
                     return refuse(p, Result.RATE_CHANGED, "rate", plugin.money(nextRate()));
                 }
                 pay = book.pay(id, p.getName(), n, rate, bank.id(), before);
@@ -276,9 +285,17 @@ public final class Bourse implements Listener {
         return Result.OK;
     }
 
+    /** @deprecated a player may have many orders: {@link #cancel(Player, long)}. Cancels his newest. */
+    @Deprecated
     public Result cancel(Player p) {
         BourseBook.Order o = book.mine(p.getUniqueId());
-        if (o == null) {
+        return cancel(p, o == null ? 0 : o.id());
+    }
+
+    /** One of his orders ends now; what is not sold comes back as coins. */
+    public Result cancel(Player p, long orderId) {
+        BourseBook.Order o = book.order(orderId);
+        if (o == null || !o.owner().equals(p.getUniqueId())) {
             return refuse(p, Result.NO_ORDER, "min", n(rules.min()));
         }
         try {

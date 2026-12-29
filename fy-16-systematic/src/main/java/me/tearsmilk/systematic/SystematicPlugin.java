@@ -251,7 +251,7 @@ public final class SystematicPlugin extends JavaPlugin {
 
     /** Files of an older version: the new ones with the changes of the owner in them. The jar has the old originals. */
     private void upgrade() {
-        for (String name : new String[] {"config.yml", "menus.yml", PEBBLES, TRADE, TITLES, "messages_ru_ru.yml", "messages_en_en.yml"}) {
+        for (String name : new String[] {"config.yml", "menus.yml", PEBBLES, TRADE, TITLES, EXCHANGE, "messages_ru_ru.yml", "messages_en_en.yml"}) {
             boolean texts = name.startsWith("messages");
             List<String> lost = new ArrayList<>();
             String key = texts ? "texts-version" : "file-version";

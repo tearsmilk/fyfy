@@ -32,7 +32,6 @@ commands:
   exchange:
     description: The credits exchange.
     usage: /exchange
-    aliases: [birzha]
     permission: systematic.exchange
 
   trade:

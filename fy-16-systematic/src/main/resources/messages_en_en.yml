@@ -1,5 +1,5 @@
 # Texts of Systematic in English. An empty text "" is not sent.
-texts-version: 9
+texts-version: 10
 # Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Your own ones work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Gizmos</gradient> {#soft}» "
@@ -347,24 +347,19 @@ gui:
         - ""
         - "{state}"
       click: "&#FF4D6D[Left click] &#E8ECF1— Make an order"
-      has-order: "&#9AA4B2● You have an order already"
     mine-none:
-      name: "<gradient:#FF4D6D:#9B0D23>My order</gradient>"
+      name: "<gradient:#FF4D6D:#9B0D23>My orders</gradient>"
       lore:
         - ""
-        - "&#9AA4B2No active order"
+        - "&#9AA4B2No active orders"
     mine:
-      name: "<gradient:#FF4D6D:#9B0D23>My order</gradient>"
+      name: "<gradient:#FF4D6D:#9B0D23>My orders</gradient>"
       lore:
         - ""
-        - "&#DC143C┃ &#E8ECF1Rate: &#FFD54F{rate} &#9AA4B2(for 1 credit)"
-        - "&#DC143C┃ &#E8ECF1Wanted: &#FFD54F{left} &#9AA4B2of &#FFD54F{wanted}"
-        - "&#DC143C┃ &#E8ECF1Coins in the order: &#FFD54F{coins}"
-        - "&#DC143C┃ &#E8ECF1Time left: &#FFD54F{time}"
+        - "&#DC143C┃ &#E8ECF1Orders: &#FFD54F{n}"
+        - "&#DC143C┃ &#E8ECF1Coins waiting for credits: &#FFD54F{coins}"
         - ""
-        - "{state}"
-      cancel: "&#FF4D6D[Left click] &#E8ECF1— Cancel (coins back)"
-      sure: "&#FF4D6D[Left click] &#E8ECF1— Click again to cancel"
+        - "&#FF4D6D[Left click] &#E8ECF1— Open"
     balance:
       name: "<gradient:#FF4D6D:#9B0D23>► Your balance:</gradient> &#FFD54F{credits} &#9AA4B2({credits|credit|credits|credits})"
       lore:
@@ -393,6 +388,35 @@ gui:
       order-changed: "&#DC143C● The order got smaller: {left} {left|credit|credits|credits} left"
       pending: "&#DC143C● The order appears in a second, the coins are safe"
       failed: "&#DC143C● That did not work, nothing has changed"
+  bourse-mine:
+    title: "&#555555My orders"
+    glass:
+      name: " "
+      lore: []
+    order:
+      name: "<gradient:#FF4D6D:#9B0D23>► My order</gradient>"
+      lore:
+        - ""
+        - "&#DC143C┃ &#E8ECF1Rate: &#FFD54F{rate} &#9AA4B2(for 1 credit)"
+        - "&#DC143C┃ &#E8ECF1Wanted: &#FFD54F{left} &#9AA4B2of &#FFD54F{wanted}"
+        - "&#DC143C┃ &#E8ECF1Coins in the order: &#FFD54F{coins}"
+        - "&#DC143C┃ &#E8ECF1Time left: &#FFD54F{time}"
+        - ""
+        - "{state}"
+      cancel: "&#FF4D6D[Left click] &#E8ECF1— Cancel (click twice)"
+      sure: "&#FF4D6D[Left click] &#E8ECF1— Click again to cancel"
+    none:
+      name: "&#9AA4B2No active orders"
+      lore: []
+    back:
+      name: "&#E8ECF1◄ Back to the exchange"
+      lore: []
+    previous:
+      name: "&#E8ECF1◄ Previous page"
+      lore: []
+    next:
+      name: "&#E8ECF1Next page ►"
+      lore: []
   bourse-sell:
     title: "&#555555Selling credits"
     glass:

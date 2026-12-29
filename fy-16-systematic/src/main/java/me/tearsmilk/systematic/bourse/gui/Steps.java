@@ -69,4 +69,14 @@ public final class Steps {
         long m = Math.max(0, millis + 59_999) / 60_000; // 20 seconds left is still a minute
         return new long[] {m / 60, m % 60};
     }
+
+    /** How many pages so many things fill: at least one. */
+    public static int pages(int things, int perPage) {
+        return Math.max(1, (things + perPage - 1) / perPage);
+    }
+
+    /** The page he was on, still there when things went away. */
+    public static int page(int page, int pages) {
+        return Math.max(0, Math.min(page, pages - 1));
+    }
 }

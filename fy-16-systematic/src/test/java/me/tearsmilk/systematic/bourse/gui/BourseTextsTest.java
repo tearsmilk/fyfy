@@ -22,7 +22,7 @@ public class BourseTextsTest {
 
     @Test
     public void bothLanguagesHaveTheSameKeys() {
-        for (String menu : new String[] {"bourse", "bourse-sell", "bourse-buy"}) {
+        for (String menu : new String[] {"bourse", "bourse-mine", "bourse-sell", "bourse-buy"}) {
             Set<String> ru = texts("ru_ru").getConfigurationSection("gui." + menu).getKeys(true);
             Set<String> en = texts("en_en").getConfigurationSection("gui." + menu).getKeys(true);
             assertEquals(menu, ru, en);
@@ -41,7 +41,7 @@ public class BourseTextsTest {
     @Test
     public void windowTitlesArePlainGrey() {
         for (String lang : new String[] {"ru_ru", "en_en"}) {
-            for (String menu : new String[] {"bourse", "bourse-sell", "bourse-buy"}) {
+            for (String menu : new String[] {"bourse", "bourse-mine", "bourse-sell", "bourse-buy"}) {
                 String t = texts(lang).getString("gui." + menu + ".title");
                 assertTrue(t, t.startsWith("&#555555") && !t.contains("<") && !t.contains("&l") && t.indexOf('&', 1) < 0);
             }

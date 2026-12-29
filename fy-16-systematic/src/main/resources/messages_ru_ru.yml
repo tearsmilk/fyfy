@@ -1,5 +1,5 @@
 # Тексты Systematic на русском. Строку "" плагин не отправляет.
-texts-version: 9
+texts-version: 10
 # Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Штуковины</gradient> {#soft}» "
@@ -348,24 +348,19 @@ gui:
         - ""
         - "{state}"
       click: "&#FF4D6D[ЛКМ] &#E8ECF1— Создать заявку"
-      has-order: "&#9AA4B2● У вас уже есть заявка"
     mine-none:
-      name: "<gradient:#FF4D6D:#9B0D23>Моя заявка</gradient>"
+      name: "<gradient:#FF4D6D:#9B0D23>Мои заявки</gradient>"
       lore:
         - ""
-        - "&#9AA4B2Нет активной заявки"
+        - "&#9AA4B2Нет активных заявок"
     mine:
-      name: "<gradient:#FF4D6D:#9B0D23>Моя заявка</gradient>"
+      name: "<gradient:#FF4D6D:#9B0D23>Мои заявки</gradient>"
       lore:
         - ""
-        - "&#DC143C┃ &#E8ECF1Курс: &#FFD54F{rate} &#9AA4B2(за 1 кредит)"
-        - "&#DC143C┃ &#E8ECF1Ожидается: &#FFD54F{left} &#9AA4B2из &#FFD54F{wanted}"
-        - "&#DC143C┃ &#E8ECF1Монет в заявке: &#FFD54F{coins}"
-        - "&#DC143C┃ &#E8ECF1Осталось: &#FFD54F{time}"
+        - "&#DC143C┃ &#E8ECF1Заявок: &#FFD54F{n}"
+        - "&#DC143C┃ &#E8ECF1Монет ждут кредитов: &#FFD54F{coins}"
         - ""
-        - "{state}"
-      cancel: "&#FF4D6D[ЛКМ] &#E8ECF1— Отменить (вернуть монеты)"
-      sure: "&#FF4D6D[ЛКМ] &#E8ECF1— Нажмите ещё раз, чтобы отменить"
+        - "&#FF4D6D[ЛКМ] &#E8ECF1— Открыть"
     balance:
       name: "<gradient:#FF4D6D:#9B0D23>► Ваш баланс:</gradient> &#FFD54F{credits} &#9AA4B2({credits|кредит|кредита|кредитов})"
       lore:
@@ -394,6 +389,35 @@ gui:
       order-changed: "&#DC143C● Заявка уменьшилась: осталось {left} {left|кредит|кредита|кредитов}"
       pending: "&#DC143C● Заявка появится через секунду, монеты не пропадут"
       failed: "&#DC143C● Не получилось, ничего не изменилось"
+  bourse-mine:
+    title: "&#555555Мои заявки"
+    glass:
+      name: " "
+      lore: []
+    order:
+      name: "<gradient:#FF4D6D:#9B0D23>► Моя заявка</gradient>"
+      lore:
+        - ""
+        - "&#DC143C┃ &#E8ECF1Курс: &#FFD54F{rate} &#9AA4B2(за 1 кредит)"
+        - "&#DC143C┃ &#E8ECF1Ожидается: &#FFD54F{left} &#9AA4B2из &#FFD54F{wanted}"
+        - "&#DC143C┃ &#E8ECF1Монет в заявке: &#FFD54F{coins}"
+        - "&#DC143C┃ &#E8ECF1Осталось: &#FFD54F{time}"
+        - ""
+        - "{state}"
+      cancel: "&#FF4D6D[ЛКМ] &#E8ECF1— Отменить (нажмите ещё раз)"
+      sure: "&#FF4D6D[ЛКМ] &#E8ECF1— Нажмите ещё раз, чтобы отменить"
+    none:
+      name: "&#9AA4B2Нет активных заявок"
+      lore: []
+    back:
+      name: "&#E8ECF1◄ Назад к бирже"
+      lore: []
+    previous:
+      name: "&#E8ECF1◄ Предыдущая страница"
+      lore: []
+    next:
+      name: "&#E8ECF1Следующая страница ►"
+      lore: []
   bourse-sell:
     title: "&#555555Продажа кредитов"
     glass:

@@ -22,6 +22,9 @@ public final class BourseMenus {
     static final String MAIN = "bourse";
     static final String SELL = "bourse-sell";
     static final String BUY = "bourse-buy";
+    static final String MINE = "bourse-mine";
+    /** Rows 0 to 4 of "Мои заявки". */
+    static final int MINE_PLACES = 45;
     /** The credit, as the owner wants it to look. menus.yml bourse.credit.item can name another head. */
     static final String CREDIT = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMzQzOGUwYzhkYzU0N2Y0N2E1YWI3MTI0MGNhZDhhNzlmMTVkYjc1NDM3NzNkNzE3NTg4MmVmZDMzZmMyMTY0ZCJ9fX0=";
     /** Rows 0 to 3: the orders. */
@@ -89,8 +92,6 @@ public final class BourseMenus {
     private final class Board {
         private final Player p;
         private int page;
-        /** The first click on "cancel my order" only asks; a second one a moment later does it. */
-        private final TwoClicks sure = new TwoClicks();
 
         Board(Player p) {
             this.p = p;
@@ -103,8 +104,8 @@ public final class BourseMenus {
         private void draw(Menu m) {
             Bourse b = bourse();
             List<BourseBook.Order> all = b.orders();
-            int pages = Math.max(1, (all.size() + ORDERS - 1) / ORDERS);
-            page = Math.max(0, Math.min(page, pages - 1));
+            int pages = Steps.pages(all.size(), ORDERS);
+            page = Steps.page(page, pages);
             for (int i = 0; i < ORDERS && page * ORDERS + i < all.size(); i++) {
                 BourseBook.Order o = all.get(page * ORDERS + i);
                 boolean own = o.owner().equals(p.getUniqueId());
@@ -122,27 +123,19 @@ public final class BourseMenus {
             }
             glass(m, p, MAIN, 36, 37, 38, 39, 41, 42, 43, 44, 46, 47, 51, 52, 53);
 
-            BourseBook.Order mine = b.mine(p.getUniqueId());
+            List<BourseBook.Order> mine = b.myOrders(p.getUniqueId());
             m.put(icons().slot(MAIN, "create", 40), icons().button(p, MAIN, "create", Material.SUNFLOWER, "rate", coins(b.nextRate()), "coins", coins(b.coins(p)),
-                    "state", mine != null ? icons().line("gui.bourse.create.has-order") : icons().line("gui.bourse.create.click")), (pl, t) -> {
+                    "state", icons().line("gui.bourse.create.click")), (pl, t) -> {
                         plugin.sound(pl, "request");
                         new Amount(pl, true, 0, 0).show();
                     });
-
-            if (mine == null) {
+            if (mine.isEmpty()) {
                 m.put(icons().slot(MAIN, "mine", 45), icons().button(p, MAIN, "mine-none", Material.ENDER_CHEST), null);
             } else {
-                long id = mine.id();
-                boolean asking = sure.asking(System.currentTimeMillis(), id); // as it is drawn: the click answers what he saw
-                String[] v = values(mine, "time", left(b.expires(mine) - System.currentTimeMillis()), "state",
-                        icons().line(asking ? "gui.bourse.mine.sure" : "gui.bourse.mine.cancel"));
-                m.put(icons().slot(MAIN, "mine", 45), icons().button(p, MAIN, "mine", Material.ENDER_CHEST, v), (pl, t) -> {
-                    BourseBook.Order now = bourse().mine(pl.getUniqueId());
-                    if (now != null && now.id() == id && sure.click(System.currentTimeMillis(), id, asking)) {
-                        bourse().cancel(pl);
-                    } else {
-                        plugin.sound(pl, "request");
-                    }
+                long waiting = mine.stream().mapToLong(BourseBook.Order::coins).sum();
+                m.put(icons().slot(MAIN, "mine", 45), icons().button(p, MAIN, "mine", Material.ENDER_CHEST, "n", String.valueOf(mine.size()), "coins", coins(waiting)), (pl, t) -> {
+                    plugin.sound(pl, "request");
+                    new Mine(pl).show();
                 });
             }
 
@@ -164,6 +157,53 @@ public final class BourseMenus {
     }
 
     // ---------------------------------------------------------------- Продажа кредитов / Покупка кредитов
+
+    /** "Мои заявки": his orders, newest first; a click asks, a second click a moment later cancels that one. */
+    private final class Mine {
+        private final Player p;
+        private final TwoClicks sure = new TwoClicks();
+        private int page;
+
+        Mine(Player p) {
+            this.p = p;
+        }
+
+        void show() {
+            plugin.menuListener().open(p, new Menu(icons().title(p, MINE), 6, true, this::draw));
+        }
+
+        private void draw(Menu m) {
+            Bourse b = bourse();
+            List<BourseBook.Order> all = b.myOrders(p.getUniqueId());
+            int pages = Steps.pages(all.size(), MINE_PLACES);
+            page = Steps.page(page, pages);
+            long now = System.currentTimeMillis();
+            for (int i = 0; i < MINE_PLACES && page * MINE_PLACES + i < all.size(); i++) {
+                BourseBook.Order o = all.get(page * MINE_PLACES + i);
+                long id = o.id();
+                boolean asking = sure.asking(now, id); // as it is drawn: the click answers what he saw
+                m.put(i, credit(p, MINE, "order", o.left(), values(o, "time", left(b.expires(o) - now), "state",
+                        icons().line(asking ? "gui.bourse-mine.order.sure" : "gui.bourse-mine.order.cancel"))), (pl, t) -> {
+                            if (sure.click(System.currentTimeMillis(), id, asking)) {
+                                bourse().cancel(pl, id);
+                            } else {
+                                plugin.sound(pl, "request");
+                            }
+                        });
+            }
+            if (all.isEmpty()) {
+                m.put(22, icons().button(p, MINE, "none", Material.BARRIER), null);
+            }
+            glass(m, p, MINE, 46, 47, 49, 51, 52, 53);
+            m.put(icons().slot(MINE, "back", 45), icons().button(p, MINE, "back", Material.ARROW), (pl, t) -> {
+                plugin.sound(pl, "request");
+                open(pl);
+            });
+            m.put(icons().slot(MINE, "previous", 48), page > 0 ? icons().button(p, MINE, "previous", Material.ARROW) : glass(p, MINE), page > 0 ? (pl, t) -> page-- : null);
+            boolean more = page + 1 < pages;
+            m.put(icons().slot(MINE, "next", 50), more ? icons().button(p, MINE, "next", Material.ARROW) : glass(p, MINE), more ? (pl, t) -> page++ : null);
+        }
+    }
 
     /** The window with -50 ... +50: selling into an order, or making an order. */
     private final class Amount {

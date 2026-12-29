@@ -131,16 +131,17 @@ public class BourseBookTest {
     }
 
     @Test
-    public void aNewIdThatHasAnOrderAlreadyKeepsOne() throws IOException {
-        long old = order(A, 5, 100_000);
-        long now = order(C, 7, 100_001);
+    public void manyOrdersOfOnePlayerAndANewId() throws IOException {
+        long one = order(A, 5, 100_000);
+        long two = order(A, 7, 100_001);
+        long other = order(C, 9, 100_002);
+        assertEquals("his orders, the newest first", Arrays.asList(two, one), book().mineAll(A).stream().map(BourseBook.Order::id).toList());
+        assertEquals(two, book().mine(A).id());
         assertTrue(ledger.move(A, C));
-        assertEquals("one order a player", 1, book().orders().stream().filter(o -> o.owner().equals(C)).count());
-        assertEquals(now, book().mine(C).id());
-        assertNull(book().order(old));
-        assertEquals("the coins of the other one are owed back", 5 * 100_000 * 100L, owed(C));
         again();
-        assertEquals(1, book().orders().size());
+        assertEquals("all of them go along", Arrays.asList(other, two, one), book().mineAll(C).stream().map(BourseBook.Order::id).toList());
+        assertTrue(book().end(one, "cancelled"));
+        assertEquals(2, book().mineAll(C).size());
         assertEquals(5 * 100_000 * 100L, owed(C));
     }
 
@@ -157,9 +158,10 @@ public class BourseBookTest {
         for (int step = 0; step < 600; step++) {
             UUID p = who[r.nextInt(who.length)];
             int what = r.nextInt(10);
-            if (what < 3 && book().mine(p) == null && !book().busy(p)) {
+            if (what < 3 && !book().busy(p)) {
                 int n = 5 + r.nextInt(30);
-                long rate = book().top() == 0 ? 100_000 : book().top() + 1;
+                BourseBook.Order top = book().topOrder();
+                long rate = top == null ? 100_000 : top.rate() + top.wanted();
                 long id = book().pay(p, "x", n, rate, "builtin", 1e12);
                 boolean ok = r.nextInt(5) > 0;
                 book().paid(id, ok);
@@ -168,8 +170,9 @@ public class BourseBookTest {
                 List<BourseBook.Order> all = book().orders();
                 BourseBook.Order o = all.get(r.nextInt(all.size()));
                 book().fill(o.id(), p, "x", 1 + r.nextInt(o.left() + 3));
-            } else if (what < 9 && book().mine(p) != null) {
-                book().end(book().mine(p).id(), "cancelled");
+            } else if (what < 9 && !book().mineAll(p).isEmpty()) {
+                List<BourseBook.Order> mine = book().mineAll(p);
+                book().end(mine.get(r.nextInt(mine.size())).id(), "cancelled");
             } else if (r.nextInt(20) == 0) {
                 again();
             }
@@ -196,10 +199,11 @@ public class BourseBookTest {
         long inOrders = book().orders().stream().mapToLong(o -> o.coins() * 100).sum();
         long owed = ledger.due().values().stream().mapToLong(Long::longValue).sum();
         assertEquals("coins are in orders or owed", paidIn, inOrders + owed);
-        Map<UUID, Long> seen = new java.util.HashMap<>();
+        long last = Long.MAX_VALUE;
         for (BourseBook.Order o : book().orders()) {
-            assertTrue("one order a player", seen.put(o.owner(), o.id()) == null);
             assertTrue(o.left() > 0);
+            assertTrue("the highest rate first, every rate once", o.rate() < last);
+            last = o.rate();
         }
     }
 }

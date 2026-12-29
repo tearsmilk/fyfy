@@ -51,7 +51,7 @@ public class UpgradeTest {
     @Test
     public void untouchedFilesAreReplaced() throws Exception {
         for (String name : ALL) {
-            for (int v = 1; v <= 8; v++) {
+            for (int v = 1; v <= 9; v++) {
                 if (v >= 4 && !name.startsWith("messages")) {
                     continue; // has not changed since
                 }
@@ -100,6 +100,16 @@ public class UpgradeTest {
     }
 
     @Test
+    public void theExchangeFileGetsTheNewRateText() throws Exception {
+        String old = jar("old/1/mechanics/exchange.yml");
+        assertEquals(jar("mechanics/exchange.yml"), upgrade(1, "mechanics/exchange.yml", old));
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString(upgrade(1, "mechanics/exchange.yml", old.replace("hours: 48", "hours: 24")));
+        assertEquals("his own hours stay", 24, y.getInt("hours"));
+        assertEquals(2, y.getInt("file-version"));
+    }
+
+    @Test
     public void theAuctionIsNotBlockedAnyMore() throws Exception {
         YamlConfiguration y = new YamlConfiguration();
         for (int v = 1; v <= 3; v++) {
@@ -125,7 +135,7 @@ public class UpgradeTest {
         YamlConfiguration y = new YamlConfiguration();
         y.loadFromString(upgrade(4, "messages_ru_ru.yml", jar("old/4/messages_ru_ru.yml").replace("not-here: \"", "not-here: \"!")));
         assertTrue("his line stays", y.getString("pebble.not-here").startsWith("!"));
-        assertEquals(9, y.getInt("texts-version"));
+        assertEquals(10, y.getInt("texts-version"));
         assertEquals(7, y.getStringList("titles.tag.lore").size());
         assertTrue(y.getString("credits.own").contains("{n|кредит|кредита|кредитов}"));
         assertEquals(4, y.getStringList("credits.help").size());

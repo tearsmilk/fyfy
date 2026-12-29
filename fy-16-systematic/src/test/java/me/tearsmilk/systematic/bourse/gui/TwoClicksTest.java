@@ -48,4 +48,15 @@ public class TwoClicksTest {
         assertFalse(t.asking(1500, 8));
         assertFalse(t.click(1600, 8, true));
     }
+
+    @Test
+    public void eachOrderAsksForItself() {
+        TwoClicks t = new TwoClicks();
+        assertFalse(t.click(1000, 1, false)); // order 1 asks
+        assertFalse(t.click(1500, 2, false)); // then order 2 asks, order 1 no longer
+        assertFalse(t.asking(1600, 1));
+        assertFalse("order 1 drawn as asking before cannot be cancelled now", t.click(1700, 1, true));
+        assertTrue(t.asking(1800, 1));
+        assertTrue(t.click(2300, 1, true));
+    }
 }

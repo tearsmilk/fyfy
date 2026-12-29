@@ -147,19 +147,7 @@ public final class BourseBook {
     }
 
     void moved(UUID from, UUID to) {
-        boolean has = orders.values().stream().anyMatch(o -> o.owner.equals(to));
-        for (Order o : new ArrayList<>(orders.values())) {
-            if (o.owner.equals(from)) {
-                if (has) { // one order a player: the moved one ends, its coins are owed back
-                    orders.remove(o.id);
-                    ledger.owe(to, o.coins() * 100);
-                    notes.computeIfAbsent(to, k -> new ArrayList<>()).add(new Note("ended", "", o.left, o.coins()));
-                } else {
-                    orders.put(o.id, new Order(o.id, to, o.name, o.wanted, o.left, o.rate, o.since));
-                    has = true;
-                }
-            }
-        }
+        orders.replaceAll((k, o) -> o.owner.equals(from) ? new Order(o.id, to, o.name, o.wanted, o.left, o.rate, o.since) : o);
         paying.replaceAll((k, p) -> p.who.equals(from) ? new Paying(p.id, to, p.name, p.n, p.rate, p.cents, p.bank, p.before) : p);
         List<Note> n = notes.remove(from);
         if (n != null) {
@@ -184,11 +172,23 @@ public final class BourseBook {
         }
     }
 
-    /** His active order, or null. */
-    public Order mine(UUID who) {
+    /** His active orders, the newest (highest rate) first. */
+    public List<Order> mineAll(UUID who) {
         synchronized (ledger) {
-            return orders.values().stream().filter(o -> o.owner.equals(who)).findFirst().orElse(null);
+            List<Order> all = new ArrayList<>();
+            for (Order o : orders()) {
+                if (o.owner.equals(who)) {
+                    all.add(o);
+                }
+            }
+            return all;
         }
+    }
+
+    /** His newest active order, or null. */
+    public Order mine(UUID who) {
+        List<Order> all = mineAll(who);
+        return all.isEmpty() ? null : all.get(0);
     }
 
     /** Whether he is paying for an order right now. */
@@ -216,6 +216,12 @@ public final class BourseBook {
             }
             return top;
         }
+    }
+
+    /** The active order with the highest rate, or null. */
+    public Order topOrder() {
+        List<Order> all = orders();
+        return all.isEmpty() ? null : all.get(0);
     }
 
     public List<Note> notes(UUID who) {

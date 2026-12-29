@@ -61,4 +61,16 @@ public class StepsTest {
         assertArrayEquals(new long[] {0, 1}, Steps.left(20_000));
         assertArrayEquals(new long[] {0, 0}, Steps.left(-5));
     }
+
+    @Test
+    public void pagesOfOrders() {
+        assertEquals(1, Steps.pages(0, 45));
+        assertEquals(1, Steps.pages(45, 45));
+        assertEquals(2, Steps.pages(46, 45));
+        assertEquals(3, Steps.pages(91, 45));
+        assertEquals(0, Steps.page(-1, 3));
+        assertEquals(2, Steps.page(2, 3));
+        assertEquals(1, Steps.page(5, 2)); // orders went away while he was on the last page
+        assertEquals(0, Steps.page(0, 1));
+    }
 }
