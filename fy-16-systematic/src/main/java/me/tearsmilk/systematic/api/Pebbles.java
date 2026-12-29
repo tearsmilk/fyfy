@@ -87,7 +87,18 @@ public interface Pebbles {
         return false;
     }
 
-    /** Whether a delivery with this key has happened. Any thread. */
+    /**
+     * Out of a store for good, nobody gets them (e.g. unclaimed too long). Once for a key, like {@link #deliver}; the keys of
+     * both share one list. Any thread.
+     *
+     * @return true when it is done now or was done before with this key; false when the store has fewer, the store or the key
+     *         is none, the disk is full, or Systematic is off or too old: then nothing has changed
+     */
+    default boolean discard(String key, int amount, String store, String reason) {
+        return false;
+    }
+
+    /** Whether a delivery or a discard with this key has happened. Any thread. */
     default boolean delivered(String key) {
         return false;
     }

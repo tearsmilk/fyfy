@@ -403,6 +403,24 @@ public class LedgerTest {
     }
 
     @Test
+    public void unclaimedOnesAreDiscarded() throws IOException {
+        assertTrue(ledger.store(ledger.hold(A, "Ann", 5, 0, "lot"), "auction"));
+        assertFalse("never more than lies there", ledger.discard("lot-5:gone", 6, "auction", "3 h"));
+        assertFalse("a key without spaces", ledger.discard("lot 5", 1, "auction", "3 h"));
+        assertTrue(ledger.discard("lot-5:gone", 4, "auction", "3 h unclaimed"));
+        assertTrue("the same key again: true, nothing more", ledger.discard("lot-5:gone", 4, "auction", "3 h unclaimed"));
+        assertEquals(1, ledger.stored("auction"));
+        assertTrue("one list of keys with deliveries", ledger.delivered("lot-5:gone"));
+        assertTrue(ledger.deliver("lot-5:gone", B, "Bob", 1, "auction", "x"));
+        assertEquals("a used key gives nothing", 0, ledger.box(B));
+        again();
+        assertEquals("written before it counted", 1, ledger.stored("auction"));
+        assertTrue(ledger.discard("lot-5:gone", 4, "auction", "again"));
+        assertEquals(1, ledger.stored("auction"));
+        assertEquals("nobody got them", 0, ledger.box(A) + ledger.box(B));
+    }
+
+    @Test
     public void credits() throws IOException {
         assertEquals(0, ledger.credits(A));
         assertEquals(5, ledger.credits(A, "Ann", 5, "test"));

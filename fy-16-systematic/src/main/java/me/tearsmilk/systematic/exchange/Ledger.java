@@ -338,6 +338,15 @@ public final class Ledger {
                 }
                 key(f[2], number(f[0]));
             }
+            case "DISCARDED" -> { // key n store reason: gone out of the store for good, once for a key
+                int n = amount(f[3]);
+                long has = stores.getOrDefault(f[4], 0L);
+                if (keys.containsKey(f[2]) || has < n) {
+                    throw new IllegalArgumentException("discarded already, or only " + has + " in " + f[4]);
+                }
+                stores.compute(f[4], (k, v) -> v == n ? null : v - n);
+                key(f[2], number(f[0]));
+            }
             case "=STORE" -> stores.put(f[2], number(f[3]));
             case "=KEY" -> key(f[2], number(f[3]));
             case "FREED" -> {
@@ -665,6 +674,25 @@ public final class Ledger {
             return false;
         }
         add("DELIVERED", key, who, name == null ? "" : name, n, store, reason == null ? "" : reason);
+        return true;
+    }
+
+    /**
+     * Out of a store for good: nobody gets them.
+     *
+     * @return true when it is done now or was done before with this key; false when the store has fewer, or a name or key is none
+     */
+    public synchronized boolean discard(String key, int n, String store, String reason) throws IOException {
+        if (key == null || !KEY.matcher(key).matches()) {
+            return false;
+        }
+        if (keys.containsKey(key)) {
+            return true;
+        }
+        if (n < 1 || store == null || stores.getOrDefault(store, 0L) < n) {
+            return false;
+        }
+        add("DISCARDED", key, n, store, reason == null ? "" : reason);
         return true;
     }
 

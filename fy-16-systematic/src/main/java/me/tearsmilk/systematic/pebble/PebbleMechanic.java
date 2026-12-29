@@ -283,6 +283,24 @@ public final class PebbleMechanic implements Pebbles, Listener {
     }
 
     @Override
+    public boolean discard(String key, int amount, String store, String reason) {
+        if (!isReady()) {
+            return false;
+        }
+        try {
+            boolean before = key != null && exchange.ledger().delivered(key);
+            boolean done = exchange.ledger().discard(key, amount, store, reason);
+            if (done && !before) {
+                plugin.getLogger().info(amount + " pebbles are gone out of the store " + store + " (" + (reason == null || reason.isEmpty() ? key : reason) + ")");
+            }
+            return done;
+        } catch (IOException e) {
+            plugin.getLogger().log(Level.SEVERE, "data/exchange.txt cannot be written, is the disk full?", e);
+            return false;
+        }
+    }
+
+    @Override
     public boolean delivered(String key) {
         return key != null && exchange.ledger().delivered(key);
     }
