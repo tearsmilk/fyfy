@@ -4,13 +4,10 @@ import me.tearsmilk.clanfy.ClanFyPlugin;
 import me.tearsmilk.clanfy.core.Clan;
 import me.tearsmilk.clanfy.core.Clans.Answer;
 import me.tearsmilk.clanfy.core.Invites;
+import me.tearsmilk.clanfy.core.Rules;
 import me.tearsmilk.clanfy.util.Login;
-import me.tearsmilk.clanfy.util.Messages;
 import me.tearsmilk.clanfy.util.Numbers;
-import me.tearsmilk.clanfy.util.Texts;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.event.HoverEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -21,26 +18,20 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 
 /** /clan */
 public final class ClanCommand implements TabExecutor, Listener {
 
-    private static final List<String> WORDS = List.of("help", "create", "list", "members", "invite", "accept", "deny", "kick", "leave", "money", "invest", "withdraw", "take", "sethome", "home", "chat",
+    private static final List<String> WORDS = List.of("help", "create", "list", "members", "invite", "accept", "deny", "kick", "deputy", "leave", "money", "invest", "withdraw", "take", "sethome", "home", "chat",
             "glow", "pvp", "newleader", "delete");
     private static final List<String> ADMIN = List.of("info", "delete", "points", "level", "treasury", "reload");
 
-    /** Something that waits for a yes. */
-    private record Pending(long until, Runnable yes) {}
-
     private final ClanFyPlugin plugin;
     private final Invites invites = new Invites();
-    private final Map<UUID, Pending> pending = new HashMap<>();
 
     public ClanCommand(ClanFyPlugin plugin) {
         this.plugin = plugin;
@@ -48,10 +39,6 @@ public final class ClanCommand implements TabExecutor, Listener {
 
     private void say(CommandSender s, String path, String... values) {
         plugin.messages().send(s, path, values);
-    }
-
-    private long timeout() {
-        return Math.max(5, plugin.getConfig().getLong("answer-seconds", 60));
     }
 
     @Override
@@ -78,12 +65,18 @@ public final class ClanCommand implements TabExecutor, Listener {
                 if (one == null) {
                     plugin.askName(p);
                 } else {
-                    plugin.create(p, String.join(" ", Arrays.copyOfRange(a, 1, a.length)));
+                    plugin.askToCreate(p, String.join(" ", Arrays.copyOfRange(a, 1, a.length)));
                 }
             }
             case "accept", "deny" -> answer(p, one, what.equals("accept"));
-            case "confirm" -> confirm(p, true);
-            case "cancel" -> confirm(p, false);
+            case "confirm" -> plugin.confirm().answer(p, one, true);
+            case "cancel" -> {
+                if (one == null && plugin.talk().forget(p)) {
+                    say(p, "create.cancelled");
+                } else {
+                    plugin.confirm().answer(p, one, false);
+                }
+            }
             case "members", "money", "glow" -> {
                 if (mine(p) != null) {
                     switch (what) {
@@ -112,6 +105,13 @@ public final class ClanCommand implements TabExecutor, Listener {
                 } else if (mine(p) != null) {
                     UUID member = member(mine(p), one);
                     plugin.kick(p, member == null ? new UUID(0, 0) : member);
+                }
+            }
+            case "deputy" -> {
+                if (one == null) {
+                    say(p, "general.usage", "usage", "/clan deputy " + plugin.messages().raw("general.nick", "<name>"));
+                } else if (mine(p) != null) {
+                    plugin.toggleDeputy(p, member(mine(p), one));
                 }
             }
             case "leave" -> plugin.leave(p);
@@ -157,16 +157,6 @@ public final class ClanCommand implements TabExecutor, Listener {
         return c.everybody().stream().filter(id -> plugin.book().name(id).equalsIgnoreCase(name)).findFirst().orElse(null);
     }
 
-    private Component button(Player p, String path, String command, String... values) {
-        return Texts.component(Messages.format(p, plugin.messages().raw(path, ""), values)).clickEvent(ClickEvent.runCommand(command))
-                .hoverEvent(HoverEvent.showText(Texts.component(Messages.format(p, plugin.messages().raw(path + "-hover", ""), values))));
-    }
-
-    private void buttons(Player p, Component yes, Component no) {
-        p.sendMessage(yes.append(Component.text("  ")).append(no));
-        plugin.sound(p, "request");
-    }
-
     // ---------------------------------------------------------------- invitations
 
     private void invite(Player p, String name) {
@@ -188,14 +178,15 @@ public final class ClanCommand implements TabExecutor, Listener {
             say(p, "invite.busy", "player", to.getName());
         } else {
             Clan c = plugin.book().of(p.getUniqueId());
-            if (!invites.ask(to.getUniqueId(), c.id(), System.currentTimeMillis(), timeout() * 1000)) {
+            if (!invites.ask(to.getUniqueId(), c.id(), System.currentTimeMillis(), plugin.answerSeconds() * 1000)) {
                 say(p, "invite.again", "player", to.getName());
                 return;
             }
-            String n = String.valueOf(timeout());
+            String n = String.valueOf(plugin.answerSeconds());
             say(p, "invite.sent", "player", to.getName(), "n", n);
             say(to, "invite.got", "player", p.getName(), "clan", c.name(), "n", n);
-            buttons(to, button(to, "invite.accept", "/clan accept " + c.name(), "clan", c.name()), button(to, "invite.deny", "/clan deny " + c.name(), "clan", c.name()));
+            to.sendMessage(plugin.confirm().button(to, "invite.accept", "/clan accept " + c.name(), "clan", c.name()).append(Component.text("  ")).append(plugin.confirm().button(to, "invite.deny", "/clan deny " + c.name(), "clan", c.name())));
+            plugin.sound(to, "request");
         }
     }
 
@@ -213,44 +204,34 @@ public final class ClanCommand implements TabExecutor, Listener {
         } else {
             invites.take(p.getUniqueId(), c.id(), now);
             say(p, "invite.denied");
-            Player leader = Bukkit.getPlayer(c.leader());
-            if (leader != null) {
-                say(leader, "invite.denied-other", "player", p.getName());
+            for (UUID id : c.everybody()) { // those who can have asked him
+                Player to = plugin.clans().may(id, Rules.Right.INVITE) ? Bukkit.getPlayer(id) : null;
+                if (to != null) {
+                    say(to, "invite.denied-other", "player", p.getName());
+                }
             }
         }
     }
 
     // ---------------------------------------------------------------- things that need a second yes
 
-    private void ask(Player p, Runnable yes) {
-        pending.put(p.getUniqueId(), new Pending(System.currentTimeMillis() + timeout() * 1000, yes));
-        buttons(p, button(p, "confirm.agree", "/clan confirm"), button(p, "confirm.refuse", "/clan cancel"));
-    }
-
-    private void confirm(Player p, boolean yes) {
-        Pending q = pending.remove(p.getUniqueId());
-        if (!yes && plugin.talk().forget(p)) {
-            say(p, "create.cancelled");
-        } else if (q == null || q.until < System.currentTimeMillis()) {
-            say(p, "confirm.none");
-        } else if (yes) {
-            q.yes.run();
-        } else {
-            say(p, "confirm.cancelled");
-        }
-    }
-
     private void pass(Player p, String name) {
         Clan c = plugin.book().of(p.getUniqueId());
         UUID to = c == null || name == null ? null : member(c, name);
-        Answer a = plugin.clans().canPass(p.getUniqueId(), to);
-        if (name == null && a == Answer.NOT_MEMBER) {
+        if (name == null && c != null && c.leader().equals(p.getUniqueId())) {
             say(p, "general.usage", "usage", "/clan newleader " + plugin.messages().raw("general.nick", "<name>"));
-        } else if (a != Answer.DONE) {
+        } else {
+            askToPass(p, to);
+        }
+    }
+
+    /** The question in the chat before a clan is passed on. */
+    public void askToPass(Player p, UUID to) {
+        Answer a = plugin.clans().canPass(p.getUniqueId(), to);
+        if (a != Answer.DONE) {
             plugin.say(p, a);
         } else {
-            say(p, "confirm.leader", "player", plugin.book().name(to));
-            ask(p, () -> plugin.pass(p, to));
+            plugin.confirm().ask(p, "confirm.leader", () -> plugin.pass(p, to), "player", plugin.book().name(to));
         }
     }
 
@@ -259,19 +240,12 @@ public final class ClanCommand implements TabExecutor, Listener {
         if (c != null && !c.leader().equals(p.getUniqueId())) {
             plugin.say(p, Answer.NOT_LEADER);
         } else if (c != null) {
-            say(p, "confirm.delete", "clan", c.name(), "sum", plugin.money(c.treasury()));
-            ask(p, () -> {
-                Clan now = plugin.book().of(p.getUniqueId());
-                if (now != null && now.id() == c.id()) { // the yes was for this one
-                    plugin.delete(p);
-                }
-            });
+            plugin.confirm().ask(p, "confirm.delete", () -> plugin.delete(p), "clan", c.name());
         }
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
-        pending.remove(e.getPlayer().getUniqueId());
         invites.forget(e.getPlayer().getUniqueId());
     }
 
@@ -342,7 +316,7 @@ public final class ClanCommand implements TabExecutor, Listener {
         Clan c = plugin.book().of(p.getUniqueId());
         return switch (what) {
             case "invite" -> start(Bukkit.getOnlinePlayers().stream().filter(x -> p.canSee(x) && plugin.book().of(x.getUniqueId()) == null).map(Player::getName), last);
-            case "kick", "newleader" -> c == null ? List.of() : start(c.members().stream().map(plugin.book()::name), last);
+            case "kick", "newleader", "deputy" -> c == null ? List.of() : start(c.members().stream().map(plugin.book()::name), last);
             case "accept", "deny" -> start(invites.of(p.getUniqueId(), System.currentTimeMillis()).stream().map(plugin.book()::clan).filter(x -> x != null).map(Clan::name), last);
             case "home", "sethome" -> start(Stream.iterate(1, n -> n <= plugin.rules().spotHours().size(), n -> n + 1).map(String::valueOf), last);
             default -> List.of();

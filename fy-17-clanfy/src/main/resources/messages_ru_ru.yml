@@ -1,5 +1,5 @@
 # Тексты ClanFy на русском. Строку "" плагин не отправляет.
-texts-version: 1
+texts-version: 2
 # Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 # {n|очко|очка|очков} - слово к числу n.
@@ -21,6 +21,7 @@ answer:
   no-clan: "{#bad}У тебя нет клана. {#soft}Создать или вступить: {#text}/clan"
   has-clan: "{#bad}Клан уже есть."
   not-leader: "{#bad}Это может только лидер клана."
+  not-deputy: "{#bad}Это могут только лидер и заместители."
   name-length: "{#bad}В названии должно быть от {least} до {most} {most|символа|символов|символов}."
   name-letters: "{#bad}В названии можно только буквы и цифры, без пробелов."
   name-taken: "{#bad}Такое или очень похожее название уже занято."
@@ -30,9 +31,11 @@ answer:
   treasury-full: "{#bad}Столько в казну не поместится."
   few-points: "{#bad}Не хватает очков клана."
   max-level: "{#bad}Выше уровня уже нет."
-  full: "{#bad}В клане нет свободных мест. {#soft}Лидер может открыть новые: {#text}/clan members"
+  full: "{#bad}В клане нет свободных мест. {#soft}Открыть новые: {#text}/clan members"
   all-slots: "{#bad}Все места уже открыты."
   not-member: "{#bad}Этого игрока нет в клане."
+  same-rank: "{#bad}Этого игрока может исключить только лидер."
+  many-deputies: "{#bad}Заместителей может быть не больше {n}. {#soft}Сними кого-нибудь: {#text}/clan deputy <ник>"
   self: "{#bad}С собой так нельзя."
   leader-leaves: "{#bad}Лидер не может просто уйти. {#soft}Сначала передай клан: {#text}/clan newleader <ник>{#soft}, или удали его: {#text}/clan delete"
   spot-locked: "{#bad}Эта точка ещё закрыта."
@@ -68,11 +71,13 @@ clan:
   came: "{#text}{player} {#good}теперь в клане!"
   left: "{#text}{player} {#soft}покинул клан."
   left-self: "{#soft}Ты больше не в клане {#accent}{clan}{#soft}."
-  kicked: "{#bad}Лидер исключил {#text}{player}{#bad}."
+  kicked: "{#text}{player} {#bad}исключён из клана."
   kicked-self: "{#bad}Тебя исключили из клана {#accent}{clan}{#bad}."
   gone: "{#bad}Клан {#accent}{clan} {#bad}распущен."
   gone-coins: "{#soft}Монеты из казны вернулись тебе: {#accent}{sum}"
   leader: "{#text}{player} {#soft}теперь лидер клана."
+  deputy: "{#text}{player} {#good}теперь заместитель лидера."
+  no-deputy: "{#text}{player} {#soft}больше не заместитель."
   level: "{#good}Уровень клана вырос: {#accent}{level}"
   point: "{#good}Куплено очко клана. {#soft}Всего: {#accent}{points}"
   slot: "{#good}Открыто место для участника. {#soft}Всего мест: {#accent}{places}"
@@ -85,13 +90,24 @@ clan:
 
 # Подтверждения в чате.
 confirm:
-  leader: "{#soft}Лидером клана станет {#text}{player}{#soft}. Вернуть клан сможет только он сам."
-  delete: "{#bad}Клан {#accent}{clan} {#bad}исчезнет навсегда. {#soft}Казна вернётся тебе: {#accent}{sum}"
-  agree: "{#good}[Подтвердить]"
+  # Как выглядит вопрос. {question} - одна из строк ниже, {agree} и {refuse} - кнопки.
+  question:
+    - ""
+    - "{question}"
+    - ""
+    - "{#soft}   Выберите действие ниже и нажмите по нему:"
+    - "{agree}"
+    - "{refuse}"
+  create: "{#title}► {#text}Вы действительно желаете создать клан «{#accent}{clan}{#text}» за {#accent}{sum}{#text}?"
+  deputy: "{#title}► {#text}Вы действительно желаете назначить {#accent}{player}{#text} заместителем клана?"
+  delete: "{#title}► {#text}Вы действительно желаете удалить клан «{#accent}{clan}{#text}»?"
+  leader: "{#title}► {#text}Вы действительно желаете передать лидерство {#accent}{player}{#text}?"
+  agree: "{#good}   [ПОДТВЕРДИТЬ]"
   agree-hover: "{#soft}Да, я уверен"
-  refuse: "{#bad}[Отмена]"
+  refuse: "{#bad}   [ОТМЕНА]"
   refuse-hover: "{#soft}Ничего не менять"
   none: "{#bad}Подтверждать нечего, или время вышло."
+  late: "{#soft}Время вышло, ничего не изменилось."
   cancelled: "{#soft}Отменено."
 
 chat:
@@ -142,6 +158,7 @@ help:
   - "{#text}/clan list {#soft}- все кланы"
   - "{#text}/clan members {#soft}- участники"
   - "{#text}/clan invite, kick <ник> {#soft}- позвать, исключить"
+  - "{#text}/clan deputy <ник> {#soft}- назначить или снять заместителя"
   - "{#text}/clan money {#soft}- казна"
   - "{#text}/clan invest, withdraw <сумма> {#soft}- вложить, забрать"
   - "{#text}/clan sethome, home [номер] {#soft}- клановые точки"
@@ -153,6 +170,7 @@ help:
 
 role:
   leader: "Лидер"
+  deputy: "Заместитель"
   member: "Участник"
 
 time:
@@ -189,6 +207,7 @@ gui:
     names-per-line: 2
     names: "{#text}  {names}"
     leader-only: "{#bad}Доступно только лидеру"
+    deputy-only: "{#bad}Доступно лидеру и замам"
     enough: "{#good}✔"
     lacking: "{#bad}✖"
     mode-now: "{#accent}✓ {mode}"
@@ -300,6 +319,7 @@ gui:
       lore:
         - "{#text}/clan invite <ник> {#dark}- {#soft}позвать"
         - "{#text}/clan kick <ник> {#dark}- {#soft}исключить"
+        - "{#text}/clan deputy <ник> {#dark}- {#soft}заместитель"
         - "{#text}/clan members {#dark}- {#soft}участники"
         - "{#text}/clan leave {#dark}- {#soft}уйти"
         - ""
@@ -376,13 +396,15 @@ gui:
         - "{#dark}┃ {#soft}Очков клана: {#accent}{points}"
         - "{#dark}┃ {#soft}Мест: {#accent}{members} {#soft}из {#accent}{places}"
     member:
-      name: "{#text}{player}"
+      name: "{#dark}┃ {#soft}Участник клана: {#text}{player}"
       lore:
-        - "{#soft}Участник, {online}"
-        - "{action}"
-      online: "{#good}в игре"
-      offline: "{#dark}не в игре"
-      action: "\n{#bad}► Нажми, чтобы исключить"
+        - "{#dark}┃ {#soft}Роль: {#accent}{role}"
+        - "{actions}"
+      # Эти строки видит только тот, кто может это сделать.
+      kick: "{#text}► Нажмите ПКМ, чтобы исключить участника."
+      deputy: "{#text}► Нажмите Shift + ПКМ, чтобы назначить заместителем."
+      no-deputy: "{#text}► Нажмите Shift + ПКМ, чтобы снять с заместителя."
+      pass: "{#text}► Нажмите Shift + ЛКМ, чтобы передать клан участнику."
     empty:
       name: "{#main}Свободное место"
       lore:

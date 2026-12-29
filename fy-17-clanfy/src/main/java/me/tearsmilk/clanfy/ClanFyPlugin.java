@@ -16,6 +16,7 @@ import me.tearsmilk.clanfy.money.Bank;
 import me.tearsmilk.clanfy.money.StartyBank;
 import me.tearsmilk.clanfy.money.VaultBank;
 import me.tearsmilk.clanfy.play.Armor;
+import me.tearsmilk.clanfy.play.Confirm;
 import me.tearsmilk.clanfy.play.Peace;
 import me.tearsmilk.clanfy.play.Talk;
 import me.tearsmilk.clanfy.play.Travel;
@@ -51,10 +52,12 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -78,6 +81,8 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
     private Armor armor;
     private Talk talk;
     private Travel travel;
+    private Confirm confirm;
+    private ClanCommand command;
     private final List<Bank> banks = List.of(new StartyBank(), new VaultBank());
     private volatile Rules rules;
     private volatile Map<String, String> colors = Map.of();
@@ -107,12 +112,13 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
         armor = new Armor(this);
         talk = new Talk(this);
         travel = new Travel(this);
+        confirm = new Confirm(this);
         writer = Executors.newSingleThreadExecutor(r -> new Thread(r, "ClanFy files"));
         IdentityMoves.start(this, (from, to) -> CompletableFuture.completedFuture(IdentityMoves.what("clan", book.move(from, to)))); // before our own join
-        for (Listener l : new Listener[] {menuListener, armor, talk, travel, new Peace(this), this}) {
+        for (Listener l : new Listener[] {menuListener, armor, talk, travel, confirm, new Peace(this), this}) {
             getServer().getPluginManager().registerEvents(l, this);
         }
-        ClanCommand command = new ClanCommand(this);
+        command = new ClanCommand(this);
         getServer().getPluginManager().registerEvents(command, this);
         getCommand("clan").setExecutor(command); // it completes as well
         ClanFyApi.source(new Values(this));
@@ -200,7 +206,7 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
     /** @return whether it was done; if not he is told why */
     private boolean done(Player p, Answer a) {
         if (a != Answer.DONE) {
-            messages.send(p, a.key(), "least", String.valueOf(rules.nameLeast()), "most", String.valueOf(rules.nameMost()));
+            messages.send(p, a.key(), "least", String.valueOf(rules.nameLeast()), "most", String.valueOf(rules.nameMost()), "n", String.valueOf(rules.deputies()));
             sound(p, "refused");
         }
         return a == Answer.DONE;
@@ -256,7 +262,7 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
         talk.ask(p, Math.max(10, getConfig().getInt("create.seconds", 60)), text -> {
             Answer a = clans.name(text);
             if (a == Answer.DONE) {
-                create(p, text);
+                askToCreate(p, text);
             } else { // he may try again
                 done(p, a);
                 waitForName(p);
@@ -264,7 +270,25 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
         });
     }
 
-    public void create(Player p, String name) {
+    /** Everything but the coins is checked before the question, and all of it again after it. */
+    public void askToCreate(Player p, String name) {
+        Answer a = of(p) != null ? Answer.HAS_CLAN : clans.name(name);
+        double has = balanceOf(p);
+        if (!p.hasPermission("clanfy.create")) {
+            messages.send(p, "general.no-permission");
+        } else if (done(p, a != Answer.DONE ? a : Double.isNaN(has) ? Answer.NO_BANK : has < rules.price() ? Answer.NOT_ENOUGH : Answer.DONE)) {
+            long price = rules.price();
+            confirm.ask(p, "confirm.create", () -> {
+                if (rules.price() == price) {
+                    create(p, name);
+                } else { // it was changed meanwhile, he has said yes to another sum
+                    askToCreate(p, name);
+                }
+            }, "clan", name, "sum", money(price));
+        }
+    }
+
+    private void create(Player p, String name) {
         if (!p.hasPermission("clanfy.create")) {
             messages.send(p, "general.no-permission");
         } else if (done(p, clans.create(p.getUniqueId(), p.getName(), name))) {
@@ -381,6 +405,25 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
             all.add(who);
         }
         changed(all);
+    }
+
+    /** Makes a member a deputy after a question in the chat, or a deputy a member at once. */
+    public void toggleDeputy(Player p, UUID member) {
+        Clan c = of(p);
+        if (c != null && member != null && c.deputies().contains(member)) {
+            deputy(p, member, false);
+        } else if (done(p, clans.canDeputy(p.getUniqueId(), member))) {
+            confirm.ask(p, "confirm.deputy", () -> deputy(p, member, true), "player", book.name(member));
+        }
+    }
+
+    private void deputy(Player p, UUID member, boolean yes) {
+        if (done(p, clans.deputy(p.getUniqueId(), member, yes))) {
+            Clan c = of(p);
+            tell(c, c.deputies().contains(member) ? "clan.deputy" : "clan.no-deputy", "player", book.name(member));
+            sound(p, "done");
+            changed(c.everybody());
+        }
     }
 
     public void pass(Player p, UUID member) {
@@ -531,6 +574,22 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
         return out;
     }
 
+    private static Set<Rules.Right> rights(ConfigurationSection c, String path, List<String> problems) {
+        Set<Rules.Right> out = EnumSet.noneOf(Rules.Right.class);
+        ConfigurationSection s = c.getConfigurationSection(path);
+        for (String key : s == null ? Set.<String>of() : s.getKeys(false)) {
+            try {
+                Rules.Right r = Rules.Right.valueOf(key.toUpperCase(Locale.ROOT));
+                if (s.getBoolean(key)) {
+                    out.add(r);
+                }
+            } catch (IllegalArgumentException e) {
+                problems.add("config.yml, " + path + ": there is no right \"" + key + "\"");
+            }
+        }
+        return out;
+    }
+
     static Rules rules(ConfigurationSection c, List<String> problems) {
         List<Rules.Need> levels = new ArrayList<>();
         ConfigurationSection s = c.getConfigurationSection("levels");
@@ -543,7 +602,8 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
         int least = Math.max(1, c.getInt("create.shortest", 2));
         return new Rules(least, Math.max(least, c.getInt("create.longest", 12)), Math.max(0, c.getLong("create.price")), levels, Math.max(0, c.getLong("clan-points.price")),
                 Math.max(0, c.getLong("clan-points.price-per-level")), Math.max(0, c.getInt("members.slots", 7)), Math.max(0, c.getInt("members.extra-slots", 14)),
-                Math.max(0, c.getLong("members.slot-price")), c.getDoubleList("points.hours"));
+                Math.max(0, c.getLong("members.slot-price")), c.getDoubleList("points.hours"),
+                Math.max(0, c.getInt("roles.deputies", 2)), Map.of(Clan.Role.DEPUTY, rights(c, "roles.deputy", problems), Clan.Role.MEMBER, rights(c, "roles.member", problems)));
     }
 
     /** With a mistake in it the settings from before go on; Bukkit alone would fall back to the bundled ones without a word. */
@@ -652,7 +712,7 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
     }
 
     public void say(CommandSender to, Answer a) {
-        messages.send(to, a.key(), "least", String.valueOf(rules.nameLeast()), "most", String.valueOf(rules.nameMost()));
+        messages.send(to, a.key(), "least", String.valueOf(rules.nameLeast()), "most", String.valueOf(rules.nameMost()), "n", String.valueOf(rules.deputies()));
     }
 
     public Sched sched() {
@@ -689,6 +749,19 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
 
     public Armor armor() {
         return armor;
+    }
+
+    public Confirm confirm() {
+        return confirm;
+    }
+
+    /** How long an invitation or a question counts. */
+    public long answerSeconds() {
+        return Math.max(5, getConfig().getLong("answer-seconds", 60));
+    }
+
+    public ClanCommand command() {
+        return command;
     }
 
     public Talk talk() {

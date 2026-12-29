@@ -9,8 +9,8 @@ public final class Clans {
 
     /** What came out of it; the texts have a line for each, see {@link #key}. */
     public enum Answer {
-        DONE, NO_CLAN, HAS_CLAN, NOT_LEADER, NAME_LENGTH, NAME_LETTERS, NAME_TAKEN, NO_BANK, NOT_ENOUGH, TREASURY_EMPTY, TREASURY_FULL, FEW_POINTS, MAX_LEVEL, FULL, ALL_SLOTS,
-        NOT_MEMBER, SELF, LEADER_LEAVES, SPOT_LOCKED, FAILED;
+        DONE, NO_CLAN, HAS_CLAN, NOT_LEADER, NOT_DEPUTY, NAME_LENGTH, NAME_LETTERS, NAME_TAKEN, NO_BANK, NOT_ENOUGH, TREASURY_EMPTY, TREASURY_FULL, FEW_POINTS, MAX_LEVEL, FULL, ALL_SLOTS,
+        NOT_MEMBER, SAME_RANK, MANY_DEPUTIES, SELF, LEADER_LEAVES, SPOT_LOCKED, FAILED;
 
         public String key() {
             return "answer." + name().toLowerCase(java.util.Locale.ROOT).replace('_', '-');
@@ -47,6 +47,17 @@ public final class Clans {
         return c == null ? Answer.NO_CLAN : c.leader().equals(who) ? null : Answer.NOT_LEADER;
     }
 
+    /** Whether his role may do this. */
+    public boolean may(UUID who, Rules.Right what) {
+        Clan c = book.of(who);
+        return c != null && rules.get().may(c.role(who), what);
+    }
+
+    /** Null when his role may do this. */
+    private Answer allowed(UUID who, Rules.Right what) {
+        return may(who, what) ? null : book.of(who) == null ? Answer.NO_CLAN : rules.get().may(Clan.Role.DEPUTY, what) ? Answer.NOT_DEPUTY : Answer.NOT_LEADER;
+    }
+
     private static Answer of(Money.Result r) {
         return switch (r) {
             case DONE -> Answer.DONE;
@@ -78,7 +89,7 @@ public final class Clans {
     /** The coins are his at once, or as soon as the economy takes them. */
     public Answer withdraw(UUID who, String player, long coins) {
         Clan c = book.of(who);
-        Answer no = leads(who);
+        Answer no = allowed(who, Rules.Right.WITHDRAW);
         no = no != null ? no : coins < 1 || c.treasury() < coins ? Answer.TREASURY_EMPTY : !money.ready() ? Answer.NO_BANK : null;
         no = no != null ? no : write(() -> book.out(c.id(), who, player, coins));
         if (no == Answer.DONE) {
@@ -89,7 +100,7 @@ public final class Clans {
 
     public Answer level(UUID who) {
         Clan c = book.of(who);
-        Answer no = leads(who);
+        Answer no = allowed(who, Rules.Right.SPEND);
         if (no != null) {
             return no;
         }
@@ -99,7 +110,7 @@ public final class Clans {
 
     public Answer point(UUID who) {
         Clan c = book.of(who);
-        Answer no = leads(who);
+        Answer no = allowed(who, Rules.Right.SPEND);
         if (no != null) {
             return no;
         }
@@ -109,7 +120,7 @@ public final class Clans {
 
     public Answer slot(UUID who) {
         Clan c = book.of(who);
-        Answer no = leads(who);
+        Answer no = allowed(who, Rules.Right.SPEND);
         if (no != null) {
             return no;
         }
@@ -119,7 +130,7 @@ public final class Clans {
 
     /** Whether he can ask somebody to come. */
     public Answer canInvite(UUID who) {
-        Answer no = leads(who);
+        Answer no = allowed(who, Rules.Right.INVITE);
         Clan c = book.of(who);
         return no != null ? no : c.members().size() >= rules.get().places(c) ? Answer.FULL : Answer.DONE;
     }
@@ -130,9 +141,31 @@ public final class Clans {
     }
 
     public Answer kick(UUID who, UUID member) {
-        Answer no = leads(who);
+        Answer no = allowed(who, Rules.Right.KICK);
         Clan c = book.of(who);
-        return no != null ? no : who.equals(member) ? Answer.SELF : !c.has(member) ? Answer.NOT_MEMBER : write(() -> book.leave(c.id(), member, true));
+        return no != null ? no : who.equals(member) ? Answer.SELF : !c.has(member) ? Answer.NOT_MEMBER : !canKick(who, member) ? Answer.SAME_RANK : write(() -> book.leave(c.id(), member, true));
+    }
+
+    /** Only somebody below him. */
+    public boolean canKick(UUID who, UUID member) {
+        Clan c = book.of(who);
+        return may(who, Rules.Right.KICK) && c.has(member) && c.role(who).compareTo(c.role(member)) > 0;
+    }
+
+    /** Whether he can make this member a deputy. */
+    public Answer canDeputy(UUID who, UUID member) {
+        Answer a = canPass(who, member);
+        return a == Answer.DONE && book.of(who).deputies().size() >= rules.get().deputies() ? Answer.MANY_DEPUTIES : a;
+    }
+
+    /** @param yes makes him a deputy, else a member again */
+    public Answer deputy(UUID who, UUID member, boolean yes) {
+        Answer a = canPass(who, member); // the same questions
+        Clan c = book.of(who);
+        if (a != Answer.DONE) {
+            return a;
+        }
+        return yes && !c.deputies().contains(member) && c.deputies().size() >= rules.get().deputies() ? Answer.MANY_DEPUTIES : write(() -> book.deputy(c.id(), member, yes));
     }
 
     public Answer leave(UUID who) {
@@ -166,12 +199,12 @@ public final class Clans {
     }
 
     public Answer color(UUID who, String color) {
-        Answer no = leads(who);
+        Answer no = allowed(who, Rules.Right.COLOR);
         return no != null ? no : write(() -> book.color(book.of(who).id(), color));
     }
 
     public Answer friendly(UUID who) {
-        Answer no = leads(who);
+        Answer no = allowed(who, Rules.Right.PVP);
         return no != null ? no : write(() -> book.friendly(book.of(who).id(), !book.of(who).friendly()));
     }
 
@@ -181,7 +214,7 @@ public final class Clans {
     }
 
     public Answer spot(UUID who, int n, Clan.Spot s) {
-        Answer no = leads(who);
+        Answer no = allowed(who, Rules.Right.POINTS);
         return no != null ? no : wait(book.of(who), n) > 0 ? Answer.SPOT_LOCKED : write(() -> book.spot(book.of(who).id(), n, s));
     }
 

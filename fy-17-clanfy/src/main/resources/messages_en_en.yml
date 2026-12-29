@@ -1,5 +1,5 @@
 # Texts of ClanFy in English. A line "" is not sent.
-texts-version: 1
+texts-version: 2
 # Named colours are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end}.
 # Your own work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 # {n|point|points|points} - the word for the number n.
@@ -21,6 +21,7 @@ answer:
   no-clan: "{#bad}You have no clan. {#soft}Make or join one: {#text}/clan"
   has-clan: "{#bad}There is a clan already."
   not-leader: "{#bad}Only the leader of the clan can do that."
+  not-deputy: "{#bad}Only the leader and the deputies can do that."
   name-length: "{#bad}The name needs {least} to {most} {most|character|characters|characters}."
   name-letters: "{#bad}Only letters and digits in the name, no spaces."
   name-taken: "{#bad}This name or one that looks like it is taken."
@@ -30,9 +31,11 @@ answer:
   treasury-full: "{#bad}The treasury cannot hold that much."
   few-points: "{#bad}Not enough clan points."
   max-level: "{#bad}There is no higher level."
-  full: "{#bad}The clan has no free place. {#soft}The leader can open more: {#text}/clan members"
+  full: "{#bad}The clan has no free place. {#soft}Open more: {#text}/clan members"
   all-slots: "{#bad}All places are open."
   not-member: "{#bad}This player is not in the clan."
+  same-rank: "{#bad}Only the leader can remove this player."
+  many-deputies: "{#bad}There can be {n} {n|deputy|deputies|deputies} at most. {#soft}End one: {#text}/clan deputy <name>"
   self: "{#bad}Not with yourself."
   leader-leaves: "{#bad}A leader cannot just go. {#soft}Pass the clan on: {#text}/clan newleader <name>{#soft}, or end it: {#text}/clan delete"
   spot-locked: "{#bad}This point is still locked."
@@ -68,11 +71,13 @@ clan:
   came: "{#text}{player} {#good}is in the clan now!"
   left: "{#text}{player} {#soft}has left the clan."
   left-self: "{#soft}You are not in the clan {#accent}{clan} {#soft}any more."
-  kicked: "{#bad}The leader has removed {#text}{player}{#bad}."
+  kicked: "{#text}{player} {#bad}was removed from the clan."
   kicked-self: "{#bad}You were removed from the clan {#accent}{clan}{#bad}."
   gone: "{#bad}The clan {#accent}{clan} {#bad}is no more."
   gone-coins: "{#soft}The coins of the treasury are yours again: {#accent}{sum}"
   leader: "{#text}{player} {#soft}leads the clan now."
+  deputy: "{#text}{player} {#good}is a deputy of the leader now."
+  no-deputy: "{#text}{player} {#soft}is not a deputy any more."
   level: "{#good}The clan has a new level: {#accent}{level}"
   point: "{#good}One clan point bought. {#soft}Now: {#accent}{points}"
   slot: "{#good}One more place for a member is open. {#soft}Now: {#accent}{places}"
@@ -85,13 +90,24 @@ clan:
 
 # Questions in the chat.
 confirm:
-  leader: "{#text}{player} {#soft}will lead the clan. Only that player can give it back."
-  delete: "{#bad}The clan {#accent}{clan} {#bad}will be gone for ever. {#soft}You get the treasury back: {#accent}{sum}"
-  agree: "{#good}[Confirm]"
+  # What a question looks like. {question} is one of the lines below, {agree} and {refuse} are the buttons.
+  question:
+    - ""
+    - "{question}"
+    - ""
+    - "{#soft}   Choose below and click on it:"
+    - "{agree}"
+    - "{refuse}"
+  create: "{#title}► {#text}Do you really want to make the clan «{#accent}{clan}{#text}» for {#accent}{sum}{#text}?"
+  deputy: "{#title}► {#text}Do you really want to make {#accent}{player}{#text} a deputy of the clan?"
+  delete: "{#title}► {#text}Do you really want to delete the clan «{#accent}{clan}{#text}»?"
+  leader: "{#title}► {#text}Do you really want {#accent}{player}{#text} to lead the clan?"
+  agree: "{#good}   [CONFIRM]"
   agree-hover: "{#soft}Yes, I am sure"
-  refuse: "{#bad}[Cancel]"
+  refuse: "{#bad}   [CANCEL]"
   refuse-hover: "{#soft}Change nothing"
   none: "{#bad}There is nothing to confirm, or the time is over."
+  late: "{#soft}The time is over, nothing has changed."
   cancelled: "{#soft}Cancelled."
 
 chat:
@@ -142,6 +158,7 @@ help:
   - "{#text}/clan list {#soft}- all clans"
   - "{#text}/clan members {#soft}- the members"
   - "{#text}/clan invite, kick <player> {#soft}- ask, remove"
+  - "{#text}/clan deputy <player> {#soft}- make or end a deputy"
   - "{#text}/clan money {#soft}- the treasury"
   - "{#text}/clan invest, withdraw <sum> {#soft}- put in, take out"
   - "{#text}/clan sethome, home [number] {#soft}- clan points"
@@ -153,6 +170,7 @@ help:
 
 role:
   leader: "Leader"
+  deputy: "Deputy"
   member: "Member"
 
 time:
@@ -189,6 +207,7 @@ gui:
     names-per-line: 2
     names: "{#text}  {names}"
     leader-only: "{#bad}Only the leader can do this"
+    deputy-only: "{#bad}For the leader and deputies"
     enough: "{#good}✔"
     lacking: "{#bad}✖"
     mode-now: "{#accent}✓ {mode}"
@@ -300,6 +319,7 @@ gui:
       lore:
         - "{#text}/clan invite <player> {#dark}- {#soft}ask"
         - "{#text}/clan kick <player> {#dark}- {#soft}remove"
+        - "{#text}/clan deputy <player> {#dark}- {#soft}deputy"
         - "{#text}/clan members {#dark}- {#soft}members"
         - "{#text}/clan leave {#dark}- {#soft}go"
         - ""
@@ -376,13 +396,15 @@ gui:
         - "{#dark}┃ {#soft}Clan points: {#accent}{points}"
         - "{#dark}┃ {#soft}Places: {#accent}{members} {#soft}of {#accent}{places}"
     member:
-      name: "{#text}{player}"
+      name: "{#dark}┃ {#soft}Member of the clan: {#text}{player}"
       lore:
-        - "{#soft}Member, {online}"
-        - "{action}"
-      online: "{#good}online"
-      offline: "{#dark}offline"
-      action: "\n{#bad}► Click to remove"
+        - "{#dark}┃ {#soft}Role: {#accent}{role}"
+        - "{actions}"
+      # Only those who can do it see these lines.
+      kick: "{#text}► Right click to remove this member."
+      deputy: "{#text}► Shift + right click to make a deputy."
+      no-deputy: "{#text}► Shift + right click to end being a deputy."
+      pass: "{#text}► Shift + left click to pass the clan on."
     empty:
       name: "{#main}Free place"
       lore:

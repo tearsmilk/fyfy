@@ -1,5 +1,6 @@
 package me.tearsmilk.clanfy;
 
+import me.tearsmilk.clanfy.core.Clan;
 import me.tearsmilk.clanfy.core.Clans;
 import me.tearsmilk.clanfy.core.Rules;
 import me.tearsmilk.clanfy.util.Colors;
@@ -99,11 +100,11 @@ public class TextsTest {
         Palette.load(null, yaml("config.yml").getConfigurationSection("style.palette"), new ArrayList<>());
         String[] big = {"clan", "ЖЖЖЖЖЖЖЖЖЖЖЖ", "level", "20", "next", "20", "leader", "SixteenLetters16", "points", "12 345", "count", "22", "members", "21", "places", "21", "price", "1 000 000⛃",
                 "treasury", "125 000 000⛃", "balance", "125 000 000⛃", "sum", "1 000 000⛃", "color", "Тёмно-синий", "need-points", "19", "need-coins", "1 000 000⛃", "points-ok", "x", "coins-ok", "x",
-                "n", "3", "world", "world_the_nether", "x", "-29999999", "y", "-64", "z", "-29999999", "time", "14 часов", "player", "SixteenLetters16", "online", "не в игре", "names", "", "modes", "", "action", ""};
+                "n", "3", "world", "world_the_nether", "x", "-29999999", "y", "-64", "z", "-29999999", "time", "14 часов", "player", "SixteenLetters16", "online", "не в игре", "names", "", "modes", "", "action", "", "actions", "", "role", "Заместитель"};
         for (String file : LANGUAGES) {
             YamlConfiguration y = yaml(file);
             for (String key : leaves(y)) {
-                if (key.startsWith("gui.") && !key.endsWith("title") && !key.startsWith("gui.lines.")) {
+                if (key.startsWith("gui.") && !key.endsWith("title") && !key.startsWith("gui.lines.") && !key.startsWith("gui.members.member.")) { // the owner has given those
                     for (String t : texts(y, key)) {
                         for (String line : Messages.format(null, t, big).split("\n")) {
                             String seen = line.replaceAll("\u00a7.", "");
@@ -152,6 +153,10 @@ public class TextsTest {
         assertEquals(7, r.slots());
         assertEquals(14, r.extraSlots());
         assertEquals(1_000_000, r.slotPrice());
+        assertEquals(2, r.deputies());
+        assertEquals("[INVITE, KICK, POINTS, SPEND]", new TreeSet<>(r.rights().get(Clan.Role.DEPUTY)).toString());
+        assertEquals("[]", r.rights().get(Clan.Role.MEMBER).toString());
+        assertEquals(Rules.Right.values().length, c.getConfigurationSection("roles.deputy").getKeys(false).size());
         assertEquals("[0.0, 6.0, 14.0]", r.spotHours().toString());
         for (int n = 1; r.next(n + 1) != null; n++) {
             assertTrue("every level costs more", r.next(n + 1).points() > r.next(n).points() && r.next(n + 1).coins() > r.next(n).coins() && r.point(n + 1) > r.point(n));
@@ -161,11 +166,11 @@ public class TextsTest {
     @Test
     public void mistakesInTheSettingsAreReported() throws Exception {
         YamlConfiguration c = new YamlConfiguration();
-        c.loadFromString("levels:\n  2: {points: 1, coins: 5}\n  4: {points: 1, coins: 5}\narmor:\n  colors: {a: red}");
+        c.loadFromString("levels:\n  2: {points: 1, coins: 5}\n  4: {points: 1, coins: 5}\narmor:\n  colors: {a: red}\nroles:\n  deputy: {fly: true, spend: true}");
         List<String> problems = new ArrayList<>();
         assertEquals(1, ClanFyPlugin.rules(c, problems).levels().size());
         assertEquals("one colour is always there", 1, ClanFyPlugin.colors(c, problems).size());
-        assertEquals(problems.toString(), 2, problems.size());
+        assertEquals(problems.toString(), 3, problems.size());
     }
 
     /** Every text the code asks for by its whole name is there. */

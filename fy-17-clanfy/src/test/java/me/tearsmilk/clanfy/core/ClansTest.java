@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
@@ -93,7 +94,8 @@ public class ClansTest {
     private final Purse purse = new Purse();
     private final StringBuilder log = new StringBuilder();
     private final Logger logger = Logger.getAnonymousLogger();
-    private Rules rules = new Rules(2, 12, 5_000_000, List.of(new Rules.Need(1, 100_000), new Rules.Need(2, 150_000)), 15_000, 1_000, 2, 2, 1_000_000, List.of(0D, 6D, 14D));
+    private Rules rules = new Rules(2, 12, 5_000_000, List.of(new Rules.Need(1, 100_000), new Rules.Need(2, 150_000)), 15_000, 1_000, 2, 2, 1_000_000, List.of(0D, 6D, 14D), 1,
+            Map.of(Clan.Role.DEPUTY, Set.of(Rules.Right.INVITE, Rules.Right.KICK, Rules.Right.POINTS, Rules.Right.SPEND)));
     private File file;
     private Book book;
     private Money money;
@@ -173,14 +175,42 @@ public class ClansTest {
     }
 
     @Test
+    public void namesThatLookAlike() throws Exception {
+        is(Answer.DONE, clans.create(A, "Ann", "Alpha"));
+        for (String like : new String[] {"A1pha", "AIpha", "A1рhа", "aLPHA"}) {
+            is(Answer.NAME_TAKEN, clans.create(B, "Bob", like));
+        }
+        is(Answer.DONE, clans.create(B, "Bob", "Alph0"));
+        is(Answer.NAME_TAKEN, clans.create(C, "Cid", "AlphO"));
+        is(Answer.NAME_TAKEN, clans.create(C, "Cid", "A1phо"));
+        assertEquals(START, purse.balance(C), 0);
+    }
+
+    /** Made while the rule was not as strict: they stay, and each is found by its own name. */
+    @Test
+    public void olderClansWithSuchNamesStay() throws Exception {
+        is(Answer.DONE, clans.create(A, "Ann", "Alpha"));
+        book.taken(book.take(B, "Bob", 5_000_000, "purse", START, 0, "A1рhа"), true);
+        open();
+        assertEquals(2, book.all().size());
+        assertEquals(A, book.named("alpha").leader());
+        assertEquals(B, book.named("A1рhа").leader());
+        is(Answer.DONE, clans.delete(A));
+        assertEquals(B, book.named("Alpha").leader());
+        is(Answer.NAME_TAKEN, clans.create(C, "Cid", "Alpha"));
+        assertTrue(book.due().isEmpty());
+    }
+
+    @Test
     public void onlyTheLeaderTakesAndSpends() {
         clan(3_000_000);
         is(Answer.DONE, clans.join(mine().id(), B, "Bob"));
         is(Answer.DONE, clans.invest(B, "Bob", 1000));
         assertEquals(3_001_000, mine().treasury());
+        Set<Answer> b = Set.of(Answer.NOT_LEADER, Answer.NOT_DEPUTY);
         for (Answer a : new Answer[] {clans.withdraw(B, "Bob", 1), clans.level(B), clans.point(B), clans.slot(B), clans.color(B, "red"), clans.friendly(B), clans.kick(B, A), clans.pass(B, A),
                 clans.delete(B), clans.canInvite(B), clans.spot(B, 1, new Clan.Spot("w", 0, 0, 0, 0, 0))}) {
-            is(Answer.NOT_LEADER, a);
+            is(b.contains(a) ? a : Answer.NOT_LEADER, a);
         }
         for (Answer a : new Answer[] {clans.withdraw(C, "Cid", 1), clans.invest(C, "Cid", 1), clans.level(C), clans.leave(C), clans.friendly(C)}) {
             is(Answer.NO_CLAN, a);
@@ -191,6 +221,76 @@ public class ClansTest {
         is(Answer.DONE, clans.withdraw(A, "Ann", 3_001_000));
         assertEquals(0, mine().treasury());
         assertEquals(START - 5_000_000 + 1000, purse.balance(A), 0);
+    }
+
+    @Test
+    public void deputies() throws Exception {
+        clan(5_000_000);
+        long id = mine().id();
+        UUID d = new UUID(1, 4);
+        UUID e = new UUID(1, 5);
+        rules = new Rules(2, 12, 5_000_000, rules.levels(), 15_000, 1_000, 5, 2, 1_000_000, List.of(0D, 6D, 14D), 2, rules.rights());
+        for (UUID u : new UUID[] {B, C, d}) {
+            is(Answer.DONE, clans.join(id, u, "p"));
+        }
+        Clan.Spot s = new Clan.Spot("w", 0, 0, 0, 0, 0);
+        is(Answer.NOT_DEPUTY, clans.kick(B, C));
+        is(Answer.NOT_DEPUTY, clans.point(B));
+        is(Answer.NOT_LEADER, clans.withdraw(B, "Bob", 1));
+        is(Answer.NOT_LEADER, clans.deputy(B, B, true));
+        is(Answer.SELF, clans.deputy(A, A, true));
+        is(Answer.NOT_MEMBER, clans.deputy(A, e, true));
+        is(Answer.DONE, clans.deputy(A, B, true));
+        is(Answer.DONE, clans.deputy(A, C, true));
+        is(Answer.MANY_DEPUTIES, clans.deputy(A, d, true));
+        is(Answer.MANY_DEPUTIES, clans.canDeputy(A, d));
+        is(Answer.DONE, clans.deputy(A, B, true));
+        assertEquals("twice is once", Set.of(B, C), mine().deputies());
+        assertEquals(Clan.Role.DEPUTY, mine().role(B));
+        for (Answer a : new Answer[] {clans.canInvite(B), clans.point(B), clans.level(B), clans.slot(B), clans.spot(B, 1, s)}) {
+            is(Answer.DONE, a);
+        }
+        for (Answer a : new Answer[] {clans.withdraw(B, "Bob", 1), clans.color(B, "red"), clans.friendly(B), clans.pass(B, d), clans.deputy(B, d, true), clans.deputy(B, C, true), clans.delete(B)}) {
+            is(Answer.NOT_LEADER, a);
+        }
+        is(Answer.SAME_RANK, clans.kick(B, A));
+        is(Answer.SAME_RANK, clans.kick(B, C));
+        is(Answer.DONE, clans.kick(B, d));
+        open();
+        assertEquals("they are in the file", Set.of(B, C), mine().deputies());
+        assertTrue(book.move(B, e));
+        assertEquals("also under a new id", Set.of(e, C), mine().deputies());
+        is(Answer.DONE, clans.deputy(A, C, false));
+        assertEquals(Clan.Role.MEMBER, mine().role(C));
+        is(Answer.DONE, clans.pass(A, e));
+        assertEquals("the new leader is no deputy, the old one a member", Set.of(), mine().deputies());
+        assertEquals(Clan.Role.MEMBER, mine().role(A));
+        is(Answer.DONE, clans.deputy(e, A, true));
+        is(Answer.DONE, clans.kick(e, A));
+        is(Answer.DONE, clans.join(id, A, "Ann"));
+        assertEquals("he comes back as a member", Clan.Role.MEMBER, mine().role(A));
+        is(Answer.DONE, clans.deputy(e, A, true));
+        is(Answer.DONE, clans.leave(A));
+        assertTrue(book.clan(id).deputies().isEmpty());
+        List<Clan> all = book.all();
+        open();
+        assertEquals(all, book.all());
+        assertEquals("", log.toString());
+    }
+
+    @Test
+    public void rightsAreWhatTheOwnerSays() {
+        clan(100);
+        clans.join(mine().id(), B, "Bob");
+        clans.join(mine().id(), C, "Cid");
+        rules = new Rules(2, 12, 0, rules.levels(), 0, 0, 5, 2, 0, List.of(0D), 1, Map.of(Clan.Role.DEPUTY, Set.of(Rules.Right.WITHDRAW), Clan.Role.MEMBER, Set.of(Rules.Right.KICK, Rules.Right.PVP)));
+        clans.deputy(A, B, true);
+        is(Answer.DONE, clans.withdraw(B, "Bob", 40));
+        assertEquals("he gets it himself", START + 40, purse.balance(B), 0);
+        is(Answer.NOT_DEPUTY, clans.withdraw(C, "Cid", 40));
+        is(Answer.DONE, clans.friendly(C));
+        is(Answer.SAME_RANK, clans.kick(C, B));
+        is(Answer.NOT_LEADER, clans.kick(B, C));
     }
 
     @Test
@@ -373,7 +473,7 @@ public class ClansTest {
             UUID other = all[r.nextInt(all.length)];
             Clan c = book.of(who);
             long sum = coins();
-            Answer a = switch (r.nextInt(12)) {
+            Answer a = switch (r.nextInt(13)) {
                 case 0 -> clans.create(who, "p", "clan" + r.nextInt(5));
                 case 1, 2 -> clans.invest(who, "p", 1 + r.nextInt(2_000_000));
                 case 3 -> clans.withdraw(who, "p", 1 + r.nextInt(2_000_000));
@@ -384,6 +484,7 @@ public class ClansTest {
                 case 8 -> clans.kick(who, other);
                 case 9 -> clans.leave(who);
                 case 10 -> clans.pass(who, other);
+                case 11 -> clans.deputy(who, other, r.nextInt(3) > 0);
                 default -> r.nextInt(8) == 0 ? clans.delete(who) : Answer.FAILED;
             };
             done += a == Answer.DONE ? 1 : 0;
@@ -393,7 +494,8 @@ public class ClansTest {
             for (UUID u : all) {
                 assertTrue(purse.balance(u) >= 0);
                 Clan x = book.of(u);
-                assertTrue(x == null || x.has(u) && x.treasury() >= 0 && x.points() >= 0 && x.members().size() <= rules.places(x));
+                assertTrue(x == null || x.has(u) && x.treasury() >= 0 && x.points() >= 0 && x.members().size() <= rules.places(x)
+                        && x.deputies().size() <= rules.deputies() && x.members().containsAll(x.deputies()));
             }
             if (r.nextInt(300) == 0) {
                 List<Clan> old = book.all();
@@ -413,6 +515,7 @@ public class ClansTest {
         clans.spot(A, 1, new Clan.Spot("world", 1, 2, 3, 4, 5));
         clans.color(A, "gold");
         clans.friendly(A);
+        clans.deputy(A, B, true);
         book.glow(B, true);
         book.seen(A, "Anna", "skin==");
         purse.refuses = true;
@@ -474,6 +577,28 @@ public class ClansTest {
         List<Clan> before = book.all();
         open();
         assertEquals(before, book.all());
+    }
+
+    /** A button works for its own question, for its own player and once. */
+    @Test
+    public void questions() {
+        Pending<String> p = new Pending<>();
+        String one = p.ask(A, "one", 100);
+        assertNull("not his", p.take(B, one, 0));
+        assertNull(p.take(A, "x", 0));
+        String two = p.ask(A, "two", 100);
+        assertNull("an older one", p.take(A, one, 0));
+        assertEquals("two", p.take(A, two, 99));
+        assertNull("only once", p.take(A, two, 99));
+        String three = p.ask(A, "three", 100);
+        assertNull("too late", p.take(A, three, 100));
+        p.ask(B, "four", 200);
+        assertEquals(List.of(A), p.late(100));
+        assertEquals(List.of(), p.late(100));
+        assertEquals(Map.of(B, "four"), p.all());
+        assertTrue(p.cancel(B, 100));
+        assertFalse(p.cancel(B, 100));
+        assertTrue(p.all().isEmpty());
     }
 
     @Test

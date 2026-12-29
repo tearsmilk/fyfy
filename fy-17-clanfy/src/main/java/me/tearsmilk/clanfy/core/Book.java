@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -50,7 +51,6 @@ public final class Book {
 
     private final File file;
     private final Map<Long, Clan> clans = new LinkedHashMap<>();
-    private final Map<String, Long> names = new HashMap<>();
     private final Map<UUID, Long> where = new HashMap<>();
     private final Map<UUID, String> players = new HashMap<>();
     private final Map<UUID, String> skins = new HashMap<>();
@@ -172,8 +172,9 @@ public final class Book {
             case "TAKEN" -> {
                 Take t = taking.remove(number(f[2]));
                 Clan c = clans.get(t.clan);
-                if (t.clan == 0 && !names.containsKey(Names.key(t.name)) && !where.containsKey(t.who)) {
-                    put(new Clan(t.id, t.name, t.who, List.of(), 1, 0, 0, 0, "", false, Map.of(), 0, number(f[0])));
+                // whether it looks like another one was asked before; that rule may change, what is in this file stays
+                if (t.clan == 0 && clans.values().stream().noneMatch(x -> x.name().equalsIgnoreCase(t.name)) && !where.containsKey(t.who)) {
+                    put(new Clan(t.id, t.name, t.who, List.of(), Set.of(), 1, 0, 0, 0, "", false, Map.of(), 0, number(f[0])));
                 } else if (c != null && c.treasury() + t.coins <= MOST) {
                     edit(c.id(), e -> e.treasury += t.coins);
                 } else { // the clan is gone meanwhile
@@ -210,6 +211,21 @@ public final class Book {
                     if (!e.members.remove(who)) {
                         throw new IllegalArgumentException("not a member");
                     }
+                    e.deputies.remove(who);
+                });
+            }
+            case "DEPUTY" -> { // clan who yes
+                UUID who = id(f[3]);
+                boolean yes = Boolean.parseBoolean(f[4]);
+                edit(number(f[2]), e -> {
+                    if (!e.members.contains(who)) {
+                        throw new IllegalArgumentException("not a member");
+                    }
+                    if (yes) {
+                        e.deputies.add(who);
+                    } else {
+                        e.deputies.remove(who);
+                    }
                 });
             }
             case "LEADER" -> { // clan who: the old one is a member then
@@ -220,6 +236,7 @@ public final class Book {
                     }
                     e.members.set(e.members.indexOf(who), e.leader);
                     e.leader = who;
+                    e.deputies.remove(who);
                 });
             }
             case "GONE" -> { // clan why: what is in the treasury is owed to the leader
@@ -287,18 +304,26 @@ public final class Book {
             // what a long file becomes
             case "=LAST" -> last = number(f[2]);
             case "=DUE" -> due.put(id(f[2]), sum(f[3]));
-            case "=CLAN" -> { // id name leader members level points treasury slots color friendly played created
-                List<UUID> members = new ArrayList<>();
-                for (String m : f[5].split(",")) {
-                    if (!m.isEmpty()) {
-                        members.add(id(m));
-                    }
-                }
-                put(new Clan(number(f[2]), f[3], id(f[4]), members, Integer.parseInt(f[6]), number(f[7]), sum(f[8]), Integer.parseInt(f[9]), f[10], Boolean.parseBoolean(f[11]), Map.of(),
+            case "=CLAN" -> { // id name leader members level points treasury slots color friendly played created [deputies]
+                put(new Clan(number(f[2]), f[3], id(f[4]), ids(f[5]), f.length > 14 ? new HashSet<>(ids(f[14])) : Set.of(), Integer.parseInt(f[6]), number(f[7]), sum(f[8]), Integer.parseInt(f[9]), f[10], Boolean.parseBoolean(f[11]), Map.of(),
                         number(f[12]), number(f[13])));
             }
             default -> throw new IllegalArgumentException(f[1]);
         }
+    }
+
+    private static List<UUID> ids(String text) {
+        List<UUID> out = new ArrayList<>();
+        for (String one : text.split(",")) {
+            if (!one.isEmpty()) {
+                out.add(id(one));
+            }
+        }
+        return out;
+    }
+
+    private static String ids(Collection<UUID> all) {
+        return String.join(",", all.stream().map(UUID::toString).toList());
     }
 
     private static long less(long has, long n) {
@@ -317,13 +342,11 @@ public final class Book {
 
     private void put(Clan c) {
         clans.put(c.id(), c);
-        names.put(Names.key(c.name()), c.id());
         c.everybody().forEach(u -> where.put(u, c.id()));
     }
 
     private void drop(Clan c) {
         clans.remove(c.id());
-        names.remove(Names.key(c.name()));
         c.everybody().forEach(where::remove);
     }
 
@@ -335,22 +358,36 @@ public final class Book {
             edit(a.id(), e -> {
                 e.leader = e.leader.equals(from) ? to : e.leader;
                 e.members.removeIf(u -> u.equals(from) || u.equals(to) && a.leader().equals(from));
+                e.deputies.remove(from);
+                e.deputies.retainAll(e.members);
             });
         } else if (a != null) {
             boolean leads = a.leader().equals(from);
             if (b != null && leads && !b.leader().equals(to)) {
-                edit(b.id(), e -> e.members.remove(to));
+                edit(b.id(), e -> {
+                    e.members.remove(to);
+                    e.deputies.remove(to);
+                });
                 b = null;
             }
             if (b == null) {
                 edit(a.id(), e -> {
                     e.leader = e.leader.equals(from) ? to : e.leader;
                     e.members.replaceAll(u -> u.equals(from) ? to : u);
+                    if (e.deputies.remove(from)) {
+                        e.deputies.add(to);
+                    }
                 });
             } else if (!leads) {
-                edit(a.id(), e -> e.members.remove(from));
+                edit(a.id(), e -> {
+                    e.members.remove(from);
+                    e.deputies.remove(from);
+                });
             } else if (!a.members().isEmpty()) { // he leads both: the older member goes on with this one
-                edit(a.id(), e -> e.leader = e.members.remove(0));
+                edit(a.id(), e -> {
+                    e.leader = e.members.remove(0);
+                    e.deputies.remove(e.leader);
+                });
             } else {
                 drop(a);
                 due.merge(to, a.treasury(), Long::sum);
@@ -380,9 +417,7 @@ public final class Book {
         Set<UUID> known = new HashSet<>(where.keySet());
         known.addAll(due.keySet());
         for (Clan c : clans.values()) {
-            List<String> members = new ArrayList<>();
-            c.members().forEach(u -> members.add(u.toString()));
-            b.append(line("=CLAN", c.id(), c.name(), c.leader(), String.join(",", members), c.level(), c.points(), c.treasury(), c.slots(), c.color(), c.friendly(), c.played(), c.created()));
+            b.append(line("=CLAN", c.id(), c.name(), c.leader(), ids(c.members()), c.level(), c.points(), c.treasury(), c.slots(), c.color(), c.friendly(), c.played(), c.created(), ids(c.deputies())));
             new TreeMap<>(c.spots()).forEach((n, s) -> b.append(line(spotLine(c.id(), n, s))));
         }
         players.forEach((k, v) -> b.append(known.contains(k) ? line("NAME", k, v) : ""));
@@ -408,10 +443,17 @@ public final class Book {
         return clans.get(id);
     }
 
-    /** By its name, or one that looks the same; null when there is none. */
+    /** By its name, else one that looks the same; null when there is none. */
     public synchronized Clan named(String name) {
-        Long id = names.get(Names.key(name));
-        return id == null ? null : clans.get(id);
+        Clan like = null;
+        String key = Names.key(name);
+        for (Clan c : clans.values()) {
+            if (c.name().equalsIgnoreCase(name)) {
+                return c;
+            }
+            like = like == null && Names.key(c.name()).equals(key) ? c : like;
+        }
+        return like;
     }
 
     /** The highest level first, then the most points, then the oldest. */
@@ -483,6 +525,10 @@ public final class Book {
 
     public synchronized void leader(long clan, UUID who) throws IOException {
         add("LEADER", clan, who);
+    }
+
+    public synchronized void deputy(long clan, UUID who, boolean yes) throws IOException {
+        add("DEPUTY", clan, who, yes);
     }
 
     public synchronized void delete(long clan, String by) throws IOException {

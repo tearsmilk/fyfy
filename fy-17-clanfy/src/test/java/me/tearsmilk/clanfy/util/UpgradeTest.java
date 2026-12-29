@@ -15,7 +15,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-/** This is the first version, so the next one is made up here. */
+/** Files of the first jar, which had no deputies. */
 public class UpgradeTest {
 
     @Rule
@@ -25,43 +25,43 @@ public class UpgradeTest {
         return Files.readString(new File("src/main/resources/" + name).toPath());
     }
 
-    private String upgrade(String name, String key, String own, String next) throws Exception {
+    private String upgrade(String name, String own) throws Exception {
         List<String> lost = new ArrayList<>();
+        boolean texts = name.startsWith("messages");
+        String key = texts ? "texts-version" : "file-version";
         File f = new File(dir.getRoot(), name);
         Files.writeString(f.toPath(), own);
-        File copy = Upgrade.file(f, key, v -> {
-            assertEquals(1, v);
-            return Files.readString(new File("src/main/resources/" + name).toPath());
-        }, next, !name.startsWith("messages"), lost);
+        File copy = Upgrade.file(f, key, v -> Files.readString(new File("src/main/resources/old/" + v + "/" + name).toPath()), jar(name), !texts, lost);
         assertNotNull(copy);
         assertEquals("the old one is kept", own, Files.readString(copy.toPath()));
-        assertNull("only once", Upgrade.file(f, key, v -> "", next, true, lost));
+        assertNull("only once", Upgrade.file(f, key, v -> "", jar(name), true, lost));
         assertEquals("[]", lost.toString());
         return Files.readString(f.toPath());
     }
 
     @Test
-    public void changesOfTheOwnerStay() throws Exception {
-        String now = jar("config.yml");
-        String next = now.replace("file-version: 1", "file-version: 2").replace("price: 15000", "price: 17000").replace("  warmup: 3", "  warmup: 3\n  something-new: 5");
-        assertEquals("untouched: exactly the new one", next, upgrade("config.yml", "file-version", now, next));
-        YamlConfiguration y = new YamlConfiguration();
-        y.loadFromString(upgrade("config.yml", "file-version", now.replace("price: 5000000", "price: 42").replace("  3: {points: 2, coins: 150000}", "  3: {points: 9, coins: 150000}").replace("    pink: \"#F48FB1\"\n", ""), next));
-        assertEquals(42, y.getInt("create.price"));
-        assertEquals(9, y.getInt("levels.3.points"));
-        assertEquals(150000, y.getInt("levels.3.coins"));
-        assertEquals(17000, y.getInt("clan-points.price"));
-        assertEquals(5, y.getInt("points.something-new"));
-        assertTrue("a colour he has taken out stays out", !y.contains("armor.colors.pink"));
+    public void untouchedFilesAreReplaced() throws Exception {
+        for (String name : new String[] {"config.yml", "messages_ru_ru.yml", "messages_en_en.yml"}) {
+            assertEquals(name, jar(name), upgrade(name, jar("old/1/" + name)));
+        }
     }
 
     @Test
-    public void textsOfTheOwnerStay() throws Exception {
-        String now = jar("messages_ru_ru.yml");
-        String next = now.replace("texts-version: 1", "texts-version: 2").replace("name: \"{#main}Назад\"", "name: \"{#main}Обратно\"");
+    public void changesOfTheOwnerStay() throws Exception {
+        String old = jar("old/1/config.yml");
+        String own = old.replace("price: 5000000", "price: 42").replace("  3: {points: 2, coins: 150000}", "  3: {points: 9, coins: 150000}").replace("    pink: \"#F48FB1\"\n", "");
         YamlConfiguration y = new YamlConfiguration();
-        y.loadFromString(upgrade("messages_ru_ru.yml", "texts-version", now.replace("cancelled: \"{#soft}Отменено.\"", "cancelled: \"Стоп: 1\""), next));
+        y.loadFromString(upgrade("config.yml", own));
+        assertEquals(42, y.getInt("create.price"));
+        assertEquals(9, y.getInt("levels.3.points"));
+        assertEquals(150000, y.getInt("levels.3.coins"));
+        assertTrue("a colour he has taken out stays out", !y.contains("armor.colors.pink"));
+        assertEquals("the new part", 2, y.getInt("roles.deputies"));
+        assertTrue(y.getBoolean("roles.deputy.invite"));
+        y.loadFromString(upgrade("messages_ru_ru.yml", jar("old/1/messages_ru_ru.yml").replace("cancelled: \"{#soft}Отменено.\"", "cancelled: \"Стоп: 1\"").replace("leader: \"Лидер\"", "leader: \"Вождь\"")));
         assertEquals("Стоп: 1", y.getString("confirm.cancelled"));
-        assertEquals("{#main}Обратно", y.getString("gui.common.back.name"));
+        assertEquals("Вождь", y.getString("role.leader"));
+        assertEquals("Заместитель", y.getString("role.deputy"));
+        assertTrue(y.getString("gui.members.member.kick").contains("Нажмите ПКМ"));
     }
 }

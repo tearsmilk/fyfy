@@ -1,6 +1,8 @@
 package me.tearsmilk.clanfy.core;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * The numbers of config.yml.
@@ -9,9 +11,15 @@ import java.util.List;
  * @param pointStep  a point costs so much more with every level
  * @param slots      members everybody can have
  * @param extraSlots how many more places can be opened
+ * @param deputies   how many deputies a clan can have
+ * @param rights     what a role may do besides the leader, who may do everything
  * @param spotHours  hours the leader has to play for each clan point
  */
-public record Rules(int nameLeast, int nameMost, long price, List<Need> levels, long pointPrice, long pointStep, int slots, int extraSlots, long slotPrice, List<Double> spotHours) {
+public record Rules(int nameLeast, int nameMost, long price, List<Need> levels, long pointPrice, long pointStep, int slots, int extraSlots, long slotPrice, List<Double> spotHours,
+                    int deputies, Map<Clan.Role, Set<Right>> rights) {
+
+    /** What the leader can leave to others. Ending the clan, passing it on and choosing deputies are always his. */
+    public enum Right { INVITE, KICK, POINTS, SPEND, WITHDRAW, COLOR, PVP }
 
     /** What a level costs. */
     public record Need(long points, long coins) {}
@@ -19,6 +27,12 @@ public record Rules(int nameLeast, int nameMost, long price, List<Need> levels, 
     public Rules {
         levels = List.copyOf(levels);
         spotHours = List.copyOf(spotHours);
+        rights = Map.copyOf(rights);
+    }
+
+    /** @param role null = none */
+    public boolean may(Clan.Role role, Right what) {
+        return role == Clan.Role.LEADER || role != null && rights.getOrDefault(role, Set.of()).contains(what);
     }
 
     /** Null when there is no higher one. */

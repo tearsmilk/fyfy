@@ -19,12 +19,13 @@ public final class Names {
         return !LETTERS.matcher(name).matches() ? name.isEmpty() ? Why.LENGTH : Why.LETTERS : name.length() < least || name.length() > most ? Why.LENGTH : Why.FINE;
     }
 
-    /** Two names with the same key are one name: big and small letters are the same, and so are letters nobody can tell apart. */
+    /** Two names with the same key are one name: big and small letters are the same, and so is what nobody can tell apart, 1 and l and I, or 0 and O. */
     static String key(String name) {
         StringBuilder out = new StringBuilder();
         for (char c : name.toLowerCase(Locale.ROOT).toCharArray()) {
             int at = RUSSIAN.indexOf(c);
-            out.append(at < 0 ? c : LATIN.charAt(at));
+            char latin = at < 0 ? c : LATIN.charAt(at);
+            out.append(latin == '1' || latin == 'i' ? 'l' : latin == '0' ? 'o' : latin);
         }
         return out.toString();
     }

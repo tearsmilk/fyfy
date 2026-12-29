@@ -7,13 +7,14 @@ import me.tearsmilk.clanfy.core.Rules;
 import me.tearsmilk.clanfy.play.Armor;
 import me.tearsmilk.clanfy.util.Colors;
 import me.tearsmilk.clanfy.util.Texts;
-import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -41,9 +42,13 @@ public final class ClanMenus {
         return icons().line("gui." + path, values);
     }
 
-    /** What he can do, or that only the leader can. */
-    private String action(boolean leads, String path, String... values) {
-        return leads ? line(path, values) : line("lines.leader-only");
+    /** What he can do, or who can. */
+    private String action(Player p, Rules.Right right, String path) {
+        return plugin.clans().may(p.getUniqueId(), right) ? line(path) : closed(right);
+    }
+
+    private String closed(Rules.Right right) {
+        return line(plugin.rules().may(Clan.Role.DEPUTY, right) ? "lines.deputy-only" : "lines.leader-only");
     }
 
     /** A menu about his own clan. When he has none any more it closes. */
@@ -152,24 +157,22 @@ public final class ClanMenus {
 
     private void upgrade(Player viewer) {
         own(viewer, "upgrade", 5, (m, c) -> {
-            boolean leads = c.leader().equals(viewer.getUniqueId());
             Rules.Need need = plugin.rules().next(c.level());
             if (need == null) {
                 button(m, viewer, "upgrade", "highest", Material.DIAMOND_BLOCK, null, "level", String.valueOf(c.level()));
             } else {
                 button(m, viewer, "upgrade", "level", Material.DIAMOND, (p, t) -> plugin.levelUp(p), "level", String.valueOf(c.level()), "next", String.valueOf(c.level() + 1),
                         "points-ok", line(c.points() >= need.points() ? "lines.enough" : "lines.lacking"), "need-points", ClanFyPlugin.number(need.points()),
-                        "coins-ok", line(c.treasury() >= need.coins() ? "lines.enough" : "lines.lacking"), "need-coins", plugin.money(need.coins()), "action", action(leads, "upgrade.level.action"));
+                        "coins-ok", line(c.treasury() >= need.coins() ? "lines.enough" : "lines.lacking"), "need-coins", plugin.money(need.coins()), "action", action(viewer, Rules.Right.SPEND, "upgrade.level.action"));
             }
             button(m, viewer, "upgrade", "point", Material.EMERALD, (p, t) -> plugin.buyPoint(p), "points", ClanFyPlugin.number(c.points()), "treasury", plugin.money(c.treasury()),
-                    "price", plugin.money(plugin.rules().point(c.level())), "action", action(leads, "upgrade.point.action"));
+                    "price", plugin.money(plugin.rules().point(c.level())), "action", action(viewer, Rules.Right.SPEND, "upgrade.point.action"));
             button(m, viewer, "upgrade", "back", Material.ARROW, (p, t) -> open(p));
         });
     }
 
     public void armor(Player viewer) {
         own(viewer, "armor", 6, (m, c) -> {
-            boolean leads = c.leader().equals(viewer.getUniqueId());
             List<Integer> slots = icons().slots("armor.color.slots");
             int i = 0;
             for (String color : plugin.colors().keySet()) {
@@ -178,7 +181,7 @@ public final class ClanMenus {
                 }
                 boolean chosen = color.equals(plugin.color(c));
                 ItemStack item = icons().item(Armor.leather("CHESTPLATE", Color.WHITE), viewer, "armor", "color", "color", plugin.colorName(color),
-                        "action", chosen ? line("armor.color.chosen") : action(leads, "armor.color.action"));
+                        "action", chosen ? line("armor.color.chosen") : action(viewer, Rules.Right.COLOR, "armor.color.action"));
                 item = dyed(item, color);
                 if (chosen) {
                     item.editMeta(x -> x.setEnchantmentGlintOverride(true));
@@ -197,26 +200,52 @@ public final class ClanMenus {
 
     public void members(Player viewer) {
         own(viewer, "members", 6, (m, c) -> {
-            boolean leads = c.leader().equals(viewer.getUniqueId());
             clan(m, viewer, c, "members", icons().slot("members", "clan", 4), null);
             List<Integer> slots = icons().slots("members.member.slots");
             Rules rules = plugin.rules();
+            List<UUID> members = new ArrayList<>(c.members());
+            members.sort(Comparator.comparing((UUID id) -> c.role(id)).reversed()); // deputies first, else as they came
             for (int i = 0; i < Math.min(slots.size(), rules.slots() + rules.extraSlots()); i++) {
-                if (i < c.members().size()) {
-                    UUID id = c.members().get(i);
-                    String name = plugin.book().name(id);
-                    Player here = Bukkit.getPlayer(id);
-                    m.put(slots.get(i), icons().item(icons().or("members", "member", Texts.head(plugin.book().skin(id))), viewer, "members", "member", "player", name,
-                            "online", line(here != null && viewer.canSee(here) ? "members.member.online" : "members.member.offline"), "action", leads ? line("members.member.action") : ""),
-                            leads ? (p, t) -> kick(p, id, name) : null);
+                if (i < members.size()) {
+                    member(m, viewer, c, members.get(i), slots.get(i));
                 } else if (i < rules.places(c)) {
                     m.put(slots.get(i), icons().button(viewer, "members", "empty", Material.LIGHT_GRAY_STAINED_GLASS_PANE), null);
                 } else {
                     m.put(slots.get(i), icons().button(viewer, "members", "locked", Material.RED_STAINED_GLASS_PANE, "price", plugin.money(rules.slotPrice()),
-                            "action", action(leads, "members.locked.action")), (p, t) -> plugin.openSlot(p));
+                            "action", action(viewer, Rules.Right.SPEND, "members.locked.action")), (p, t) -> plugin.openSlot(p));
                 }
             }
             button(m, viewer, "members", "back", Material.ARROW, (p, t) -> open(p));
+        });
+    }
+
+    /** A head with what he can do to this member below it, and nothing below it when he can do nothing. */
+    private void member(Menu m, Player viewer, Clan c, UUID id, int slot) {
+        String name = plugin.book().name(id);
+        boolean leads = c.leader().equals(viewer.getUniqueId());
+        boolean kick = plugin.clans().canKick(viewer.getUniqueId(), id);
+        boolean deputy = c.role(id) == Clan.Role.DEPUTY;
+        List<String> can = new ArrayList<>();
+        if (kick) {
+            can.add(line("members.member.kick"));
+        }
+        if (leads) {
+            can.add(line(deputy ? "members.member.no-deputy" : "members.member.deputy"));
+            can.add(line("members.member.pass"));
+        }
+        m.put(slot, icons().item(icons().or("members", "member", Texts.head(plugin.book().skin(id))), viewer, "members", "member", "player", name,
+                "role", plugin.messages().raw(deputy ? "role.deputy" : "role.member", ""), "actions", can.isEmpty() ? "" : "\n" + String.join("\n", can)), can.isEmpty() ? null : (p, t) -> {
+            if (t == ClickType.RIGHT && kick) {
+                kick(p, id, name);
+            } else if (t == ClickType.SHIFT_RIGHT && leads) {
+                if (!deputy) {
+                    p.closeInventory(); // the question is in the chat
+                }
+                plugin.toggleDeputy(p, id);
+            } else if (t == ClickType.SHIFT_LEFT && leads) {
+                p.closeInventory();
+                plugin.command().askToPass(p, id);
+            }
         });
     }
 
@@ -233,8 +262,8 @@ public final class ClanMenus {
 
     public void treasury(Player viewer) {
         own(viewer, "treasury", 6, (m, c) -> {
-            boolean leads = c.leader().equals(viewer.getUniqueId());
             button(m, viewer, "treasury", "has", Material.GOLD_INGOT, null, "treasury", plugin.money(c.treasury()), "balance", plugin.balance(viewer));
+            boolean takes = plugin.clans().may(viewer.getUniqueId(), Rules.Right.WITHDRAW);
             List<Long> sums = icons().sums("treasury.sums");
             for (int i = 0; i < sums.size(); i++) {
                 long sum = sums.get(i);
@@ -243,7 +272,7 @@ public final class ClanMenus {
                     List<Integer> slots = icons().slots("treasury." + what + ".slots");
                     if (i < slots.size()) {
                         m.put(slots.get(i), icons().item(icons().nth(i, "treasury", what, in ? Material.LIME_WOOL : Material.RED_WOOL), viewer, "treasury", what, "sum", plugin.money(sum),
-                                "action", leads ? "" : line("lines.leader-only")), (p, t) -> {
+                                "action", in || takes ? "" : closed(Rules.Right.WITHDRAW)), (p, t) -> {
                             if (in) {
                                 plugin.invest(p, sum);
                             } else {
@@ -259,7 +288,6 @@ public final class ClanMenus {
 
     public void spots(Player viewer) {
         own(viewer, "spots", 5, (m, c) -> {
-            boolean leads = c.leader().equals(viewer.getUniqueId());
             List<Integer> slots = icons().slots("spots.set.slots");
             Map<Integer, Clan.Spot> spots = new TreeMap<>(c.spots());
             for (int i = 0; i < Math.min(slots.size(), plugin.rules().spotHours().size()); i++) {
@@ -269,7 +297,7 @@ public final class ClanMenus {
                 String number = String.valueOf(n);
                 if (s != null) { // also when the hours were changed: what stands stays
                     m.put(slots.get(i), icons().button(viewer, "spots", "set", Material.BLUE_BED, "n", number, "world", s.world(), "x", String.valueOf((int) Math.floor(s.x())),
-                            "y", String.valueOf((int) Math.floor(s.y())), "z", String.valueOf((int) Math.floor(s.z())), "action", leads ? line("spots.set.action") : ""), (p, t) -> {
+                            "y", String.valueOf((int) Math.floor(s.y())), "z", String.valueOf((int) Math.floor(s.z())), "action", plugin.clans().may(viewer.getUniqueId(), Rules.Right.POINTS) ? line("spots.set.action") : ""), (p, t) -> {
                         if (t.isShiftClick()) {
                             plugin.setSpot(p, n);
                         } else {
@@ -280,7 +308,7 @@ public final class ClanMenus {
                 } else if (wait > 0) {
                     m.put(slots.get(i), icons().button(viewer, "spots", "locked", Material.RED_BED, "n", number, "time", plugin.time(wait)), null);
                 } else {
-                    m.put(slots.get(i), icons().button(viewer, "spots", "free", Material.RED_BED, "n", number, "action", action(leads, "spots.free.action")), (p, t) -> plugin.setSpot(p, n));
+                    m.put(slots.get(i), icons().button(viewer, "spots", "free", Material.RED_BED, "n", number, "action", action(viewer, Rules.Right.POINTS, "spots.free.action")), (p, t) -> plugin.setSpot(p, n));
                 }
             }
             button(m, viewer, "spots", "back", Material.ARROW, (p, t) -> open(p));

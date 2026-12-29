@@ -35,7 +35,7 @@ public final class ClanFyApi {
 
     /**
      * The same as %clanfy_WORD%: name, tag (with colours as section signs and a space at its end), level, points,
-     * treasury, treasury_raw, role, members, slots, online.
+     * treasury, treasury_raw, role (as in the texts), role_id (leader, deputy or member), members, slots, online.
      *
      * @return null when there is no such word
      */
@@ -65,6 +65,11 @@ public final class ClanFyApi {
     /** Whole coins. */
     public static long treasury(UUID player) {
         return number(player, "treasury_raw");
+    }
+
+    /** "leader", "deputy", "member", or "" without a clan. */
+    public static String role(UUID player) {
+        return value(player, "role_id");
     }
 
     private static long number(UUID player, String word) {

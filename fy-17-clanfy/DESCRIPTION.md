@@ -9,6 +9,7 @@
 [SIZE=5][B][COLOR=#FFD54F]💰 Казна и уровни[/COLOR][/B][/SIZE]
 [LIST]
 [*]Вкладывает каждый, забирает только лидер
+[*]Заместители помогают: зовут людей, ставят точки, покупают уровни
 [*]Уровень растёт за очки и монеты, каждый следующий дороже
 [*]7 мест сразу и ещё 14, которые открываются из казны
 [/LIST]
@@ -46,7 +47,7 @@
 [LIST]
 [*][B]/clan[/B]: меню
 [*][B]/clan create[/B], [B]list[/B], [B]members[/B]
-[*][B]/clan invite[/B], [B]kick[/B], [B]leave[/B]
+[*][B]/clan invite[/B], [B]kick[/B], [B]deputy[/B], [B]leave[/B]
 [*][B]/clan money[/B], [B]invest[/B], [B]withdraw[/B]
 [*][B]/clan sethome[/B], [B]home[/B], [B]chat[/B], [B]glow[/B], [B]pvp[/B]
 [*][B]/clan newleader[/B], [B]delete[/B]
