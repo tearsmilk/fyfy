@@ -1,0 +1,29 @@
+name: AuctionFy
+version: '${project.version}'
+main: me.tearsmilk.auctionfy.AuctionFyPlugin
+api-version: '26.3'
+author: tearsmilk
+description: An auction with prices and with bids, for one server or several linked ones.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [StartyFy, Systematic, Yumi, Vault, PlaceholderAPI, Nexo, Oraxen, ItemsAdder]
+
+commands:
+  ah:
+    description: The auction.
+    usage: /ah
+    aliases: [фр]
+    permission: auctionfy.use
+
+permissions:
+  auctionfy.use:
+    description: /ah.
+    default: true
+  auctionfy.auto:
+    description: /ah sell auto.
+    default: op
+  auctionfy.long:
+    description: Bids for up to 24 hours, 48 hours in the box.
+    default: op
+  auctionfy.admin:
+    description: Take off lots of others, reload.
+    default: op

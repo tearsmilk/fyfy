@@ -1,0 +1,34 @@
+# Категории в меню, в этом порядке. "Все подряд" есть всегда. Предмет может быть сразу в нескольких.
+# Названия категорий - в messages_<язык>.yml (categories). Можно добавить свою: ключ здесь и название там.
+# Что подходит:
+#   DIAMOND                   предмет
+#   "*_SWORD"                 все, у кого название так кончается
+#   "#minecraft:logs"         тег игры
+#   edible, enchanted         еда, зачарованное
+#   "name:сфера"              в собственном названии есть это слово
+#   "data:плагин:ключ"        метка другого плагина, можно со значением: "data:плагин:ключ=значение"
+#   "nexo:id"                 предмет Nexo, также oraxen: и itemsadder:
+# В other попадает и всё, что никуда не подошло.
+file-version: 1
+
+categories:
+  tools: ["*_PICKAXE", "*_AXE", "*_SHOVEL", "*_HOE", SHEARS, FISHING_ROD, FLINT_AND_STEEL, BRUSH, SPYGLASS, COMPASS, RECOVERY_COMPASS, CLOCK, LEAD, "*BUCKET", "*BUNDLE", ELYTRA, SADDLE]
+  weapons: ["*_SWORD", "*_AXE", "*_SPEAR", BOW, CROSSBOW, TRIDENT, MACE, SHIELD, "*ARROW", TNT, END_CRYSTAL, RESPAWN_ANCHOR, FIRE_CHARGE, WIND_CHARGE, ENDER_PEARL]
+  blocks: ["#minecraft:planks", "#minecraft:logs", "#minecraft:wool", "#minecraft:slabs", "#minecraft:stairs", "#minecraft:walls", "#minecraft:sand", "#minecraft:dirt", "*STONE", "*BRICKS", "*CONCRETE", "*CONCRETE_POWDER", "*TERRACOTTA", "*GLASS", "*DEEPSLATE", "*_BLOCK", OBSIDIAN, CRYING_OBSIDIAN, NETHERRACK, GRAVEL, GRANITE, DIORITE, ANDESITE, CALCITE, TUFF, BASALT, ICE, PACKED_ICE, BLUE_ICE, "*PRISMARINE", "PURPUR*", "*_ORE", CLAY]
+  decor: ["#minecraft:wool_carpets", "#minecraft:beds", "#minecraft:banners", "#minecraft:candles", "#minecraft:signs", "#minecraft:fences", "#minecraft:doors", "#minecraft:trapdoors", "#minecraft:flower_pots", "*_GLASS_PANE", "*LANTERN", "*TORCH", "*_HEAD", "*_SKULL", "*GLAZED_TERRACOTTA", "*CHAIN", "*_BARS", PAINTING, ITEM_FRAME, GLOW_ITEM_FRAME, ARMOR_STAND, BOOKSHELF, CHISELED_BOOKSHELF, DECORATED_POT, FLOWER_POT, "*_SHELF", LADDER, SCAFFOLDING, END_ROD, BELL]
+  redstone: [REDSTONE, REPEATER, COMPARATOR, OBSERVER, PISTON, STICKY_PISTON, HOPPER, DISPENSER, DROPPER, CRAFTER, LEVER, TRIPWIRE_HOOK, TARGET, DAYLIGHT_DETECTOR, NOTE_BLOCK, JUKEBOX, "*RAIL", "*MINECART", "*_BUTTON", "*_PRESSURE_PLATE", "*COPPER_BULB", LIGHTNING_ROD, SLIME_BLOCK, HONEY_BLOCK, SCULK_SENSOR, CALIBRATED_SCULK_SENSOR, REDSTONE_LAMP, REDSTONE_TORCH, REDSTONE_BLOCK]
+  alchemy: [BREWING_STAND, CAULDRON, GLASS_BOTTLE, NETHER_WART, BLAZE_POWDER, BLAZE_ROD, GHAST_TEAR, MAGMA_CREAM, SPIDER_EYE, FERMENTED_SPIDER_EYE, GLISTERING_MELON_SLICE, GOLDEN_CARROT, RABBIT_FOOT, PHANTOM_MEMBRANE, PUFFERFISH, SUGAR, GLOWSTONE_DUST, GUNPOWDER, DRAGON_BREATH, TURTLE_HELMET, BREEZE_ROD, COBWEB, SLIME_BLOCK]
+  food: [edible, CAKE]
+  potions: ["*POTION", TIPPED_ARROW, OMINOUS_BOTTLE]
+  enchants: [ENCHANTED_BOOK, ENCHANTING_TABLE, "*ANVIL", GRINDSTONE, LAPIS_LAZULI, BOOK]
+  armor: ["*_HELMET", "*_CHESTPLATE", "*_LEGGINGS", "*_BOOTS", "*_HORSE_ARMOR", "*_NAUTILUS_ARMOR", WOLF_ARMOR, ELYTRA, "*_SMITHING_TEMPLATE"]
+  # Сюда впиши свои предметы: "data:..." или "name:...".
+  unique: [NETHER_STAR, DRAGON_EGG, HEAVY_CORE, BEACON, CONDUIT, SPAWNER, TRIAL_KEY, OMINOUS_TRIAL_KEY, "*_SPAWN_EGG", ENCHANTED_GOLDEN_APPLE, "*SHULKER_BOX"]
+  experience: [EXPERIENCE_BOTTLE]
+  talismans: [TOTEM_OF_UNDYING]
+  gems: [DIAMOND, EMERALD, AMETHYST_SHARD, LAPIS_LAZULI, QUARTZ, COAL, "RAW_*", "*_INGOT", "*_NUGGET", NETHERITE_SCRAP, ANCIENT_DEBRIS, ECHO_SHARD, PRISMARINE_CRYSTALS, PRISMARINE_SHARD, DIAMOND_BLOCK, EMERALD_BLOCK, GOLD_BLOCK, IRON_BLOCK, NETHERITE_BLOCK]
+  plants: ["#minecraft:saplings", "#minecraft:flowers", "#minecraft:leaves", "*_SEEDS", WHEAT, SUGAR_CANE, CACTUS, BAMBOO, KELP, PUMPKIN, MELON, COCOA_BEANS, "*MUSHROOM*", "*FUNGUS", "*VINES", VINE, LILY_PAD, MOSS_BLOCK, BONE_MEAL, "*CORAL*", HAY_BLOCK]
+  other: []
+  loot: [BONE, STRING, ROTTEN_FLESH, SPIDER_EYE, GUNPOWDER, ENDER_PEARL, BLAZE_ROD, GHAST_TEAR, SLIME_BALL, LEATHER, FEATHER, "*INK_SAC", RABBIT_HIDE, RABBIT_FOOT, SHULKER_SHELL, PHANTOM_MEMBRANE, EGG, "*WOOL", NAUTILUS_SHELL, ARMADILLO_SCUTE, TURTLE_SCUTE, BREEZE_ROD, HONEYCOMB]
+  # Бирки с титулами из Systematic сюда попадают сами.
+  titles: []

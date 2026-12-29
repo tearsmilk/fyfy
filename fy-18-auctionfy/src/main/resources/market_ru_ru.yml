@@ -1,0 +1,73 @@
+# Тексты Торгов: лоты с ценой, покупка целиком и поштучно, /ah sell.
+texts-version: 1
+
+market:
+  # Под предметом в списке аукциона. Строка, в которой только {unit} или {hints}, пропадает, когда сказать нечего.
+  lore:
+    - ""
+    - "{#dark}┃ {#soft}Продавец: {#text}{seller}"
+    - "{#dark}┃ {#soft}Истекает через: {#text}{left}"
+    - "{#dark}┃ {#soft}Цена: {#accent}{price}"
+    - "{unit}"
+    - ""
+    - "{hints}"
+  # Только когда в лоте больше одной штуки.
+  unit: "{#dark}┃ {#soft}Цена за 1 ед.: {#accent}{unit-price}"
+  hint-whole: "{#text}► Нажмите ЛКМ, чтобы купить полностью"
+  hint-pieces: "{#text}► Нажмите ПКМ, чтобы купить поштучно"
+  hint-only-whole: "{#main}● Данный товар можно купить только полностью."
+  hint-own: "{#main}● Это ваш товар."
+  # Под предметом в окне покупки целиком: без времени.
+  confirm-lore:
+    - ""
+    - "{#dark}┃ {#soft}Продавец: {#text}{seller}"
+    - "{#dark}┃ {#soft}Цена: {#accent}{price}"
+    - "{unit}"
+  # Под предметом в окне покупки поштучно; {n} - сколько, {sum} - сколько это стоит.
+  pieces-lore:
+    - ""
+    - "{#dark}┃ {#soft}Продавец: {#text}{seller}"
+    - "{#dark}┃ {#soft}Количество: {#accent}{n} {#soft}из {#accent}{max}"
+    - "{#dark}┃ {#soft}Цена за 1 ед.: {#accent}{unit-price}"
+    - "{#dark}┃ {#soft}Итого: {#accent}{sum}"
+    - ""
+    - "{#text}► Нажмите, чтобы купить {n} {n|штуку|штуки|штук}"
+  # Сколько осталось: 11ч. 59мин. 36сек.
+  time:
+    hours: "{n}ч. "
+    minutes: "{n}мин. "
+    seconds: "{n}сек."
+  total-too-high: "{#bad}{price} {#bad}за штуку - это вместе больше {max}{#bad}. {#soft}Возьми меньше штук или цену ниже."
+  auto-denied: "{#bad}Продажа по рыночной цене доступна только с привилегией."
+  auto-none: "{#bad}Такой предмет сейчас никто не продаёт. {#soft}Назови цену сам: {#text}/ah sell <цена>"
+  auto-price: "{#soft}Рыночная цена за 1 ед.: {#accent}{price}"
+
+gui:
+  market-buy:
+    title: "{#deep}Покупка предмета"
+    buy:
+      name: "{#good}► Купить"
+      lore:
+        - "{#soft}Всего: {#accent}{amount} {#soft}шт."
+        - "{#soft}Цена: {#accent}{price}"
+    cancel:
+      name: "{#bad}► Отменить покупку"
+      lore: []
+  market-pieces:
+    title: "{#deep}Покупка предмета"
+    minus-10:
+      name: "{#bad}-10"
+      lore:
+        - "{#soft}Сейчас: {#accent}{n} {#soft}из {#accent}{max}"
+    minus-1:
+      name: "{#bad}-1"
+      lore:
+        - "{#soft}Сейчас: {#accent}{n} {#soft}из {#accent}{max}"
+    plus-1:
+      name: "{#good}+1"
+      lore:
+        - "{#soft}Сейчас: {#accent}{n} {#soft}из {#accent}{max}"
+    plus-10:
+      name: "{#good}+10"
+      lore:
+        - "{#soft}Сейчас: {#accent}{n} {#soft}из {#accent}{max}"

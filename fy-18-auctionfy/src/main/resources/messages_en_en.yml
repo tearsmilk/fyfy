@@ -1,0 +1,238 @@
+# Texts of AuctionFy in English. A line "" is not sent.
+texts-version: 1
+# Named colours are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end}.
+# Your own work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
+# {n|item|items|items} - the word for the number n. {item} - the name of the thing, the game translates it.
+# {list} at the start of a line - without the prefix.
+prefix: "<gradient:{#title}:{#title-end}>Auction</gradient> {#dark}» "
+
+time:
+  days: "{n} d"
+  hours: "{n} h"
+  minutes: "{n} min"
+  seconds: "{n} s"
+
+# Answers to what a player does.
+say:
+  down: "{#bad}The auction does not work right now. {#soft}Try a little later, no thing and no coin is lost."
+  busy: "{#bad}Wait, your last action is not finished yet."
+  put: "{#good}On sale: {#text}{item} {#accent}x{n} {#good}for {#accent}{price}{#good}. {#soft}Time left: {time}."
+  limit: "{#bad}You cannot have more than {n} {n|lot|lots|lots} on sale at once."
+  withdrawn: "{#good}Taken off: {#text}{item} {#accent}x{n}"
+  has-bids: "{#bad}Somebody has bid on this lot already, it cannot be taken off."
+  taken: "{#good}It is yours again."
+  came: "{#good}What you have bought is in your inventory."
+  in-box: "{#soft}It waits for you: {#text}/ah {#soft}- Expired things."
+  waits-in-box: "{#soft}Your inventory is full, it waits for you: {#text}/ah {#soft}- Expired things."
+  unreadable: "{#bad}This is from another server and cannot be read here. {#soft}It stays as it is."
+  no-room: "{#bad}Your inventory is full."
+  gone: "{#bad}This is gone already."
+  changed: "{#bad}The price or the bid has just changed, look again."
+  own: "{#bad}This is your own."
+  only-whole: "{#bad}This is only sold as a whole."
+  too-much: "{#bad}This is more than the highest bid there can be."
+  not-enough: "{#bad}You do not have enough coins."
+  no-bank: "{#bad}Money does not work right now. {#soft}Try a little later."
+  failed: "{#bad}That did not work. {#soft}Nothing has changed."
+  pebbles-off: "{#bad}Gizmos cannot be sold right now."
+  bought: "{#good}Bought: {#text}{item} {#accent}x{n} {#good}for {#accent}{sum}{#good}. {#soft}Seller: {#text}{player}"
+  bid: "{list}{#good}► You have made a bid."
+
+# Why something cannot be put up.
+sell:
+  nothing: "{#bad}Take something into your hand."
+  forbidden: "{#bad}This cannot be sold."
+  dead-title: "{#bad}This tag was used already, it cannot be sold."
+  split: "{#bad}Split the tags: only one can be put up at a time."
+  too-big: "{#bad}There is too much inside, this cannot be sold."
+  price: "{#bad}The price can be 1 to {max}{#bad}."
+  start: "{#bad}The first bid can be 1 to {max}{#bad}."
+  step: "{#bad}The step can be 1 to {max}{#bad}."
+  time: "{#bad}The time can be {min} to {max}{#bad}."
+  pebble-bids: "{#bad}Gizmos cannot be put up for bids."
+
+# News: at once when he is here, and all together when he comes.
+news:
+  away:
+    - ""
+    - "{#accent}While you were away, these things were bought from you:"
+    - ""
+  away-other:
+    - ""
+    - "{#accent}While you were away:"
+    - ""
+  sold: "{list}{#text}► {#dark}[{date}] {#text}{player} {#soft}bought {#text}{item} {#accent}x{n} {#soft}from you for {#accent}{sum}"
+  more: "{list}{#soft}  and {n} more. {#soft}All sales: {#text}/ah hist"
+  outbid: "{list}{#text}► {#dark}[{date}] {#text}{player} {#bad}has bid more than you{#soft}: {#text}{item} {#accent}x{n}{#soft}. You got back {#accent}{sum}"
+  won: "{list}{#text}► {#dark}[{date}] {#good}Your bid has won: {#text}{item} {#accent}x{n} {#soft}for {#accent}{sum}"
+  expired: "{list}{#text}► {#dark}[{date}] {#soft}Nobody bought {#text}{item} {#accent}x{n}{#soft}. Fetch it: {#text}/ah {#soft}- Expired things"
+
+sorts:
+  cheap: "Cheap ones first"
+  dear: "Expensive ones first"
+  cheap-unit: "Cheap for one piece"
+  dear-unit: "Expensive for one piece"
+  new: "New ones first"
+  old: "Old ones first"
+
+categories:
+  all: "Everything"
+  tools: "Tools"
+  weapons: "Weapons"
+  blocks: "Blocks"
+  decor: "Decoration"
+  redstone: "Mechanisms"
+  alchemy: "Alchemy"
+  food: "Food"
+  potions: "Potions"
+  enchants: "Enchanting"
+  armor: "Armour"
+  unique: "Unique things"
+  experience: "Experience keepers"
+  talismans: "Spheres and talismans"
+  gems: "Treasures"
+  plants: "Plants"
+  other: "Other"
+  loot: "Mob loot"
+  titles: "Titles"
+
+gui:
+  # Lines that go into the descriptions.
+  lines:
+    chosen: "{#accent}✓ {name}"
+    other: "{#dark}• {name}"
+  common:
+    back:
+      name: "{#main}Back"
+      lore: []
+    previous:
+      name: "{#main}◄ Previous page"
+      lore: []
+    next:
+      name: "{#good}Next page ►"
+      lore: []
+  main:
+    title: "{#deep}Auction ({page}/{pages})"
+    own:
+      name: "<gradient:{#title}:{#title-end}>On sale</gradient>"
+      lore:
+        - "{#soft}What you are selling now"
+        - ""
+        - "{#soft}On sale: {#accent}{n} {#soft}of {#accent}{max}"
+        - ""
+        - "{#text}► Click to open"
+    box:
+      name: "<gradient:{#title}:{#title-end}>Expired things</gradient>"
+      lore:
+        - "{#soft}What nobody has bought, and"
+        - "{#soft}what did not fit"
+        - ""
+        - "{#soft}Things: {#accent}{n}"
+        - ""
+        - "{#text}► Click to open"
+    refresh:
+      name: "{#good}⇅ Refresh"
+      lore: []
+    to-bids:
+      name: "<gradient:{#title}:{#title-end}>Market</gradient>"
+      lore:
+        - "{#soft}Things with a price: sell"
+        - "{#soft}yours and buy others"
+        - ""
+        - "{#text}► Click for the bids"
+    to-market:
+      name: "{#info}Bids"
+      lore:
+        - "{#soft}Whoever bids most"
+        - "{#soft}gets the thing"
+        - ""
+        - "{#text}► Click for the market"
+    help:
+      name: "<gradient:{#title}:{#title-end}>How to sell</gradient>"
+      lore:
+        - "{#soft}Take it into your hand, write:"
+        - "{#text}/ah sell <price of one>"
+        - "{#soft}Only as a whole:"
+        - "{#text}/ah sell <price of all> full"
+        - ""
+        - "{#text}/ah search <name> {#dark}- {#soft}find"
+        - "{#text}/ah player <name> {#dark}- {#soft}lots of one"
+        - "{#text}/ah hist {#dark}- {#soft}your sales"
+        - "{#text}/ah sound {#dark}- {#soft}sounds"
+    help-bids:
+      name: "{#info}How bids work"
+      lore:
+        - "{#soft}Take it into your hand, write:"
+        - "{#text}/ah sell <price> <step>"
+        - "{#soft}For a time, for example 5 hours:"
+        - "{#text}/ah sell <price> <step> 5h"
+        - ""
+        - "{#text}/ah search <name> {#dark}- {#soft}find"
+        - "{#text}/ah player <name> {#dark}- {#soft}lots of one"
+        - "{#text}/ah sound {#dark}- {#soft}sounds"
+    sort:
+      name: "<gradient:{#title}:{#title-end}>Order</gradient>"
+      lore:
+        - ""
+        - "{list}"
+        - ""
+        - "{#text}► Click to change"
+    category:
+      name: "<gradient:{#title}:{#title-end}>Categories</gradient>"
+      lore:
+        - ""
+        - "{list}"
+        - ""
+        - "{#text}► Left click - the next one"
+        - "{#text}► Right click - the one before"
+  main-bids:
+    title: "{#deep}Auction: bids ({page}/{pages})"
+  own:
+    title: "{#deep}On sale ({page}/{pages})"
+    # Below the thing: a lot with a price, one for bids without a bid, and with one.
+    lot:
+      - ""
+      - "{#dark}┃ {#soft}Price: {#accent}{price}"
+      - "{#dark}┃ {#soft}Time left: {#accent}{left}"
+      - ""
+      - "{#bad}► Click to take it off"
+    bids:
+      - ""
+      - "{#dark}┃ {#soft}First bid: {#accent}{price}"
+      - "{#dark}┃ {#soft}Time left: {#accent}{left}"
+      - ""
+      - "{#bad}► Click to take it off"
+    bids-taken:
+      - ""
+      - "{#dark}┃ {#soft}Bid: {#accent}{price}"
+      - "{#dark}┃ {#soft}By: {#text}{player}"
+      - "{#dark}┃ {#soft}Time left: {#accent}{left}"
+      - ""
+      - "{#soft}It cannot be taken off now"
+    book:
+      name: "<gradient:{#title}:{#title-end}>How to take it off?</gradient>"
+      lore:
+        - "{#soft}Click on it, and it goes"
+        - "{#soft}back into your inventory"
+  box:
+    title: "{#deep}Expired things ({page}/{pages})"
+    expired:
+      - ""
+      - "{#dark}┃ {#soft}Gone in: {#accent}{left}"
+      - ""
+      - "{#text}► Click to take it"
+    expired-stays:
+      - ""
+      - "{#dark}┃ {#soft}It stays here"
+      - ""
+      - "{#text}► Click to take it"
+    paid:
+      - ""
+      - "{#dark}┃ {#good}Paid, it stays here"
+      - ""
+      - "{#text}► Click to take it"
+    book:
+      name: "<gradient:{#title}:{#title-end}>How to get it back?</gradient>"
+      lore:
+        - "{#soft}Click on it, and it goes"
+        - "{#soft}back into your inventory"

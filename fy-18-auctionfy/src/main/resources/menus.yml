@@ -1,0 +1,34 @@
+# Предметы-кнопки. item: материал, head:BASE64, nexo:id, oraxen:id или itemsadder:namespace:id.
+# slot - место в меню от 0 до 53, -1 - убрать кнопку. Можно добавить custom-model-data: 1 и item-model: namespace:id.
+# Тексты и заголовки меню лежат в messages_<язык>.yml (gui.*). Лоты всегда на местах от 0 до 44.
+file-version: 1
+
+main:
+  bottom: {item: LIGHT_GRAY_STAINED_GLASS_PANE}
+  own: {item: ENDER_CHEST, slot: 45}
+  box: {item: CHEST, slot: 46}
+  refresh: {item: EMERALD, slot: 47}
+  previous: {item: GRAY_DYE, slot: 48}
+  to-bids: {item: NETHER_STAR, slot: 49}
+  to-market: {item: NETHER_STAR, slot: 49}
+  next: {item: LIME_DYE, slot: 50}
+  help: {item: PAPER, slot: 51}
+  help-bids: {item: PAPER, slot: 51}
+  sort: {item: HOPPER, slot: 52}
+  category: {item: CHEST_MINECART, slot: 53}
+
+# Товары на продаже.
+own:
+  bottom: {item: LIGHT_GRAY_STAINED_GLASS_PANE}
+  back: {item: ARROW, slot: 45}
+  previous: {item: GRAY_DYE, slot: 48}
+  next: {item: LIME_DYE, slot: 50}
+  book: {item: BOOK, slot: 53}
+
+# Просроченные товары.
+box:
+  bottom: {item: LIGHT_GRAY_STAINED_GLASS_PANE}
+  back: {item: ARROW, slot: 45}
+  previous: {item: GRAY_DYE, slot: 48}
+  next: {item: LIME_DYE, slot: 50}
+  book: {item: BOOK, slot: 53}
