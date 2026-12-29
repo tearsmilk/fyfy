@@ -34,10 +34,21 @@ public final class Bourse implements Listener {
     public record FillPreview(BourseBook.Order order, int n, long receive, long credits, int min, int max, Result result) {}
 
     /** mechanics/exchange.yml. */
-    public record Rules(long base, long step, int min, long hours) {
+    /** @param hours how long an order waits; a fraction is fine, at least 0.01 */
+    public record Rules(long base, long step, int min, double hours) {
         static Rules of(ConfigurationSection c) {
             return new Rules(Math.max(1, c == null ? 100_000 : c.getLong("base-rate", 100_000)), Math.max(1, c == null ? 1 : c.getLong("step", 1)),
-                    Math.max(1, c == null ? 5 : c.getInt("min", 5)), Math.max(1, c == null ? 48 : c.getLong("hours", 48)));
+                    Math.max(1, c == null ? 5 : c.getInt("min", 5)), Math.max(0.01, c == null ? 48 : c.getDouble("hours", 48)));
+        }
+
+        /** Milliseconds. */
+        public long lifetime() {
+            return Math.round(hours * 3_600_000D);
+        }
+
+        /** For texts: 48, or 0.5. */
+        public String hoursText() {
+            return hours == Math.rint(hours) ? String.valueOf((long) hours) : String.valueOf(hours);
         }
     }
 
@@ -82,7 +93,7 @@ public final class Bourse implements Listener {
     }
 
     public long expires(BourseBook.Order o) {
-        return o.since() + rules.hours() * 3_600_000L;
+        return o.since() + rules.lifetime();
     }
 
     /** What a new order gets now. */
@@ -214,7 +225,7 @@ public final class Bourse implements Listener {
         if (!paid) {
             return refuse(p, Result.NOT_ENOUGH_COINS, "min", n(rules.min()), "rate", plugin.money(rate));
         }
-        say(p, "bourse.created", "n", n(n), "rate", plugin.money(rate), "cost", plugin.money(cost), "hours", n(rules.hours()));
+        say(p, "bourse.created", "n", n(n), "rate", plugin.money(rate), "cost", plugin.money(cost), "hours", rules.hoursText());
         plugin.sound(p, "done");
         return Result.OK;
     }
