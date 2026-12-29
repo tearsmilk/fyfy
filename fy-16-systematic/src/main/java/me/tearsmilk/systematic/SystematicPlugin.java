@@ -215,6 +215,14 @@ public final class SystematicPlugin extends JavaPlugin {
             String key = texts ? "texts-version" : "file-version";
             File file = new File(getDataFolder(), name);
             try {
+                if (name.equals(PEBBLES) && file.exists()) { // before the merge, so that his list without them counts as his own
+                    String text = Files.readString(file.toPath());
+                    String next = Upgrade.unblockAuction(text);
+                    if (next != text) {
+                        me.tearsmilk.systematic.util.SafeFile.write(file, next);
+                        getLogger().info(PEBBLES + ": /ah sell and /auction sell are not blocked any more, the auction takes pebbles itself");
+                    }
+                }
                 File copy = Upgrade.file(file, key, v -> text("old/" + v + "/" + name), text(name), !texts, lost);
                 if (copy != null) {
                     getLogger().info(name + " is brought up to date, your own changes are in it. The old file is " + copy.getName());

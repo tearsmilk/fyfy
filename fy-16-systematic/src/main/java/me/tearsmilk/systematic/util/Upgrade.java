@@ -154,4 +154,37 @@ public final class Upgrade {
         return text.matches("[A-Za-z][A-Za-z0-9_]*") && !text.matches("(?i)y|n|yes|no|on|off|true|false|null") || text.matches("\\d+(\\.\\d+)?(-\\d+(\\.\\d+)?)?") ? text
                 : "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
+
+    /** Commands that version 4 of mechanics/pebbles.yml no longer blocks: the auction takes pebbles itself. */
+    static final List<String> UNBLOCKED = List.of("ah sell", "auction sell");
+
+    /**
+     * mechanics/pebbles.yml before version 4: exactly "ah sell" and "auction sell" leave blocked-commands, whatever else the
+     * owner has there stays.
+     *
+     * @return the same object when there is nothing to do
+     */
+    public static String unblockAuction(String text) throws InvalidConfigurationException {
+        org.bukkit.configuration.file.YamlConfiguration y = new org.bukkit.configuration.file.YamlConfiguration();
+        y.loadFromString(text);
+        if (y.getInt("file-version", 1) >= 4 || !y.isList("blocked-commands")) {
+            return text;
+        }
+        List<String> all = y.getStringList("blocked-commands");
+        List<String> rest = new java.util.ArrayList<>();
+        for (String one : all) {
+            if (!UNBLOCKED.contains(one.trim().toLowerCase(java.util.Locale.ROOT).replaceAll("^/", "").replaceAll("\\s+", " "))) {
+                rest.add(one);
+            }
+        }
+        if (rest.size() == all.size()) {
+            return text;
+        }
+        StringBuilder flow = new StringBuilder("[");
+        for (String one : rest) {
+            flow.append(flow.length() > 1 ? ", " : "").append(one.matches("[\\p{L}0-9 _./:-]+") && !one.startsWith(" ") ? one : "\"" + one.replace("\\", "\\\\").replace("\"", "\\\"") + "\"");
+        }
+        String next = YamlText.set(text, flow.append(']').toString(), "blocked-commands");
+        return next == null ? text : next;
+    }
 }

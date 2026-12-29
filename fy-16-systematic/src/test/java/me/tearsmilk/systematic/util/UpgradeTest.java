@@ -52,7 +52,7 @@ public class UpgradeTest {
     public void untouchedFilesAreReplaced() throws Exception {
         for (String name : ALL) {
             for (int v = 1; v <= 4; v++) {
-                if (v == 3 && name.equals("mechanics/pebbles.yml") || v == 4 && !name.startsWith("messages")) {
+                if (v == 4 && !name.startsWith("messages")) {
                     continue; // has not changed since
                 }
                 assertEquals(name, jar(name), upgrade(v, name, jar("old/" + v + "/" + name)));
@@ -83,6 +83,27 @@ public class UpgradeTest {
         y.loadFromString(upgrade(2, "messages_ru_ru.yml", jar("old/2/messages_ru_ru.yml").replace("ordered: \"", "ordered: \"!").replace("title: \"{#main}Больше", "title: \"!Больше")));
         assertTrue(y.getString("top.title").startsWith("!"));
         assertFalse(y.contains("exchange.ordered"));
+        assertEquals("[]", lost.toString());
+    }
+
+    @Test
+    public void theAuctionIsNotBlockedAnyMore() throws Exception {
+        YamlConfiguration y = new YamlConfiguration();
+        for (int v = 1; v <= 3; v++) {
+            String old = jar("old/" + v + "/mechanics/pebbles.yml");
+            assertTrue(old.contains("blocked-commands: [ah sell, auction sell]"));
+            String own = old.replace("blocked-commands: [ah sell, auction sell]", "blocked-commands: [ah sell, shop sell, Auction Sell, \"/warp sell\"]");
+            y.loadFromString(upgrade(v, "mechanics/pebbles.yml", Upgrade.unblockAuction(own)));
+            assertEquals("exactly those two leave, his own stay", List.of("shop sell", "/warp sell"), y.getStringList("blocked-commands"));
+            assertEquals(4, y.getInt("file-version"));
+            y.loadFromString(upgrade(v, "mechanics/pebbles.yml", Upgrade.unblockAuction(old)));
+            assertEquals("the untouched default: none", List.of(), y.getStringList("blocked-commands"));
+        }
+        String block = jar("old/3/mechanics/pebbles.yml").replace("blocked-commands: [ah sell, auction sell]", "blocked-commands:\n  - ah sell\n  - kit sell");
+        y.loadFromString(Upgrade.unblockAuction(block));
+        assertEquals(List.of("kit sell"), y.getStringList("blocked-commands"));
+        String now = jar("mechanics/pebbles.yml");
+        assertTrue("a file of version 4 is left alone", Upgrade.unblockAuction(now.replace("blocked-commands: []", "blocked-commands: [ah sell]")).contains("[ah sell]"));
         assertEquals("[]", lost.toString());
     }
 
