@@ -1,5 +1,5 @@
 # Тексты ClanFy на русском. Строку "" плагин не отправляет.
-texts-version: 3
+texts-version: 4
 # Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 # {n|очко|очка|очков} - слово к числу n.
@@ -132,7 +132,7 @@ spot:
 # Подсветка брони.
 glow:
   mode-off: "{#soft}Броня соклановцев выглядит как обычно."
-  mode-session: "{#good}Броня соклановцев в цвете клана, пока ты в игре."
+  mode-leader: "{#good}Броня соклановцев в цвете клана, пока лидер в игре."
   mode-always: "{#good}Броня соклановцев всегда в цвете клана."
 
 admin:
@@ -214,7 +214,7 @@ gui:
     mode-now: "{#accent}✓ {mode}"
     mode-other: "{#dark}• {mode}"
     mode-off: "Выключена"
-    mode-session: "Включена временно"
+    mode-leader: "Включена временно"
     mode-always: "Включена"
   common:
     back:
@@ -385,7 +385,7 @@ gui:
         - ""
         - "{modes}"
         - ""
-        - "{#dark}Временно - пока ты в игре"
+        - "{#dark}Временно - пока лидер в игре"
         - ""
         - "{#text}► Нажми, чтобы сменить"
   members:

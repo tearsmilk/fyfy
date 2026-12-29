@@ -5,6 +5,7 @@ import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
 import io.papermc.paper.event.player.PlayerTrackEntityEvent;
 import me.tearsmilk.clanfy.ClanFyPlugin;
 import me.tearsmilk.clanfy.core.Clan;
+import me.tearsmilk.clanfy.core.Shown;
 import me.tearsmilk.clanfy.util.Colors;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -13,6 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -21,20 +23,18 @@ import org.bukkit.inventory.meta.LeatherArmorMeta;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.EnumMap;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 /**
- * Who wants to sees the armour of his clan as leather in the colour of the clan. Only his game is told so, no item is ever
+ * Who wants to sees the armour of his clan as leather in the colour of the clan, a full one also on somebody who wears
+ * nothing. Only his game is told so, no item is ever
  * touched. The server tells the truth whenever somebody comes near or changes his armour, so at the end of that tick it is
  * told again as it should look.
  */
 public final class Armor implements Listener {
-
-    public enum Mode { OFF, SESSION, ALWAYS }
 
     private record Look(UUID viewer, UUID wearer) {}
 
@@ -42,28 +42,29 @@ public final class Armor implements Listener {
             EquipmentSlot.FEET, "BOOTS"));
 
     private final ClanFyPlugin plugin;
-    private final Set<UUID> session = new HashSet<>();
     private final Set<Look> due = new LinkedHashSet<>();
 
     public Armor(ClanFyPlugin plugin) {
         this.plugin = plugin;
     }
 
-    public Mode mode(UUID who) {
-        return session.contains(who) ? Mode.SESSION : plugin.book().glow(who) ? Mode.ALWAYS : Mode.OFF;
+    public Shown mode(UUID who) {
+        Shown chosen = plugin.book().glow(who);
+        return chosen != null ? chosen : plugin.getConfig().getBoolean("armor.shown-at-first", true) ? Shown.ALWAYS : Shown.OFF;
     }
 
-    public void mode(Player p, Mode mode) throws IOException {
-        plugin.book().glow(p.getUniqueId(), mode == Mode.ALWAYS);
-        if (mode == Mode.SESSION) {
-            session.add(p.getUniqueId());
-        } else {
-            session.remove(p.getUniqueId());
-        }
+    public void mode(Player p, Shown mode) throws IOException {
+        plugin.book().glow(p.getUniqueId(), mode);
         Clan c = plugin.book().of(p.getUniqueId());
         if (c != null) {
             refresh(c.everybody());
         }
+    }
+
+    /** Whether he sees the colour of this clan now. */
+    private boolean sees(UUID who, Clan c) {
+        Shown mode = mode(who);
+        return mode == Shown.ALWAYS || mode == Shown.LEADER && Bukkit.getPlayer(c.leader()) != null;
     }
 
     /** Something about these is different: everybody of them is shown again to all others of them. */
@@ -80,7 +81,7 @@ public final class Armor implements Listener {
     /** Everybody sees the truth again. */
     public void close() {
         for (Player viewer : Bukkit.getOnlinePlayers()) {
-            Clan c = mode(viewer.getUniqueId()) == Mode.OFF ? null : plugin.book().of(viewer.getUniqueId());
+            Clan c = plugin.book().of(viewer.getUniqueId());
             for (UUID id : c == null ? Set.<UUID>of() : Set.copyOf(c.everybody())) {
                 Player wearer = Bukkit.getPlayer(id);
                 if (wearer != null && wearer.getTrackedBy().contains(viewer)) {
@@ -92,8 +93,8 @@ public final class Armor implements Listener {
 
     /** The colour this one shall see the armour of that one in; null = as it is. */
     private Color color(UUID viewer, UUID wearer) {
-        Clan c = mode(viewer) == Mode.OFF || viewer.equals(wearer) ? null : plugin.book().of(viewer);
-        if (c == null || !c.has(wearer)) {
+        Clan c = viewer.equals(wearer) ? null : plugin.book().of(viewer);
+        if (c == null || !c.has(wearer) || !sees(viewer, c)) {
             return null;
         }
         int[] rgb = Colors.rgb(plugin.colors().get(plugin.color(c)));
@@ -104,7 +105,7 @@ public final class Armor implements Listener {
         Map<EquipmentSlot, ItemStack> all = new EnumMap<>(EquipmentSlot.class);
         PARTS.forEach((slot, part) -> {
             ItemStack real = wearer.getInventory().getItem(slot);
-            if (real.getType().name().endsWith("_" + part)) { // wings, a pumpkin or a head stay what they are
+            if (real.isEmpty() || real.getType().name().endsWith("_" + part)) { // wings, a pumpkin or a head stay what they are
                 all.put(slot, color == null ? real : leather(part, color));
             }
         });
@@ -156,7 +157,20 @@ public final class Armor implements Listener {
     }
 
     @EventHandler
+    public void onJoin(PlayerJoinEvent e) {
+        leader(e.getPlayer());
+    }
+
+    @EventHandler
     public void onQuit(PlayerQuitEvent e) {
-        session.remove(e.getPlayer().getUniqueId());
+        leader(e.getPlayer());
+    }
+
+    /** With him the colour comes and goes for those who want it so. */
+    private void leader(Player p) {
+        Clan c = plugin.book().of(p.getUniqueId());
+        if (c != null && c.leader().equals(p.getUniqueId())) {
+            plugin.sched().globalLater(() -> refresh(c.everybody()), 1L); // while he goes he still counts as here
+        }
     }
 }

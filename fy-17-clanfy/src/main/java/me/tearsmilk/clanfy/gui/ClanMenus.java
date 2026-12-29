@@ -4,6 +4,7 @@ import me.tearsmilk.clanfy.ClanFyPlugin;
 import me.tearsmilk.clanfy.core.Clan;
 import me.tearsmilk.clanfy.core.Clans;
 import me.tearsmilk.clanfy.core.Rules;
+import me.tearsmilk.clanfy.core.Shown;
 import me.tearsmilk.clanfy.play.Armor;
 import me.tearsmilk.clanfy.util.Colors;
 import me.tearsmilk.clanfy.util.Texts;
@@ -181,7 +182,7 @@ public final class ClanMenus {
                 }
                 boolean chosen = color.equals(plugin.color(c));
                 ItemStack item = icons().item(Armor.leather("CHESTPLATE", Color.WHITE), viewer, "armor", "color", "color", plugin.colorName(color),
-                        "action", chosen ? line("armor.color.chosen") : action(viewer, Rules.Right.COLOR, "armor.color.action"));
+                        "action", chosen ? line("armor.color.chosen") : c.leader().equals(viewer.getUniqueId()) ? line("armor.color.action") : line("lines.leader-only"));
                 item = dyed(item, color);
                 if (chosen) {
                     item.editMeta(x -> x.setEnchantmentGlintOverride(true));
@@ -189,8 +190,8 @@ public final class ClanMenus {
                 m.put(slots.get(i++), item, (p, t) -> plugin.chooseColor(p, color));
             }
             List<String> modes = new ArrayList<>();
-            Armor.Mode now = plugin.armor().mode(viewer.getUniqueId());
-            for (Armor.Mode mode : Armor.Mode.values()) {
+            Shown now = plugin.armor().mode(viewer.getUniqueId());
+            for (Shown mode : Shown.values()) {
                 modes.add(line(mode == now ? "lines.mode-now" : "lines.mode-other", "mode", line("lines.mode-" + mode.name().toLowerCase(java.util.Locale.ROOT))));
             }
             button(m, viewer, "armor", "mode", Material.HOPPER, (p, t) -> plugin.nextMode(p), "modes", String.join("\n", modes));

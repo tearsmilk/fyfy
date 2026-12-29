@@ -55,8 +55,8 @@ public final class Book {
     private final Map<UUID, String> players = new HashMap<>();
     private final Map<UUID, String> skins = new HashMap<>();
     private final Map<UUID, Long> due = new HashMap<>();
-    /** Who always sees the armour of his clan in its colour. */
-    private final Set<UUID> glow = new HashSet<>();
+    /** When he sees the armour of his clan in its colour. Who has never chosen is not in it. */
+    private final Map<UUID, Shown> glow = new HashMap<>();
     private final Map<Long, Take> taking = new LinkedHashMap<>();
     private final Map<Long, Pay> paying = new LinkedHashMap<>();
     /** Seconds that are not in the file yet. */
@@ -294,13 +294,7 @@ public final class Book {
                 edit(number(f[2]), e -> e.played = number(f[3]));
                 played.remove(number(f[2]));
             }
-            case "GLOW" -> { // who always
-                if (Boolean.parseBoolean(f[3])) {
-                    glow.add(id(f[2]));
-                } else {
-                    glow.remove(id(f[2]));
-                }
-            }
+            case "GLOW" -> glow.put(id(f[2]), Shown.of(f[3])); // who when
             case "NAME" -> players.put(id(f[2]), f[3]);
             case "SKIN" -> skins.put(id(f[2]), f[3]);
             case "MOVE" -> moved(id(f[2]), id(f[3]));
@@ -410,8 +404,9 @@ public final class Book {
         if (skin != null) {
             skins.putIfAbsent(to, skin);
         }
-        if (glow.remove(from)) {
-            glow.add(to);
+        Shown when = glow.remove(from);
+        if (when != null) {
+            glow.putIfAbsent(to, when);
         }
     }
 
@@ -426,7 +421,7 @@ public final class Book {
         players.forEach((k, v) -> b.append(known.contains(k) ? line("NAME", k, v) : ""));
         skins.forEach((k, v) -> b.append(known.contains(k) ? line("SKIN", k, v) : ""));
         due.forEach((k, v) -> b.append(line("=DUE", k, v)));
-        glow.forEach(k -> b.append(line("GLOW", k, true)));
+        glow.forEach((k, v) -> b.append(line("GLOW", k, v.word)));
         return b.toString();
     }
 
@@ -476,8 +471,9 @@ public final class Book {
         return skins.get(who);
     }
 
-    public synchronized boolean glow(UUID who) {
-        return glow.contains(who);
+    /** Null when he has never chosen. */
+    public synchronized Shown glow(UUID who) {
+        return glow.get(who);
     }
 
     public synchronized Map<UUID, Long> due() {
@@ -568,9 +564,9 @@ public final class Book {
         add(spotLine(clan, n, s));
     }
 
-    public synchronized void glow(UUID who, boolean always) throws IOException {
-        if (glow.contains(who) != always) {
-            add("GLOW", who, always);
+    public synchronized void glow(UUID who, Shown when) throws IOException {
+        if (glow.get(who) != when) {
+            add("GLOW", who, when.word);
         }
     }
 
@@ -589,7 +585,7 @@ public final class Book {
 
     /** @return whether anything was his */
     public synchronized boolean move(UUID from, UUID to) throws IOException {
-        if (!where.containsKey(from) && !due.containsKey(from) && !glow.contains(from) && !players.containsKey(from)) {
+        if (!where.containsKey(from) && !due.containsKey(from) && !glow.containsKey(from) && !players.containsKey(from)) {
             return false;
         }
         add("MOVE", from, to);

@@ -8,7 +8,7 @@
 #
 # После правок: /clan admin reload
 
-file-version: 2
+file-version: 3
 
 # ru_ru или en_en. Свой язык: скопируй файл, назови messages_имя.yml и впиши имя сюда.
 language: ru_ru
@@ -49,16 +49,16 @@ members:
   extra-slots: 14
   slot-price: 1000000
 
-# Роли. Лидер может всё. Удалить и передать клан, назначить заместителя может только он.
+# Роли. Лидер может всё. Удалить и передать клан, назначить заместителя и выбрать цвет брони может только он.
 roles:
   # Сколько заместителей может быть в клане.
   deputies: 2
   # invite - звать, kick - исключать тех, кто ниже по роли, points - ставить клановые точки на свободные
   # места (переносить их может только лидер),
   # spend - тратить казну на очки, уровень и места, withdraw - забирать монеты себе,
-  # color - цвет брони, pvp - урон между своими.
-  deputy: {invite: true, kick: true, points: true, spend: true, withdraw: false, color: false, pvp: false}
-  member: {invite: false, kick: false, points: false, spend: false, withdraw: false, color: false, pvp: false}
+  # pvp - урон между своими.
+  deputy: {invite: true, kick: true, points: true, spend: true, withdraw: false, pvp: true}
+  member: {invite: false, kick: false, points: false, spend: false, withdraw: false, pvp: false}
 
 # Очки клана покупаются из казны.
 clan-points:
@@ -98,6 +98,8 @@ points:
 
 # Цвет, в котором соклановцы видят броню друг друга. Ровно 21 место в меню. Названия - в messages_*.yml (colors).
 armor:
+  # Видит ли броню своих в цвете клана тот, кто ещё ничего не выбирал. true = да.
+  shown-at-first: true
   colors:
     white: "#F9FFFE"
     silver: "#C0C4CC"

@@ -18,8 +18,8 @@ import java.util.Set;
 public record Rules(int nameLeast, int nameMost, long price, List<Need> levels, long pointPrice, long pointStep, int slots, int extraSlots, long slotPrice, List<Double> spotHours,
                     int deputies, Map<Clan.Role, Set<Right>> rights) {
 
-    /** What the leader can leave to others. Ending the clan, passing it on and choosing deputies are always his. */
-    public enum Right { INVITE, KICK, POINTS, SPEND, WITHDRAW, COLOR, PVP }
+    /** What the leader can leave to others. Ending the clan, passing it on, choosing deputies and the colour are always his. */
+    public enum Right { INVITE, KICK, POINTS, SPEND, WITHDRAW, PVP }
 
     /** What a level costs. */
     public record Need(long points, long coins) {}

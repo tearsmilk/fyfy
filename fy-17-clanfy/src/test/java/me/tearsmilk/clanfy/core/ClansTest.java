@@ -315,6 +315,27 @@ public class ClansTest {
         assertEquals(two, mine().spots().get(1));
     }
 
+    /** Off is a choice as well: who has made it does not get what everybody starts with. */
+    @Test
+    public void whatSomebodyHasChosenStays() throws Exception {
+        clan(0);
+        assertNull(book.glow(A));
+        book.glow(A, Shown.OFF);
+        book.glow(B, Shown.LEADER);
+        open();
+        assertEquals(Shown.OFF, book.glow(A));
+        assertEquals(Shown.LEADER, book.glow(B));
+        long size = file.length();
+        book.glow(A, Shown.OFF);
+        assertEquals("the same again is not written", size, file.length());
+        book.move(A, C);
+        assertNull(book.glow(A));
+        assertEquals(Shown.OFF, book.glow(C));
+        Files.writeString(file.toPath(), "1\tGLOW\t" + A + "\ttrue\t.\n1\tGLOW\t" + B + "\tfalse\t.\n", StandardOpenOption.APPEND);
+        open();
+        assertEquals("lines of an older version", "ALWAYS OFF", book.glow(A) + " " + book.glow(B));
+    }
+
     @Test
     public void rightsAreWhatTheOwnerSays() {
         clan(100);
@@ -553,7 +574,8 @@ public class ClansTest {
         clans.color(A, "gold");
         clans.friendly(A);
         clans.deputy(A, B, true);
-        book.glow(B, true);
+        book.glow(B, Shown.LEADER);
+        book.glow(A, Shown.OFF);
         book.seen(A, "Anna", "skin==");
         purse.refuses = true;
         clans.withdraw(A, "Ann", 10);
@@ -566,7 +588,7 @@ public class ClansTest {
         assertEquals(before, mine());
         assertTrue(Files.readAllLines(file.toPath()).size() < 20);
         assertEquals(1, new File(file.getParentFile(), "old").list().length);
-        assertEquals("Ann skin== true 10", book.name(A) + " " + book.skin(A) + " " + book.glow(B) + " " + book.due().get(A));
+        assertEquals("Ann skin== LEADER OFF null 10", book.name(A) + " " + book.skin(A) + " " + book.glow(B) + " " + book.glow(A) + " " + book.glow(C) + " " + book.due().get(A));
         clans.create(C, "Cid", "Bears");
         assertTrue("numbers go on", book.of(C).id() > before.id());
         open();

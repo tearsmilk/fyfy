@@ -1,5 +1,5 @@
 # Texts of ClanFy in English. A line "" is not sent.
-texts-version: 3
+texts-version: 4
 # Named colours are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end}.
 # Your own work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 # {n|point|points|points} - the word for the number n.
@@ -132,7 +132,7 @@ spot:
 # Armour colour.
 glow:
   mode-off: "{#soft}The armour of your clan looks as usual."
-  mode-session: "{#good}The armour of your clan is in its colour until you leave the game."
+  mode-leader: "{#good}The armour of your clan is in its colour while the leader is online."
   mode-always: "{#good}The armour of your clan is always in its colour."
 
 admin:
@@ -214,7 +214,7 @@ gui:
     mode-now: "{#accent}✓ {mode}"
     mode-other: "{#dark}• {mode}"
     mode-off: "Off"
-    mode-session: "On for now"
+    mode-leader: "On for now"
     mode-always: "On"
   common:
     back:
@@ -385,7 +385,7 @@ gui:
         - ""
         - "{modes}"
         - ""
-        - "{#dark}For now - until you leave"
+        - "{#dark}For now - while the leader is on"
         - ""
         - "{#text}► Click to change"
   members:

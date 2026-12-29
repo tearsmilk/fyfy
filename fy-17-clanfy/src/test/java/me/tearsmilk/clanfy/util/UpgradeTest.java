@@ -43,8 +43,9 @@ public class UpgradeTest {
     public void untouchedFilesAreReplaced() throws Exception {
         for (String name : new String[] {"config.yml", "messages_ru_ru.yml", "messages_en_en.yml"}) {
             assertEquals(name, jar(name), upgrade(name, jar("old/1/" + name)));
+            assertEquals(name, jar(name), upgrade(name, jar("old/2/" + name)));
             if (name.startsWith("messages")) {
-                assertEquals(name, jar(name), upgrade(name, jar("old/2/" + name)));
+                assertEquals(name, jar(name), upgrade(name, jar("old/3/" + name)));
             }
         }
     }
@@ -61,6 +62,10 @@ public class UpgradeTest {
         assertTrue("a colour he has taken out stays out", !y.contains("armor.colors.pink"));
         assertEquals("the new part", 2, y.getInt("roles.deputies"));
         assertTrue(y.getBoolean("roles.deputy.invite"));
+        y.loadFromString(upgrade("config.yml", jar("old/2/config.yml").replace("spend: true, withdraw: false, color: false", "spend: false, withdraw: false, color: true")));
+        assertTrue("the colour is only for the leader", !y.contains("roles.deputy.color") && !y.getBoolean("roles.deputy.spend") && y.getBoolean("roles.deputy.kick"));
+        assertTrue(y.getBoolean("armor.shown-at-first"));
+        assertTrue("a deputy may now", y.getBoolean("roles.deputy.pvp"));
         y.loadFromString(upgrade("messages_ru_ru.yml", jar("old/1/messages_ru_ru.yml").replace("cancelled: \"{#soft}Отменено.\"", "cancelled: \"Стоп: 1\"").replace("leader: \"Лидер\"", "leader: \"Вождь\"")));
         assertEquals("Стоп: 1", y.getString("confirm.cancelled"));
         assertEquals("Вождь", y.getString("role.leader"));

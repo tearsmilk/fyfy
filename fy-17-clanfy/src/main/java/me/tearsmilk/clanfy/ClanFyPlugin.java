@@ -9,6 +9,7 @@ import me.tearsmilk.clanfy.core.Clans;
 import me.tearsmilk.clanfy.core.Clans.Answer;
 import me.tearsmilk.clanfy.core.Money;
 import me.tearsmilk.clanfy.core.Rules;
+import me.tearsmilk.clanfy.core.Shown;
 import me.tearsmilk.clanfy.gui.ClanMenus;
 import me.tearsmilk.clanfy.gui.Icons;
 import me.tearsmilk.clanfy.gui.MenuListener;
@@ -358,8 +359,8 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
     }
 
     public void nextMode(Player p) {
-        Armor.Mode[] all = Armor.Mode.values();
-        Armor.Mode next = all[(armor.mode(p.getUniqueId()).ordinal() + 1) % all.length];
+        Shown[] all = Shown.values();
+        Shown next = all[(armor.mode(p.getUniqueId()).ordinal() + 1) % all.length];
         try {
             armor.mode(p, next);
             messages.send(p, "glow.mode-" + next.name().toLowerCase(Locale.ROOT));

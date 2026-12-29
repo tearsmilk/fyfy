@@ -199,7 +199,7 @@ public final class Clans {
     }
 
     public Answer color(UUID who, String color) {
-        Answer no = allowed(who, Rules.Right.COLOR);
+        Answer no = leads(who);
         return no != null ? no : write(() -> book.color(book.of(who).id(), color));
     }
 

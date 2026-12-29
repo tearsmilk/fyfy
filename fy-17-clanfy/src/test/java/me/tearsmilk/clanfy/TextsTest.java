@@ -154,7 +154,7 @@ public class TextsTest {
         assertEquals(14, r.extraSlots());
         assertEquals(1_000_000, r.slotPrice());
         assertEquals(2, r.deputies());
-        assertEquals("[INVITE, KICK, POINTS, SPEND]", new TreeSet<>(r.rights().get(Clan.Role.DEPUTY)).toString());
+        assertEquals("[INVITE, KICK, POINTS, SPEND, PVP]", new TreeSet<>(r.rights().get(Clan.Role.DEPUTY)).toString());
         assertEquals("[]", r.rights().get(Clan.Role.MEMBER).toString());
         assertEquals(Rules.Right.values().length, c.getConfigurationSection("roles.deputy").getKeys(false).size());
         assertEquals("[0.0, 6.0, 14.0]", r.spotHours().toString());
@@ -190,7 +190,7 @@ public class TextsTest {
                 }
             }
         }
-        for (String mode : List.of("off", "session", "always")) {
+        for (String mode : List.of("off", "leader", "always")) {
             assertTrue(mode, y.isString("glow.mode-" + mode) && y.isString("gui.lines.mode-" + mode));
         }
         assertTrue(String.valueOf(n), n > 50);
