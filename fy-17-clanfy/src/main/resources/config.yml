@@ -53,7 +53,8 @@ members:
 roles:
   # Сколько заместителей может быть в клане.
   deputies: 2
-  # invite - звать, kick - исключать тех, кто ниже по роли, points - ставить клановые точки,
+  # invite - звать, kick - исключать тех, кто ниже по роли, points - ставить клановые точки на свободные
+  # места (переносить их может только лидер),
   # spend - тратить казну на очки, уровень и места, withdraw - забирать монеты себе,
   # color - цвет брони, pvp - урон между своими.
   deputy: {invite: true, kick: true, points: true, spend: true, withdraw: false, color: false, pvp: false}

@@ -298,7 +298,7 @@ public final class ClanMenus {
                 String number = String.valueOf(n);
                 if (s != null) { // also when the hours were changed: what stands stays
                     m.put(slots.get(i), icons().button(viewer, "spots", "set", Material.BLUE_BED, "n", number, "world", s.world(), "x", String.valueOf((int) Math.floor(s.x())),
-                            "y", String.valueOf((int) Math.floor(s.y())), "z", String.valueOf((int) Math.floor(s.z())), "action", plugin.clans().may(viewer.getUniqueId(), Rules.Right.POINTS) ? line("spots.set.action") : ""), (p, t) -> {
+                            "y", String.valueOf((int) Math.floor(s.y())), "z", String.valueOf((int) Math.floor(s.z())), "action", c.leader().equals(viewer.getUniqueId()) ? line("spots.set.action") : ""), (p, t) -> {
                         if (t.isShiftClick()) {
                             plugin.setSpot(p, n);
                         } else {

@@ -10,7 +10,7 @@ public final class Clans {
     /** What came out of it; the texts have a line for each, see {@link #key}. */
     public enum Answer {
         DONE, NO_CLAN, HAS_CLAN, NOT_LEADER, NOT_DEPUTY, NAME_LENGTH, NAME_LETTERS, NAME_TAKEN, NO_BANK, NOT_ENOUGH, TREASURY_EMPTY, TREASURY_FULL, FEW_POINTS, MAX_LEVEL, FULL, ALL_SLOTS,
-        NOT_MEMBER, SAME_RANK, MANY_DEPUTIES, SELF, LEADER_LEAVES, SPOT_LOCKED, FAILED;
+        NOT_MEMBER, MOVE_SPOT, SAME_RANK, MANY_DEPUTIES, SELF, LEADER_LEAVES, SPOT_LOCKED, FAILED;
 
         public String key() {
             return "answer." + name().toLowerCase(java.util.Locale.ROOT).replace('_', '-');
@@ -213,8 +213,10 @@ public final class Clans {
         return rules.get().wait(n, book.played(c.id()));
     }
 
+    /** One that stands can only be moved by the leader. */
     public Answer spot(UUID who, int n, Clan.Spot s) {
         Answer no = allowed(who, Rules.Right.POINTS);
+        no = no == null && book.of(who).spots().containsKey(n) && leads(who) != null ? Answer.MOVE_SPOT : no;
         return no != null ? no : wait(book.of(who), n) > 0 ? Answer.SPOT_LOCKED : write(() -> book.spot(book.of(who).id(), n, s));
     }
 

@@ -428,7 +428,7 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
 
     public void pass(Player p, UUID member) {
         if (done(p, clans.pass(p.getUniqueId(), member))) {
-            tell(of(p), "clan.leader", "player", book.name(member));
+            tell(of(p), "clan.leader", "player", book.name(member), "old", p.getName());
             changed(of(p).everybody());
         }
     }

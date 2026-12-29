@@ -1,5 +1,5 @@
 # Texts of ClanFy in English. A line "" is not sent.
-texts-version: 2
+texts-version: 3
 # Named colours are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end}.
 # Your own work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 # {n|point|points|points} - the word for the number n.
@@ -34,6 +34,7 @@ answer:
   full: "{#bad}The clan has no free place. {#soft}Open more: {#text}/clan members"
   all-slots: "{#bad}All places are open."
   not-member: "{#bad}This player is not in the clan."
+  move-spot: "{#bad}This point is set already, only the leader can move it."
   same-rank: "{#bad}Only the leader can remove this player."
   many-deputies: "{#bad}There can be {n} {n|deputy|deputies|deputies} at most. {#soft}End one: {#text}/clan deputy <name>"
   self: "{#bad}Not with yourself."
@@ -75,7 +76,7 @@ clan:
   kicked-self: "{#bad}You were removed from the clan {#accent}{clan}{#bad}."
   gone: "{#bad}The clan {#accent}{clan} {#bad}is no more."
   gone-coins: "{#soft}The coins of the treasury are yours again: {#accent}{sum}"
-  leader: "{#text}{player} {#soft}leads the clan now."
+  leader: "{#text}{player} {#soft}leads the clan now, {#text}{old} {#soft}is a deputy."
   deputy: "{#text}{player} {#good}is a deputy of the leader now."
   no-deputy: "{#text}{player} {#soft}is not a deputy any more."
   level: "{#good}The clan has a new level: {#accent}{level}"

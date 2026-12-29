@@ -43,6 +43,9 @@ public class UpgradeTest {
     public void untouchedFilesAreReplaced() throws Exception {
         for (String name : new String[] {"config.yml", "messages_ru_ru.yml", "messages_en_en.yml"}) {
             assertEquals(name, jar(name), upgrade(name, jar("old/1/" + name)));
+            if (name.startsWith("messages")) {
+                assertEquals(name, jar(name), upgrade(name, jar("old/2/" + name)));
+            }
         }
     }
 

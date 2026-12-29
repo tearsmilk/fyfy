@@ -263,9 +263,7 @@ public class ClansTest {
         is(Answer.DONE, clans.deputy(A, C, false));
         assertEquals(Clan.Role.MEMBER, mine().role(C));
         is(Answer.DONE, clans.pass(A, e));
-        assertEquals("the new leader is no deputy, the old one a member", Set.of(), mine().deputies());
-        assertEquals(Clan.Role.MEMBER, mine().role(A));
-        is(Answer.DONE, clans.deputy(e, A, true));
+        assertEquals("the new leader is no deputy, the old one is", Set.of(A), mine().deputies());
         is(Answer.DONE, clans.kick(e, A));
         is(Answer.DONE, clans.join(id, A, "Ann"));
         assertEquals("he comes back as a member", Clan.Role.MEMBER, mine().role(A));
@@ -276,6 +274,45 @@ public class ClansTest {
         open();
         assertEquals(all, book.all());
         assertEquals("", log.toString());
+    }
+
+    @Test
+    public void whoPassesTheClanOnIsADeputy() throws Exception {
+        rules = new Rules(2, 12, 0, rules.levels(), 0, 0, 5, 2, 0, List.of(0D), 1, rules.rights());
+        clan(0);
+        clans.join(mine().id(), B, "Bob");
+        clans.join(mine().id(), C, "Cid");
+        is(Answer.DONE, clans.deputy(A, B, true));
+        is(Answer.DONE, clans.pass(A, C));
+        assertEquals("also when there are enough", Set.of(A, B), mine().deputies());
+        is(Answer.DONE, clans.deputy(C, A, false));
+        is(Answer.MANY_DEPUTIES, clans.deputy(C, A, true));
+        open();
+        assertEquals(Set.of(B), mine().deputies());
+        assertEquals(C, mine().leader());
+        Files.writeString(file.toPath(), "1\tLEADER\t" + mine().id() + "\t" + A + "\t.\n", StandardOpenOption.APPEND);
+        open();
+        assertEquals("a line of an older version", Clan.Role.MEMBER, mine().role(C));
+        assertEquals(A, mine().leader());
+        assertEquals("", log.toString());
+    }
+
+    @Test
+    public void onlyTheLeaderMovesAPoint() {
+        rules = new Rules(2, 12, 0, rules.levels(), 0, 0, 5, 2, 0, List.of(0D, 0D, 5D), 1, rules.rights());
+        clan(0);
+        clans.join(mine().id(), B, "Bob");
+        Clan.Spot one = new Clan.Spot("w", 1, 1, 1, 0, 0);
+        Clan.Spot two = new Clan.Spot("w", 2, 2, 2, 0, 0);
+        is(Answer.NOT_DEPUTY, clans.spot(B, 1, one));
+        clans.deputy(A, B, true);
+        is(Answer.DONE, clans.spot(B, 1, one));
+        is(Answer.MOVE_SPOT, clans.spot(B, 1, two));
+        assertEquals(one, mine().spots().get(1));
+        is(Answer.DONE, clans.spot(B, 2, two));
+        is(Answer.SPOT_LOCKED, clans.spot(B, 3, two));
+        is(Answer.DONE, clans.spot(A, 1, two));
+        assertEquals(two, mine().spots().get(1));
     }
 
     @Test

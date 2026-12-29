@@ -1,5 +1,5 @@
 # Тексты ClanFy на русском. Строку "" плагин не отправляет.
-texts-version: 2
+texts-version: 3
 # Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 # {n|очко|очка|очков} - слово к числу n.
@@ -34,6 +34,7 @@ answer:
   full: "{#bad}В клане нет свободных мест. {#soft}Открыть новые: {#text}/clan members"
   all-slots: "{#bad}Все места уже открыты."
   not-member: "{#bad}Этого игрока нет в клане."
+  move-spot: "{#bad}Эта точка уже стоит, перенести её может только лидер."
   same-rank: "{#bad}Этого игрока может исключить только лидер."
   many-deputies: "{#bad}Заместителей может быть не больше {n}. {#soft}Сними кого-нибудь: {#text}/clan deputy <ник>"
   self: "{#bad}С собой так нельзя."
@@ -75,7 +76,7 @@ clan:
   kicked-self: "{#bad}Тебя исключили из клана {#accent}{clan}{#bad}."
   gone: "{#bad}Клан {#accent}{clan} {#bad}распущен."
   gone-coins: "{#soft}Монеты из казны вернулись тебе: {#accent}{sum}"
-  leader: "{#text}{player} {#soft}теперь лидер клана."
+  leader: "{#text}{player} {#soft}теперь лидер клана, {#text}{old} {#soft}- заместитель."
   deputy: "{#text}{player} {#good}теперь заместитель лидера."
   no-deputy: "{#text}{player} {#soft}больше не заместитель."
   level: "{#good}Уровень клана вырос: {#accent}{level}"

@@ -228,13 +228,16 @@ public final class Book {
                     }
                 });
             }
-            case "LEADER" -> { // clan who: the old one is a member then
+            case "LEADER" -> { // clan who [deputy]: what the old one is then, in older lines a member
                 UUID who = id(f[3]);
                 edit(number(f[2]), e -> {
                     if (!e.members.contains(who)) {
                         throw new IllegalArgumentException("not a member");
                     }
                     e.members.set(e.members.indexOf(who), e.leader);
+                    if (f.length > 4 && f[4].equals("deputy")) {
+                        e.deputies.add(e.leader);
+                    }
                     e.leader = who;
                     e.deputies.remove(who);
                 });
@@ -523,8 +526,9 @@ public final class Book {
         add(kicked ? "KICKED" : "LEFT", clan, who);
     }
 
+    /** The old one is a deputy then, however many there are. */
     public synchronized void leader(long clan, UUID who) throws IOException {
-        add("LEADER", clan, who);
+        add("LEADER", clan, who, "deputy");
     }
 
     public synchronized void deputy(long clan, UUID who, boolean yes) throws IOException {
