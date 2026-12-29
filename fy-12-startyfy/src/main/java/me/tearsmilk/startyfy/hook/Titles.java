@@ -71,8 +71,8 @@ public final class Titles {
         return out;
     }
 
-    /** Calls back with the player whose title has changed; also for everybody here when Systematic is switched on later. */
-    public static void listen(Plugin owner, org.bukkit.event.Listener listener, Consumer<UUID> changed) {
-        Credits.listen(owner, listener, EVENT, "titles", changed);
+    /** Calls back with the player whose title has changed; once for everybody when Systematic is switched on later. */
+    public static void listen(Plugin owner, org.bukkit.event.Listener listener, Consumer<UUID> changed, Runnable everyone) {
+        Follow.listen(owner, listener, Credits.NAME, EVENT, null, changed, everyone);
     }
 }

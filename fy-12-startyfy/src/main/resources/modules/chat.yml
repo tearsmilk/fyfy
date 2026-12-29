@@ -15,11 +15,11 @@ local:
 # {title} - титул из Systematic, {title_after} - он же с пробелом впереди: "{prefix}&c{name}{title_after}{suffix}&7: &f{text}"
 formats:
   admin:
-    local: "&a[рядом] {prefix}&c{name}{suffix}&7: &f{text}"
-    global: "&6[всем] {prefix}&c{name}{suffix}&7: &f{text}"
+    local: "&a[рядом] {prefix}&c{name}{title_after}{suffix}&7: &f{text}"
+    global: "&6[всем] {prefix}&c{name}{title_after}{suffix}&7: &f{text}"
   default:
-    local: "&a[рядом] &7{prefix}&f{name}{suffix}&7: &f{text}"
-    global: "&6[всем] &7{prefix}&f{name}{suffix}&7: &f{text}"
+    local: "&a[рядом] &7{prefix}&f{name}{title_after}{suffix}&7: &f{text}"
+    global: "&6[всем] &7{prefix}&f{name}{title_after}{suffix}&7: &f{text}"
 
 name:
   # Что видно, если навести мышь на ник.

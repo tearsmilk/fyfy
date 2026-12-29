@@ -45,6 +45,26 @@ public class LineUpgradeTest {
         assertTrue("a second time nothing to do", LineUpgrade.run(dir.getRoot(), table(), t -> { }).isEmpty());
     }
 
+    /** The title after the nick and its line on the board, once; his own board stays as it is. */
+    @Test
+    public void titlesComeOnce() throws Exception {
+        File modules = new File(dir.getRoot(), "modules");
+        assertTrue(modules.mkdirs());
+        File tab = new File(modules, "tab.yml");
+        File mine = new File(modules, "chat.yml");
+        Files.write(tab.toPath(), ("list:\r\n  name: \"{prefix}{name}{suffix}\"\r\nnames:\r\n  suffix: \"{suffix}\"\r\nboard:\r\n  lines:\r\n    - \"&7Ник: &f{name}\"\r\n"
+                + "    - \"&7Группа: &f{group}\"\r\n    - \"\"\r\n").getBytes(StandardCharsets.UTF_8));
+        Files.write(mine.toPath(), "    local: \"&e{name}: {text}\"\n".getBytes(StandardCharsets.UTF_8));
+        assertEquals(Collections.singletonList("modules/tab.yml"), LineUpgrade.run(dir.getRoot(), table(), t -> { throw new AssertionError(t); }));
+        String now = new String(Files.readAllBytes(tab.toPath()), StandardCharsets.UTF_8);
+        assertEquals("list:\r\n  name: \"{prefix}{name}{title_after}{suffix}\"\r\nnames:\r\n  suffix: \"{title_after}{suffix}\"\r\nboard:\r\n  lines:\r\n    - \"&7Ник: &f{name}\"\r\n"
+                + "    - '&7Группа: &f{group}'\r\n    - \"&7Титул: {title}\"\r\n    - \"\"\r\n", now);
+        assertTrue("a second start adds nothing", LineUpgrade.run(dir.getRoot(), table(), t -> { }).isEmpty());
+        org.bukkit.configuration.file.YamlConfiguration y = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(tab);
+        assertEquals(java.util.Arrays.asList("&7Ник: &f{name}", "&7Группа: &f{group}", "&7Титул: {title}", ""), y.getStringList("board.lines"));
+        assertEquals("his own chat stays", "    local: \"&e{name}: {text}\"\n", new String(Files.readAllBytes(mine.toPath()), StandardCharsets.UTF_8));
+    }
+
     @Test
     public void theBundledFilesHaveNoOldLineLeft() throws Exception {
         Map<String, Map<String, String>> all = LineUpgrade.parse(table());

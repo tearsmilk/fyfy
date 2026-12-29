@@ -1,8 +1,6 @@
 package me.tearsmilk.startyfy.hook;
 
 import org.bukkit.Bukkit;
-import org.bukkit.event.Event;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
@@ -127,42 +125,10 @@ public final class Yumi {
     }
 
     /**
-     * Calls back with the UUID of the player whenever his groups change, on whatever thread Yumi says it; also when Yumi
-     * is switched on later. Undo with {@link HandlerList#unregisterAll(Listener)} on the given listener.
+     * Calls back with the UUID of the player whenever his groups change, on whatever thread Yumi says it; once for everybody
+     * when Yumi is switched on later. Undo with {@link HandlerList#unregisterAll(Listener)} on the given listener.
      */
-    public static void listen(Plugin owner, Listener listener, Consumer<UUID> changed) {
-        Bukkit.getPluginManager().registerEvent(org.bukkit.event.server.PluginEnableEvent.class, listener, EventPriority.MONITOR, (l, e) -> {
-            if (e instanceof org.bukkit.event.server.PluginEnableEvent && "Yumi".equals(((org.bukkit.event.server.PluginEnableEvent) e).getPlugin().getName())) {
-                hook(owner, listener, changed);
-                Bukkit.getOnlinePlayers().forEach(p -> changed.accept(p.getUniqueId()));
-            }
-        }, owner);
-        hook(owner, listener, changed);
-    }
-
-    private static void hook(Plugin owner, Listener listener, Consumer<UUID> changed) {
-        Plugin p = Bukkit.getPluginManager().getPlugin("Yumi");
-        if (p == null) {
-            return;
-        }
-        try {
-            @SuppressWarnings("unchecked")
-            Class<? extends Event> type = (Class<? extends Event>) Class.forName(EVENT, true, p.getClass().getClassLoader());
-            Method who = type.getMethod("getPlayer");
-            Bukkit.getPluginManager().registerEvent(type, listener, EventPriority.MONITOR, (l, e) -> {
-                if (type.isInstance(e)) {
-                    try {
-                        Object id = who.invoke(e);
-                        if (id instanceof UUID) {
-                            changed.accept((UUID) id);
-                        }
-                    } catch (ReflectiveOperationException ignored) {
-                        // a Yumi we do not know
-                    }
-                }
-            }, owner);
-        } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
-            owner.getLogger().warning("Yumi is here, but its group changes cannot be followed: " + e);
-        }
+    public static void listen(Plugin owner, Listener listener, Consumer<UUID> changed, Runnable everyone) {
+        Follow.listen(owner, listener, "Yumi", EVENT, "group changes", changed, everyone);
     }
 }

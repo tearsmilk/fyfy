@@ -196,23 +196,30 @@ public final class TabModule extends Module implements Listener {
         every(2L, this::tick);
         Listener yumi = new Listener() { };
         listen(yumi);
-        java.util.function.Consumer<java.util.UUID> changedLook = id -> { // any thread: his look at once, then everybody learns it
-            Player changed = Bukkit.getPlayer(id);
+        java.util.function.Consumer<java.util.UUID> changedLook = id -> { // any thread: his own tab, name and board at once,
+            Player changed = Bukkit.getPlayer(id);                        // then the others only learn his new name above the head
             if (changed != null && on()) {
                 plugin.sched().entity(changed, () -> {
                     refresh(changed);
                     for (Player o : Bukkit.getOnlinePlayers()) {
                         if (o != changed) {
-                            plugin.sched().entity(o, () -> refresh(o));
+                            plugin.sched().entity(o, () -> teachOnly(o));
                         }
                     }
                 });
             }
         };
-        Yumi.listen(plugin, yumi, changedLook);
-        me.tearsmilk.startyfy.hook.Clans.listen(plugin, yumi, changedLook); // {clan_...} in the tab, above heads, on the board
-        me.tearsmilk.startyfy.hook.Credits.listen(plugin, yumi, changedLook); // {credits}
-        me.tearsmilk.startyfy.hook.Titles.listen(plugin, yumi, changedLook); // {title}, {title_after}, {title_before}
+        Runnable everyone = () -> { // a plugin was switched on after us: each player once
+            if (on()) {
+                for (Player o : Bukkit.getOnlinePlayers()) {
+                    plugin.sched().entity(o, () -> refresh(o));
+                }
+            }
+        };
+        Yumi.listen(plugin, yumi, changedLook, everyone);
+        me.tearsmilk.startyfy.hook.Clans.listen(plugin, yumi, changedLook, everyone); // {clan_...} in the tab, above heads, on the board
+        me.tearsmilk.startyfy.hook.Credits.listen(plugin, yumi, changedLook, everyone); // {credits}
+        me.tearsmilk.startyfy.hook.Titles.listen(plugin, yumi, changedLook, everyone); // {title}, {title_after}, {title_before}
         command("board", "sidebar").everyone().player((p, a) -> {
             boolean off = noBoard.add(p.getUniqueId());
             if (!off) {
@@ -323,6 +330,14 @@ public final class TabModule extends Module implements Listener {
         looks.put(p.getUniqueId(), new Look(p.getName(), team(p, place(r.source == Ranks.Source.YUMI ? Yumi.groups() : null, order, g.id)), prefix, names ? Messages.format(p, nameSuffix == null ? "" : nameSuffix, v) : "", color(prefix)));
         teach(p, t);
         board(p, t, v, frame);
+    }
+
+    /** Only the names above heads that have changed: what one other player looks like now. On his thread. */
+    private void teachOnly(Player p) {
+        Told t = told.get(p.getUniqueId());
+        if (on() && t != null && p.isOnline() && TeamPackets.works()) {
+            teach(p, t);
+        }
     }
 
     private static String frame(List<String> all, long n) {

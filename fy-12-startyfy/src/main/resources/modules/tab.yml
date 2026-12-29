@@ -25,7 +25,7 @@ list:
   footer:
     - ["", "&7Игроков: &f{online}&7/{most}   &7Пинг: &f{ping}", ""]
   # Строка игрока. Пусто = как в игре.
-  name: "{prefix}{name}{suffix}"
+  name: "{prefix}{name}{title_after}{suffix}"
 
 # Кто выше в списке. Группы, которых здесь нет, идут после.
 order: [owner, admin, moderator, helper, vip, default]
@@ -49,7 +49,7 @@ names:
   enabled: true
   # Цвет ника = последний цвет приставки.
   prefix: "{prefix}"
-  suffix: "{suffix}"
+  suffix: "{title_after}{suffix}"
 
 # Доска справа. Игрок убирает её себе командой /board
 board:
@@ -60,7 +60,8 @@ board:
   lines:
     - ""
     - "&7Ник: &f{name}"
-    - "&7Группа: &f{group}"
+    - '&7Группа: &f{group}'
+    - "&7Титул: {title}"
     - ""
     - "&7Игроков: &f{online}"
     - "&7Пинг: &f{ping}"

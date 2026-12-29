@@ -18,7 +18,7 @@ public final class LineUpgrade {
 
     private LineUpgrade() {}
 
-    /** @param table lines "file TAB old TAB new"; # and empty lines are skipped */
+    /** @param table lines "file TAB old TAB new"; # and empty lines are skipped; \n in the new text = more lines (the old one must change then too) */
     public static Map<String, Map<String, String>> parse(String table) {
         Map<String, Map<String, String>> out = new LinkedHashMap<>();
         for (String line : table.split("\r?\n")) {
@@ -26,7 +26,7 @@ public final class LineUpgrade {
             if (line.startsWith("#") || f.length != 3) {
                 continue;
             }
-            out.computeIfAbsent(f[0], k -> new LinkedHashMap<>()).put(f[1], f[2]);
+            out.computeIfAbsent(f[0], k -> new LinkedHashMap<>()).put(f[1], f[2].replace("\\n", "\n"));
         }
         return out;
     }
@@ -40,7 +40,7 @@ public final class LineUpgrade {
             String bare = cr.isEmpty() ? all[i] : all[i].substring(0, all[i].length() - 1);
             String now = lines.get(bare);
             if (now != null) {
-                all[i] = now + cr;
+                all[i] = now.replace("\n", cr + "\n") + cr;
                 changed = true;
             }
         }

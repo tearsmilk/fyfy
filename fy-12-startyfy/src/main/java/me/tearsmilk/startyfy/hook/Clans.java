@@ -1,8 +1,6 @@
 package me.tearsmilk.startyfy.hook;
 
 import org.bukkit.Bukkit;
-import org.bukkit.event.Event;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 
@@ -93,40 +91,8 @@ public final class Clans {
         return out;
     }
 
-    /** Calls back with the player whose clan has changed; also for everybody here when ClanFy is switched on later. */
-    public static void listen(Plugin owner, Listener listener, Consumer<UUID> changed) {
-        Bukkit.getPluginManager().registerEvent(org.bukkit.event.server.PluginEnableEvent.class, listener, EventPriority.MONITOR, (l, e) -> {
-            if (e instanceof org.bukkit.event.server.PluginEnableEvent && NAME.equals(((org.bukkit.event.server.PluginEnableEvent) e).getPlugin().getName())) {
-                hook(owner, listener, changed);
-                Bukkit.getOnlinePlayers().forEach(p -> changed.accept(p.getUniqueId()));
-            }
-        }, owner);
-        hook(owner, listener, changed);
-    }
-
-    private static void hook(Plugin owner, Listener listener, Consumer<UUID> changed) {
-        Plugin p = Bukkit.getPluginManager().getPlugin(NAME);
-        if (p == null) {
-            return;
-        }
-        try {
-            @SuppressWarnings("unchecked")
-            Class<? extends Event> type = (Class<? extends Event>) Class.forName(EVENT, true, p.getClass().getClassLoader());
-            Method who = type.getMethod("getPlayer");
-            Bukkit.getPluginManager().registerEvent(type, listener, EventPriority.MONITOR, (l, e) -> {
-                if (type.isInstance(e)) {
-                    try {
-                        Object id = who.invoke(e);
-                        if (id instanceof UUID) {
-                            changed.accept((UUID) id);
-                        }
-                    } catch (ReflectiveOperationException ignored) {
-                        // a ClanFy we do not know
-                    }
-                }
-            }, owner);
-        } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
-            owner.getLogger().warning("ClanFy is here, but its clan changes cannot be followed: " + e);
-        }
+    /** Calls back with the player whose clan has changed; once for everybody when ClanFy is switched on later. */
+    public static void listen(Plugin owner, Listener listener, Consumer<UUID> changed, Runnable everyone) {
+        Follow.listen(owner, listener, NAME, EVENT, "clan changes", changed, everyone);
     }
 }
