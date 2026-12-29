@@ -1,5 +1,5 @@
 # Тексты Systematic на русском. Строку "" плагин не отправляет.
-texts-version: 7
+texts-version: 8
 # Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Штуковины</gradient> {#soft}» "
@@ -58,6 +58,8 @@ pebble:
 
 # Штуковинный сундук.
 chest:
+  # Надпись сверху окна поставленного сундука.
+  title: "&#7F7F7FШтуковинный сундук"
   item:
     name: "<gradient:{#title}:{#title-end}>Штуковинный сундук</gradient>"
     lore:
@@ -141,7 +143,7 @@ trade:
 gui:
   # Коллекция титулов: /tituls. Стиль золотой.
   titles:
-    title: "<gradient:#FFE082:#FFB300>Титулы</gradient> &#FFF3D6{player}"
+    title: "&#7F7F7FТитулы {player}"
     copy:
       name: "{title}"
       lore:
@@ -177,7 +179,7 @@ gui:
     back: {name: "{#main}Назад"}
   # Справка. Полоска ▍ в начале строки - цвет раздела.
   main:
-    title: "<gradient:{#deep}:{#dark}>Помощь — «Штуковины»</gradient>"
+    title: "&#7F7F7FПомощь — «Штуковины»"
     what:
       name: "<gradient:{#title}:{#title-end}>Штуковина</gradient>"
       lore:
@@ -260,9 +262,9 @@ gui:
         - "{#main}▍ &fокно обмена на вещи и монеты."
     close: {name: "{#main}Закрыть"}
   craft:
-    title: "<gradient:{#deep}:{#dark}>Создание</gradient>"
+    title: "&#7F7F7FСоздание"
   trade:
-    title: "<gradient:{#deep}:{#dark}>Обмен с {player}</gradient>"
+    title: "&#7F7F7FОбмен с {player}"
     # Кусочки описаний.
     countdown: "{#good}▍ Обмен через {#accent}{time} {#good}{time|секунду|секунды|секунд}"
     changed: "{#bad}▍ Предложение изменилось!"

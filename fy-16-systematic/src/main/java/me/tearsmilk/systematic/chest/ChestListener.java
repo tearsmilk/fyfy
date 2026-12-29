@@ -93,8 +93,17 @@ public final class ChestListener implements Listener {
             if (!SpecialChest.is(c)) {
                 SpecialChest.mark(c, p);
             }
+            title(c);
             book.put(spot(at), SpecialChest.entry(c, count(c.getBlockInventory())));
             alone(at);
+        }
+    }
+
+    /** The text at the top of its window: plain grey, not the coloured name of the item. */
+    private void title(Chest c) {
+        net.kyori.adventure.text.Component name = me.tearsmilk.systematic.pebble.Pebble.component(plugin.messages().raw("chest.title", "&#7F7F7FШтуковинный сундук"));
+        if (!name.equals(c.customName())) {
+            c.customName(name);
         }
     }
 
@@ -269,6 +278,7 @@ public final class ChestListener implements Listener {
         List<ChestBook.Spot> left = new ArrayList<>(book.chunk(chunk.getWorld().getName(), chunk.getX(), chunk.getZ()));
         for (BlockState s : chunk.getTileEntities(b -> b.getType().name().endsWith("COPPER_CHEST"), false)) {
             if (s instanceof Chest c && SpecialChest.is(c)) {
+                title(c);
                 seen(c);
                 left.remove(spot(c.getBlock()));
             }

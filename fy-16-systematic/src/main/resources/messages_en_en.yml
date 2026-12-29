@@ -1,5 +1,5 @@
 # Texts of Systematic in English. An empty text "" is not sent.
-texts-version: 7
+texts-version: 8
 # Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Your own ones work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Gizmos</gradient> {#soft}» "
@@ -58,6 +58,8 @@ pebble:
 
 # The Gizmo chest.
 chest:
+  # The text at the top of the window of a placed chest.
+  title: "&#7F7F7FSpecial chest"
   item:
     name: "<gradient:{#title}:{#title-end}>Gizmo chest</gradient>"
     lore:
@@ -140,7 +142,7 @@ trade:
 
 gui:
   titles:
-    title: "<gradient:#FFE082:#FFB300>Titles of</gradient> &#FFF3D6{player}"
+    title: "&#7F7F7FTitles of {player}"
     copy:
       name: "{title}"
       lore:
@@ -176,7 +178,7 @@ gui:
     back: {name: "{#main}Back"}
   # The help. The bar ▍ at the start of a line is the colour of the section.
   main:
-    title: "<gradient:{#deep}:{#dark}>Help — «Gizmos»</gradient>"
+    title: "&#7F7F7FHelp — «Gizmos»"
     what:
       name: "<gradient:{#title}:{#title-end}>Gizmo</gradient>"
       lore:
@@ -259,9 +261,9 @@ gui:
         - "{#main}▍ &ffor things and coins opens."
     close: {name: "{#main}Close"}
   craft:
-    title: "<gradient:{#deep}:{#dark}>Crafting</gradient>"
+    title: "&#7F7F7FCrafting"
   trade:
-    title: "<gradient:{#deep}:{#dark}>Trade with {player}</gradient>"
+    title: "&#7F7F7FTrade with {player}"
     # Parts of the descriptions.
     countdown: "{#good}▍ Trade in {#accent}{time} {#good}{time|second|seconds|seconds}"
     changed: "{#bad}▍ The offer has changed!"
