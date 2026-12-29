@@ -5,6 +5,7 @@ import me.tearsmilk.relogfy.api.TagCause;
 import me.tearsmilk.relogfy.combat.Attackers;
 import me.tearsmilk.relogfy.combat.Tag;
 import me.tearsmilk.relogfy.util.Compat;
+import me.tearsmilk.relogfy.util.Systematic;
 import org.bukkit.Bukkit;
 import org.bukkit.Difficulty;
 import org.bukkit.Location;
@@ -32,6 +33,7 @@ import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.entity.EntityTransformEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.vehicle.VehicleEnterEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
@@ -134,7 +136,8 @@ public final class Bodies implements Listener {
         player.closeInventory(); // the cursor and the crafting grid go back to the inventory before it is copied
         List<ItemStack> items = new ArrayList<>();
         for (ItemStack item : player.getInventory().getContents()) {
-            if (item != null && item.getType() != Material.AIR && !Compat.vanishes(item)) {
+            // a title tag of Systematic never falls: it stays in his inventory whatever happens to the body
+            if (item != null && item.getType() != Material.AIR && !Compat.vanishes(item) && !Systematic.isTitleTag(item)) {
                 items.add(item.clone());
             }
         }
@@ -360,6 +363,32 @@ public final class Bodies implements Listener {
         }
     }
 
+    /**
+     * After everybody else: Systematic drops the pebbles of a player who quits by itself, at a time of its own choice. When
+     * they have left his inventory, the body must not drop them a second time; when they are still there, it drops them.
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onQuitDone(PlayerQuitEvent event) {
+        Player player = event.getPlayer();
+        Body body = byOwner.get(player.getUniqueId());
+        if (body == null) {
+            return;
+        }
+        List<ItemStack> left = new ArrayList<>();
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (item != null && item.getType() != Material.AIR && Systematic.isPebble(item)) {
+                left.add(item.clone());
+            }
+        }
+        synchronized (body) {
+            if (body.state == State.ALIVE) {
+                List<ItemStack> now = Systematic.drops(body.items, Systematic::isTitleTag, Systematic::isPebble, left);
+                body.items.clear();
+                body.items.addAll(now);
+            }
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDeath(EntityDeathEvent event) {
         if (!isBody(event.getEntity())) {
@@ -385,7 +414,11 @@ public final class Bodies implements Listener {
         }
         Location at = event.getEntity().getLocation();
         if (!body.keepItems) {
-            for (ItemStack item : body.items) {
+            List<ItemStack> drops;
+            synchronized (body) {
+                drops = new ArrayList<>(body.items);
+            }
+            for (ItemStack item : drops) {
                 at.getWorld().dropItemNaturally(at, item);
             }
             event.setDroppedExp(body.experience);

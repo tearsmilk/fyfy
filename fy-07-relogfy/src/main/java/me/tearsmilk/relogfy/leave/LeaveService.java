@@ -10,6 +10,7 @@ import me.tearsmilk.relogfy.api.RelogUntagEvent;
 import me.tearsmilk.relogfy.api.TagCause;
 import me.tearsmilk.relogfy.combat.Tag;
 import me.tearsmilk.relogfy.util.Compat;
+import me.tearsmilk.relogfy.util.Systematic;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Location;
@@ -26,6 +27,7 @@ import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.server.ServerCommandEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.potion.PotionEffect;
 
 import java.util.ArrayList;
@@ -404,10 +406,14 @@ public final class LeaveService implements Listener {
         UUID id = player.getUniqueId();
         if (kind == Pending.Kind.LOST_ITEMS) {
             // The order matters: the mark goes away only after the empty inventory is on the disk.
-            player.getInventory().clear();
-            player.getInventory().setArmorContents(new ItemStack[4]);
-            player.getInventory().setItemInOffHand(new ItemStack(Material.AIR));
-            player.setItemOnCursor(new ItemStack(Material.AIR));
+            // all but the title tags of Systematic: the body never dropped them, so they are still his
+            PlayerInventory inv = player.getInventory();
+            for (int slot : Systematic.lost(inv.getContents(), Systematic::isTitleTag)) {
+                inv.setItem(slot, null); // the armour and the second hand are in the contents too
+            }
+            if (!Systematic.isTitleTag(player.getItemOnCursor())) {
+                player.setItemOnCursor(new ItemStack(Material.AIR));
+            }
             player.setTotalExperience(0);
             player.setLevel(0);
             player.setExp(0F);
@@ -462,7 +468,8 @@ public final class LeaveService implements Listener {
         }
         event.getDrops().clear();
         event.setDroppedExp(0);
-        event.setKeepInventory(death == Death.KEEP);
+        // EMPTY: everything was taken before, only his title tags are left, and they must not vanish with the death
+        event.setKeepInventory(true);
         event.setKeepLevel(death == Death.KEEP);
     }
 }
