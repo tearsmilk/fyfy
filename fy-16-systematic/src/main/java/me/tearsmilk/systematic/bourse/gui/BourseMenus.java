@@ -1,0 +1,257 @@
+package me.tearsmilk.systematic.bourse.gui;
+
+import me.tearsmilk.systematic.SystematicPlugin;
+import me.tearsmilk.systematic.bourse.Bourse;
+import me.tearsmilk.systematic.exchange.BourseBook;
+import me.tearsmilk.systematic.gui.Icons;
+import me.tearsmilk.systematic.gui.Menu;
+import me.tearsmilk.systematic.pebble.Pebble;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * The menus of the credits exchange: "Биржа" with the orders, "Продажа кредитов" to sell into one of them, "Покупка
+ * кредитов" to make an order of his own. They only show and ask: every change is done and checked by {@link Bourse}.
+ */
+public final class BourseMenus {
+
+    static final String MAIN = "bourse";
+    static final String SELL = "bourse-sell";
+    static final String BUY = "bourse-buy";
+    /** The credit, as the owner wants it to look. menus.yml bourse.credit.item can name another head. */
+    static final String CREDIT = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMzQzOGUwYzhkYzU0N2Y0N2E1YWI3MTI0MGNhZDhhNzlmMTVkYjc1NDM3NzNkNzE3NTg4MmVmZDMzZmMyMTY0ZCJ9fX0=";
+    /** Rows 0 to 3: the orders. */
+    static final int ORDERS = 36;
+    /** The amount windows: the buttons from the left, the credit in the middle. */
+    static final int[] STEP_SLOTS = {9, 10, 11, 12, 14, 15, 16, 17};
+    static final int CENTER = 13;
+    static final int HELP = 18;
+
+    private final SystematicPlugin plugin;
+
+    public BourseMenus(SystematicPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    private Bourse bourse() {
+        return plugin.bourse();
+    }
+
+    private Icons icons() {
+        return plugin.icons();
+    }
+
+    // ---------------------------------------------------------------- looks
+
+    private ItemStack credit(Player p, String menu, String button, long amount, String... values) {
+        ItemStack head = Pebble.head(CREDIT);
+        head.setAmount(Steps.stack(amount));
+        return icons().item(head, p, menu, button, values);
+    }
+
+    private ItemStack glass(Player p, String menu) {
+        return icons().button(p, menu, "glass", Material.RED_STAINED_GLASS_PANE);
+    }
+
+    private void glass(Menu m, Player p, String menu, int... slots) {
+        ItemStack g = glass(p, menu);
+        for (int s : slots) {
+            m.put(s, g, null);
+        }
+    }
+
+    private String coins(long n) {
+        return plugin.money(n);
+    }
+
+    /** "11 ч 59 мин" from the texts. */
+    String left(long millis) {
+        long[] t = Steps.left(millis);
+        return icons().line("gui.bourse.time", "hours", String.valueOf(t[0]), "minutes", String.valueOf(t[1]));
+    }
+
+    /** Why it cannot be done, as one line; "" when it can. */
+    String why(Bourse.Result r, String... values) {
+        return r == Bourse.Result.OK ? "" : icons().line("gui.bourse.why." + r.name().toLowerCase(Locale.ROOT).replace('_', '-'), values);
+    }
+
+    // ---------------------------------------------------------------- Биржа
+
+    /** /exchange */
+    public void open(Player p) {
+        new Board(p).show();
+    }
+
+    private final class Board {
+        private final Player p;
+        private int page;
+        /** The first click on "cancel my order" only asks; a second one within a few seconds does it. */
+        private long armed;
+
+        Board(Player p) {
+            this.p = p;
+        }
+
+        void show() {
+            plugin.menuListener().open(p, new Menu(icons().title(p, MAIN), 6, true, this::draw));
+        }
+
+        private void draw(Menu m) {
+            Bourse b = bourse();
+            List<BourseBook.Order> all = b.orders();
+            int pages = Math.max(1, (all.size() + ORDERS - 1) / ORDERS);
+            page = Math.max(0, Math.min(page, pages - 1));
+            for (int i = 0; i < ORDERS && page * ORDERS + i < all.size(); i++) {
+                BourseBook.Order o = all.get(page * ORDERS + i);
+                boolean own = o.owner().equals(p.getUniqueId());
+                String actions = own ? icons().line("gui.bourse.order.own") : icons().line("gui.bourse.order.actions");
+                long id = o.id();
+                m.put(i, credit(p, MAIN, "order", o.left(), values(o, "actions", actions)), own ? null : (pl, t) -> {
+                    plugin.sound(pl, "request");
+                    new Amount(pl, false, id, t.isLeftClick() ? Integer.MAX_VALUE : 0).show();
+                });
+            }
+            glass(m, p, MAIN, 36, 37, 38, 39, 41, 42, 43, 44, 46, 47, 51, 52, 53);
+
+            BourseBook.Order mine = b.mine(p.getUniqueId());
+            m.put(icons().slot(MAIN, "create", 40), icons().button(p, MAIN, "create", Material.SUNFLOWER, "rate", coins(b.nextRate()), "coins", coins(b.coins(p)),
+                    "state", mine != null ? icons().line("gui.bourse.create.has-order") : icons().line("gui.bourse.create.click")), (pl, t) -> {
+                        plugin.sound(pl, "request");
+                        new Amount(pl, true, 0, 0).show();
+                    });
+
+            boolean asking = armed > System.currentTimeMillis();
+            if (mine == null) {
+                m.put(icons().slot(MAIN, "mine", 45), icons().button(p, MAIN, "mine-none", Material.ENDER_CHEST), null);
+            } else {
+                String[] v = values(mine, "time", left(b.expires(mine) - System.currentTimeMillis()), "state",
+                        icons().line(asking ? "gui.bourse.mine.sure" : "gui.bourse.mine.cancel"));
+                m.put(icons().slot(MAIN, "mine", 45), icons().button(p, MAIN, "mine", Material.ENDER_CHEST, v), (pl, t) -> {
+                    if (armed > System.currentTimeMillis()) {
+                        armed = 0;
+                        bourse().cancel(pl);
+                    } else {
+                        armed = System.currentTimeMillis() + 5000;
+                        plugin.sound(pl, "request");
+                    }
+                });
+            }
+
+            m.put(icons().slot(MAIN, "previous", 48), page > 0 ? icons().button(p, MAIN, "previous", Material.ARROW) : glass(p, MAIN), page > 0 ? (pl, t) -> page-- : null);
+            boolean more = page + 1 < pages;
+            m.put(icons().slot(MAIN, "next", 50), more ? icons().button(p, MAIN, "next", Material.ARROW) : glass(p, MAIN), more ? (pl, t) -> page++ : null);
+            long credits = b.credits(p.getUniqueId());
+            m.put(icons().slot(MAIN, "balance", 49), credit(p, MAIN, "balance", credits, "credits", String.valueOf(credits), "coins", coins(b.coins(p))),
+                    (pl, t) -> plugin.sound(pl, "done")); // the click draws it anew
+        }
+    }
+
+    /** The words of an order in the texts. */
+    private String[] values(BourseBook.Order o, String... more) {
+        String[] base = {"player", o.name(), "rate", coins(o.rate()), "left", String.valueOf(o.left()), "wanted", String.valueOf(o.wanted()), "coins", coins(o.coins())};
+        String[] all = java.util.Arrays.copyOf(base, base.length + more.length);
+        System.arraycopy(more, 0, all, base.length, more.length);
+        return all;
+    }
+
+    // ---------------------------------------------------------------- Продажа кредитов / Покупка кредитов
+
+    /** The window with -50 ... +50: selling into an order, or making an order. */
+    private final class Amount {
+        private final Player p;
+        private final boolean buy;
+        private final long order;
+        /** What he has chosen; the preview keeps it between the least and the most. */
+        private int n;
+        private boolean done;
+
+        /** @param n at the start: 0 = the least, Integer.MAX_VALUE = all */
+        Amount(Player p, boolean buy, long order, int n) {
+            this.p = p;
+            this.buy = buy;
+            this.order = order;
+            this.n = n;
+        }
+
+        void show() {
+            plugin.menuListener().open(p, new Menu(icons().title(p, buy ? BUY : SELL), 3, true, this::draw));
+        }
+
+        private void back() {
+            done = true;
+            plugin.sched().entity(p, () -> open(p));
+        }
+
+        private void draw(Menu m) {
+            if (done) {
+                return;
+            }
+            String menu = buy ? BUY : SELL;
+            Bourse b = bourse();
+            glass(m, p, menu, 0, 1, 2, 3, 4, 5, 6, 7, 8, 19, 20, 21, 22, 23, 24, 25, 26);
+            int least;
+            int most;
+            Bourse.Result result;
+            String[] values;
+            long credits = b.credits(p.getUniqueId());
+            if (buy) {
+                Bourse.CreatePreview v = b.previewCreate(p, n);
+                least = b.min();
+                most = v.max();
+                n = v.n();
+                result = v.result();
+                values = new String[] {"n", String.valueOf(v.n()), "cost", coins(v.cost()), "rate", coins(v.rate()), "min", String.valueOf(least)};
+                long rate = v.rate();
+                int count = v.n();
+                m.put(CENTER, credit(p, menu, "order", count, with(values, "state", result == Bourse.Result.OK ? icons().line("gui.bourse-buy.order.click") : why(result, values))),
+                        result != Bourse.Result.OK ? null : (pl, t) -> {
+                            Bourse.Result r = bourse().create(pl, count, rate);
+                            if (r == Bourse.Result.OK) {
+                                back();
+                            }
+                        });
+            } else {
+                Bourse.FillPreview v = b.previewFill(p, order, n);
+                if (v.order() == null) {
+                    back(); // sold out or gone meanwhile; the main menu shows what there is now
+                    return;
+                }
+                least = v.min();
+                most = v.max();
+                n = v.n();
+                result = v.result();
+                values = new String[] {"player", v.order().name(), "n", String.valueOf(v.n()), "receive", coins(v.receive()), "rate", coins(v.order().rate()), "min",
+                        String.valueOf(least)};
+                int count = v.n();
+                m.put(CENTER, credit(p, menu, "order", count, with(values, "state", result == Bourse.Result.OK ? icons().line("gui.bourse-sell.order.click") : why(result, values))),
+                        result != Bourse.Result.OK ? null : (pl, t) -> {
+                            Bourse.Result r = bourse().fill(pl, order, count);
+                            if (r == Bourse.Result.OK || r == Bourse.Result.NO_ORDER) {
+                                back();
+                            }
+                        });
+            }
+            for (int i = 0; i < Steps.BUTTONS.length; i++) {
+                int by = Steps.BUTTONS[i];
+                String button = by < 0 ? "minus" : "plus";
+                m.put(STEP_SLOTS[i], icons().button(p, menu, button, by < 0 ? Material.RED_STAINED_GLASS_PANE : Material.LIME_STAINED_GLASS_PANE, "by", Steps.label(by), "count",
+                        String.valueOf(Math.abs(by))), (pl, t) -> {
+                            int before = n;
+                            n = (int) Steps.change(n, by, least, most);
+                            plugin.sound(pl, n == before ? "refused" : "request");
+                        });
+            }
+            m.put(HELP, icons().button(p, menu, "help", Material.WRITABLE_BOOK, "credits", String.valueOf(credits), "coins", coins(b.coins(p)), "min", String.valueOf(b.min())), null);
+        }
+    }
+
+    private static String[] with(String[] values, String... more) {
+        String[] all = java.util.Arrays.copyOf(values, values.length + more.length);
+        System.arraycopy(more, 0, all, values.length, more.length);
+        return all;
+    }
+}

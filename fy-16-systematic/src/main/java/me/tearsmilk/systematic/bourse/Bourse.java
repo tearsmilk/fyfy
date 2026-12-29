@@ -1,0 +1,400 @@
+package me.tearsmilk.systematic.bourse;
+
+import me.tearsmilk.systematic.SystematicPlugin;
+import me.tearsmilk.systematic.credits.CreditsService;
+import me.tearsmilk.systematic.exchange.BourseBook;
+import me.tearsmilk.systematic.exchange.Ledger;
+import me.tearsmilk.systematic.exchange.Trades;
+import me.tearsmilk.systematic.money.Bank;
+import org.bukkit.Bukkit;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.UUID;
+import java.util.logging.Level;
+
+/**
+ * The credits exchange: players order credits for coins at a rate they do not choose, others sell them credits. The menus
+ * are built on top of this; every action here checks everything again and tells the player itself.
+ */
+public final class Bourse implements Listener {
+
+    public enum Result { OK, TOO_FEW, NOT_ENOUGH_COINS, NOT_ENOUGH_CREDITS, HAS_ORDER, OWN_ORDER, NO_ORDER, RATE_CHANGED, NO_ECONOMY, BUSY, FAILED }
+
+    /** @param coins his balance, whole coins; @param max the most he can order at this rate */
+    public record CreatePreview(int n, long rate, long cost, long coins, int max, Result result) {}
+
+    /** @param receive whole coins he gets; @param credits his credits; @param min, max what he may sell to this order */
+    public record FillPreview(BourseBook.Order order, int n, long receive, long credits, int min, int max, Result result) {}
+
+    /** mechanics/exchange.yml. */
+    public record Rules(long base, long step, int min, long hours) {
+        static Rules of(ConfigurationSection c) {
+            return new Rules(Math.max(1, c == null ? 100_000 : c.getLong("base-rate", 100_000)), Math.max(1, c == null ? 1 : c.getLong("step", 1)),
+                    Math.max(1, c == null ? 5 : c.getInt("min", 5)), Math.max(1, c == null ? 48 : c.getLong("hours", 48)));
+        }
+    }
+
+    /** What a payment that was open when the server died has become. */
+    public enum Settled { PAID, NOT_PAID, UNCLEAR }
+
+    private final SystematicPlugin plugin;
+    private final Ledger ledger;
+    private final BourseBook book;
+    private final Trades money;
+    private final CreditsService credits;
+    private volatile Rules rules = Rules.of(null);
+
+    public Bourse(SystematicPlugin plugin, Ledger ledger, Trades money, CreditsService credits) {
+        this.plugin = plugin;
+        this.ledger = ledger;
+        this.book = ledger.bourse();
+        this.money = money;
+        this.credits = credits;
+    }
+
+    public void load(ConfigurationSection settings) {
+        rules = Rules.of(settings);
+    }
+
+    public Rules rules() {
+        return rules;
+    }
+
+    // ---------------------------------------------------------------- reading
+
+    public List<BourseBook.Order> orders() {
+        return book.orders();
+    }
+
+    public BourseBook.Order order(long id) {
+        return book.order(id);
+    }
+
+    public BourseBook.Order mine(UUID player) {
+        return book.mine(player);
+    }
+
+    public long expires(BourseBook.Order o) {
+        return o.since() + rules.hours() * 3_600_000L;
+    }
+
+    /** What a new order gets now. */
+    public long nextRate() {
+        long top = book.top();
+        return top == 0 ? rules.base() : top + rules.step();
+    }
+
+    public long bestRate() {
+        long top = 0;
+        for (BourseBook.Order o : book.orders()) {
+            top = Math.max(top, o.rate());
+        }
+        return top == 0 ? rules.base() : top;
+    }
+
+    public int min() {
+        return rules.min();
+    }
+
+    public long credits(UUID player) {
+        return ledger.credits(player);
+    }
+
+    /** His coins, whole; 0 without an economy. */
+    public long coins(Player p) {
+        Bank bank = plugin.bank("");
+        double has = bank == null ? Double.NaN : bank.balance(p.getUniqueId());
+        return Double.isNaN(has) ? 0 : (long) Math.floor(has + 1e-9);
+    }
+
+    // ---------------------------------------------------------------- previews
+
+    public CreatePreview previewCreate(Player p, int n) {
+        long rate = nextRate();
+        long coins = coins(p);
+        long most = coins / rate;
+        int max = (int) Math.min(Integer.MAX_VALUE, most);
+        int min = rules.min();
+        int at = Math.max(min, Math.min(n, Math.max(min, max)));
+        Result r;
+        UUID id = p.getUniqueId();
+        if (plugin.bank("") == null) {
+            r = Result.NO_ECONOMY;
+        } else if (book.mine(id) != null) {
+            r = Result.HAS_ORDER;
+        } else if (book.busy(id)) {
+            r = Result.BUSY;
+        } else if (max < min) {
+            r = Result.NOT_ENOUGH_COINS;
+        } else {
+            r = Result.OK;
+        }
+        return new CreatePreview(at, rate, at * rate, coins, max, r);
+    }
+
+    public FillPreview previewFill(Player p, long orderId, int n) {
+        BourseBook.Order o = book.order(orderId);
+        long has = ledger.credits(p.getUniqueId());
+        if (o == null) {
+            return new FillPreview(null, 0, 0, has, rules.min(), 0, Result.NO_ORDER);
+        }
+        int min = Math.min(rules.min(), o.left());
+        int max = (int) Math.min(has, o.left());
+        int at = Math.max(min, Math.min(n, Math.max(min, max)));
+        Result r = o.owner().equals(p.getUniqueId()) ? Result.OWN_ORDER : max < min ? Result.NOT_ENOUGH_CREDITS : Result.OK;
+        return new FillPreview(o, at, at * o.rate(), has, min, max, r);
+    }
+
+    // ---------------------------------------------------------------- actions
+
+    private void say(Player p, String path, String... values) {
+        plugin.messages().send(p, path, values);
+    }
+
+    private String n(long n) {
+        return String.valueOf(n);
+    }
+
+    private Result refuse(Player p, Result r, String... values) {
+        say(p, "bourse.result." + r.name().toLowerCase(java.util.Locale.ROOT).replace('_', '-'), values);
+        plugin.sound(p, "refused");
+        return r;
+    }
+
+    /** @param rate the one he saw: when another order came first he has to look again */
+    public Result create(Player p, int n, long rate) {
+        if (!recover()) {
+            return refuse(p, Result.FAILED);
+        }
+        CreatePreview v = previewCreate(p, n);
+        if (v.result() != Result.OK) {
+            return refuse(p, v.result(), "min", n(rules.min()), "rate", plugin.money(v.rate()));
+        }
+        if (n < rules.min()) {
+            return refuse(p, Result.TOO_FEW, "min", n(rules.min()));
+        }
+        if (rate != v.rate()) {
+            return refuse(p, Result.RATE_CHANGED, "rate", plugin.money(v.rate()));
+        }
+        if (n > v.max()) {
+            return refuse(p, Result.NOT_ENOUGH_COINS, "min", n(rules.min()), "rate", plugin.money(v.rate()));
+        }
+        Bank bank = plugin.bank("");
+        UUID id = p.getUniqueId();
+        double before = bank.balance(id);
+        long cost = n * rate;
+        if (Double.isNaN(before) || before + 1e-9 < cost) {
+            return refuse(p, Result.NOT_ENOUGH_COINS, "min", n(rules.min()), "rate", plugin.money(rate));
+        }
+        long pay;
+        try {
+            synchronized (ledger) { // nobody else may take this rate in between
+                if (nextRate() != rate || book.mine(id) != null || book.busy(id)) {
+                    return refuse(p, Result.RATE_CHANGED, "rate", plugin.money(nextRate()));
+                }
+                pay = book.pay(id, p.getName(), n, rate, bank.id(), before);
+            }
+        } catch (IOException e) {
+            broken(e);
+            return refuse(p, Result.FAILED);
+        }
+        boolean paid = bank.take(id, cost);
+        try {
+            book.paid(pay, paid);
+        } catch (IOException e) {
+            broken(e); // settled at the next start by the balance
+        }
+        if (!paid) {
+            return refuse(p, Result.NOT_ENOUGH_COINS, "min", n(rules.min()), "rate", plugin.money(rate));
+        }
+        say(p, "bourse.created", "n", n(n), "rate", plugin.money(rate), "cost", plugin.money(cost), "hours", n(rules.hours()));
+        plugin.sound(p, "done");
+        return Result.OK;
+    }
+
+    public Result fill(Player p, long orderId, int n) {
+        FillPreview v = previewFill(p, orderId, n);
+        if (v.result() != Result.OK) {
+            return refuse(p, v.result(), "min", n(v.min()));
+        }
+        if (n < v.min()) {
+            return refuse(p, Result.TOO_FEW, "min", n(v.min()));
+        }
+        if (n > v.max()) {
+            return refuse(p, Result.NOT_ENOUGH_CREDITS, "min", n(v.min()));
+        }
+        BourseBook.Order o = v.order();
+        UUID id = p.getUniqueId();
+        long before = ledger.credits(id);
+        long ownerBefore = ledger.credits(o.owner());
+        try {
+            if (!book.fill(orderId, id, p.getName(), n)) { // somebody was faster
+                BourseBook.Order now = book.order(orderId);
+                return refuse(p, now == null ? Result.NO_ORDER : Result.NOT_ENOUGH_CREDITS, "min", n(v.min()));
+            }
+        } catch (IOException e) {
+            broken(e);
+            return refuse(p, Result.FAILED);
+        }
+        long coins = n * o.rate();
+        credits.changed(id, before, ledger.credits(id), "exchange: sold to " + o.name());
+        credits.changed(o.owner(), ownerBefore, ledger.credits(o.owner()), "exchange: bought from " + p.getName());
+        money.payAll(); // his coins, written as owed: paid now, or as soon as the economy works
+        say(p, "bourse.sold", "n", n(n), "player", o.name(), "coins", plugin.money(coins), "rate", plugin.money(o.rate()));
+        plugin.sound(p, "done");
+        Player owner = Bukkit.getPlayer(o.owner());
+        if (owner != null) {
+            say(owner, "bourse.bought", "n", n(n), "player", p.getName(), "coins", plugin.money(coins));
+            plugin.sound(owner, "done");
+            told(owner);
+        }
+        return Result.OK;
+    }
+
+    public Result cancel(Player p) {
+        BourseBook.Order o = book.mine(p.getUniqueId());
+        if (o == null) {
+            return refuse(p, Result.NO_ORDER, "min", n(rules.min()));
+        }
+        try {
+            if (!book.end(o.id(), "cancelled")) {
+                return refuse(p, Result.NO_ORDER, "min", n(rules.min()));
+            }
+        } catch (IOException e) {
+            broken(e);
+            return refuse(p, Result.FAILED);
+        }
+        money.payAll();
+        say(p, "bourse.cancelled", "n", n(o.left()), "coins", plugin.money(o.coins()));
+        plugin.sound(p, "done");
+        try {
+            book.told(p.getUniqueId()); // he has just been told
+        } catch (IOException e) {
+            broken(e);
+        }
+        return Result.OK;
+    }
+
+    // ---------------------------------------------------------------- time, start, join
+
+    /** Every second: orders whose time is up end, their coins go back. */
+    public void second() {
+        long now = System.currentTimeMillis();
+        boolean any = false;
+        for (BourseBook.Order o : book.orders()) {
+            if (now >= expires(o)) {
+                try {
+                    if (book.end(o.id(), "expired")) {
+                        any = true;
+                        plugin.getLogger().info("Exchange: the order of " + o.name() + " ended, " + o.left() + " credits were not sold, " + o.coins() + " coins go back");
+                        Player p = Bukkit.getPlayer(o.owner());
+                        if (p != null) {
+                            told(p);
+                        }
+                    }
+                } catch (IOException e) {
+                    broken(e);
+                    return;
+                }
+            }
+        }
+        if (any) {
+            money.payAll();
+        }
+    }
+
+    /** At the start and before every new order: a payment the server died in. @return whether nothing is open any more */
+    public boolean recover() {
+        for (BourseBook.Paying p : book.paying()) {
+            Bank bank = plugin.bank(p.bank());
+            double now = bank == null ? Double.NaN : bank.balance(p.who());
+            if (Double.isNaN(now)) {
+                return false;
+            }
+            Settled s = settle(p, now);
+            try {
+                book.paid(p.id(), s == Settled.PAID);
+            } catch (IOException e) {
+                broken(e);
+                return false;
+            }
+            if (s == Settled.UNCLEAR) {
+                plugin.getLogger().warning("Exchange: the server died while " + p.name() + " (" + p.who() + ") was paying " + p.cents() / 100D + " for an order of " + p.n()
+                        + " credits. The balance was " + p.before() + " and is " + now + ", so it is not clear. The order does not count; please look yourself.");
+            } else {
+                plugin.getLogger().info("Exchange: the order of " + p.name() + " that was being paid when the server stopped " + (s == Settled.PAID ? "counts" : "does not count, nothing was taken"));
+            }
+        }
+        return true;
+    }
+
+    /** By the balance: the sum is gone, it is there, or neither. */
+    public static Settled settle(BourseBook.Paying p, double now) {
+        if (Math.abs(now - (p.before() - p.cents() / 100D)) < 0.005) {
+            return Settled.PAID;
+        }
+        return Math.abs(now - p.before()) < 0.005 ? Settled.NOT_PAID : Settled.UNCLEAR;
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onJoin(PlayerJoinEvent e) {
+        Player p = e.getPlayer();
+        plugin.sched().entityLater(p, () -> told(p, true), 40L);
+    }
+
+    private void told(Player p) {
+        told(p, false);
+    }
+
+    /** Everything that happened while he was away, in a few lines. @param away he has just come: a summary even of one */
+    private void told(Player p, boolean away) {
+        List<BourseBook.Note> notes = book.notes(p.getUniqueId());
+        if (notes.isEmpty()) {
+            return;
+        }
+        if (away || notes.size() > 1) {
+            int bought = 0;
+            long spent = 0;
+            long back = 0;
+            int people = 0;
+            java.util.Set<String> who = new java.util.HashSet<>();
+            for (BourseBook.Note n : notes) {
+                if (n.kind().equals("bought")) {
+                    bought += n.n();
+                    spent += n.coins();
+                    who.add(n.who());
+                } else {
+                    back += n.coins();
+                }
+            }
+            people = who.size();
+            if (bought > 0) {
+                say(p, "bourse.away-bought", "n", n(bought), "people", n(people), "coins", plugin.money(spent));
+            }
+            if (back > 0) {
+                say(p, "bourse.away-back", "coins", plugin.money(back));
+            }
+        } else {
+            BourseBook.Note n = notes.get(0);
+            if (!n.kind().equals("bought")) {
+                say(p, n.kind().equals("cancelled") ? "bourse.refund-cancelled" : "bourse.refund-expired", "n", n(n.n()), "coins", plugin.money(n.coins()));
+            }
+        }
+        try {
+            book.told(p.getUniqueId());
+        } catch (IOException e) {
+            broken(e);
+        }
+    }
+
+    private void broken(IOException e) {
+        plugin.getLogger().log(Level.SEVERE, "data/exchange.txt cannot be written, nothing has changed", e);
+    }
+}

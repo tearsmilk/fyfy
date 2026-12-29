@@ -41,6 +41,19 @@ public final class CreditsService implements Credits {
         return amount < 1 ? -1 : change(player, name, -amount, reason);
     }
 
+    /** Somebody else has changed his credits in the journal (the exchange): the event follows. */
+    public void changed(UUID player, long before, long after, String reason) {
+        if (before == after) {
+            return;
+        }
+        CreditsChangeEvent event = new CreditsChangeEvent(player, before, after, reason == null ? "" : reason);
+        if (Bukkit.isPrimaryThread()) {
+            Bukkit.getPluginManager().callEvent(event);
+        } else {
+            plugin.sched().globalLater(() -> Bukkit.getPluginManager().callEvent(event), 1L);
+        }
+    }
+
     private long change(UUID player, String name, long delta, String reason) {
         if (player == null) {
             return -1;

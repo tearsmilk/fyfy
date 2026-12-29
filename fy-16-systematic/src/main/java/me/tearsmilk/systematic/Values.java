@@ -19,6 +19,7 @@ final class Values {
     /** The name of the rarity of a title, and how many copies a player has; set by the plugin. */
     java.util.function.Function<String, String> titleRarity;
     java.util.function.Function<UUID, Integer> titleCount;
+    java.util.function.Supplier<me.tearsmilk.systematic.bourse.Bourse> bourse;
 
     Values(PebbleMechanic pebbles) {
         this.pebbles = pebbles;
@@ -37,6 +38,12 @@ final class Values {
             }
             case "title_count":
                 return titleCount == null || who == null ? "0" : String.valueOf(titleCount.apply(who));
+            case "exchange_rate":
+                return bourse == null ? "" : String.valueOf(bourse.get().bestRate());
+            case "exchange_next":
+                return bourse == null ? "" : String.valueOf(bourse.get().nextRate());
+            case "exchange_orders":
+                return bourse == null ? "" : String.valueOf(bourse.get().orders().size());
             case "credits":
                 return String.valueOf(me.tearsmilk.systematic.api.Systematic.credits(who));
             case "pebble_count": {

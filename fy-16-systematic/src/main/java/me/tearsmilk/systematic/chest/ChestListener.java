@@ -101,7 +101,7 @@ public final class ChestListener implements Listener {
 
     /** The text at the top of its window: plain grey, not the coloured name of the item. */
     private void title(Chest c) {
-        net.kyori.adventure.text.Component name = me.tearsmilk.systematic.pebble.Pebble.component(plugin.messages().raw("chest.title", "&#7F7F7FШтуковинный сундук"));
+        net.kyori.adventure.text.Component name = me.tearsmilk.systematic.pebble.Pebble.component(plugin.messages().raw("chest.title", "&#555555Штуковинный сундук"));
         if (!name.equals(c.customName())) {
             c.customName(name);
         }

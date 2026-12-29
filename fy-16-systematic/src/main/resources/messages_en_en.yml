@@ -1,5 +1,5 @@
 # Texts of Systematic in English. An empty text "" is not sent.
-texts-version: 8
+texts-version: 9
 # Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Your own ones work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Gizmos</gradient> {#soft}» "
@@ -59,7 +59,7 @@ pebble:
 # The Gizmo chest.
 chest:
   # The text at the top of the window of a placed chest.
-  title: "&#7F7F7FSpecial chest"
+  title: "&#555555Special chest"
   item:
     name: "<gradient:{#title}:{#title-end}>Gizmo chest</gradient>"
     lore:
@@ -142,7 +142,7 @@ trade:
 
 gui:
   titles:
-    title: "&#7F7F7FTitles of {player}"
+    title: "&#555555Titles of {player}"
     copy:
       name: "{title}"
       lore:
@@ -178,7 +178,7 @@ gui:
     back: {name: "{#main}Back"}
   # The help. The bar ▍ at the start of a line is the colour of the section.
   main:
-    title: "&#7F7F7FHelp — «Gizmos»"
+    title: "&#555555Help — «Gizmos»"
     what:
       name: "<gradient:{#title}:{#title-end}>Gizmo</gradient>"
       lore:
@@ -261,9 +261,9 @@ gui:
         - "{#main}▍ &ffor things and coins opens."
     close: {name: "{#main}Close"}
   craft:
-    title: "&#7F7F7FCrafting"
+    title: "&#555555Crafting"
   trade:
-    title: "&#7F7F7FTrade with {player}"
+    title: "&#555555Trade with {player}"
     # Parts of the descriptions.
     countdown: "{#good}▍ Trade in {#accent}{time} {#good}{time|second|seconds|seconds}"
     changed: "{#bad}▍ The offer has changed!"
@@ -319,6 +319,144 @@ gui:
         - "{#accent}▍ {#text}Close the window and all comes back."
 
 # Credits: /credits. Numbers are gold.
+  # Credits exchange: /exchange. Crimson style, gold numbers.
+  bourse:
+    title: "&#555555Exchange"
+    # Time an order has left.
+    time: "{hours} h {minutes} min"
+    glass:
+      name: " "
+      lore: []
+    order:
+      name: "<gradient:#FF4D6D:#9B0D23>► Order of</gradient> &#FFFFFF{player}"
+      lore:
+        - ""
+        - "&#DC143C┃ &#E8ECF1Rate: &#FFD54F{rate} &#9AA4B2(for 1 credit)"
+        - "&#DC143C┃ &#E8ECF1Wanted: &#FFD54F{left} &#9AA4B2({left|credit|credits|credits})"
+        - "&#DC143C┃ &#E8ECF1Available: &#FFD54F{coins} &#9AA4B2(coins)"
+        - ""
+        - "{actions}"
+      actions: "&#FF4D6D[Left click] &#E8ECF1— Sell all credits\n&#FF4D6D[Right click] &#E8ECF1— Sell some"
+      own: "&#9AA4B2● This is your order"
+    create:
+      name: "<gradient:#FF4D6D:#9B0D23>► Make an order to buy credits</gradient>"
+      lore:
+        - ""
+        - "&#DC143C┃ &#E8ECF1Rate now: &#FFD54F{rate} &#9AA4B2(for 1 credit)"
+        - "&#DC143C┃ &#E8ECF1Your coins: &#FFD54F{coins}"
+        - ""
+        - "{state}"
+      click: "&#FF4D6D[Left click] &#E8ECF1— Make an order"
+      has-order: "&#9AA4B2● You have an order already"
+    mine-none:
+      name: "<gradient:#FF4D6D:#9B0D23>My order</gradient>"
+      lore:
+        - ""
+        - "&#9AA4B2No active order"
+    mine:
+      name: "<gradient:#FF4D6D:#9B0D23>My order</gradient>"
+      lore:
+        - ""
+        - "&#DC143C┃ &#E8ECF1Rate: &#FFD54F{rate} &#9AA4B2(for 1 credit)"
+        - "&#DC143C┃ &#E8ECF1Wanted: &#FFD54F{left} &#9AA4B2of &#FFD54F{wanted}"
+        - "&#DC143C┃ &#E8ECF1Coins in the order: &#FFD54F{coins}"
+        - "&#DC143C┃ &#E8ECF1Time left: &#FFD54F{time}"
+        - ""
+        - "{state}"
+      cancel: "&#FF4D6D[Left click] &#E8ECF1— Cancel (coins back)"
+      sure: "&#FF4D6D[Left click] &#E8ECF1— Click again to cancel"
+    balance:
+      name: "<gradient:#FF4D6D:#9B0D23>► Your balance:</gradient> &#FFD54F{credits} &#9AA4B2({credits|credit|credits|credits})"
+      lore:
+        - "&#DC143C┃ &#E8ECF1Coins: &#FFD54F{coins}"
+        - ""
+        - "&#FF4D6D[Left click] &#E8ECF1— Refresh the page"
+    previous:
+      name: "&#E8ECF1◄ Previous page"
+      lore: []
+    next:
+      name: "&#E8ECF1Next page ►"
+      lore: []
+    # Why not: a line instead of the action.
+    why:
+      ok: ""
+      too-few: "&#DC143C● At least {min} {min|credit|credits|credits}"
+      not-enough-coins: "&#DC143C● Not enough coins"
+      not-enough-credits: "&#DC143C● You do not have so many credits"
+      has-order: "&#DC143C● You have an order already"
+      own-order: "&#DC143C● This is your order"
+      no-order: "&#DC143C● This order is gone"
+      rate-changed: "&#DC143C● The rate has just changed"
+      no-economy: "&#DC143C● Coins cannot be used now"
+      busy: "&#DC143C● Wait, the last action is still going on"
+      failed: "&#DC143C● That did not work, nothing has changed"
+  bourse-sell:
+    title: "&#555555Selling credits"
+    glass:
+      name: " "
+      lore: []
+    minus:
+      name: "&#DC143C► Change by {by} &#9AA4B2({count|credit|credits|credits})"
+      lore: []
+    plus:
+      name: "&#8FD1A8► Change by {by} &#9AA4B2({count|credit|credits|credits})"
+      lore: []
+    order:
+      name: "<gradient:#FF4D6D:#9B0D23>► Order of</gradient> &#FFFFFF{player}"
+      lore:
+        - ""
+        - "&#DC143C┃ &#E8ECF1You get: &#FFD54F{receive}"
+        - "&#DC143C┃ &#E8ECF1You give: &#FFD54F{n} &#9AA4B2{n|credit|credits|credits}"
+        - "&#DC143C┃ &#E8ECF1Rate: &#FFD54F{rate} &#9AA4B2(for 1 credit)"
+        - ""
+        - "{state}"
+      click: "&#FF4D6D[Left click] &#E8ECF1— Sell"
+    help:
+      name: "<gradient:#FF4D6D:#9B0D23>► Want coins for your credits?</gradient>"
+      lore:
+        - "&#DC143C┃ &#E8ECF1Choose how many credits to trade"
+        - "&#DC143C┃ &#E8ECF1for coins and click «Sell»!"
+        - "&#DC143C┃"
+        - "&#DC143C┃ &#E8ECF1The coins come to you at once."
+        - "&#DC143C┃ &#E8ECF1To cancel, close the inventory."
+        - "&#DC143C┃"
+        - "&#DC143C┃ &#E8ECF1Your balance: &#FFD54F{credits} &#9AA4B2({credits|credit|credits|credits})"
+        - "&#DC143C┃ &#E8ECF1Coins: &#FFD54F{coins}"
+  bourse-buy:
+    title: "&#555555Buying credits"
+    glass:
+      name: " "
+      lore: []
+    minus:
+      name: "&#DC143C► Change by {by} &#9AA4B2({count|credit|credits|credits})"
+      lore: []
+    plus:
+      name: "&#8FD1A8► Change by {by} &#9AA4B2({count|credit|credits|credits})"
+      lore: []
+    order:
+      name: "<gradient:#FF4D6D:#9B0D23>► Your order</gradient>"
+      lore:
+        - ""
+        - "&#DC143C┃ &#E8ECF1You get: &#FFD54F{n} &#9AA4B2{n|credit|credits|credits}"
+        - "&#DC143C┃ &#E8ECF1You give: &#FFD54F{cost}"
+        - "&#DC143C┃ &#E8ECF1Rate: &#FFD54F{rate} &#9AA4B2(for 1 credit)"
+        - ""
+        - "{state}"
+      click: "&#FF4D6D[Left click] &#E8ECF1— Make the order"
+    help:
+      name: "<gradient:#FF4D6D:#9B0D23>► Want credits for coins?</gradient>"
+      lore:
+        - "&#DC143C┃ &#E8ECF1Choose how many credits you want"
+        - "&#DC143C┃ &#E8ECF1and click «Make the order»."
+        - "&#DC143C┃"
+        - "&#DC143C┃ &#E8ECF1The coins are taken at once, the"
+        - "&#DC143C┃ &#E8ECF1credits come when someone sells."
+        - "&#DC143C┃ &#E8ECF1After 48 h what is unsold comes"
+        - "&#DC143C┃ &#E8ECF1back as coins at your rate."
+        - "&#DC143C┃ &#E8ECF1To cancel, close the inventory."
+        - "&#DC143C┃"
+        - "&#DC143C┃ &#E8ECF1Your balance: &#FFD54F{credits} &#9AA4B2({credits|credit|credits|credits})"
+        - "&#DC143C┃ &#E8ECF1Coins: &#FFD54F{coins}"
 credits:
   prefix: "<gradient:#FFE082:#FFB300>Credits</gradient> {#soft}» "
   own: "{#soft}You have {#accent}{n} {#soft}{n|credit|credits|credits}."
@@ -375,3 +513,27 @@ titles:
       - "<gradient:#FFFFFF:#FFF3D6>Features:</gradient>"
       - "<gradient:#FFE082:#FFB300>▪</gradient> &#FFD54FRight click <gradient:#FFFFFF:#FFF3D6>adds this title</gradient>"
       - "  <gradient:#FFFFFF:#FFF3D6>to your collection in</gradient> &#FFD54F/tituls"
+
+# Credits exchange: /exchange. Crimson style, numbers in gold.
+bourse:
+  prefix: "<gradient:#FF4D6D:#9B0D23>Exchange</gradient> &#DC143C» "
+  created: "&#FFE4E8Order placed: &#FFD54F{n} &#FFE4E8{n|credit|credits|credits} at &#FFD54F{rate} &#FFE4E8each. Taken &#FFD54F{cost}&#FFE4E8. In &#FFD54F{hours} h &#FFE4E8what is not sold comes back as coins."
+  sold: "&#FFE4E8You sold &#FFD54F{n} &#FFE4E8{n|credit|credits|credits} to &#FFD54F{player} &#FFE4E8for &#FFD54F{coins}&#FFE4E8."
+  bought: "&#FFD54F{player} &#FFE4E8sold you &#FFD54F{n} &#FFE4E8{n|credit|credits|credits}."
+  cancelled: "&#FFE4E8Order cancelled, &#FFD54F{coins} &#FFE4E8came back for &#FFD54F{n} &#FFE4E8{n|credit|credits|credits}."
+  refund-cancelled: "&#FFE4E8Order cancelled, &#FFD54F{coins} &#FFE4E8came back."
+  refund-expired: "&#FFE4E8Your order ended: nobody sold &#FFD54F{n} &#FFE4E8{n|credit|credits|credits}, &#FFD54F{coins} &#FFE4E8came back."
+  away-bought: "&#FFE4E8While you were away you were sold &#FFD54F{n} &#FFE4E8{n|credit|credits|credits} (&#FFD54F{people} &#FFE4E8{people|player|players|players}) for &#FFD54F{coins}&#FFE4E8."
+  away-back: "&#FFE4E8While you were away your order ended, &#FFD54F{coins} &#FFE4E8came back."
+  result:
+    ok: ""
+    too-few: "&#DC143CNot fewer than &#FFD54F{min} &#DC143Ccredits."
+    not-enough-coins: "&#DC143CNot enough coins: at &#FFD54F{rate} &#DC143Cyou need enough for &#FFD54F{min} &#DC143Ccredits."
+    not-enough-credits: "&#DC143CNot enough credits: at least &#FFD54F{min}&#DC143C."
+    has-order: "&#DC143CYou have an order already. Cancel it or wait for its end."
+    own-order: "&#DC143CThis is your own order."
+    no-order: "&#DC143CThis order is gone."
+    rate-changed: "&#DC143CThe rate has changed, it is &#FFD54F{rate} &#DC143Cnow. Have another look."
+    no-economy: "&#DC143CThe economy is not available."
+    busy: "&#DC143CWait, the order is still being placed."
+    failed: "&#DC143CThat could not be written down, nothing has changed."

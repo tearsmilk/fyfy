@@ -55,6 +55,9 @@ public final class SystematicPlugin extends JavaPlugin {
     private static final String PEBBLES = "mechanics/pebbles.yml";
     private static final String TRADE = "mechanics/trade.yml";
     private static final String TITLES = "mechanics/titles.yml";
+    private static final String EXCHANGE = "mechanics/exchange.yml";
+    private me.tearsmilk.systematic.bourse.Bourse bourse;
+    private YamlConfiguration exchangeSettings;
     private me.tearsmilk.systematic.title.TitleBook titleBook;
     private me.tearsmilk.systematic.title.TitleMechanic titles;
     private boolean titlesRead;
@@ -117,6 +120,13 @@ public final class SystematicPlugin extends JavaPlugin {
         command("shtuka", new PebblesCommand(this));
         command("trade", new TradeCommand(this, trades, ledger.trades(), requests));
         credits = new me.tearsmilk.systematic.credits.CreditsService(this, ledger);
+        bourse = new me.tearsmilk.systematic.bourse.Bourse(this, ledger, money, credits);
+        bourse.load(exchangeSettings);
+        getServer().getPluginManager().registerEvents(bourse, this);
+        sched.globalLater(() -> {
+            bourse.recover();
+            money.payAll();
+        }, 1L);
         getServer().getPluginManager().registerEvents(titles, this);
         getServer().getPluginManager().registerEvents(new me.tearsmilk.systematic.title.TagPlaces(this, titles), this);
         command("tituls", new me.tearsmilk.systematic.command.TitlesCommand(this, titles, new me.tearsmilk.systematic.title.TitleMenu(this, titles)));
@@ -128,6 +138,8 @@ public final class SystematicPlugin extends JavaPlugin {
         Values values = new Values(pebbles);
         values.titleRarity = id -> titles.rules().get(id) == null ? "" : titles.rules().get(id).rarity().name();
         values.titleCount = who -> titleBook.collection(who).size();
+        values.bourse = () -> bourse;
+        command("exchange", new me.tearsmilk.systematic.bourse.gui.BourseCommand(this, new me.tearsmilk.systematic.bourse.gui.BourseMenus(this)));
         Systematic.values(values::of);
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
             sched.globalLater(() -> new PapiExpansion(this).register(), 1L);
@@ -184,6 +196,9 @@ public final class SystematicPlugin extends JavaPlugin {
         menuListener.refresh();
         pebbles.second();
         trades.second();
+        if (bourse != null) {
+            bourse.second();
+        }
         writer.execute(() -> {
             try {
                 ledger.sync();
@@ -284,7 +299,7 @@ public final class SystematicPlugin extends JavaPlugin {
 
     private void loadFiles() {
         upgrade();
-        for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml", "menus.yml", PEBBLES, TRADE, TITLES}) {
+        for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml", "menus.yml", PEBBLES, TRADE, TITLES, EXCHANGE}) {
             if (!new File(getDataFolder(), name).exists()) {
                 saveResource(name, false);
             }
@@ -313,6 +328,13 @@ public final class SystematicPlugin extends JavaPlugin {
         YamlConfiguration trade = readFile(TRADE);
         if (trade != null || tradeSettings == null) {
             tradeSettings = trade != null ? trade : bundled(TRADE);
+        }
+        YamlConfiguration exchange = readFile(EXCHANGE);
+        if (exchange != null || exchangeSettings == null) {
+            exchangeSettings = exchange != null ? exchange : bundled(EXCHANGE);
+        }
+        if (bourse != null) {
+            bourse.load(exchangeSettings);
         }
         YamlConfiguration titleSettings = readFile(TITLES);
         if (titleSettings != null || !titlesRead) {
@@ -431,6 +453,11 @@ public final class SystematicPlugin extends JavaPlugin {
 
     public Messages messages() {
         return messages;
+    }
+
+    /** The credits exchange (core); null before the start. */
+    public me.tearsmilk.systematic.bourse.Bourse bourse() {
+        return bourse;
     }
 
     public Icons icons() {

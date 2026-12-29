@@ -1,5 +1,5 @@
 # Тексты Systematic на русском. Строку "" плагин не отправляет.
-texts-version: 8
+texts-version: 9
 # Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Штуковины</gradient> {#soft}» "
@@ -59,7 +59,7 @@ pebble:
 # Штуковинный сундук.
 chest:
   # Надпись сверху окна поставленного сундука.
-  title: "&#7F7F7FШтуковинный сундук"
+  title: "&#555555Штуковинный сундук"
   item:
     name: "<gradient:{#title}:{#title-end}>Штуковинный сундук</gradient>"
     lore:
@@ -143,7 +143,7 @@ trade:
 gui:
   # Коллекция титулов: /tituls. Стиль золотой.
   titles:
-    title: "&#7F7F7FТитулы {player}"
+    title: "&#555555Титулы {player}"
     copy:
       name: "{title}"
       lore:
@@ -179,7 +179,7 @@ gui:
     back: {name: "{#main}Назад"}
   # Справка. Полоска ▍ в начале строки - цвет раздела.
   main:
-    title: "&#7F7F7FПомощь — «Штуковины»"
+    title: "&#555555Помощь — «Штуковины»"
     what:
       name: "<gradient:{#title}:{#title-end}>Штуковина</gradient>"
       lore:
@@ -262,9 +262,9 @@ gui:
         - "{#main}▍ &fокно обмена на вещи и монеты."
     close: {name: "{#main}Закрыть"}
   craft:
-    title: "&#7F7F7FСоздание"
+    title: "&#555555Создание"
   trade:
-    title: "&#7F7F7FОбмен с {player}"
+    title: "&#555555Обмен с {player}"
     # Кусочки описаний.
     countdown: "{#good}▍ Обмен через {#accent}{time} {#good}{time|секунду|секунды|секунд}"
     changed: "{#bad}▍ Предложение изменилось!"
@@ -320,6 +320,144 @@ gui:
         - "{#accent}▍ {#text}Закроешь окно - всё вернётся."
 
 # Кредиты: /credits. Числа золотые.
+  # Биржа кредитов: /exchange. Стиль малиновый, числа золотые.
+  bourse:
+    title: "&#555555Биржа"
+    # Сколько осталось заявке.
+    time: "{hours} ч {minutes} мин"
+    glass:
+      name: " "
+      lore: []
+    order:
+      name: "<gradient:#FF4D6D:#9B0D23>► Заявка игрока</gradient> &#FFFFFF{player}"
+      lore:
+        - ""
+        - "&#DC143C┃ &#E8ECF1Курс: &#FFD54F{rate} &#9AA4B2(за 1 кредит)"
+        - "&#DC143C┃ &#E8ECF1Ожидается: &#FFD54F{left} &#9AA4B2({left|кредит|кредита|кредитов})"
+        - "&#DC143C┃ &#E8ECF1Доступно: &#FFD54F{coins} &#9AA4B2(монет)"
+        - ""
+        - "{actions}"
+      actions: "&#FF4D6D[ЛКМ] &#E8ECF1— Продать все кредиты\n&#FF4D6D[ПКМ] &#E8ECF1— Продать часть"
+      own: "&#9AA4B2● Это ваша заявка"
+    create:
+      name: "<gradient:#FF4D6D:#9B0D23>► Создать заявку на покупку кредитов</gradient>"
+      lore:
+        - ""
+        - "&#DC143C┃ &#E8ECF1Курс сейчас: &#FFD54F{rate} &#9AA4B2(за 1 кредит)"
+        - "&#DC143C┃ &#E8ECF1Ваши монеты: &#FFD54F{coins}"
+        - ""
+        - "{state}"
+      click: "&#FF4D6D[ЛКМ] &#E8ECF1— Создать заявку"
+      has-order: "&#9AA4B2● У вас уже есть заявка"
+    mine-none:
+      name: "<gradient:#FF4D6D:#9B0D23>Моя заявка</gradient>"
+      lore:
+        - ""
+        - "&#9AA4B2Нет активной заявки"
+    mine:
+      name: "<gradient:#FF4D6D:#9B0D23>Моя заявка</gradient>"
+      lore:
+        - ""
+        - "&#DC143C┃ &#E8ECF1Курс: &#FFD54F{rate} &#9AA4B2(за 1 кредит)"
+        - "&#DC143C┃ &#E8ECF1Ожидается: &#FFD54F{left} &#9AA4B2из &#FFD54F{wanted}"
+        - "&#DC143C┃ &#E8ECF1Монет в заявке: &#FFD54F{coins}"
+        - "&#DC143C┃ &#E8ECF1Осталось: &#FFD54F{time}"
+        - ""
+        - "{state}"
+      cancel: "&#FF4D6D[ЛКМ] &#E8ECF1— Отменить (вернуть монеты)"
+      sure: "&#FF4D6D[ЛКМ] &#E8ECF1— Нажмите ещё раз, чтобы отменить"
+    balance:
+      name: "<gradient:#FF4D6D:#9B0D23>► Ваш баланс:</gradient> &#FFD54F{credits} &#9AA4B2({credits|кредит|кредита|кредитов})"
+      lore:
+        - "&#DC143C┃ &#E8ECF1Монет: &#FFD54F{coins}"
+        - ""
+        - "&#FF4D6D[ЛКМ] &#E8ECF1— Обновить страницу"
+    previous:
+      name: "&#E8ECF1◄ Предыдущая страница"
+      lore: []
+    next:
+      name: "&#E8ECF1Следующая страница ►"
+      lore: []
+    # Почему нельзя: строка вместо кнопки действия.
+    why:
+      ok: ""
+      too-few: "&#DC143C● Нужно хотя бы {min} {min|кредит|кредита|кредитов}"
+      not-enough-coins: "&#DC143C● Не хватает монет"
+      not-enough-credits: "&#DC143C● У вас нет столько кредитов"
+      has-order: "&#DC143C● У вас уже есть заявка"
+      own-order: "&#DC143C● Это ваша заявка"
+      no-order: "&#DC143C● Этой заявки уже нет"
+      rate-changed: "&#DC143C● Курс только что изменился"
+      no-economy: "&#DC143C● Монеты сейчас недоступны"
+      busy: "&#DC143C● Подождите, прошлое действие ещё идёт"
+      failed: "&#DC143C● Не получилось, ничего не изменилось"
+  bourse-sell:
+    title: "&#555555Продажа кредитов"
+    glass:
+      name: " "
+      lore: []
+    minus:
+      name: "&#DC143C► Изменить на {by} &#9AA4B2({count|кредит|кредита|кредитов})"
+      lore: []
+    plus:
+      name: "&#8FD1A8► Изменить на {by} &#9AA4B2({count|кредит|кредита|кредитов})"
+      lore: []
+    order:
+      name: "<gradient:#FF4D6D:#9B0D23>► Заявка игрока</gradient> &#FFFFFF{player}"
+      lore:
+        - ""
+        - "&#DC143C┃ &#E8ECF1Вы получите: &#FFD54F{receive}"
+        - "&#DC143C┃ &#E8ECF1Вы отдадите: &#FFD54F{n} &#9AA4B2{n|кредит|кредита|кредитов}"
+        - "&#DC143C┃ &#E8ECF1Курс: &#FFD54F{rate} &#9AA4B2(за 1 кредит)"
+        - ""
+        - "{state}"
+      click: "&#FF4D6D[ЛКМ] &#E8ECF1— Продать"
+    help:
+      name: "<gradient:#FF4D6D:#9B0D23>► Хочешь обменять кредиты на монеты?</gradient>"
+      lore:
+        - "&#DC143C┃ &#E8ECF1Выбери, сколько кредитов ты готов"
+        - "&#DC143C┃ &#E8ECF1обменять на монеты, и нажми «Продать»!"
+        - "&#DC143C┃"
+        - "&#DC143C┃ &#E8ECF1Монеты придут сразу к тебе на счёт."
+        - "&#DC143C┃ &#E8ECF1Для отмены — закрой инвентарь."
+        - "&#DC143C┃"
+        - "&#DC143C┃ &#E8ECF1Ваш баланс: &#FFD54F{credits} &#9AA4B2({credits|кредит|кредита|кредитов})"
+        - "&#DC143C┃ &#E8ECF1Монет: &#FFD54F{coins}"
+  bourse-buy:
+    title: "&#555555Покупка кредитов"
+    glass:
+      name: " "
+      lore: []
+    minus:
+      name: "&#DC143C► Изменить на {by} &#9AA4B2({count|кредит|кредита|кредитов})"
+      lore: []
+    plus:
+      name: "&#8FD1A8► Изменить на {by} &#9AA4B2({count|кредит|кредита|кредитов})"
+      lore: []
+    order:
+      name: "<gradient:#FF4D6D:#9B0D23>► Ваша заявка</gradient>"
+      lore:
+        - ""
+        - "&#DC143C┃ &#E8ECF1Вы получите: &#FFD54F{n} &#9AA4B2{n|кредит|кредита|кредитов}"
+        - "&#DC143C┃ &#E8ECF1Вы отдадите: &#FFD54F{cost}"
+        - "&#DC143C┃ &#E8ECF1Курс: &#FFD54F{rate} &#9AA4B2(за 1 кредит)"
+        - ""
+        - "{state}"
+      click: "&#FF4D6D[ЛКМ] &#E8ECF1— Создать заявку"
+    help:
+      name: "<gradient:#FF4D6D:#9B0D23>► Хочешь купить кредиты за монеты?</gradient>"
+      lore:
+        - "&#DC143C┃ &#E8ECF1Выбери, сколько кредитов хочешь"
+        - "&#DC143C┃ &#E8ECF1получить, и нажми «Создать заявку»."
+        - "&#DC143C┃"
+        - "&#DC143C┃ &#E8ECF1Монеты спишутся сразу, кредиты"
+        - "&#DC143C┃ &#E8ECF1придут, когда их кто-то продаст."
+        - "&#DC143C┃ &#E8ECF1Через 48 ч непроданное вернётся"
+        - "&#DC143C┃ &#E8ECF1монетами по твоему курсу."
+        - "&#DC143C┃ &#E8ECF1Для отмены — закрой инвентарь."
+        - "&#DC143C┃"
+        - "&#DC143C┃ &#E8ECF1Ваш баланс: &#FFD54F{credits} &#9AA4B2({credits|кредит|кредита|кредитов})"
+        - "&#DC143C┃ &#E8ECF1Монет: &#FFD54F{coins}"
 credits:
   prefix: "<gradient:#FFE082:#FFB300>Кредиты</gradient> {#soft}» "
   own: "{#soft}У тебя {#accent}{n} {#soft}{n|кредит|кредита|кредитов}."
@@ -377,3 +515,27 @@ titles:
       - "<gradient:#FFFFFF:#FFF3D6>Особенности:</gradient>"
       - "<gradient:#FFE082:#FFB300>▪</gradient> <gradient:#FFFFFF:#FFF3D6>по</gradient> &#FFD54FПКМ <gradient:#FFFFFF:#FFF3D6>добавляет этот титул</gradient>"
       - "  <gradient:#FFFFFF:#FFF3D6>в Вашу коллекцию в</gradient> &#FFD54F/tituls"
+
+# Биржа кредитов: /exchange. Стиль кримсон, числа золотые.
+bourse:
+  prefix: "<gradient:#FF4D6D:#9B0D23>Биржа</gradient> &#DC143C» "
+  created: "&#FFE4E8Заявка создана: &#FFD54F{n} &#FFE4E8{n|кредит|кредита|кредитов} по &#FFD54F{rate} &#FFE4E8за 1. Списано &#FFD54F{cost}&#FFE4E8. Через &#FFD54F{hours} ч &#FFE4E8непроданное вернётся монетами."
+  sold: "&#FFE4E8Ты продал &#FFD54F{n} &#FFE4E8{n|кредит|кредита|кредитов} игроку &#FFD54F{player} &#FFE4E8за &#FFD54F{coins}&#FFE4E8."
+  bought: "&#FFE4E8Игрок &#FFD54F{player} &#FFE4E8продал тебе &#FFD54F{n} &#FFE4E8{n|кредит|кредита|кредитов}."
+  cancelled: "&#FFE4E8Заявка отменена, вернулось &#FFD54F{coins} &#FFE4E8за &#FFD54F{n} &#FFE4E8{n|кредит|кредита|кредитов}."
+  refund-cancelled: "&#FFE4E8Заявка отменена, вернулось &#FFD54F{coins}&#FFE4E8."
+  refund-expired: "&#FFE4E8Время заявки вышло: &#FFD54F{n} &#FFE4E8{n|кредит|кредита|кредитов} никто не продал, вернулось &#FFD54F{coins}&#FFE4E8."
+  away-bought: "&#FFE4E8Пока тебя не было, тебе продали &#FFD54F{n} &#FFE4E8{n|кредит|кредита|кредитов} (&#FFD54F{people} &#FFE4E8{people|игрок|игрока|игроков}) на &#FFD54F{coins}&#FFE4E8."
+  away-back: "&#FFE4E8Пока тебя не было, заявка закончилась, вернулось &#FFD54F{coins}&#FFE4E8."
+  result:
+    ok: ""
+    too-few: "&#DC143CМеньше &#FFD54F{min} &#DC143Cкредитов нельзя."
+    not-enough-coins: "&#DC143CНе хватает монет: по курсу &#FFD54F{rate} &#DC143Cнужно хотя бы на &#FFD54F{min} &#DC143Cкредитов."
+    not-enough-credits: "&#DC143CНе хватает кредитов: нужно хотя бы &#FFD54F{min}&#DC143C."
+    has-order: "&#DC143CУ тебя уже есть заявка. Отмени её или дождись конца."
+    own-order: "&#DC143CЭто твоя заявка."
+    no-order: "&#DC143CЭтой заявки уже нет."
+    rate-changed: "&#DC143CКурс изменился, теперь &#FFD54F{rate}&#DC143C. Посмотри ещё раз."
+    no-economy: "&#DC143CЭкономика сейчас недоступна."
+    busy: "&#DC143CПодожди, заявка ещё оформляется."
+    failed: "&#DC143CНе получилось записать, ничего не изменилось."
