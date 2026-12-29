@@ -272,7 +272,7 @@ public final class BourseMenus {
             }
             String menu = buy ? BUY : SELL;
             Bourse b = bourse();
-            glass(m, p, menu, 0, 1, 2, 3, 4, 5, 6, 7, 8, 19, 20, 21, 22, 23, 24, 25, 26);
+            // the rows above and below stay empty: glass there runs together with the ± buttons
             int least;
             int most;
             int shown;
