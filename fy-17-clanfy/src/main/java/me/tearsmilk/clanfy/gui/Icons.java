@@ -75,6 +75,16 @@ public final class Icons {
         }
     }
 
+    /** Plain glass from menus.yml at MENU.BUTTON.slots, without a tooltip text. */
+    public void glass(Menu menu, Player player, String menuName, String button, Material def) {
+        ItemStack glass = text(look(menuName + "." + button, def), player, " ", Collections.emptyList());
+        for (int slot : slots(menuName + "." + button + ".slots")) {
+            if (slot >= 0 && slot < menu.size()) {
+                menu.put(slot, glass.clone(), null);
+            }
+        }
+    }
+
     public List<Integer> slots(String path) {
         return yaml.getIntegerList(path);
     }

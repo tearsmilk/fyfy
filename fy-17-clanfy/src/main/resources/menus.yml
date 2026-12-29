@@ -1,7 +1,7 @@
 # Предметы-кнопки. item: head (голова игрока или лидера), материал, nexo:id, oraxen:id или itemsadder:namespace:id.
 # slot - место в меню от 0 до 53, -1 - убрать кнопку. Можно добавить custom-model-data: 1 и item-model: namespace:id.
 # Тексты и заголовки меню лежат в messages_<язык>.yml (gui.*).
-file-version: 1
+file-version: 2
 
 # Рамка: углы, верх с низом и бока.
 corner: {enabled: true, item: WHITE_STAINED_GLASS_PANE}
@@ -53,6 +53,8 @@ armor:
 # Участники. 6 строк. Места заполняются по порядку.
 members:
   clan: {item: head, slot: 4}
+  # Вторая строка: просто стекло.
+  line: {item: GRAY_STAINED_GLASS_PANE, slots: [10, 11, 12, 13, 14, 15, 16]}
   member: {item: head, slots: [19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]}
   empty: {item: LIGHT_GRAY_STAINED_GLASS_PANE}
   locked: {item: RED_STAINED_GLASS_PANE}

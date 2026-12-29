@@ -200,6 +200,7 @@ public final class ClanMenus {
 
     public void members(Player viewer) {
         own(viewer, "members", 6, (m, c) -> {
+            icons().glass(m, viewer, "members", "line", Material.GRAY_STAINED_GLASS_PANE);
             clan(m, viewer, c, "members", icons().slot("members", "clan", 4), null);
             List<Integer> slots = icons().slots("members.member.slots");
             Rules rules = plugin.rules();

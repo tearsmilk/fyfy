@@ -124,7 +124,7 @@ public class TextsTest {
             for (String menu : List.of("start", "list", "main", "upgrade", "armor", "members", "treasury", "spots", "confirm")) {
                 assertTrue(menu, y.isString("gui." + menu + ".title"));
                 for (String button : menus.getConfigurationSection(menu).getKeys(false)) {
-                    assertTrue(file + " " + menu + " " + button, button.equals("sums") || y.isString("gui." + menu + "." + button + ".name") || y.isString("gui.common." + button + ".name"));
+                    assertTrue(file + " " + menu + " " + button, button.equals("sums") || button.equals("line") || y.isString("gui." + menu + "." + button + ".name") || y.isString("gui.common." + button + ".name"));
                 }
             }
         }
