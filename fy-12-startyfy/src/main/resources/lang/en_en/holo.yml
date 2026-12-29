@@ -23,11 +23,11 @@ usage:
   holo: "{label} [create|edit|add|set|insert|remove|item|page|click|option|here|up|down|tp|copy|delete|list] <name> ..."
 gui:
   holo:
-    title: "Holograms"
+    title: "&#7F7F7FHolograms"
     one: {name: "&e{name}", lore: ["&7{text}", "&7World: &f{world}&7, pages: &f{pages}", "", "&eClick &7- edit"]}
     create: {name: "&aNew hologram", lore: ["&7It appears in front of you"]}
   holo-edit:
-    title: "{page} of {pages}: {name}"
+    title: "&#7F7F7F{page} of {pages}: {name}"
     line: {name: "&fLine {number}", lore: ["{text}", "", "&eLeft &7- change, &eright &7- delete", "&eShift+left &7- up, &eShift+right &7- down"]}
     add: {name: "&aAdd a line", lore: ["&7Type it in the chat"]}
     item: {name: "&aAdd an item", lore: ["&7The one in your hand"]}

@@ -1,6 +1,6 @@
 # BuyerFy texts in English. A line "" is not sent. Change what you like, updates leave your lines alone.
-texts-version: 3
-# Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
+texts-version: 4
+# Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#window} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Your own work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>{buyer}</gradient> {#soft}» "
 
@@ -178,7 +178,7 @@ stages:
 gui:
   # The first page of the buyer. The bar ▍ at the start of a line is the colour of the section.
   hub:
-    title: "<gradient:{#deep}:{#dark}>{buyer}</gradient>"
+    title: "{#window}{buyer}"
     info:
       name: "<gradient:{#title}:{#title-end}>Useful information</gradient>"
       lore:
@@ -248,7 +248,7 @@ gui:
     close: {name: "{#main}Close"}
   # Trade stages. {stage} number, {sum} how much to earn, {what} which goods, {state} and {rewards} lines below (stages.*).
   stages:
-    title: "<gradient:{#deep}:{#dark}>Stages and rewards</gradient>"
+    title: "{#window}Stages and rewards"
     back: {name: "{#main}← Back", lore: ["{#soft}To the main menu"]}
     info:
       name: "<gradient:{#title}:{#title-end}>Stages and rewards</gradient>"
@@ -278,7 +278,7 @@ gui:
     locked: *stage
   # A section that is not open yet.
   soon:
-    title: "{section}"
+    title: "{#window}{section}"
     info:
       name: "{section}"
       lore:
@@ -312,7 +312,7 @@ gui:
         - "{boosters}"
   # The main page: choose a category.
   main:
-    title: "<gradient:{#deep}:{#dark}>Trading</gradient>"
+    title: "{#window}Trading"
     category:
       name: "<gradient:{#title}:{#title-end}>&l{name}</gradient>"
       # A line that is only one {word} disappears when there is nothing to say.
@@ -342,7 +342,7 @@ gui:
     admin: {name: "<gradient:{#title}:{#title-end}>&lSettings</gradient>", lore: ["{#soft}Prices, limits, season, language"]}
   # The goods of one category.
   goods:
-    title: "<gradient:{#deep}:{#dark}>&l{category}</gradient>"
+    title: "{#window}{category}"
     back: {name: "{#main}← To the categories"}
     all: {name: "<gradient:{#title}:{#title-end}>&lSell this category</gradient>", lore: ["{#soft}Everything in your inventory that belongs to", "{#text}{category}"]}
     empty: {name: "{#soft}Nothing is bought here right now"}
@@ -368,9 +368,9 @@ gui:
     hot-goods: "{#accent}Item of the hour {#good}+{bonus}%"
   # What a search has found.
   found:
-    title: "<gradient:{#deep}:{#dark}>&lSearch: {text}</gradient>"
+    title: "{#window}Search: {text}"
   season:
-    title: "<gradient:{#deep}:{#dark}>&lSeasonal goods</gradient>"
+    title: "{#window}Seasonal goods"
     info:
       name: "<gradient:{#title}:{#title-end}>&lGoods of the week</gradient>"
       lore: ["{#dark}&m                              ", "{#soft}One price for everybody:", "{#soft}ranks and boosters do not change it.", "{#soft}Next change in {#text}{time}"]
@@ -391,7 +391,7 @@ gui:
     back: {name: "{#main}← To the categories"}
     all: {name: "<gradient:{#title}:{#title-end}>&lSell all seasonal goods</gradient>"}
   admin:
-    title: "<gradient:{#deep}:{#dark}>&lBuyer settings</gradient>"
+    title: "{#window}Buyer settings"
     state-on: "{#good}on"
     state-off: "{#bad}off"
     usual: "the usual one"
@@ -419,9 +419,9 @@ gui:
     category: {name: "{#main}Category", lore: ["{#text}{category}", "{#soft}Click for the next one"]}
     always: {name: "{#main}Always bought", lore: ["{always}"]}
     remove: {name: "{#bad}Remove", lore: ["{#main}Shift + click"]}
-  admin-goods: {title: "<gradient:{#deep}:{#dark}>&lGoods and prices</gradient>"}
-  admin-season: {title: "<gradient:{#deep}:{#dark}>&lSeasonal goods</gradient>"}
-  admin-edit: {title: "<gradient:{#deep}:{#dark}>&l{key}</gradient>"}
+  admin-goods: {title: "{#window}Goods and prices"}
+  admin-season: {title: "{#window}Seasonal goods"}
+  admin-edit: {title: "{#window}{key}"}
 
 # Categories of the menu.
 categories:

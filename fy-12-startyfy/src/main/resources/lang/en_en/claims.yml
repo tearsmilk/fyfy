@@ -75,7 +75,7 @@ usage:
   rg: "{label} [claim|info|list|show|add|kick|owner|flag|home|sethome|rename|resize|remove|blocks] ..."
 gui:
   claims:
-    title: "My claims"
+    title: "&#7F7F7FMy claims"
     help: {name: "&aClaims: {count} of {limit}", lore: ["&7You are here: &f{claim}", "", "&71. &f/rg wand &7and mark two corners", "&72. &f/rg claim name"]}
     own: {name: "&a{claim}", lore: ["&7Size: &f{width}x{height}x{length}", "&7Place: &f{world}&7, &f{from}", "&7Members: &f{members}", "", "&eClick &7- open"]}
     guest: {name: "&b{claim}", lore: ["&7Owner: &f{owners}", "&7Place: &f{world}&7, &f{from}", "", "&eClick &7- open"]}
@@ -83,7 +83,7 @@ gui:
     shop: {name: "&eClaim blocks", lore: ["&7Place one and the land is safe", "&f/rg blocks"]}
     private-block: {name: "&aClaim block", lore: ["&7Protects &f{width}x{width}&7, height: &f{height}", "&7Place it in the middle of your land.", "&7Break it to end the protection."]}
   claim:
-    title: "Claim {claim}"
+    title: "&#7F7F7FClaim {claim}"
     info: {name: "&a{claim}", lore: ["&7Owner: &f{owners}", "&7Members: &f{members}", "&7Size: &f{width}x{height}x{length}", "&7From &f{from} &7to &f{to}"]}
     people: {name: "&aPeople", lore: ["&7Who can build here"]}
     flags: {name: "&eRules", lore: ["&7What strangers may do,", "&7explosions, fire, fights"]}
@@ -92,17 +92,17 @@ gui:
     rename: {name: "&eRename", lore: []}
     remove: {name: "&cRemove the claim", lore: ["&7The buildings stay,", "&7the protection ends"]}
   claim-remove:
-    title: "Remove {claim}?"
+    title: "&#7F7F7FRemove {claim}?"
     "yes": {name: "&aYes, remove &f{claim}", lore: ["&7The protection ends"]}
     "no": {name: "&cNo, keep it", lore: []}
   claim-people:
-    title: "People: {claim}"
+    title: "&#7F7F7FPeople: {claim}"
     owner: {name: "&6{player}", lore: ["&7Owner"]}
     member: {name: "&a{player}", lore: ["&7Can build", "", "&eClick &7- remove"]}
     member-view: {name: "&a{player}", lore: ["&7Can build"]}
     add: {name: "&aAdd", lore: ["&7Type the name in the chat"]}
   claim-flags:
-    title: "Rules: {claim}"
+    title: "&#7F7F7FRules: {claim}"
     build: {name: "&fStrangers break and place", lore: ["{value}"]}
     use: {name: "&fStrangers use doors and buttons", lore: ["{value}"]}
     chests: {name: "&fStrangers open chests", lore: ["{value}"]}
@@ -121,6 +121,6 @@ gui:
     greeting: {name: "&fGreeting", lore: ["&7{value}"]}
     farewell: {name: "&fFarewell", lore: ["&7{value}"]}
   claim-shop:
-    title: "Claim blocks"
+    title: "&#7F7F7FClaim blocks"
     sale: {name: "&aProtects {width}x{width}", lore: ["&7Height: &f{height}", "&7Price: &6{price}", "", "&eClick &7- buy"]}
     view: {name: "&aProtects {width}x{width}", lore: ["&7Height: &f{height}", "&7Given by the admins"]}

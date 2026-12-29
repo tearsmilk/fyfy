@@ -165,7 +165,7 @@ usage:
   "/brush": "{label} <sphere|cyl|smooth|paste|size|mask|off> [блоки] [размер]"
 gui:
   axe:
-    title: "Топорик"
+    title: "&#7F7F7FТопорик"
     selection: {name: "&bСейчас", lore: ["&7Выделено: &f{text}", "&7В буфере: &f{copy}", "&7За одно действие: до &f{limit} &7блоков"]}
     wand: {name: "&aВзять топорик", lore: ["&7Левый щелчок по блоку: первый угол", "&7Правый щелчок: второй угол"]}
     pos1: {name: "&aПервый угол здесь", lore: ["&7Там, где ты стоишь", "&f//pos1"]}
@@ -193,5 +193,5 @@ gui:
     schem: {name: "&6Постройки из файлов", lore: ["&7Папка plugins/StartyFy/schematics", "&f//schem list"]}
     help: {name: "&fВсе команды", lore: ["&f/starty help axe"]}
   axe-schem:
-    title: "Постройки"
+    title: "&#7F7F7FПостройки"
     file: {name: "&f{name}", lore: ["&eЩелчок &7- загрузить в буфер"]}

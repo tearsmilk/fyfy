@@ -1,5 +1,5 @@
 # Тексты заманчивых предложений. Строку "" плагин не отправляет.
-texts-version: 1
+texts-version: 2
 # Цвета с именами лежат в config.yml (style.palette). {color} - цвет редкости из offers.yml.
 prefix: "<gradient:{#title}:{#title-end}>Предложения</gradient> {#soft}» "
 
@@ -19,7 +19,7 @@ tiers:
   heads: "Голова моба"
 
 menu:
-  title: "<gradient:{#deep}:{#dark}>Заманчивые предложения</gradient>"
+  title: "{#window}Заманчивые предложения"
   good:
     name: "{color}{item} — {tier}"
     # Строка, где стоит только одно слово, исчезает, когда сказать нечего.

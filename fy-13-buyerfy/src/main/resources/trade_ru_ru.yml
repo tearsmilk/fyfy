@@ -1,5 +1,5 @@
 # Тексты Торговли. Строку "" плагин не отправляет.
-texts-version: 2
+texts-version: 3
 prefix: "<gradient:{#title}:{#title-end}>{buyer}</gradient> {#soft}» "
 
 off: "{#bad}Торговля сейчас закрыта."
@@ -22,7 +22,7 @@ price-pebbles: "{n} {n|Штуковину|Штуковины|Штуковин}"
 price-amethysts: "&#B57EDC{n} {n|аметист|аметиста|аметистов} ✦"
 
 menu:
-  title: "<gradient:{#deep}:{#dark}>Торговля</gradient>"
+  title: "{#window}Торговля"
   info:
     name: "<gradient:{#title}:{#title-end}>Полезная информация</gradient>"
     lore:
@@ -113,4 +113,4 @@ menu:
       - "{#title}▍ {#text}Этот раздел скоро откроется."
   
 soon:
-  title: "<gradient:{#deep}:{#dark}>Множители монет</gradient>"
+  title: "{#window}Множители монет"

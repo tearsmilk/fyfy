@@ -1,6 +1,6 @@
 # Texts of ClanFy in English. A line "" is not sent.
-texts-version: 5
-# Named colours are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end}.
+texts-version: 6
+# Named colours are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#window} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end}.
 # Your own work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 # {n|point|points|points} - the word for the number n.
 prefix: "<gradient:{#title}:{#title-end}>Clans</gradient> {#dark}» "
@@ -227,7 +227,7 @@ gui:
       name: "{#main}Close"
       lore: []
   start:
-    title: "{#deep}No clan yet"
+    title: "{#window}No clan yet"
     create:
       name: "<gradient:{#title}:{#title-end}>Make a clan</gradient>"
       lore:
@@ -245,7 +245,7 @@ gui:
         - ""
         - "{#text}► Click to open"
   list:
-    title: "{#deep}All clans, {page} of {pages}"
+    title: "{#window}All clans, {page} of {pages}"
     clan:
       name: "<gradient:{#title}:{#title-end}>{clan}</gradient> {#dark}┃ {#soft}level {#accent}{level}"
       lore:
@@ -265,7 +265,7 @@ gui:
       name: "{#text}Next page"
       lore: []
   main:
-    title: "{#deep}Clan {clan}"
+    title: "{#window}Clan {clan}"
     upgrade:
       name: "<gradient:{#title}:{#title-end}>Upgrades</gradient>"
       lore:
@@ -341,7 +341,7 @@ gui:
         - "{#text}/clan newleader <player>"
         - "{#text}/clan delete"
   upgrade:
-    title: "{#deep}Upgrades of the clan"
+    title: "{#window}Upgrades of the clan"
     level:
       name: "<gradient:{#title}:{#title-end}>Clan level</gradient>"
       lore:
@@ -373,7 +373,7 @@ gui:
         - "{action}"
       action: "{#text}► Click to buy one"
   armor:
-    title: "{#deep}Armour colour of the clan"
+    title: "{#window}Armour colour of the clan"
     color:
       name: "{#text}{color}"
       lore:
@@ -392,7 +392,7 @@ gui:
         - ""
         - "{#text}► Click to change"
   members:
-    title: "{#deep}Members of the clan"
+    title: "{#window}Members of the clan"
     clan:
       name: "<gradient:{#title}:{#title-end}>{clan}</gradient> {#dark}┃ {#soft}level {#accent}{level}"
       lore:
@@ -425,7 +425,7 @@ gui:
         - "{action}"
       action: "{#text}► Click to open a place"
   treasury:
-    title: "{#deep}Treasury of the clan"
+    title: "{#window}Treasury of the clan"
     has:
       name: "<gradient:{#title}:{#title-end}>Treasury</gradient> {#accent}{treasury}"
       lore:
@@ -442,7 +442,7 @@ gui:
       lore:
         - "{action}"
   spots:
-    title: "{#deep}Clan points"
+    title: "{#window}Clan points"
     set:
       name: "{#info}Clan point {n}"
       lore:
@@ -465,7 +465,7 @@ gui:
         - "{#soft}The leader has to play"
         - "{#accent}{time} {#soft}more"
   confirm:
-    title: "{#deep}Really remove?"
+    title: "{#window}Really remove?"
     what:
       name: "{#text}{player}"
       lore:

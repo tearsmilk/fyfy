@@ -1,6 +1,6 @@
 # English texts of KitFy. A line that is "" is not sent.
-texts-version: 2
-# Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
+texts-version: 3
+# Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#window} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Your own work as well: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Kits</gradient> {#soft}» "
 
@@ -187,7 +187,7 @@ gui:
     admin: {name: "<gradient:{#title}:{#title-end}>&lSettings</gradient>", lore: ["{#soft}Kits, items, cooldowns"]}
   # The main page: categories.
   main:
-    title: "<gradient:{#deep}:{#dark}>&lKits</gradient>"
+    title: "{#window}Kits"
     category:
       name: "<gradient:{#title}:{#title-end}>&l{name}</gradient>"
       # A line that is only one {word} disappears when there is nothing to say.
@@ -201,7 +201,7 @@ gui:
     empty: {name: "{#soft}There are no kits yet"}
   # The kits of a category.
   kits:
-    title: "<gradient:{#deep}:{#dark}>&l{category}</gradient>"
+    title: "{#window}{category}"
     back: {name: "{#main}← Categories"}
     kit:
       name: "<gradient:{#title}:{#title-end}>&l{name}</gradient>"
@@ -230,14 +230,14 @@ gui:
     bundle-line: "{#dark}▸ {#main}Shift + left click {#dark}- {#soft}buy a bundle for {#accent}{price}"
   # What is in a kit.
   preview:
-    title: "<gradient:{#deep}:{#dark}>&l{name}</gradient>"
+    title: "{#window}{name}"
     back: {name: "{#main}← Kits"}
     claim: {name: "{#good}Claim the kit"}
   mystery:
-    title: "<gradient:{#deep}:{#dark}>&lWhat can be inside</gradient>"
+    title: "{#window}What can be inside"
     kit: {name: "<gradient:{#title}:{#title-end}>&l{name}</gradient>", lore: ["{#soft}Chance: {#accent}{chance}%", "{#dark}▸ {#main}Click to look"]}
   admin:
-    title: "<gradient:{#deep}:{#dark}>&lKits</gradient>"
+    title: "{#window}Kits"
     state-on: "{#good}yes"
     state-off: "{#bad}no"
     one:
@@ -271,5 +271,5 @@ gui:
     discard: {name: "{#main}← Back without saving"}
     carried: {name: "{#main}Take everything I carry", lore: ["{#soft}Copies of your items replace those of the kit."]}
     save: {name: "{#good}Save", lore: ["{#soft}Items: {#text}{count}", "", "{#soft}Click an item of yours to add a copy.", "{#soft}Left click on two places swaps them.", "{#soft}Right click removes."]}
-  admin-edit: {title: "<gradient:{#deep}:{#dark}>&lKit {kit}</gradient>"}
-  admin-items: {title: "<gradient:{#deep}:{#dark}>&lItems of {kit}</gradient>"}
+  admin-edit: {title: "{#window}Kit {kit}"}
+  admin-items: {title: "{#window}Items of {kit}"}

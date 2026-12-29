@@ -208,11 +208,11 @@ link: # the nether and the end of a normal world
   wrong: "&cThese cannot be linked: &f{world} &c→ &f{to}&c. &7First a normal world, then a nether or an end."
 gui:
   portals:
-    title: "Portals"
+    title: "&#7F7F7FPortals"
     one: {name: "&d{portal}", lore: ["&7Where: &f{place}", "&7Leads to: &f{to}", "", "&eClick &7- change"]}
     create: {name: "&aNew portal", lore: ["&7Look into a frame or", "&7mark the corners: &f/world portal wand"]}
   portal:
-    title: "Portal {portal}"
+    title: "&#7F7F7FPortal {portal}"
     to: {name: "&eWhere it leads", lore: ["&7Now: &f{to}", "", "&eClick &7- type it in the chat"]}
     place: {name: "&eWhere it stands", lore: ["&7Now: &f{place}", "", "&eClick &7- move it into the frame", "&7you look at"]}
     permission: {name: "&eNeeds a permission", lore: ["&7Now: &f{value}", "&7startyfy.portal.{portal}", "", "&eClick &7- change"]}
@@ -222,11 +222,11 @@ gui:
     go: {name: "&bGo to the portal", lore: []}
     delete: {name: "&cDelete the portal", lore: ["&7The frame stays", "", "&eShift+click &7- delete"]}
   world-links:
-    title: "Links: {world}"
+    title: "&#7F7F7FLinks: {world}"
     nether: {name: "&cNether", lore: ["&7Now: &f{value}", "&7Obsidian portals lead there", "", "&eClick &7- next, &eright &7- previous"]}
     end: {name: "&eEnd", lore: ["&7Now: &f{value}", "&7End portals lead there", "", "&eClick &7- next, &eright &7- previous"]}
   world:
-    title: "Worlds"
+    title: "&#7F7F7FWorlds"
     one: {name: "&a{world}", lore: ["&7Kind: &f{kind}", "&7Now: {state}", "&7Players: &f{players}", "{price}", "", "&eClick &7- go there", "{edit}"]}
     price: "&7Entry: &f{price}"
     edit: "&eRight &7- settings"
@@ -234,10 +234,10 @@ gui:
     restart: "&7Folia needs a restart"
     create: {name: "&aNew world", lore: ["{restart}"]}
   world-new:
-    title: "New world"
+    title: "&#7F7F7FNew world"
     kind: {name: "&a{kind}", lore: ["&eClick &7- choose and name it"]}
   world-edit:
-    title: "World {name}"
+    title: "&#7F7F7FWorld {name}"
     setting: {name: "&e{setting}", lore: ["&7Now: &f{value}", "&7{hint}", "", "{click}", "&eShift+click &7- remove"]}
     click-turn: "&eClick &7- next, &eright &7- previous"
     click-type: "&eClick &7- type it in the chat"
@@ -247,5 +247,5 @@ gui:
     go: {name: "&bGo there", lore: []}
     delete: {name: "&cDelete the world", lore: ["&7Asks again"]}
   world-rules:
-    title: "Rules: {world}"
+    title: "&#7F7F7FRules: {world}"
     one: {name: "&f{rule}", lore: ["&7{about}", "&7Now: &f{value}", "", "&eClick &7- change"]}

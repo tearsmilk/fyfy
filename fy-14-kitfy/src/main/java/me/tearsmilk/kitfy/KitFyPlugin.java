@@ -456,7 +456,9 @@ public final class KitFyPlugin extends JavaPlugin {
             boolean texts = name.startsWith("messages");
             List<String> lost = new ArrayList<>();
             try {
-                File copy = Upgrade.file(new File(getDataFolder(), name), texts ? "texts-version" : "file-version", text("old/1/" + name), text(name), !texts, lost);
+                String key = texts ? "texts-version" : "file-version";
+                File own = new File(getDataFolder(), name);
+                File copy = Upgrade.file(own, key, text("old/" + Upgrade.version(own, key) + "/" + name), text(name), !texts, lost); // the original of the version he has
                 if (copy != null) {
                     getLogger().info(name + " is brought up to date, your own changes are in it. The old file is " + copy.getName());
                     if (!lost.isEmpty()) {

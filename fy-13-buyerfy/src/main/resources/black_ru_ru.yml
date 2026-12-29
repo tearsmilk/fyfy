@@ -1,5 +1,5 @@
 # Тексты чёрного рынка. Строку "" плагин не отправляет.
-texts-version: 1
+texts-version: 2
 # Цвета с именами лежат в config.yml (style.palette).
 prefix: "<gradient:{#title}:{#title-end}>Чёрный рынок</gradient> {#soft}» "
 
@@ -22,7 +22,7 @@ categories:
   gems: "Драгоценности"
 
 menu:
-  title: "<gradient:{#deep}:{#dark}>Чёрный рынок</gradient>"
+  title: "{#window}Чёрный рынок"
   info:
     name: "{#accent}Информация"
     lore:

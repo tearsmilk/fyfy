@@ -65,7 +65,7 @@ public final class Hub {
 
     /** A section that is not open yet. */
     private void soon(Player p, String section) {
-        plugin.menuListener().open(p, new Menu(plugin.icons().title(p, "soon", "section", plugin.messages().raw("gui.hub." + section + ".name", section)), 3, false, m -> {
+        plugin.menuListener().open(p, new Menu(plugin.icons().title(p, "soon", "section", org.bukkit.ChatColor.stripColor(me.tearsmilk.buyerfy.util.Messages.format(p, plugin.messages().raw("gui.hub." + section + ".name", section)))), 3, false, m -> {
             int[] all = new int[27];
             for (int i = 0; i < all.length; i++) {
                 all[i] = i;

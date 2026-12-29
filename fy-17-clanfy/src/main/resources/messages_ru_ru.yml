@@ -1,6 +1,6 @@
 # Тексты ClanFy на русском. Строку "" плагин не отправляет.
-texts-version: 5
-# Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end}.
+texts-version: 6
+# Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#window} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 # {n|очко|очка|очков} - слово к числу n.
 prefix: "<gradient:{#title}:{#title-end}>Кланы</gradient> {#dark}» "
@@ -227,7 +227,7 @@ gui:
       name: "{#main}Закрыть"
       lore: []
   start:
-    title: "{#deep}Клана пока нет"
+    title: "{#window}Клана пока нет"
     create:
       name: "<gradient:{#title}:{#title-end}>Создать клан</gradient>"
       lore:
@@ -245,7 +245,7 @@ gui:
         - ""
         - "{#text}► Нажми, чтобы открыть"
   list:
-    title: "{#deep}Все кланы, {page} из {pages}"
+    title: "{#window}Все кланы, {page} из {pages}"
     clan:
       name: "<gradient:{#title}:{#title-end}>{clan}</gradient> {#dark}┃ {#accent}{level} {#soft}уровень"
       lore:
@@ -265,7 +265,7 @@ gui:
       name: "{#text}Следующая страница"
       lore: []
   main:
-    title: "{#deep}Клан {clan}"
+    title: "{#window}Клан {clan}"
     upgrade:
       name: "<gradient:{#title}:{#title-end}>Прокачка клана</gradient>"
       lore:
@@ -341,7 +341,7 @@ gui:
         - "{#text}/clan newleader <ник>"
         - "{#text}/clan delete"
   upgrade:
-    title: "{#deep}Прокачка клана"
+    title: "{#window}Прокачка клана"
     level:
       name: "<gradient:{#title}:{#title-end}>Уровень клана</gradient>"
       lore:
@@ -373,7 +373,7 @@ gui:
         - "{action}"
       action: "{#text}► Нажми, чтобы купить одно"
   armor:
-    title: "{#deep}Цвет брони клана"
+    title: "{#window}Цвет брони клана"
     color:
       name: "{#text}{color}"
       lore:
@@ -392,7 +392,7 @@ gui:
         - ""
         - "{#text}► Нажми, чтобы сменить"
   members:
-    title: "{#deep}Участники клана"
+    title: "{#window}Участники клана"
     clan:
       name: "<gradient:{#title}:{#title-end}>{clan}</gradient> {#dark}┃ {#accent}{level} {#soft}уровень"
       lore:
@@ -425,7 +425,7 @@ gui:
         - "{action}"
       action: "{#text}► Нажми, чтобы открыть место"
   treasury:
-    title: "{#deep}Казна клана"
+    title: "{#window}Казна клана"
     has:
       name: "<gradient:{#title}:{#title-end}>В казне</gradient> {#accent}{treasury}"
       lore:
@@ -442,7 +442,7 @@ gui:
       lore:
         - "{action}"
   spots:
-    title: "{#deep}Клановые точки"
+    title: "{#window}Клановые точки"
     set:
       name: "{#info}Клановая точка {n}"
       lore:
@@ -465,7 +465,7 @@ gui:
         - "{#soft}Лидеру осталось отыграть"
         - "{#accent}{time}"
   confirm:
-    title: "{#deep}Точно исключить?"
+    title: "{#window}Точно исключить?"
     what:
       name: "{#text}{player}"
       lore:

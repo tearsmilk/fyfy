@@ -34,7 +34,7 @@ public class TradeUpgradeTest {
             String up = Upgrade.merge(own, old, read(name), false, lost);
             YamlConfiguration y = new YamlConfiguration();
             y.loadFromString(up);
-            assertEquals(2, y.getInt("texts-version"));
+            assertEquals(3, y.getInt("texts-version"));
             String lore = String.join("\n", y.getStringList("menu.good.lore")) + String.join("\n", y.getStringList("menu.special.lore"));
             assertTrue(lang + " lore of goods: " + lore, lore.contains("Shift + ПКМ — увеличить объём") || lore.contains("Shift + right click — more volume"));
             assertTrue(lore.contains("{spent} / {limit}"));

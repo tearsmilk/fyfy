@@ -1,5 +1,5 @@
 # Тексты множителей. Строку "" плагин не отправляет.
-texts-version: 2
+texts-version: 3
 # Цвета с именами лежат в config.yml (style.palette).
 prefix: "<gradient:{#title}:{#title-end}>Множители</gradient> {#soft}» "
 
@@ -34,7 +34,7 @@ categories:
   inedible: "Множитель на несъедобные товары"
 
 menu:
-  title: "<gradient:{#deep}:{#dark}>Множители торговли</gradient>"
+  title: "{#window}Множители торговли"
   # Кусочки описаний.
   none: "{#accent}▍ {#accent}{stacks}"
   level: "{#accent}▍ {#accent}{stacks} {#text}{level} ур. (+{percent}%)"
@@ -113,7 +113,7 @@ menu:
     name: "{#main}Назад"
     lore: []
   goods:
-    title: "<gradient:{#deep}:{#dark}>Доступные предметы</gradient>"
+    title: "{#window}Доступные предметы"
   previous:
     name: "{#main}Страница назад"
     lore:

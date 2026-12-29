@@ -42,6 +42,22 @@ public class UpgradeTest {
         return Upgrade.file(f, key(f.getName()), jar("old/" + Upgrade.version(f, key(f.getName())) + "/" + f.getName()), jar(f.getName()), !f.getName().startsWith("messages"), lost);
     }
 
+    /** Window titles became plain grey: only where the owner never wrote his own. */
+    @Test
+    public void greyWindowTitlesOnlyWhereUntouched() throws Exception {
+        for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml"}) {
+            File f = file(name, jar("old/3/" + name));
+            assertNotNull(name, upgrade(f));
+            assertEquals(name, jar(name), new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+        }
+        String own = jar("old/3/messages_ru_ru.yml").replace("title: \"<gradient:{#deep}:{#dark}>Этапы и награды</gradient>\"", "title: \"&cМои этапы\"");
+        File f = file("messages_ru_ru.yml", own);
+        upgrade(f);
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
+        assertEquals("his own title stays", "&cМои этапы", y.getString("gui.stages.title"));
+        assertEquals("{#window}Торговля", y.getString("gui.main.title"));
+    }
+
     @Test
     public void untouchedFilesAreReplaced() throws Exception {
         for (String name : new String[] {"config.yml", "menus.yml", "messages_ru_ru.yml", "messages_en_en.yml"}) {
@@ -130,7 +146,7 @@ public class UpgradeTest {
         assertEquals("Меч", y.getString("items.my_sword"));
         assertNull("a menu that is gone does not come back", y.get("gui.buyer"));
         assertTrue(y.getString("sell.sold").contains("{#good}"));
-        assertEquals(3, y.getInt("texts-version"));
+        assertEquals(4, y.getInt("texts-version"));
 
         File m = file("menus.yml", jar("old/1/menus.yml").replace("filler: {enabled: true, item: GRAY_STAINED_GLASS_PANE}", "filler: {enabled: true, item: BLACK_STAINED_GLASS_PANE}"));
         upgrade(m);

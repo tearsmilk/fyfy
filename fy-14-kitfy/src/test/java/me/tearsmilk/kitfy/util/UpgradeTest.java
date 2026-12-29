@@ -31,8 +31,10 @@ public class UpgradeTest {
         File f = new File(dir.getRoot(), name);
         Files.write(f.toPath(), text.getBytes(StandardCharsets.UTF_8));
         boolean texts = name.startsWith("messages");
-        assertNotNull(name, Upgrade.file(f, texts ? "texts-version" : "file-version", jar("old/1/" + name), jar(name), !texts, lost));
-        assertNull("only once", Upgrade.file(f, texts ? "texts-version" : "file-version", jar("old/1/" + name), jar(name), !texts, lost));
+        String key = texts ? "texts-version" : "file-version";
+        String before = jar("old/" + Upgrade.version(f, key) + "/" + name);
+        assertNotNull(name, Upgrade.file(f, key, before, jar(name), !texts, lost));
+        assertNull("only once", Upgrade.file(f, key, before, jar(name), !texts, lost));
         return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
     }
 
@@ -41,6 +43,18 @@ public class UpgradeTest {
         for (String name : new String[] {"config.yml", "messages_ru_ru.yml", "messages_en_en.yml"}) {
             assertEquals(name, jar(name), upgrade(name, jar("old/1/" + name)));
         }
+        for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml"}) {
+            assertEquals(name, jar(name), upgrade(name, jar("old/2/" + name)));
+        }
+    }
+
+    /** Window titles became plain grey: only where the owner never wrote his own. */
+    @Test
+    public void greyWindowTitlesOnlyWhereUntouched() throws Exception {
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString(upgrade("messages_ru_ru.yml", jar("old/2/messages_ru_ru.yml").replace("title: \"<gradient:{#deep}:{#dark}>&lЧто может выпасть</gradient>\"", "title: \"&cМоё\"")));
+        assertEquals("&cМоё", y.getString("gui.mystery.title"));
+        assertEquals("{#window}Киты", y.getString("gui.main.title"));
     }
 
     @Test

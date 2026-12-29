@@ -1,6 +1,6 @@
 # Тексты KitFy на русском. Строку "" плагин не отправляет.
-texts-version: 2
-# Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
+texts-version: 3
+# Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#window} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Киты</gradient> {#soft}» "
 
@@ -187,7 +187,7 @@ gui:
     admin: {name: "<gradient:{#title}:{#title-end}>&lНастройка</gradient>", lore: ["{#soft}Киты, предметы, задержки"]}
   # Главная страница: выбор раздела.
   main:
-    title: "<gradient:{#deep}:{#dark}>&lКиты</gradient>"
+    title: "{#window}Киты"
     category:
       name: "<gradient:{#title}:{#title-end}>&l{name}</gradient>"
       # Строка из одного {слова} пропадает, если сказать нечего.
@@ -201,7 +201,7 @@ gui:
     empty: {name: "{#soft}Китов пока нет"}
   # Киты одного раздела.
   kits:
-    title: "<gradient:{#deep}:{#dark}>&l{category}</gradient>"
+    title: "{#window}{category}"
     back: {name: "{#main}← К разделам"}
     kit:
       name: "<gradient:{#title}:{#title-end}>&l{name}</gradient>"
@@ -230,14 +230,14 @@ gui:
     bundle-line: "{#dark}▸ {#main}Shift + ЛКМ {#dark}- {#soft}купить мешочек за {#accent}{price}"
   # Что внутри кита.
   preview:
-    title: "<gradient:{#deep}:{#dark}>&l{name}</gradient>"
+    title: "{#window}{name}"
     back: {name: "{#main}← К китам"}
     claim: {name: "{#good}Взять кит"}
   mystery:
-    title: "<gradient:{#deep}:{#dark}>&lЧто может выпасть</gradient>"
+    title: "{#window}Что может выпасть"
     kit: {name: "<gradient:{#title}:{#title-end}>&l{name}</gradient>", lore: ["{#soft}Шанс: {#accent}{chance}%", "{#dark}▸ {#main}Нажми, чтобы посмотреть"]}
   admin:
-    title: "<gradient:{#deep}:{#dark}>&lНастройка китов</gradient>"
+    title: "{#window}Настройка китов"
     state-on: "{#good}да"
     state-off: "{#bad}нет"
     one:
@@ -271,5 +271,5 @@ gui:
     discard: {name: "{#main}← Назад без сохранения"}
     carried: {name: "{#main}Взять всё из моего инвентаря", lore: ["{#soft}Предметы кита заменятся копиями твоих."]}
     save: {name: "{#good}Сохранить", lore: ["{#soft}Предметов: {#text}{count}", "", "{#soft}Нажми на свой предмет - добавить копию.", "{#soft}ЛКМ по двум местам - поменять местами.", "{#soft}ПКМ - убрать."]}
-  admin-edit: {title: "<gradient:{#deep}:{#dark}>&lКит {kit}</gradient>"}
-  admin-items: {title: "<gradient:{#deep}:{#dark}>&lПредметы {kit}</gradient>"}
+  admin-edit: {title: "{#window}Кит {kit}"}
+  admin-items: {title: "{#window}Предметы {kit}"}

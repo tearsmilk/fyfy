@@ -1,6 +1,6 @@
 # Тексты Yumi на русском. Строку "" плагин не отправляет.
-texts-version: 1
-# Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
+texts-version: 2
+# Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#window} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Группы</gradient> {#soft}» "
 
@@ -127,7 +127,7 @@ gui:
     next: {name: "{#main}Дальше"}
     back: {name: "{#main}Назад"}
   main:
-    title: "<gradient:{#deep}:{#dark}>Игроки</gradient>"
+    title: "{#window}Игроки"
     player:
       name: "{#text}{player}"
       lore:
@@ -140,7 +140,7 @@ gui:
       lore:
         - "{#soft}Групп: {#text}{count}"
   player:
-    title: "<gradient:{#deep}:{#dark}>Группы: {player}</gradient>"
+    title: "{#window}Группы: {player}"
     group:
       name: "{group}"
       lore:
@@ -152,7 +152,7 @@ gui:
         - "{#good}Есть: {#text}{time}"
         - "{how}"
   groups:
-    title: "<gradient:{#deep}:{#dark}>Все группы</gradient>"
+    title: "{#window}Все группы"
     group:
       name: "{group}"
       lore:
@@ -168,7 +168,7 @@ gui:
         - "{#soft}Своих прав: {#text}{nodes}"
         - "{#dark}{id}"
   own:
-    title: "<gradient:{#deep}:{#dark}>Твои группы</gradient>"
+    title: "{#window}Твои группы"
     group:
       name: "{group}"
       lore:

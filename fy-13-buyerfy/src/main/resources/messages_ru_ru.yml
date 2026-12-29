@@ -1,6 +1,6 @@
 # Тексты BuyerFy на русском. Строку "" плагин не отправляет. Своё можно менять, обновления чужие строки не трогают.
-texts-version: 3
-# Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
+texts-version: 4
+# Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#window} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>{buyer}</gradient> {#soft}» "
 
@@ -178,7 +178,7 @@ stages:
 gui:
   # Первая страница скупщика. Полоска ▍ в начале строки - цвет раздела.
   hub:
-    title: "<gradient:{#deep}:{#dark}>{buyer}</gradient>"
+    title: "{#window}{buyer}"
     info:
       name: "<gradient:{#title}:{#title-end}>Полезная информация</gradient>"
       lore:
@@ -248,7 +248,7 @@ gui:
     close: {name: "{#main}Закрыть"}
   # Этапы и награды. {stage} - номер, {sum} - сколько заработать, {what} - какие товары, {state} и {rewards} - строки ниже (stages.*).
   stages:
-    title: "<gradient:{#deep}:{#dark}>Этапы и награды</gradient>"
+    title: "{#window}Этапы и награды"
     back: {name: "{#main}← Назад", lore: ["{#soft}В главное меню"]}
     info:
       name: "<gradient:{#title}:{#title-end}>Этапы и награды</gradient>"
@@ -278,7 +278,7 @@ gui:
     locked: *stage
   # Раздел, который ещё не открыт.
   soon:
-    title: "{section}"
+    title: "{#window}{section}"
     info:
       name: "{section}"
       lore:
@@ -312,7 +312,7 @@ gui:
         - "{boosters}"
   # Главная страница: выбор раздела.
   main:
-    title: "<gradient:{#deep}:{#dark}>Торговля</gradient>"
+    title: "{#window}Торговля"
     category:
       name: "<gradient:{#title}:{#title-end}>&l{name}</gradient>"
       # Строка из одного {слова} пропадает, если сказать нечего.
@@ -342,7 +342,7 @@ gui:
     admin: {name: "<gradient:{#title}:{#title-end}>&lНастройка</gradient>", lore: ["{#soft}Цены, лимиты, сезон, язык"]}
   # Товары одного раздела.
   goods:
-    title: "<gradient:{#deep}:{#dark}>&l{category}</gradient>"
+    title: "{#window}{category}"
     back: {name: "{#main}← К разделам"}
     all: {name: "<gradient:{#title}:{#title-end}>&lПродать весь раздел</gradient>", lore: ["{#soft}Всё из инвентаря, что относится к разделу", "{#text}{category}"]}
     empty: {name: "{#soft}Сейчас здесь ничего не покупают"}
@@ -368,9 +368,9 @@ gui:
     hot-goods: "{#accent}Товар часа {#good}+{bonus}%"
   # Результат поиска.
   found:
-    title: "<gradient:{#deep}:{#dark}>&lПоиск: {text}</gradient>"
+    title: "{#window}Поиск: {text}"
   season:
-    title: "<gradient:{#deep}:{#dark}>&lСезонные товары</gradient>"
+    title: "{#window}Сезонные товары"
     info:
       name: "<gradient:{#title}:{#title-end}>&lТовары недели</gradient>"
       lore: ["{#dark}&m                              ", "{#soft}Цена одна для всех:", "{#soft}ранг и бустеры её не меняют.", "{#soft}Сменятся через {#text}{time}"]
@@ -391,7 +391,7 @@ gui:
     back: {name: "{#main}← К разделам"}
     all: {name: "<gradient:{#title}:{#title-end}>&lПродать все сезонные товары</gradient>"}
   admin:
-    title: "<gradient:{#deep}:{#dark}>&lНастройка скупщика</gradient>"
+    title: "{#window}Настройка скупщика"
     state-on: "{#good}включено"
     state-off: "{#bad}выключено"
     usual: "как у всех"
@@ -419,9 +419,9 @@ gui:
     category: {name: "{#main}Раздел", lore: ["{#text}{category}", "{#soft}Нажми, чтобы взять следующий"]}
     always: {name: "{#main}Всегда в продаже", lore: ["{always}"]}
     remove: {name: "{#bad}Убрать товар", lore: ["{#main}Shift + клик"]}
-  admin-goods: {title: "<gradient:{#deep}:{#dark}>&lТовары и цены</gradient>"}
-  admin-season: {title: "<gradient:{#deep}:{#dark}>&lСезонные товары</gradient>"}
-  admin-edit: {title: "<gradient:{#deep}:{#dark}>&l{key}</gradient>"}
+  admin-goods: {title: "{#window}Товары и цены"}
+  admin-season: {title: "{#window}Сезонные товары"}
+  admin-edit: {title: "{#window}{key}"}
 
 # Разделы меню.
 categories:

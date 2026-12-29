@@ -50,6 +50,7 @@ public class UpgradeTest {
             if (name.startsWith("messages")) {
                 assertEquals(name, jar(name), upgrade(name, jar("old/3/" + name)));
                 assertEquals(name, jar(name), upgrade(name, jar("old/4/" + name)));
+                assertEquals(name, jar(name), upgrade(name, jar("old/5/" + name)));
             }
         }
     }

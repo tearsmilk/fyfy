@@ -121,4 +121,14 @@ public final class Upgrade {
         SafeFile.write(file, next);
         return copy;
     }
+
+    /** The version a file says it has; 1 without the key or without the file. */
+    public static int version(File file, String key) {
+        try {
+            byte[] content = SafeFile.read(file);
+            return content == null ? 1 : Math.max(1, SafeFile.parse(content).getInt(key, 1));
+        } catch (IOException | InvalidConfigurationException e) {
+            return 1;
+        }
+    }
 }

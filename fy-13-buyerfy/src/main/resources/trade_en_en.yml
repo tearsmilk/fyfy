@@ -1,5 +1,5 @@
 # Texts of trade. A "" line is not sent.
-texts-version: 2
+texts-version: 3
 prefix: "<gradient:{#title}:{#title-end}>{buyer}</gradient> {#soft}» "
 
 off: "{#bad}Trade is closed right now."
@@ -22,7 +22,7 @@ price-pebbles: "{n} {n|gizmo|gizmos|gizmos}"
 price-amethysts: "&#B57EDC{n} {n|amethyst|amethysts|amethysts} ✦"
 
 menu:
-  title: "<gradient:{#deep}:{#dark}>Trading</gradient>"
+  title: "{#window}Trading"
   info:
     name: "<gradient:{#title}:{#title-end}>Useful information</gradient>"
     lore:
@@ -112,4 +112,4 @@ menu:
       - "{#title}▍ {#text}This section opens soon."
 
 soon:
-  title: "<gradient:{#deep}:{#dark}>Coin multipliers</gradient>"
+  title: "{#window}Coin multipliers"

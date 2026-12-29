@@ -1,5 +1,5 @@
 # Texts of the black market. An empty text "" is not sent.
-texts-version: 1
+texts-version: 2
 # Colours with names are in config.yml (style.palette).
 prefix: "<gradient:{#title}:{#title-end}>Black market</gradient> {#soft}» "
 
@@ -22,7 +22,7 @@ categories:
   gems: "Treasures"
 
 menu:
-  title: "<gradient:{#deep}:{#dark}>Black market</gradient>"
+  title: "{#window}Black market"
   info:
     name: "{#accent}Information"
     lore:

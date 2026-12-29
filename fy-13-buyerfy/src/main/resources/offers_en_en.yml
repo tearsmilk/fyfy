@@ -1,5 +1,5 @@
 # Texts of the special offers. An empty text "" is not sent.
-texts-version: 1
+texts-version: 2
 # Colours with names are in config.yml (style.palette). {color} is the colour of the rarity in offers.yml.
 prefix: "<gradient:{#title}:{#title-end}>Offers</gradient> {#soft}» "
 
@@ -19,7 +19,7 @@ tiers:
   heads: "Mob head"
 
 menu:
-  title: "<gradient:{#deep}:{#dark}>Special offers</gradient>"
+  title: "{#window}Special offers"
   good:
     name: "{color}{item} — {tier}"
     # A line that is only one word disappears when there is nothing to say.

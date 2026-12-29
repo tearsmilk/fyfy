@@ -22,6 +22,7 @@ import me.tearsmilk.yumi.util.Messages;
 import me.tearsmilk.yumi.util.Palette;
 import me.tearsmilk.yumi.util.SafeFile;
 import me.tearsmilk.yumi.util.Sched;
+import me.tearsmilk.yumi.util.Upgrade;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -414,6 +415,7 @@ public final class YumiPlugin extends JavaPlugin implements Listener {
                 saveResource(name, false);
             }
         }
+        upgradeTexts();
         String file = "messages_" + getConfig().getString("language", "ru_ru").toLowerCase(Locale.ROOT) + ".yml";
         if (!new File(getDataFolder(), file).exists()) {
             getLogger().warning(file + " not found, using messages_ru_ru.yml");
@@ -462,6 +464,33 @@ public final class YumiPlugin extends JavaPlugin implements Listener {
             correct = false;
             getLogger().severe(name + " has an error and was not loaded: " + e.getMessage());
             return null;
+        }
+    }
+
+    /** Texts of an older jar: the new ones with the changes of the owner in them, the old file beside it. The jar has the old originals. */
+    private void upgradeTexts() {
+        for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml"}) {
+            File file = new File(getDataFolder(), name);
+            List<String> lost = new ArrayList<>();
+            try {
+                String before;
+                try {
+                    before = text("old/" + Upgrade.version(file, "texts-version") + "/" + name);
+                } catch (IOException e) {
+                    continue; // a version this jar does not know, or the newest one
+                }
+                File copy = Upgrade.file(file, "texts-version", before, text(name), false, lost);
+                if (copy != null) {
+                    getLogger().info(name + " is brought up to date, your own changes are in it. The old file is " + copy.getName());
+                }
+                if (!lost.isEmpty()) {
+                    getLogger().warning(name + ": these changes of yours found no place in the new file, please set them again: " + String.join(", ", lost));
+                }
+            } catch (InvalidConfigurationException e) {
+                // reported when the file is read; it is brought up to date once it is correct
+            } catch (IOException e) {
+                getLogger().warning("Could not bring " + name + " up to date: " + e);
+            }
         }
     }
 

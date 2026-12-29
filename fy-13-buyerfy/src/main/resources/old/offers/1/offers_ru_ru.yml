@@ -1,0 +1,88 @@
+# Тексты заманчивых предложений. Строку "" плагин не отправляет.
+texts-version: 1
+# Цвета с именами лежат в config.yml (style.palette). {color} - цвет редкости из offers.yml.
+prefix: "<gradient:{#title}:{#title-end}>Предложения</gradient> {#soft}» "
+
+off: "{#bad}Заманчивые предложения сейчас закрыты."
+sold: "{#good}Продано: {#text}{item} {#soft}x{amount} {#good}за {#accent}{price}{#good}. {#soft}Лимит: {#text}{left}/{limit}"
+none: "{#bad}У тебя нет такого товара: {#text}{item}"
+limit: "{#bad}Лимит закончился: {#text}{item}{#bad}. {#soft}Обновление через {#accent}{time}"
+changed: "{#main}Товары только что обновились, посмотри ещё раз."
+refreshed: "{#good}Товары у всех обновлены, лимиты начались заново. {#soft}Обновление номер {#text}{round}"
+info: "{#main}Обновление номер {#text}{round}{#main}, следующее через {#accent}{time}"
+usage: "{#soft}Сменить товары у всех: {#text}/buyer offers refresh"
+
+tiers:
+  common: "Обычный предмет"
+  rare: "Редкий предмет"
+  ultra: "Ультраредкий предмет"
+  heads: "Голова моба"
+
+menu:
+  title: "<gradient:{#deep}:{#dark}>Заманчивые предложения</gradient>"
+  good:
+    name: "{color}{item} — {tier}"
+    # Строка, где стоит только одно слово, исчезает, когда сказать нечего.
+    lore:
+      - ""
+      - "{color}● {#text}Лимит: {color}{left}/{limit} {#text}шт."
+      - ""
+      - "{one}"
+      - "{many}"
+      - "{over}"
+    one: "{color}► {#text}Нажмите ЛКМ, чтобы продать {amount} шт. за {#accent}{price}"
+    many: "{color}► {#text}Нажмите ПКМ, чтобы продать {amount} шт. за {#accent}{price}"
+    over: "{color}► {#soft}Лимит закончился, ждите обновления"
+  clock:
+    name: "{#accent}Обновление ассортимента"
+    lore:
+      - ""
+      - "{#accent}▍ {#text}Товары меняются раз в {hours} ч."
+      - "{#accent}▍ {#text}Вместе с ними обновляются"
+      - "{#accent}▍ {#text}цены и все лимиты."
+      - "{#accent}▍ {#text}У каждого игрока они свои."
+      - ""
+      - "{#accent}● {#text}Обновление через {#accent}{time}"
+  back:
+    name: "{#main}Назад"
+    lore: []
+
+items:
+  PHANTOM_MEMBRANE: "Мембрана фантома"
+  SHULKER_SHELL: "Панцирь шалкера"
+  GHAST_TEAR: "Слеза гаста"
+  DISC_FRAGMENT_5: "Обломок пластинки"
+  ECHO_SHARD: "Осколок эха"
+  EMERALD: "Изумруд"
+  SLIME_BALL: "Сгусток слизи"
+  GLISTERING_MELON_SLICE: "Сверкающий ломтик арбуза"
+  PRISMARINE_CRYSTALS: "Призмариновый кристалл"
+  RABBIT_FOOT: "Кроличья лапка"
+  MAGMA_CREAM: "Сгусток магмы"
+  TURTLE_SCUTE: "Щиток черепахи"
+  HONEYCOMB: "Пчелиные соты"
+  BREEZE_ROD: "Вихревой стержень"
+  ARMADILLO_SCUTE: "Щиток броненосца"
+  FERMENTED_SPIDER_EYE: "Приготовленный паучий глаз"
+  AMETHYST_SHARD: "Осколок аметиста"
+  RAW_IRON: "Рудное железо"
+  RAW_GOLD: "Рудное золото"
+  GOLD_INGOT: "Золотой слиток"
+  NAUTILUS_SHELL: "Раковина наутилуса"
+  BLAZE_ROD: "Огненный стержень"
+  ENDER_PEARL: "Эндер-жемчуг"
+  QUARTZ: "Кварц"
+  PRISMARINE_SHARD: "Осколок призмарина"
+  DIAMOND: "Алмаз"
+  HEART_OF_THE_SEA: "Сердце моря"
+  NETHER_STAR: "Звезда Незера"
+  TOTEM_OF_UNDYING: "Тотем бессмертия"
+  SNIFFER_EGG: "Яйцо нюхача"
+  ENCHANTED_GOLDEN_APPLE: "Зачарованное золотое яблоко"
+  HEAVY_CORE: "Тяжёлое ядро"
+  TRIDENT: "Трезубец"
+  ZOMBIE_HEAD: "Голова зомби"
+  CREEPER_HEAD: "Голова крипера"
+  SKELETON_SKULL: "Череп скелета"
+  PIGLIN_HEAD: "Голова пиглина"
+  WITHER_SKELETON_SKULL: "Череп скелета-иссушителя"

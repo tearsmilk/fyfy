@@ -1,6 +1,6 @@
 # Texts of Yumi in English. An empty text "" is not sent.
-texts-version: 1
-# Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
+texts-version: 2
+# Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#window} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Your own ones work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Groups</gradient> {#soft}» "
 
@@ -127,7 +127,7 @@ gui:
     next: {name: "{#main}Next"}
     back: {name: "{#main}Back"}
   main:
-    title: "<gradient:{#deep}:{#dark}>Players</gradient>"
+    title: "{#window}Players"
     player:
       name: "{#text}{player}"
       lore:
@@ -140,7 +140,7 @@ gui:
       lore:
         - "{#soft}Groups: {#text}{count}"
   player:
-    title: "<gradient:{#deep}:{#dark}>Groups: {player}</gradient>"
+    title: "{#window}Groups: {player}"
     group:
       name: "{group}"
       lore:
@@ -152,7 +152,7 @@ gui:
         - "{#good}Given: {#text}{time}"
         - "{how}"
   groups:
-    title: "<gradient:{#deep}:{#dark}>All groups</gradient>"
+    title: "{#window}All groups"
     group:
       name: "{group}"
       lore:
@@ -168,7 +168,7 @@ gui:
         - "{#soft}Own permissions: {#text}{nodes}"
         - "{#dark}{id}"
   own:
-    title: "<gradient:{#deep}:{#dark}>Your groups</gradient>"
+    title: "{#window}Your groups"
     group:
       name: "{group}"
       lore:

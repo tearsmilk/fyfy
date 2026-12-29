@@ -1,5 +1,5 @@
 # Texts of the multipliers. An empty text "" is not sent.
-texts-version: 2
+texts-version: 3
 # Colours with names are in config.yml (style.palette).
 prefix: "<gradient:{#title}:{#title-end}>Multipliers</gradient> {#soft}» "
 
@@ -34,7 +34,7 @@ categories:
   inedible: "Multiplier for inedible goods"
 
 menu:
-  title: "<gradient:{#deep}:{#dark}>Trade multipliers</gradient>"
+  title: "{#window}Trade multipliers"
   # Parts of the descriptions.
   none: "{#accent}▍ {#accent}{stacks}"
   level: "{#accent}▍ {#accent}{stacks} {#text}level {level} (+{percent}%)"
@@ -113,7 +113,7 @@ menu:
     name: "{#main}Back"
     lore: []
   goods:
-    title: "<gradient:{#deep}:{#dark}>Goods</gradient>"
+    title: "{#window}Goods"
   previous:
     name: "{#main}Page back"
     lore:
