@@ -38,7 +38,7 @@ public final class Bourse implements Listener {
     /** @param hours how long an order waits; a fraction is fine, at least 0.01 */
     public record Rules(long base, long step, int min, double hours) {
         static Rules of(ConfigurationSection c) {
-            return new Rules(Math.max(1, c == null ? 100_000 : c.getLong("base-rate", 100_000)), Math.max(1, c == null ? 2 : c.getLong("step", 2)),
+            return new Rules(Math.max(1, c == null ? 100_000 : c.getLong("base-rate", 100_000)), Math.max(1, c == null ? 8 : c.getLong("step", 8)),
                     Math.max(1, c == null ? 5 : c.getInt("min", 5)), Math.max(0.01, c == null ? 48 : c.getDouble("hours", 48)));
         }
 

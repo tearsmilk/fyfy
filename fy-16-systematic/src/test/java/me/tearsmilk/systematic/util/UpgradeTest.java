@@ -101,15 +101,15 @@ public class UpgradeTest {
 
     @Test
     public void theExchangeFileGetsTheNewRateText() throws Exception {
-        for (int v = 1; v <= 2; v++) {
+        for (int v = 1; v <= 3; v++) {
             String old = jar("old/" + v + "/mechanics/exchange.yml");
             assertEquals(jar("mechanics/exchange.yml"), upgrade(v, "mechanics/exchange.yml", old));
             YamlConfiguration y = new YamlConfiguration();
             y.loadFromString(upgrade(v, "mechanics/exchange.yml", old.replace("hours: 48", "hours: 24")));
             assertEquals("his own hours stay", 24, y.getInt("hours"));
-            assertEquals("an untouched step becomes 2", 2, y.getInt("step"));
-            assertEquals(3, y.getInt("file-version"));
-            y.loadFromString(upgrade(v, "mechanics/exchange.yml", old.replace("step: 1", "step: 5")));
+            assertEquals("an untouched step becomes 8", 8, y.getInt("step"));
+            assertEquals(4, y.getInt("file-version"));
+            y.loadFromString(upgrade(v, "mechanics/exchange.yml", old.replaceAll("step: [12]\\n", "step: 5\n")));
             assertEquals("his own step stays", 5, y.getInt("step"));
         }
     }
