@@ -42,10 +42,13 @@ public final class Browser {
         }
     }
 
+    /** Every time the auction is opened anew it starts with the cheapest; another order lasts while he looks around. */
+    static final Sort FIRST = Sort.CHEAP;
+
     /** How somebody looks at it. */
     private static final class View {
         boolean bids;
-        Sort sort = Sort.NEW;
+        Sort sort = FIRST;
         /** -1 = all */
         int category = -1;
         int page;
@@ -77,11 +80,12 @@ public final class Browser {
 
     // ---------------------------------------------------------------- ways in
 
-    /** Everything, in the mode and order he had the last time. */
+    /** Everything, in the mode he had the last time, the cheapest first. */
     public void open(Player p) {
         View v = view(p);
         v.filter = null;
         v.page = 0;
+        v.sort = FIRST;
         show(p);
         plugin.sound(p, "open");
     }
@@ -113,6 +117,7 @@ public final class Browser {
         v.filter = filter;
         v.page = 0;
         v.category = -1;
+        v.sort = FIRST;
         Collection<Lot> all = plugin.desk().lots();
         if (all.stream().filter(this::shown).noneMatch(l -> l.bids() == v.bids && filter.test(l)) && all.stream().filter(this::shown).anyMatch(filter)) { // there are some, but in the other mode
             v.bids = !v.bids;

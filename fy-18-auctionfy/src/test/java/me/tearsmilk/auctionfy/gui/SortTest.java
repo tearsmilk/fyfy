@@ -1,0 +1,23 @@
+package me.tearsmilk.auctionfy.gui;
+
+import me.tearsmilk.auctionfy.core.Lot;
+import org.junit.Test;
+
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.Assert.assertEquals;
+
+public class SortTest {
+
+    private static Lot lot(long id, long price) {
+        return new Lot(id, false, "", false, UUID.randomUUID(), "x", new byte[0], 1, false, price, 0, List.of(), 0, Long.MAX_VALUE, 0);
+    }
+
+    @Test
+    public void theCheapestComesFirst() {
+        assertEquals(Browser.Sort.CHEAP, Browser.FIRST);
+        List<Lot> sorted = List.of(lot(1, 500), lot(2, 20), lot(3, 900), lot(4, 20)).stream().sorted(Browser.FIRST.order).toList();
+        assertEquals(List.of(4L, 2L, 1L, 3L), sorted.stream().map(Lot::id).toList()); // equal prices: the newer first
+    }
+}
