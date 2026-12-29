@@ -12,6 +12,7 @@ local:
 
 # Вид по группам LuckPerms или Vault, сверху вниз первая подходящая. Без групп: право startyfy.chat.format.<имя>
 # {prefix} {suffix} из LuckPerms/Vault, {name}, {text}, {group}, {world}, любые %плейсхолдеры%.
+# {title} - титул из Systematic, {title_after} - он же с пробелом впереди: "{prefix}&c{name}{title_after}{suffix}&7: &f{text}"
 formats:
   admin:
     local: "&a[рядом] {prefix}&c{name}{suffix}&7: &f{text}"

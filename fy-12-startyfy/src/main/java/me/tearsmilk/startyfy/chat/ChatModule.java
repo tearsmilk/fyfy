@@ -379,11 +379,13 @@ public final class ChatModule extends Module implements Listener {
         return looks.get(looks.size() - 1);
     }
 
-    /** The words of the format, {clan_tag}, {clan_name}, {clan_level}, {clan_points}, {clan_treasury} ("" without ClanFy or a clan) and {credits}. */
+    /** The words of the format, {clan_tag}, {clan_name}, {clan_level}, {clan_points}, {clan_treasury} ("" without ClanFy or a clan), {credits}, {title}, {title_after}, {title_before} ("" without a title). */
     private static String[] with(String[] values, Player p) {
         String[] clan = me.tearsmilk.startyfy.hook.Clans.values(p.getUniqueId());
-        String[] out = java.util.Arrays.copyOf(values, values.length + clan.length + 2);
+        String[] title = me.tearsmilk.startyfy.hook.Titles.values(p.getUniqueId());
+        String[] out = java.util.Arrays.copyOf(values, values.length + clan.length + title.length + 2);
         System.arraycopy(clan, 0, out, values.length, clan.length);
+        System.arraycopy(title, 0, out, values.length + clan.length, title.length);
         out[out.length - 2] = "credits";
         out[out.length - 1] = me.tearsmilk.startyfy.hook.Credits.value(p.getUniqueId());
         return out;

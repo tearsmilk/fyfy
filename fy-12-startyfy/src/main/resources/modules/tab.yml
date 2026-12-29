@@ -6,6 +6,8 @@
 #   {top_balance_1_name} {top_balance_1_value} {rank_balance} - топы: balance, amethysts, kills, deaths, playtime
 #   {online} {max} {most} - игроков сейчас, мест в списке серверов (modules/motd.yml), мест на самом деле
 #   {tps} {date} {time} - на Spigot вместо {tps} будет -
+#   {title} - титул из Systematic с цветами, без титула пусто; {title_after} - то же с пробелом впереди
+#     (для "{name}{title_after}": без титула лишнего пробела нет), {title_before} - с пробелом в конце
 # и %placeholder% других плагинов.
 # {prefix}, {suffix} и {group} берутся из LuckPerms или Vault, а без них из groups ниже.
 config-version: 1
@@ -64,3 +66,7 @@ board:
     - "&7Пинг: &f{ping}"
   # В этих мирах доски нет.
   not-in: []
+  # Строка доски, где есть одно из этих слов, пропадает целиком, пока оно пустое (а номера строк сдвигаются сами).
+  # Например строка "&7Титул: {title}" видна только тому, у кого есть титул. Можно дописать свои: clan_name, clan_tag ...
+  # {title_after} и {title_before} здесь нет нарочно: строка "{name}{title_after}" остаётся и без титула.
+  hide-if-empty: [title]

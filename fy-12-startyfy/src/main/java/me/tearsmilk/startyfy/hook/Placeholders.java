@@ -18,6 +18,11 @@ public final class Placeholders {
         // {clan_tag}, {clan_name}, ... from ClanFy; "" without it or without a clan
         add("clan", (p, rest) -> !Clans.WORDS.contains(rest) ? null : p == null ? "" : Clans.value(p.getUniqueId(), rest));
         // {credits} from Systematic; "0" without it
+        // {title}, {title_after}, {title_before} from Systematic; "" without it or without a title
+        add("title", (p, rest) -> {
+            String word = rest.isEmpty() ? "title" : "title_" + rest;
+            return !Titles.WORDS.contains(word) ? null : Titles.word(word, p == null ? "" : Titles.value(p.getUniqueId()));
+        });
         add("credits", (p, rest) -> !rest.isEmpty() ? null : p == null ? "0" : Credits.value(p.getUniqueId()));
     }
 

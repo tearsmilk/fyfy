@@ -97,6 +97,7 @@ public final class TabModule extends Module implements Listener {
     private volatile List<String> titles = Collections.emptyList();
     private volatile List<String> lines = Collections.emptyList();
     private volatile Set<String> quiet = Collections.emptySet();
+    private volatile List<String> hideEmpty = Collections.emptyList();
     private volatile int every;
     private volatile List<Group> groups = Collections.emptyList();
     private volatile Group nobody = new Group("", "", "", "");
@@ -146,6 +147,7 @@ public final class TabModule extends Module implements Listener {
             lines = lines.subList(0, 15);
         }
         quiet = new HashSet<>(conf().getStringList("board.not-in"));
+        hideEmpty = conf().isList("board.hide-if-empty") ? conf().getStringList("board.hide-if-empty") : Collections.singletonList("title");
         List<Group> g = new ArrayList<>();
         for (Map<?, ?> one : conf().getMapList("groups")) {
             String id = one.get("name") == null ? "" : String.valueOf(one.get("name")).toLowerCase(Locale.ROOT);
@@ -210,6 +212,7 @@ public final class TabModule extends Module implements Listener {
         Yumi.listen(plugin, yumi, changedLook);
         me.tearsmilk.startyfy.hook.Clans.listen(plugin, yumi, changedLook); // {clan_...} in the tab, above heads, on the board
         me.tearsmilk.startyfy.hook.Credits.listen(plugin, yumi, changedLook); // {credits}
+        me.tearsmilk.startyfy.hook.Titles.listen(plugin, yumi, changedLook); // {title}, {title_after}, {title_before}
         command("board", "sidebar").everyone().player((p, a) -> {
             boolean off = noBoard.add(p.getUniqueId());
             if (!off) {
@@ -448,8 +451,12 @@ public final class TabModule extends Module implements Listener {
         }
         String title = Messages.format(p, frame(titles, frame), v);
         List<String> now = new ArrayList<>();
-        for (String l : lines) {
+        for (String l : shown(lines, hideEmpty, v)) {
             now.add(Messages.format(p, l, v));
+        }
+        if (now.isEmpty()) {
+            hideBoard(p, t);
+            return;
         }
         if (t.title != null && t.lines.size() != now.size()) {
             hideBoard(p, t);
@@ -470,6 +477,35 @@ public final class TabModule extends Module implements Listener {
         }
         t.title = title;
         t.lines = now;
+    }
+
+    /**
+     * The lines of the board without those that hold a word of board.hide-if-empty that is empty now (a player without a
+     * title has no line "Титул: {title}"). A word that is not known here does not hide its line.
+     *
+     * @param v word, value, word, value
+     */
+    static List<String> shown(List<String> lines, List<String> hideEmpty, String[] v) {
+        List<String> out = new ArrayList<>(lines.size());
+        next:
+        for (String l : lines) {
+            for (String word : hideEmpty) {
+                if (l.contains("{" + word + "}")) {
+                    for (int i = 0; i + 1 < v.length; i += 2) {
+                        if (v[i].equals(word) && blank(v[i + 1])) {
+                            continue next;
+                        }
+                    }
+                }
+            }
+            out.add(l);
+        }
+        return out;
+    }
+
+    /** Nothing but spaces and colour codes. */
+    static boolean blank(String value) {
+        return value.replaceAll("(?i)[\u00a7&][0-9a-fk-orx]", "").replaceAll("<[^<>]*>", "").trim().isEmpty();
     }
 
     private static void hideBoard(Player p, Told t) {

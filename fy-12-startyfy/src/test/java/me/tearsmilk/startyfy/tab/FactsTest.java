@@ -45,6 +45,41 @@ public class FactsTest {
         assertTrue(Facts.used(Arrays.asList("{ping}")).isEmpty());
     }
 
+    @Test
+    public void titles() {
+        assertEquals("the words of the title", new LinkedHashSet<>(Arrays.asList("title", "title_after", "title_before")),
+                Facts.used(Arrays.asList("{name}{title_after}", "\u0422\u0438\u0442\u0443\u043b: {title}", "{title_before}{name}", "{titles}")));
+        me.tearsmilk.startyfy.hook.Placeholders words = new me.tearsmilk.startyfy.hook.Placeholders();
+        assertEquals("no Systematic: empty", "", words.get(null, "title"));
+        assertEquals("", words.get(null, "title_after"));
+        assertEquals("", words.get(null, "title_before"));
+        assertEquals("a word it does not know", null, words.get(null, "title_rarity"));
+        assertEquals("\u00a7bL", me.tearsmilk.startyfy.hook.Titles.word("title", "\u00a7bL"));
+        assertEquals(" \u00a7bL", me.tearsmilk.startyfy.hook.Titles.word("title_after", "\u00a7bL"));
+        assertEquals("\u00a7bL ", me.tearsmilk.startyfy.hook.Titles.word("title_before", "\u00a7bL"));
+        assertEquals("no space without a title", "", me.tearsmilk.startyfy.hook.Titles.word("title_after", ""));
+        assertEquals("", me.tearsmilk.startyfy.hook.Titles.word("title_before", null));
+        assertEquals(null, me.tearsmilk.startyfy.hook.Titles.word("title_id", "x"));
+    }
+
+    @Test
+    public void boardLinesWithoutTitle() {
+        java.util.List<String> lines = Arrays.asList("", "&7Nick: {name}", "{#9B0D23}\u2503 &fTitle: {title}", "&7Clan: {clan_name}", "{name}{title_after}", "&7Ping: {ping}");
+        java.util.List<String> hide = java.util.Collections.singletonList("title"); // the default of tab.yml
+        String[] none = {"name", "Bob", "title", "", "title_after", "", "title_before", "", "clan_name", "", "ping", "3"};
+        assertEquals("{title_after} after a name keeps its line", Arrays.asList("", "&7Nick: {name}", "&7Clan: {clan_name}", "{name}{title_after}", "&7Ping: {ping}"), TabModule.shown(lines, hide, none));
+        String[] some = {"name", "Bob", "title", "\u00a7x\u00a73\u00a7F\u00a7D\u00a78\u00a7F\u00a70Loli", "title_after", " Loli", "title_before", "Loli ", "clan_name", "", "ping", "3"};
+        assertEquals("with a title every line stays", lines, TabModule.shown(lines, hide, some));
+        assertEquals("other words on request", Arrays.asList("", "&7Nick: {name}", "&7Ping: {ping}"), TabModule.shown(lines, Arrays.asList("title", "title_after", "clan_name"), none));
+        org.bukkit.configuration.file.YamlConfiguration y = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new File("src/main/resources/modules/tab.yml"));
+        assertEquals("the file", hide, y.getStringList("board.hide-if-empty"));
+        assertEquals("nothing to hide", lines, TabModule.shown(lines, java.util.Collections.<String>emptyList(), none));
+        assertEquals("a word that is not worked out does not hide", Arrays.asList("{rubies}"), TabModule.shown(Arrays.asList("{rubies}"), Arrays.asList("rubies"), none));
+        assertTrue("only colours", TabModule.blank("\u00a7r\u00a77 "));
+        assertTrue(TabModule.blank(""));
+        assertFalse(TabModule.blank("\u00a7bL"));
+    }
+
     /** What a file of an older version does not have comes from here. */
     @Test
     public void theFile() throws Exception {
