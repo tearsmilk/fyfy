@@ -258,4 +258,37 @@ public final class PebbleMechanic implements Pebbles, Listener {
             return false;
         }
     }
+
+    @Override
+    public boolean store(long hold, String store) {
+        try {
+            return exchange.ledger().store(hold, store);
+        } catch (IOException e) {
+            full(e);
+            return false;
+        }
+    }
+
+    @Override
+    public boolean deliver(String key, UUID player, String name, int amount, String store, String reason) {
+        if (!isReady() || player == null) {
+            return false;
+        }
+        try {
+            return exchange.ledger().deliver(key, player, name, amount, store, reason);
+        } catch (IOException e) {
+            plugin.getLogger().log(Level.SEVERE, "data/exchange.txt cannot be written, is the disk full?", e);
+            return false;
+        }
+    }
+
+    @Override
+    public boolean delivered(String key) {
+        return key != null && exchange.ledger().delivered(key);
+    }
+
+    @Override
+    public long stored(String store) {
+        return store == null ? 0 : exchange.ledger().stored(store);
+    }
 }

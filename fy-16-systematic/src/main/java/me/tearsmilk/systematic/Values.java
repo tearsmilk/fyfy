@@ -34,7 +34,7 @@ final class Values {
             case "pebble_stored":
                 return String.valueOf(pebbles.chests().top().stream().filter(x -> x.owner().equals(who)).mapToInt(ChestBook.Place::count).sum());
             default:
-                return top(name);
+                return name.startsWith("pebble_store_") ? String.valueOf(pebbles.stored(name.substring("pebble_store_".length()))) : top(name);
         }
     }
 

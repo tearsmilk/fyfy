@@ -371,6 +371,38 @@ public class LedgerTest {
     }
 
     @Test
+    public void theStoreOfAnAuction() throws IOException {
+        long one = ledger.hold(A, "Ann", 10, 0, "auction: lot 1");
+        assertFalse("a store needs a name", ledger.store(one, "Auction House"));
+        assertTrue(ledger.store(one, "auction"));
+        assertFalse("a hold ends once", ledger.store(one, "auction"));
+        assertFalse(ledger.release(one, false));
+        assertTrue("for the other plugin after a crash: it was confirmed", ledger.spent(one));
+        assertEquals(10, ledger.stored("auction"));
+        assertEquals(0, ledger.stored("other"));
+        assertFalse("never more than lies there", ledger.deliver("lot-1:buyer", B, "Bob", 11, "auction", "x"));
+        assertFalse("not from another store", ledger.deliver("lot-1:buyer", B, "Bob", 1, "other", "x"));
+        assertFalse("a key without spaces", ledger.deliver("lot 1", B, "Bob", 1, "auction", "x"));
+        assertTrue(ledger.deliver("lot-1:buyer", B, "Bob", 7, "auction", "bought"));
+        assertTrue("the same key again: true, and nothing more", ledger.deliver("lot-1:buyer", B, "Bob", 7, "auction", "bought"));
+        assertEquals(7, ledger.box(B));
+        assertEquals(3, ledger.stored("auction"));
+        long two = ledger.hold(A, "Ann", 2, one, "auction: lot 2");
+        again();
+        assertEquals("written before it counted", 3, ledger.stored("auction"));
+        assertTrue(ledger.delivered("lot-1:buyer"));
+        assertTrue(ledger.deliver("lot-1:buyer", B, "Bob", 7, "auction", "bought"));
+        assertEquals(7, ledger.box(B));
+        assertEquals("the open hold goes back at the start, the store keeps its own", 1, ledger.releaseAll().size());
+        assertFalse(ledger.spent(two));
+        assertEquals(2, ledger.box(A));
+        assertTrue(ledger.deliver("lot-3:seller", A, "Ann", 3, "auction", "expired"));
+        assertEquals(0, ledger.stored("auction"));
+        assertEquals(5, ledger.box(A));
+        assertFalse("empty now", ledger.deliver("lot-4:seller", A, "Ann", 1, "auction", "x"));
+    }
+
+    @Test
     public void credits() throws IOException {
         assertEquals(0, ledger.credits(A));
         assertEquals(5, ledger.credits(A, "Ann", 5, "test"));
@@ -423,16 +455,22 @@ public class LedgerTest {
         ledger.release(paid, true);
         carried = paid;
         ledger.found(A, "Ann", 3, "x");
+        long auction = ledger.hold(A, "Ann", 5, 0, "auction");
+        assertTrue(ledger.store(auction, "auction"));
+        assertTrue(ledger.deliver("lot-1", C, "Cid", 1, "auction", "x"));
         int before = Files.readAllLines(file.toPath()).size();
         again();
         int after = Files.readAllLines(file.toPath()).size();
         assertTrue(before + " " + after, before > 20_000 && after < 30);
         assertEquals("Ann48x1", orders());
         assertEquals(2, ledger.box(A));
+        assertEquals(1, ledger.box(C));
         assertEquals(200L, (long) ledger.due().get(B));
         assertEquals(3, ledger.stats(A).found());
         assertEquals(0, ledger.open(B, carried).size());
         assertTrue(ledger.spent(paid));
+        assertEquals("the store survives a short file", 4, ledger.stored("auction"));
+        assertTrue(ledger.delivered("lot-1"));
         assertTrue("numbers go on", ledger.hand(true, B, "Bob", 1, 0, "x") > carried);
         trades.closeOrders();
         again();

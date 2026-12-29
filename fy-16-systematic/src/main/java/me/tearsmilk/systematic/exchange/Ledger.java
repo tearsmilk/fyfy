@@ -80,6 +80,12 @@ public final class Ledger {
     /** More changes of one player are never open at once: he is saved after each. */
     private static final int OPS = 8;
     private static final int SPENT = 2000;
+    /** Keys of deliveries that are remembered; far more than a plugin can have open after a crash. */
+    private static final int KEYS = 200_000;
+    /** Names of stores: a-z, 0-9, _ and -. */
+    public static final java.util.regex.Pattern STORE = java.util.regex.Pattern.compile("[a-z0-9_-]{1,32}");
+    /** Keys of deliveries: no gaps, at most 120 signs. */
+    public static final java.util.regex.Pattern KEY = java.util.regex.Pattern.compile("[^\\s]{1,120}");
     private static final int STACK = 64;
     /** Hundredths; more is not exact any more in the money of other plugins. */
     private static final long MOST = 1_000_000_000_000_00L;
@@ -92,6 +98,10 @@ public final class Ledger {
     private final Map<UUID, Stats> stats = new HashMap<>();
     private final Map<UUID, String> names = new HashMap<>();
     private final Map<UUID, Long> money = new HashMap<>();
+    /** Pebbles that lie in the store of another plugin (an auction): by the name of the store. */
+    private final Map<String, Long> stores = new HashMap<>();
+    /** Deliveries out of a store that have happened, by their key, with the time: a key is delivered once. */
+    private final Map<String, Long> keys = new LinkedHashMap<>();
     /** Whole credits. */
     private final Map<UUID, Long> credits = new HashMap<>();
     /** Money for an order that is being taken. */
@@ -304,6 +314,32 @@ public final class Ledger {
                     spent.remove(spent.iterator().next());
                 }
             }
+            case "STORED" -> { // hold store: confirmed, and they lie in the store of another plugin from now on
+                Held h = held.remove(number(f[2]));
+                if (h == null || !STORE.matcher(f[3]).matches()) {
+                    throw new IllegalArgumentException("no such hold");
+                }
+                stores.merge(f[3], (long) h.n, Long::sum);
+                spent.add(h.id);
+                if (spent.size() > SPENT) {
+                    spent.remove(spent.iterator().next());
+                }
+            }
+            case "DELIVERED" -> { // key uuid name n store reason: out of the store into his box, once for a key
+                int n = amount(f[5]);
+                long has = stores.getOrDefault(f[6], 0L);
+                if (keys.containsKey(f[2]) || has < n) {
+                    throw new IllegalArgumentException("delivered already, or only " + has + " in " + f[6]);
+                }
+                stores.compute(f[6], (k, v) -> v == n ? null : v - n);
+                box.merge(id(f[3]), n, Integer::sum);
+                if (!f[4].isEmpty()) {
+                    names.put(id(f[3]), f[4]);
+                }
+                key(f[2], number(f[0]));
+            }
+            case "=STORE" -> stores.put(f[2], number(f[3]));
+            case "=KEY" -> key(f[2], number(f[3]));
             case "FREED" -> {
                 Held h = held.remove(number(f[2]));
                 box.merge(h.who, h.n, Integer::sum);
@@ -371,6 +407,13 @@ public final class Ledger {
         }
     }
 
+    private void key(String key, long time) {
+        keys.put(key, time);
+        if (keys.size() > KEYS) {
+            keys.remove(keys.keySet().iterator().next());
+        }
+    }
+
     private void stat(UUID who, Stats more) {
         stats.merge(who, more, Stats::and);
     }
@@ -428,6 +471,8 @@ public final class Ledger {
         due.forEach((k, v) -> b.append(line("=DUE", k, v)));
         money.forEach((k, v) -> b.append(line("MONEY", k, v)));
         credits.forEach((k, v) -> b.append(line("CREDITS", k, "", v, v, "carried over")));
+        stores.forEach((k, v) -> b.append(line("=STORE", k, v)));
+        keys.forEach((k, v) -> b.append(line("=KEY", k, v)));
         ops.forEach((k, v) -> v.forEach(o -> b.append(line("=OP", k, o.seq, o.prev, o.delta))));
         stats.forEach((k, s) -> b.append(line("=STATS", k, s.found, s.sold, s.bought, s.earned, s.spent, s.newBought)));
         return b.toString();
@@ -579,6 +624,47 @@ public final class Ledger {
             return false;
         }
         add(spent ? "SPENT" : "FREED", id);
+        return true;
+    }
+
+    /**
+     * A hold ends: the pebbles lie in the store of another plugin from now on. Counts as confirmed.
+     *
+     * @return false when the hold is not open (any more) or the name is none
+     */
+    public synchronized boolean store(long id, String store) throws IOException {
+        if (!held.containsKey(id) || store == null || !STORE.matcher(store).matches()) {
+            return false;
+        }
+        add("STORED", id, store);
+        return true;
+    }
+
+    /** How many lie in that store. */
+    public synchronized long stored(String store) {
+        return stores.getOrDefault(store, 0L);
+    }
+
+    public synchronized boolean delivered(String key) {
+        return keys.containsKey(key);
+    }
+
+    /**
+     * Out of a store into the box of a player, who gets them within a second or when he comes.
+     *
+     * @return true when it is done now or was done before with this key; false when the store has fewer, or a name or key is none
+     */
+    public synchronized boolean deliver(String key, UUID who, String name, int n, String store, String reason) throws IOException {
+        if (key == null || !KEY.matcher(key).matches()) {
+            return false;
+        }
+        if (keys.containsKey(key)) {
+            return true;
+        }
+        if (n < 1 || store == null || stores.getOrDefault(store, 0L) < n) {
+            return false;
+        }
+        add("DELIVERED", key, who, name == null ? "" : name, n, store, reason == null ? "" : reason);
         return true;
     }
 

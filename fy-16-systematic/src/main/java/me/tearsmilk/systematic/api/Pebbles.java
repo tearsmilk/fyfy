@@ -59,4 +59,41 @@ public interface Pebbles {
 
     /** Also for players who are away: he gets them within a second or when he comes, what does not fit lies at his feet. @param name may be null */
     boolean send(UUID player, String name, int amount, String reason);
+
+    // ---------------------------------------------------------------- a store of another plugin (an auction)
+
+    /**
+     * Ends a {@link #hold} like {@link #confirm}, and the pebbles lie in the store of the calling plugin from now on, written in
+     * the journal of Systematic. Only what lies in a store can come out of it again, see {@link #deliver}. {@link #wasConfirmed}
+     * is true for it afterwards. Any thread.
+     *
+     * @param store a name of a-z, 0-9, _ and -, at most 32, e.g. "auction"
+     * @return false when the hold is not open (any more), the name is none, or Systematic is off or too old
+     */
+    default boolean store(long hold, String store) {
+        return false;
+    }
+
+    /**
+     * Out of a store to a player: real pebbles into his inventory within a second, or when he comes; what does not fit lies at
+     * his feet. Once for a key: called again with the same key (after a crash) it gives nothing more and is true. Any thread.
+     *
+     * @param key    unique for this delivery, no spaces, at most 120 signs, e.g. "auction:lot-81:buyer"
+     * @param name   his name, may be null
+     * @return true when it is done now or was done before with this key; false when the store has fewer, a name or the key is
+     *         none, the disk is full, or Systematic is off or too old: then nothing has changed
+     */
+    default boolean deliver(String key, UUID player, String name, int amount, String store, String reason) {
+        return false;
+    }
+
+    /** Whether a delivery with this key has happened. Any thread. */
+    default boolean delivered(String key) {
+        return false;
+    }
+
+    /** How many pebbles lie in the store. Any thread. */
+    default long stored(String store) {
+        return 0;
+    }
 }
