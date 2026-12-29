@@ -16,6 +16,10 @@ final class Values {
     private static final Pattern TOP = Pattern.compile("pebble_top_(\\d{1,3})_(name|count)");
     private final PebbleMechanic pebbles;
 
+    /** The name of the rarity of a title, and how many copies a player has; set by the plugin. */
+    java.util.function.Function<String, String> titleRarity;
+    java.util.function.Function<UUID, Integer> titleCount;
+
     Values(PebbleMechanic pebbles) {
         this.pebbles = pebbles;
     }
@@ -23,6 +27,16 @@ final class Values {
     /** Null = there is no such value. */
     String of(UUID who, String name) {
         switch (name) {
+            case "title":
+                return me.tearsmilk.systematic.api.Systematic.titles().activeTitle(who);
+            case "title_id":
+                return me.tearsmilk.systematic.api.Systematic.titles().activeTitleId(who);
+            case "title_rarity": {
+                String id = me.tearsmilk.systematic.api.Systematic.titles().activeTitleId(who);
+                return titleRarity == null || id.isEmpty() ? "" : titleRarity.apply(id);
+            }
+            case "title_count":
+                return titleCount == null || who == null ? "0" : String.valueOf(titleCount.apply(who));
             case "credits":
                 return String.valueOf(me.tearsmilk.systematic.api.Systematic.credits(who));
             case "pebble_count": {

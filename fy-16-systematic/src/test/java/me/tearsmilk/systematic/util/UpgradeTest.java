@@ -51,8 +51,8 @@ public class UpgradeTest {
     @Test
     public void untouchedFilesAreReplaced() throws Exception {
         for (String name : ALL) {
-            for (int v = 1; v <= 4; v++) {
-                if (v == 4 && !name.startsWith("messages")) {
+            for (int v = 1; v <= 5; v++) {
+                if (v >= 4 && !name.startsWith("messages")) {
                     continue; // has not changed since
                 }
                 assertEquals(name, jar(name), upgrade(v, name, jar("old/" + v + "/" + name)));
@@ -112,7 +112,8 @@ public class UpgradeTest {
         YamlConfiguration y = new YamlConfiguration();
         y.loadFromString(upgrade(4, "messages_ru_ru.yml", jar("old/4/messages_ru_ru.yml").replace("not-here: \"", "not-here: \"!")));
         assertTrue("his line stays", y.getString("pebble.not-here").startsWith("!"));
-        assertEquals(5, y.getInt("texts-version"));
+        assertEquals(6, y.getInt("texts-version"));
+        assertEquals(7, y.getStringList("titles.tag.lore").size());
         assertTrue(y.getString("credits.own").contains("{n|кредит|кредита|кредитов}"));
         assertEquals(4, y.getStringList("credits.help").size());
         assertTrue(y.getString("general.reloaded-error") != null);

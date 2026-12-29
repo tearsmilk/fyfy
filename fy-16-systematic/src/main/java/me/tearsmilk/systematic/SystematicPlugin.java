@@ -54,6 +54,10 @@ public final class SystematicPlugin extends JavaPlugin {
 
     private static final String PEBBLES = "mechanics/pebbles.yml";
     private static final String TRADE = "mechanics/trade.yml";
+    private static final String TITLES = "mechanics/titles.yml";
+    private me.tearsmilk.systematic.title.TitleBook titleBook;
+    private me.tearsmilk.systematic.title.TitleMechanic titles;
+    private boolean titlesRead;
     private Sched sched;
     private volatile Messages messages;
     private Icons icons;
@@ -84,6 +88,14 @@ public final class SystematicPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+        try {
+            titleBook = new me.tearsmilk.systematic.title.TitleBook(new File(getDataFolder(), "data/titles.txt"), getLogger());
+        } catch (IOException e) {
+            getLogger().log(Level.SEVERE, "data/titles.txt cannot be read. Nothing works until that is solved, and nothing is written over", e);
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        titles = new me.tearsmilk.systematic.title.TitleMechanic(this, titleBook);
         sched = new Sched(this);
         icons = new Icons(this);
         menuListener = new MenuListener(this);
@@ -91,7 +103,7 @@ public final class SystematicPlugin extends JavaPlugin {
         loadChests();
         writer = Executors.newSingleThreadExecutor(r -> new Thread(r, "Systematic files"));
         loadFiles();
-        IdentityMoves.start(this, (from, to) -> CompletableFuture.completedFuture(IdentityMoves.what("pebbles", ledger.move(from, to), "chests", book.move(from, to)))); // before our own join
+        IdentityMoves.start(this, (from, to) -> CompletableFuture.completedFuture(IdentityMoves.what("pebbles", ledger.move(from, to), "chests", book.move(from, to), "titles", titleBook.move(from, to)))); // before our own join
         Trades money = new Trades(ledger, this::bank, getLogger());
         Requests requests = new Requests();
         trades = new TradeService(this, ledger.trades(), money);
@@ -105,11 +117,18 @@ public final class SystematicPlugin extends JavaPlugin {
         command("shtuka", new PebblesCommand(this));
         command("trade", new TradeCommand(this, trades, ledger.trades(), requests));
         credits = new me.tearsmilk.systematic.credits.CreditsService(this, ledger);
+        getServer().getPluginManager().registerEvents(titles, this);
+        getServer().getPluginManager().registerEvents(new me.tearsmilk.systematic.title.TagPlaces(this, titles), this);
+        command("tituls", new me.tearsmilk.systematic.command.TitlesCommand(this, titles, new me.tearsmilk.systematic.title.TitleMenu(this, titles)));
         command("credits", new me.tearsmilk.systematic.command.CreditsCommand(this, credits));
         sched.globalTimer(trades::tick, 5L);
         Systematic.pebbles(pebbles);
         Systematic.credits(credits);
-        Systematic.values(new Values(pebbles)::of);
+        Systematic.titles(titles);
+        Values values = new Values(pebbles);
+        values.titleRarity = id -> titles.rules().get(id) == null ? "" : titles.rules().get(id).rarity().name();
+        values.titleCount = who -> titleBook.collection(who).size();
+        Systematic.values(values::of);
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
             sched.globalLater(() -> new PapiExpansion(this).register(), 1L);
         }
@@ -126,6 +145,7 @@ public final class SystematicPlugin extends JavaPlugin {
     public void onDisable() {
         Systematic.pebbles(null);
         Systematic.credits((me.tearsmilk.systematic.api.Credits) null);
+        Systematic.titles(null);
         Systematic.values(null);
         if (menuListener != null) {
             menuListener.closeAll(true);
@@ -143,6 +163,13 @@ public final class SystematicPlugin extends JavaPlugin {
         }
         if (pebbles != null) {
             saveChests();
+        }
+        if (titleBook != null) {
+            try {
+                titleBook.close();
+            } catch (IOException e) {
+                getLogger().log(Level.SEVERE, "data/titles.txt could not be closed", e);
+            }
         }
         if (ledger != null) {
             try {
@@ -257,7 +284,7 @@ public final class SystematicPlugin extends JavaPlugin {
 
     private void loadFiles() {
         upgrade();
-        for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml", "menus.yml", PEBBLES, TRADE}) {
+        for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml", "menus.yml", PEBBLES, TRADE, TITLES}) {
             if (!new File(getDataFolder(), name).exists()) {
                 saveResource(name, false);
             }
@@ -286,6 +313,13 @@ public final class SystematicPlugin extends JavaPlugin {
         YamlConfiguration trade = readFile(TRADE);
         if (trade != null || tradeSettings == null) {
             tradeSettings = trade != null ? trade : bundled(TRADE);
+        }
+        YamlConfiguration titleSettings = readFile(TITLES);
+        if (titleSettings != null || !titlesRead) {
+            List<String> problems = new ArrayList<>();
+            titles.load(titleSettings != null ? titleSettings : bundled(TITLES), problems);
+            problems.forEach(p -> getLogger().warning(p));
+            titlesRead = true;
         }
     }
 

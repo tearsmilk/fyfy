@@ -1,5 +1,5 @@
 # Texts of Systematic in English. An empty text "" is not sent.
-texts-version: 5
+texts-version: 6
 # Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Your own ones work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Gizmos</gradient> {#soft}» "
@@ -136,6 +136,39 @@ trade:
     - "{#text}/trade ignore <player> {#soft}- take none from one player"
 
 gui:
+  titles:
+    title: "<gradient:{#deep}:{#dark}>Titles of {player}</gradient>"
+    copy:
+      name: "{title}"
+      lore:
+        - "{#dark}┃ {#soft}Rarity: {rarity}"
+        - "{#dark}┃ {#soft}Appeared: {#text}{date}"
+        - "{active}"
+        - ""
+        - "{#good}► {#soft}Left click to set the title"
+        - "{#accent}► {#soft}Right click to make it a tag"
+      is-active: "{#good}✔ Active title"
+    unset:
+      name: "{#bad}✗ Remove the active title"
+      lore:
+        - "{#soft}If you had an active title,"
+        - "{#soft}it will not be shown."
+        - ""
+        - "{#bad}► {#soft}Click to remove the title"
+    sort:
+      name: "{#main}Sorting"
+      lore:
+        - "{sorts}"
+        - ""
+        - "{#dark}● {#soft}Titles: {#accent}{count}"
+      current: "{#accent}✓ {name}"
+      other: "{#dark}• {#soft}{name}"
+      new: "Newest first"
+      old: "Oldest first"
+      rare: "Rarest first"
+    previous: {name: "{#main}◄ Previous page", lore: ["{#soft}Page {page} of {pages}"]}
+    next: {name: "{#main}Next page ►", lore: ["{#soft}Page {page} of {pages}"]}
+    close: {name: "{#main}◄ Close"}
   common:
     back: {name: "{#main}Back"}
   # The help. The bar ▍ at the start of a line is the colour of the section.
@@ -297,3 +330,40 @@ credits:
     - "{#text}/credits {#soft}- how many you have"
     - "{#text}/credits give <name> <number> {#soft}- give"
     - "{#text}/credits take <name> <number> {#soft}- take"
+
+# Titles: /tituls. {title} - the text of the title, {rarity} - the rarity in its colour, {date} - when it appeared.
+titles:
+  prefix: "<gradient:{#title}:{#title-end}>Titles</gradient> {#soft}» "
+  set: "{#good}Title {title} {#good}is set."
+  unset: "{#good}The active title is removed."
+  none-active: "{#bad}You have no active title."
+  tagged: "{#good}The title is a tag now, it is in your inventory."
+  no-room: "{#bad}There is no room for the tag in your inventory."
+  not-yours: "{#bad}You do not have this title any more."
+  added: "{#good}Title {title} {#good}was added to your collection {#text}/tituls{#good}."
+  invalid: "{#bad}This tag was used already, it is gone."
+  not-here: "{#bad}A title tag stays in your inventory only"
+  no-throw: "{#bad}A title tag cannot be thrown away."
+  failed: "{#bad}That could not be written down, nothing has changed."
+  given: "{#good}Title {title} {#good}given to {#text}{player}{#good}."
+  got: "{#good}You got the title {title}{#good}. It is in {#text}/tituls{#good}."
+  no-player: "{#text}{player} {#bad}has never been here."
+  no-title: "{#bad}There is no title {#text}{title} {#bad}in mechanics/titles.yml."
+  wipe-ask: "{#bad}After a wipe: all {#accent}{count} {#bad}title tags go back to /tituls of their last owners, the items become dead. Sure? {#text}/tituls admin wipe-return confirm"
+  wipe-done: "{#good}Tags back in collections: {#accent}{count}{#good}."
+  list: "{#soft}Titles: {#text}{ids}"
+  help:
+    - "{#main}Titles"
+    - "{#text}/tituls {#soft}- your collection"
+    - "{#text}/tituls give <name> <title> {#soft}- give a title"
+    - "{#text}/tituls list {#soft}- all titles"
+    - "{#text}/tituls admin wipe-return {#soft}- after a wipe, all tags back to their owners"
+  tag:
+    lore:
+      - "{#soft}Title"
+      - "{#dark}┃ {#soft}Rarity: {rarity}"
+      - "{#dark}┃ {#soft}Appeared: {#text}{date}"
+      - ""
+      - "{#main}Features:"
+      - "{#dark}▪ {#soft}right click adds this title"
+      - "{#soft}  to your collection in {#text}/tituls"

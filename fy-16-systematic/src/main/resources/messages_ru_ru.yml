@@ -1,5 +1,5 @@
 # Тексты Systematic на русском. Строку "" плагин не отправляет.
-texts-version: 5
+texts-version: 6
 # Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Штуковины</gradient> {#soft}» "
@@ -136,6 +136,40 @@ trade:
     - "{#text}/trade ignore <ник> {#soft}- не принимать от одного игрока"
 
 gui:
+  # Коллекция титулов: /tituls.
+  titles:
+    title: "<gradient:{#deep}:{#dark}>Титулы {player}</gradient>"
+    copy:
+      name: "{title}"
+      lore:
+        - "{#dark}┃ {#soft}Редкость: {rarity}"
+        - "{#dark}┃ {#soft}Дата появления: {#text}{date}"
+        - "{active}"
+        - ""
+        - "{#good}► {#soft}Нажмите ЛКМ, чтобы установить титул"
+        - "{#accent}► {#soft}Нажмите ПКМ, чтобы превратить в бирку"
+      is-active: "{#good}✔ Активный титул"
+    unset:
+      name: "{#bad}✗ Снять активный титул"
+      lore:
+        - "{#soft}Если у вас был активен титул,"
+        - "{#soft}то он не будет отображаться."
+        - ""
+        - "{#bad}► {#soft}Нажмите, чтобы снять титул"
+    sort:
+      name: "{#main}Сортировка"
+      lore:
+        - "{sorts}"
+        - ""
+        - "{#dark}● {#soft}Доступно титулов: {#accent}{count}"
+      current: "{#accent}✓ {name}"
+      other: "{#dark}• {#soft}{name}"
+      new: "Сначала новые"
+      old: "Сначала старые"
+      rare: "Сначала уникальные"
+    previous: {name: "{#main}◄ Предыдущая страница", lore: ["{#soft}Страница {page} из {pages}"]}
+    next: {name: "{#main}Следующая страница ►", lore: ["{#soft}Страница {page} из {pages}"]}
+    close: {name: "{#main}◄ Закрыть"}
   common:
     back: {name: "{#main}Назад"}
   # Справка. Полоска ▍ в начале строки - цвет раздела.
@@ -297,3 +331,41 @@ credits:
     - "{#text}/credits {#soft}- сколько у тебя"
     - "{#text}/credits give <ник> <число> {#soft}- выдать"
     - "{#text}/credits take <ник> <число> {#soft}- снять"
+
+# Титулы: /tituls. {title} - текст титула, {rarity} - редкость с её цветом, {date} - дата появления.
+titles:
+  prefix: "<gradient:{#title}:{#title-end}>Титулы</gradient> {#soft}» "
+  set: "{#good}Титул {title} {#good}установлен."
+  unset: "{#good}Активный титул снят."
+  none-active: "{#bad}У тебя нет активного титула."
+  tagged: "{#good}Титул превращён в бирку, она в инвентаре."
+  no-room: "{#bad}В инвентаре нет места для бирки."
+  not-yours: "{#bad}Этого титула у тебя больше нет."
+  added: "{#good}Титул {title} {#good}добавлен в коллекцию {#text}/tituls{#good}."
+  invalid: "{#bad}Эта бирка уже использована, её больше нет."
+  not-here: "{#bad}Бирку титула можно держать только в инвентаре"
+  no-throw: "{#bad}Бирку титула нельзя выбросить."
+  failed: "{#bad}Не получилось записать, ничего не изменилось."
+  given: "{#good}Выдан титул {title} {#good}игроку {#text}{player}{#good}."
+  got: "{#good}Тебе выдан титул {title}{#good}. Он в {#text}/tituls{#good}."
+  no-player: "{#bad}Игрок {#text}{player} {#bad}здесь ещё не был."
+  no-title: "{#bad}Титула {#text}{title} {#bad}нет в mechanics/titles.yml."
+  wipe-ask: "{#bad}После вайпа: все {#accent}{count} {#bad}бирок титулов вернутся в /tituls их последних владельцев, сами бирки станут пустыми. Точно? {#text}/tituls admin wipe-return confirm"
+  wipe-done: "{#good}В коллекции вернулось бирок: {#accent}{count}{#good}."
+  list: "{#soft}Титулы: {#text}{ids}"
+  help:
+    - "{#main}Титулы"
+    - "{#text}/tituls {#soft}- твоя коллекция"
+    - "{#text}/tituls give <ник> <титул> {#soft}- выдать титул"
+    - "{#text}/tituls list {#soft}- все титулы"
+    - "{#text}/tituls admin wipe-return {#soft}- после вайпа вернуть все бирки владельцам"
+  # Бирка титула - сам предмет.
+  tag:
+    lore:
+      - "{#soft}Титул"
+      - "{#dark}┃ {#soft}Редкость: {rarity}"
+      - "{#dark}┃ {#soft}Дата появления: {#text}{date}"
+      - ""
+      - "{#main}Особенности:"
+      - "{#dark}▪ {#soft}по ПКМ добавляет этот титул"
+      - "{#soft}  в Вашу коллекцию в {#text}/tituls"

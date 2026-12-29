@@ -24,12 +24,23 @@ commands:
     aliases: [credit]
     permission: systematic.credits
 
+  tituls:
+    description: Titles.
+    usage: /tituls
+    permission: systematic.titles
+
   trade:
     description: Trade things and coins with another player.
     usage: /trade
     permission: systematic.trade
 
 permissions:
+  systematic.titles:
+    description: /tituls, his own titles.
+    default: true
+  systematic.titles.admin:
+    description: /tituls give and list.
+    default: op
   systematic.credits:
     description: /credits, his own.
     default: true
