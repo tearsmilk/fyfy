@@ -66,7 +66,7 @@ public final class Bids implements BidActions {
 
     @Override
     public void click(Player player, Lot lot, ClickType type) {
-        plugin.sound(player, "click");
+        plugin.sound(player, "lot");
         new BidView(plugin, this, lot.id()).open(player);
     }
 

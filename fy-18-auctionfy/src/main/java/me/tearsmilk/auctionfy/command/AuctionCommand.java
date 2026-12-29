@@ -77,7 +77,7 @@ public final class AuctionCommand implements TabExecutor {
 
     private void help(Player p) {
         plugin.messages().sendList(p, PATH + "help");
-        plugin.sound(p, "click");
+        plugin.sound(p, "help");
     }
 
     // ---------------------------------------------------------------- selling
@@ -132,7 +132,7 @@ public final class AuctionCommand implements TabExecutor {
             }
             plugin.messages().sendList(p, PATH + "hist-head", "n", String.valueOf(news.size()));
             news.forEach(n -> plugin.announcer().line(p, PATH + "hist-line", n));
-            plugin.sound(p, "click");
+            plugin.sound(p, "page");
         });
     }
 

@@ -123,7 +123,7 @@ public final class Browser {
             v.bids = !v.bids;
         }
         show(p);
-        plugin.sound(p, "open");
+        plugin.sound(p, "search");
     }
 
     /** Names of what is on sale, each once, sorted. */
@@ -190,28 +190,28 @@ public final class Browser {
             button(m, viewer, "main", "own", 45, Material.ENDER_CHEST, (p, t) -> own(p), "n", String.valueOf(own(me).size()), "max", String.valueOf(plugin.limits().lots(viewer)));
             button(m, viewer, "main", "box", 46, Material.CHEST, (p, t) -> box(p), "n", String.valueOf(plugin.desk().box(me).size()));
             button(m, viewer, "main", "refresh", 47, Material.EMERALD, (p, t) -> {
-                plugin.sound(p, "click");
+                plugin.sound(p, "refresh");
                 plugin.desk().poll();
                 show(p);
             });
-            button(m, viewer, "main", "previous", 48, Material.GRAY_DYE, page == 0 ? null : (p, t) -> turn(p, page - 1));
+            button(m, viewer, "main", "previous", 48, Material.GRAY_DYE, page == 0 ? null : (p, t) -> turn(p, page - 1, "page"));
             button(m, viewer, "main", v.bids ? "to-market" : "to-bids", 49, Material.NETHER_STAR, (p, t) -> {
                 v.bids = !v.bids;
-                turn(p, 0);
+                turn(p, 0, "mode");
             });
-            button(m, viewer, "main", "next", 50, Material.LIME_DYE, first + SIZE >= all.size() ? null : (p, t) -> turn(p, page + 1));
-            button(m, viewer, "main", v.bids ? "help-bids" : "help", 51, Material.PAPER, null);
+            button(m, viewer, "main", "next", 50, Material.LIME_DYE, first + SIZE >= all.size() ? null : (p, t) -> turn(p, page + 1, "page"));
+            button(m, viewer, "main", v.bids ? "help-bids" : "help", 51, Material.PAPER, (p, t) -> plugin.sound(p, "help"));
             Sort[] sorts = Sort.values();
             button(m, viewer, "main", "sort", 52, Material.HOPPER, (p, t) -> {
                 v.sort = sorts[Math.floorMod(v.sort.ordinal() + (t.isRightClick() ? -1 : 1), sorts.length)];
-                turn(p, 0);
+                turn(p, 0, "sort");
             }, "list", choices("sorts", java.util.Arrays.stream(sorts).map(Sort::key).toList(), v.sort.ordinal()));
             List<String> categories = new ArrayList<>(plugin.goods().categories());
             int n = categories.size() + 1;
             categories.add(0, "all");
             button(m, viewer, "main", "category", 53, Material.CHEST_MINECART, (p, t) -> {
                 v.category = Math.floorMod(v.category + 1 + (t.isRightClick() ? -1 : 1), n) - 1;
-                turn(p, 0);
+                turn(p, 0, "category");
             }, "list", choices("categories", categories, v.category + 1));
         }));
     }
@@ -220,9 +220,9 @@ public final class Browser {
         return Math.max(1, (n + SIZE - 1) / SIZE);
     }
 
-    private void turn(Player p, int page) {
+    private void turn(Player p, int page, String sound) {
         view(p).page = page;
-        plugin.sound(p, "click");
+        plugin.sound(p, sound);
         show(p);
     }
 
@@ -239,7 +239,10 @@ public final class Browser {
             icon.put(m, i, page * SIZE + i);
         }
         icons().rest(m, viewer, menu, "bottom", Material.LIGHT_GRAY_STAINED_GLASS_PANE, SIZE);
-        button(m, viewer, menu, "back", 45, Material.ARROW, (p, t) -> again(p));
+        button(m, viewer, menu, "back", 45, Material.ARROW, (p, t) -> {
+            plugin.sound(p, "back");
+            again(p);
+        });
         button(m, viewer, menu, "previous", 48, Material.GRAY_DYE, page == 0 ? null : (p, t) -> turn.accept(page - 1));
         button(m, viewer, menu, "next", 50, Material.LIME_DYE, (page + 1) * SIZE >= n ? null : (p, t) -> turn.accept(page + 1));
         button(m, viewer, menu, "book", 53, Material.BOOK, null);
@@ -256,7 +259,7 @@ public final class Browser {
     private void own(Player viewer, int wanted) {
         UUID me = viewer.getUniqueId();
         int page = Math.max(0, Math.min(wanted, pages(own(me).size()) - 1));
-        plugin.sound(viewer, "click");
+        plugin.sound(viewer, wanted == 0 ? "own" : "page");
         plugin.menuListener().open(viewer, new Menu(icons().title(viewer, "own", "page", String.valueOf(page + 1), "pages", String.valueOf(pages(own(me).size()))), 6, true, m -> {
             List<Lot> all = own(me);
             list(m, viewer, "own", page, all.size(), n -> own(viewer, n), (menu, slot, i) -> {
@@ -275,7 +278,7 @@ public final class Browser {
     private void box(Player viewer, int wanted) {
         UUID me = viewer.getUniqueId();
         int page = Math.max(0, Math.min(wanted, pages(plugin.desk().box(me).size()) - 1));
-        plugin.sound(viewer, "click");
+        plugin.sound(viewer, wanted == 0 ? "box" : "page");
         plugin.menuListener().open(viewer, new Menu(icons().title(viewer, "box", "page", String.valueOf(page + 1), "pages", String.valueOf(pages(plugin.desk().box(me).size()))), 6, true, m -> {
             List<Store.Box> all = plugin.desk().box(me);
             list(m, viewer, "box", page, all.size(), n -> box(viewer, n), (menu, slot, i) -> {

@@ -77,8 +77,9 @@ public final class Market implements MarketActions {
             refuse(player, no);
             return;
         }
-        plugin.sound(player, "click");
-        if (type.isRightClick() && MarketRules.pieces(lot)) {
+        boolean pieces = type.isRightClick() && MarketRules.pieces(lot);
+        plugin.sound(player, pieces ? "pieces" : "confirm");
+        if (pieces) {
             new BuyPieces(this, lot.id()).open(player);
         } else {
             new BuyWhole(this, lot.id()).open(player);

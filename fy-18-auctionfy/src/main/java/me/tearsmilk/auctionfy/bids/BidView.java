@@ -66,7 +66,7 @@ final class BidView {
 
         m.put(item, Goods.withLines(plugin.goods().icon(lot), p, bids.viewLines(p, lot)), null);
         m.put(back, icons.button(p, MENU, "back", Material.ARROW), (pl, t) -> {
-            plugin.sound(pl, "click");
+            plugin.sound(pl, "back");
             plugin.browser().again(pl);
         });
         m.put(info, icons.button(p, MENU, "info", Material.BOOK), null);

@@ -64,7 +64,7 @@ final class BuyPieces {
         m.put(plugin.icons().slot(MENU, button, def), plugin.icons().button(p, MENU, button, look, values), (pl, t) -> {
             int before = n;
             n = MarketRules.pieces(n, by, lot.amount());
-            plugin.sound(pl, n == before ? "refused" : "click");
+            plugin.sound(pl, n == before ? "refused" : by > 0 ? by > 1 ? "plus-10" : "plus-1" : by < -1 ? "minus-10" : "minus-1");
         });
     }
 }

@@ -18,7 +18,9 @@ import java.util.UUID;
 /** Says what {@link Desk} has to say. */
 public final class Announcer implements Desk.Voice {
 
-    private static final Map<String, String> SOUNDS = Map.of("put", "put", "bought", "bought", "bid", "bid", "withdrawn", "put", "taken", "put", "came", "put", "waits-in-box", "", "in-box", "");
+    /** The sound of each answer; all others are refusals. */
+    private static final Map<String, String> SOUNDS = Map.of("put", "put", "bought", "bought", "bid", "bid", "withdrawn", "withdrawn", "taken", "taken", "came", "taken", "waits-in-box", "",
+            "in-box", "");
     private final AuctionFyPlugin plugin;
 
     Announcer(AuctionFyPlugin plugin) {
@@ -40,7 +42,8 @@ public final class Announcer implements Desk.Voice {
         all[values.length + 2] = "time";
         all[values.length + 3] = lot == null ? "" : plugin.left(lot.ends() - System.currentTimeMillis());
         plugin.tell(p, "say." + path, lot == null ? null : plugin.goods().one(lot), amount, all);
-        plugin.sound(p, SOUNDS.getOrDefault(path, "refused"));
+        boolean pieces = path.equals("bought") && lot != null && !lot.bids() && amount < lot.amount();
+        plugin.sound(p, pieces ? "bought-pieces" : SOUNDS.getOrDefault(path, "refused"));
     }
 
     @Override
@@ -59,7 +62,11 @@ public final class Announcer implements Desk.Voice {
             plugin.tell(p, "news.more", null, sold.size() - most);
         }
         news.stream().filter(n -> n.kind() != Store.Note.SOLD).limit(most).forEach(n -> line(p, "news." + n.kind().name().toLowerCase(java.util.Locale.ROOT), n));
-        plugin.sound(p, sold.isEmpty() ? news.stream().anyMatch(n -> n.kind() == Store.Note.OUTBID) ? "outbid" : "put" : "sold");
+        plugin.sound(p, sold.isEmpty() ? has(news, Store.Note.WON) ? "won" : has(news, Store.Note.OUTBID) ? "outbid" : "expired" : "sold");
+    }
+
+    private static boolean has(List<Store.News> news, Store.Note kind) {
+        return news.stream().anyMatch(n -> n.kind() == kind);
     }
 
     /** One line about something that has happened, for {@link #news} and /ah hist. */

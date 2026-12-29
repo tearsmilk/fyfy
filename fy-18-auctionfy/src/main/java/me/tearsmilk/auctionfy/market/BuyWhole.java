@@ -65,7 +65,7 @@ final class BuyWhole {
         for (int s : places(icons.slots(MENU + ".cancel.slots"), CANCEL, m.size())) {
             m.put(s, icons.button(p, MENU, "cancel", Material.RED_STAINED_GLASS_PANE), (pl, t) -> {
                 done = true;
-                plugin.sound(pl, "click");
+                plugin.sound(pl, "back");
                 plugin.browser().again(pl);
             });
         }

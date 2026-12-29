@@ -170,24 +170,40 @@ public class MenuLookTest {
         assertEquals(null, AuctionFyPlugin.Tone.of(null));
     }
 
-    /** Every sound of config.yml is a sound of the game, calm and not loud; an untouched old one becomes the new one. */
+    /** Every sound of config.yml is a sound of the game, calm, and each kind of action has its own; an untouched old one becomes the new one. */
     @Test
     public void calmSounds() throws Exception {
         YamlConfiguration c = yaml("config.yml");
         Class<?> sounds = Class.forName("org.bukkit.Sound", false, getClass().getClassLoader());
-        for (String what : List.of("click", "open", "put", "bought", "sold", "bid", "outbid", "refused")) {
+        List<String> kinds = List.of("open", "search", "mode", "page", "sort", "category", "refresh", "help", "back", "own", "box", "lot", "confirm", "pieces", "plus-1", "plus-10",
+                "minus-1", "minus-10", "bought", "bought-pieces", "put", "withdrawn", "taken", "bid", "outbid", "won", "sold", "expired", "refused", "click");
+        assertEquals(new java.util.TreeSet<>(kinds), new java.util.TreeSet<>(c.getConfigurationSection("sounds").getKeys(false)));
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (String what : kinds) {
             AuctionFyPlugin.Tone t = AuctionFyPlugin.Tone.of(c.getString("sounds." + what));
             sounds.getDeclaredField(t.key().toUpperCase(java.util.Locale.ROOT).replace('.', '_'));
-            assertTrue(what, t.volume() >= 0.3f && t.volume() <= 0.6f && t.pitch() >= 1f && t.pitch() <= 1.2f);
-            assertTrue(what, !t.key().matches(".*(chest|button|didgeridoo|bass|levelup).*"));
+            assertTrue(what, t.volume() >= 0.4f && t.volume() <= 0.6f && t.pitch() >= 0.8f && t.pitch() <= 1.5f);
+            assertTrue(what, !t.key().matches(".*(chest|button|didgeridoo|bass|levelup|anvil|explode|hurt).*"));
+            assertTrue(what + " sounds like another one", seen.add(t.key() + " " + t.pitch()));
         }
-        String before = Files.readString(new File("src/main/resources/old/1/config.yml").toPath());
-        String out = me.tearsmilk.auctionfy.util.Upgrade.merge(before.replace("bid: block.note_block.bell", "bid: my.own.sound"), before,
-                Files.readString(new File("src/main/resources/config.yml").toPath()), true, new ArrayList<>());
-        YamlConfiguration y = new YamlConfiguration();
-        y.loadFromString(out);
-        assertEquals("block.amethyst_block.chime 0.5 1.1", y.getString("sounds.open"));
-        assertEquals("my.own.sound", y.getString("sounds.bid"));
+        // the kinds the code plays are all in the file
+        java.util.regex.Matcher m = Pattern.compile("sound\\([a-z]+, \"([a-z0-9-]+)\"").matcher("");
+        for (File f : Files.walk(new File("src/main/java").toPath()).map(java.nio.file.Path::toFile).filter(f -> f.getName().endsWith(".java")).toList()) {
+            m.reset(Files.readString(f.toPath()));
+            while (m.find()) {
+                assertTrue(f.getName() + ": " + m.group(1), kinds.contains(m.group(1)));
+            }
+        }
+        for (int v = 1; v <= 3; v++) {
+            String before = Files.readString(new File("src/main/resources/old/" + v + "/config.yml").toPath());
+            String own = before.replaceFirst("(?m)^  bid: .*$", "  bid: my.own.sound");
+            String out = me.tearsmilk.auctionfy.util.Upgrade.merge(own, before, Files.readString(new File("src/main/resources/config.yml").toPath()), true, new ArrayList<>());
+            YamlConfiguration y = new YamlConfiguration();
+            y.loadFromString(out);
+            assertEquals("block.amethyst_block.chime 0.5 1.1", y.getString("sounds.open"));
+            assertEquals("entity.villager.celebrate 0.5 1.0", y.getString("sounds.won"));
+            assertEquals("my.own.sound", y.getString("sounds.bid"));
+        }
     }
 
     /** Window titles: plain dark grey #555555, nothing else; an untouched first grey becomes it, his own colour stays. */
@@ -200,7 +216,7 @@ public class MenuLookTest {
         YamlConfiguration mine = new YamlConfiguration();
         mine.loadFromString(me.tearsmilk.auctionfy.util.Upgrade.merge(before.replace("window: \"#7F7F7F\"", "window: \"#123456\""), before, now, true, new ArrayList<>()));
         assertEquals("#123456", mine.getString("style.palette.window"));
-        assertEquals(3, mine.getInt("file-version"));
+        assertEquals(4, mine.getInt("file-version"));
         int n = 0;
         for (String f : FILES) {
             for (String lang : new String[] {"ru_ru", "en_en"}) {
