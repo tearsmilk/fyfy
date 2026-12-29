@@ -1,42 +1,42 @@
 # Тексты ставок на русском. Строку "" плагин не отправляет, строка из одного {слова} пропадает, когда слово пустое.
-texts-version: 1
+texts-version: 2
 # {bids|ставка|ставки|ставок} - слово к числу bids.
 
 bids:
   # Под предметом в списке аукциона. {seller} {left} {now} {start} {step} {bids} {leader} {own}
   lines:
     - ""
-    - "{#dark}┃ {#soft}Продавец: {#text}{seller}"
-    - "{#dark}┃ {#soft}Истекает через: {#text}{left}"
-    - "{#dark}┃ {#soft}Текущая цена: {#accent}{now}"
-    - "{#dark}┃ {#soft}Цена шага: {#accent}{step}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Продавец:</gradient> {#text}{seller}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Истекает через:</gradient> {#text}{left}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Текущая цена:</gradient> {#accent}{now}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Цена шага:</gradient> {#accent}{step}"
     - ""
-    - "{#soft}● Данный товар можно купить только"
-    - "{#soft}  полностью."
+    - "<gradient:{#silver}:{#silver-end}>● Данный товар можно купить только</gradient>"
+    - "<gradient:{#silver}:{#silver-end}>  полностью.</gradient>"
     - "{own}"
   # Под предметом в окне лота.
   view-lines:
     - ""
-    - "{#dark}┃ {#soft}Продавец: {#text}{seller}"
-    - "{#dark}┃ {#soft}Истекает через: {#text}{left}"
-    - "{#dark}┃ {#soft}Начальная цена: {#accent}{start}"
-    - "{#dark}┃ {#soft}Текущая цена: {#accent}{now}"
-    - "{#dark}┃ {#soft}Цена шага: {#accent}{step}"
-    - "{#dark}┃ {#soft}Сделано: {#text}{bids} {bids|ставка|ставки|ставок}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Продавец:</gradient> {#text}{seller}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Истекает через:</gradient> {#text}{left}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Начальная цена:</gradient> {#accent}{start}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Текущая цена:</gradient> {#accent}{now}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Цена шага:</gradient> {#accent}{step}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Сделано:</gradient> {#text}{bids} {bids|ставка|ставки|ставок}"
     - ""
-    - "{#soft}● Данный товар можно купить только"
-    - "{#soft}  полностью."
+    - "<gradient:{#silver}:{#silver-end}>● Данный товар можно купить только</gradient>"
+    - "<gradient:{#silver}:{#silver-end}>  полностью.</gradient>"
     - "{own}"
   own-lot: "{#info}● Это ваш лот."
   leading: "{#good}● Ваша ставка сейчас самая большая."
   nobody: "никто"
   # Под свободной ячейкой, когда его ставка и так самая большая.
-  raise: "{#soft}Вы доплатите только {#accent}{pay}"
+  raise: "<gradient:{#silver}:{#silver-end}>Вы доплатите только</gradient> {#accent}{pay}"
   ended: "{#bad}Ставки на этот лот уже закончились."
 
 gui:
   bids-view:
-    title: "{#deep}Просмотр лота"
+    title: "{#window}Просмотр лота"
     background:
       name: " "
     free:
@@ -50,28 +50,28 @@ gui:
       name: "{#text}Доступна ставка"
       lore:
         - ""
-        - "{#dark}┃ {#soft}Сумма ставки: {#accent}{sum}"
-        - "{#soft}На свой лот ставить нельзя."
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Сумма ставки:</gradient> {#accent}{sum}"
+        - "<gradient:{#silver}:{#silver-end}>На свой лот ставить нельзя.</gradient>"
     taken:
       name: "{#good}Установлена ставка"
       lore:
         - ""
-        - "{#dark}┃ {#soft}Владелец ставки: {#good}{owner}"
-        - "{#dark}┃ {#soft}Сумма ставки: {#good}{sum}"
-        - "{#dark}┃ {#soft}Текущая цена лота: {#good}{now}"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Владелец ставки:</gradient> {#good}{owner}"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Сумма ставки:</gradient> {#good}{sum}"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Текущая цена лота:</gradient> {#good}{now}"
     yours:
       name: "{#good}Установлена ставка"
       lore:
         - ""
-        - "{#dark}┃ {#soft}Владелец ставки: {#good}{owner} (вы)"
-        - "{#dark}┃ {#soft}Сумма ставки: {#good}{sum}"
-        - "{#dark}┃ {#soft}Текущая цена лота: {#good}{now}"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Владелец ставки:</gradient> {#good}{owner} (вы)"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Сумма ставки:</gradient> {#good}{sum}"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Текущая цена лота:</gradient> {#good}{now}"
     too-much:
       name: "{#bad}Ставка недоступна"
       lore:
         - ""
-        - "{#soft}Ставка не может быть больше"
-        - "{#accent}{most}{#soft}."
+        - "<gradient:{#silver}:{#silver-end}>Ставка не может быть больше</gradient>"
+        - "{#accent}{most}<gradient:{#silver}:{#silver-end}>.</gradient>"
     back:
       name: "{#text}◄ Назад"
       lore:
@@ -82,12 +82,12 @@ gui:
       lore:
         - ""
         - "{#accent}Как купить данный предмет?"
-        - "{#soft}Чтобы купить предмет, Вы должны"
-        - "{#soft}перебить самую большую ставку,"
-        - "{#soft}установленную за данный предмет."
+        - "<gradient:{#silver}:{#silver-end}>Чтобы купить предмет, Вы должны</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>перебить самую большую ставку,</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>установленную за данный предмет.</gradient>"
         - ""
         - "{#accent}Когда я получу свой предмет?"
-        - "{#soft}Если Вы перебили последнюю ставку,"
-        - "{#soft}то по окончанию проведения"
-        - "{#soft}аукциона, вы получите предмет"
-        - "{#soft}в инвентарь."
+        - "<gradient:{#silver}:{#silver-end}>Если Вы перебили последнюю ставку,</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>то по окончанию проведения</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>аукциона, вы получите предмет</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>в инвентарь.</gradient>"

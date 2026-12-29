@@ -1,40 +1,40 @@
 # Texts of the bids in English. An empty line "" is not sent; a line that is only one {word} disappears when the word is empty.
-texts-version: 1
+texts-version: 2
 # {bids|bid|bids|bids} - the word for the number in bids.
 
 bids:
   # Below the item in the auction list. {seller} {left} {now} {start} {step} {bids} {leader} {own}
   lines:
     - ""
-    - "{#dark}┃ {#soft}Seller: {#text}{seller}"
-    - "{#dark}┃ {#soft}Ends in: {#text}{left}"
-    - "{#dark}┃ {#soft}Current price: {#accent}{now}"
-    - "{#dark}┃ {#soft}Bid step: {#accent}{step}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Seller:</gradient> {#text}{seller}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Ends in:</gradient> {#text}{left}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Current price:</gradient> {#accent}{now}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Bid step:</gradient> {#accent}{step}"
     - ""
-    - "{#soft}● This item is sold only as a whole."
+    - "<gradient:{#silver}:{#silver-end}>● This item is sold only as a whole.</gradient>"
     - "{own}"
   # Below the item in the lot view.
   view-lines:
     - ""
-    - "{#dark}┃ {#soft}Seller: {#text}{seller}"
-    - "{#dark}┃ {#soft}Ends in: {#text}{left}"
-    - "{#dark}┃ {#soft}Start price: {#accent}{start}"
-    - "{#dark}┃ {#soft}Current price: {#accent}{now}"
-    - "{#dark}┃ {#soft}Bid step: {#accent}{step}"
-    - "{#dark}┃ {#soft}Made: {#text}{bids} {bids|bid|bids|bids}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Seller:</gradient> {#text}{seller}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Ends in:</gradient> {#text}{left}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Start price:</gradient> {#accent}{start}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Current price:</gradient> {#accent}{now}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Bid step:</gradient> {#accent}{step}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Made:</gradient> {#text}{bids} {bids|bid|bids|bids}"
     - ""
-    - "{#soft}● This item is sold only as a whole."
+    - "<gradient:{#silver}:{#silver-end}>● This item is sold only as a whole.</gradient>"
     - "{own}"
   own-lot: "{#info}● This is your lot."
   leading: "{#good}● Your bid is the highest now."
   nobody: "nobody"
   # Below a free cell when his bid is the highest already.
-  raise: "{#soft}You only pay {#accent}{pay}{#soft} more"
+  raise: "<gradient:{#silver}:{#silver-end}>You only pay</gradient> {#accent}{pay}<gradient:{#silver}:{#silver-end}> more</gradient>"
   ended: "{#bad}Bidding on this lot is over."
 
 gui:
   bids-view:
-    title: "{#deep}Lot view"
+    title: "{#window}Lot view"
     background:
       name: " "
     free:
@@ -47,28 +47,28 @@ gui:
       name: "{#text}Bid available"
       lore:
         - ""
-        - "{#dark}┃ {#soft}Bid: {#accent}{sum}"
-        - "{#soft}You cannot bid on your own lot."
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Bid:</gradient> {#accent}{sum}"
+        - "<gradient:{#silver}:{#silver-end}>You cannot bid on your own lot.</gradient>"
     taken:
       name: "{#good}Bid placed"
       lore:
         - ""
-        - "{#dark}┃ {#soft}Bidder: {#good}{owner}"
-        - "{#dark}┃ {#soft}Bid: {#good}{sum}"
-        - "{#dark}┃ {#soft}Current lot price: {#good}{now}"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Bidder:</gradient> {#good}{owner}"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Bid:</gradient> {#good}{sum}"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Current lot price:</gradient> {#good}{now}"
     yours:
       name: "{#good}Bid placed"
       lore:
         - ""
-        - "{#dark}┃ {#soft}Bidder: {#good}{owner} (you)"
-        - "{#dark}┃ {#soft}Bid: {#good}{sum}"
-        - "{#dark}┃ {#soft}Current lot price: {#good}{now}"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Bidder:</gradient> {#good}{owner} (you)"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Bid:</gradient> {#good}{sum}"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Current lot price:</gradient> {#good}{now}"
     too-much:
       name: "{#bad}Bid unavailable"
       lore:
         - ""
-        - "{#soft}A bid cannot be more than"
-        - "{#accent}{most}{#soft}."
+        - "<gradient:{#silver}:{#silver-end}>A bid cannot be more than</gradient>"
+        - "{#accent}{most}<gradient:{#silver}:{#silver-end}>.</gradient>"
     back:
       name: "{#text}◄ Back"
       lore:
@@ -78,10 +78,10 @@ gui:
       lore:
         - ""
         - "{#accent}How do I buy this item?"
-        - "{#soft}Outbid the highest bid that was"
-        - "{#soft}placed on this item."
+        - "<gradient:{#silver}:{#silver-end}>Outbid the highest bid that was</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>placed on this item.</gradient>"
         - ""
         - "{#accent}When do I get my item?"
-        - "{#soft}If yours is the last and highest"
-        - "{#soft}bid, the item comes into your"
-        - "{#soft}inventory when the auction ends."
+        - "<gradient:{#silver}:{#silver-end}>If yours is the last and highest</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>bid, the item comes into your</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>inventory when the auction ends.</gradient>"

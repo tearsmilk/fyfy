@@ -10,7 +10,7 @@
 #
 # После правок: /ah reload. Для storage нужен перезапуск сервера.
 
-file-version: 1
+file-version: 2
 
 # ru_ru или en_en. Свой язык: скопируй файлы *_ru_ru.yml, назови *_имя.yml и впиши имя сюда.
 language: ru_ru
@@ -29,6 +29,11 @@ style:
     info: "#7CC7FF"       # ставки
     title: "#E8ECF1"      # начало переливов
     title-end: "#9AA4B2"  # конец переливов
+    silver: "#E8ECF1"     # серебро: начало перелива обычного текста меню
+    silver-end: "#9AA4B2" # серебро: конец перелива
+    accent-light: "#FFECB3" # конец золотого перелива
+    bar: "#DC143C"        # полоска ┃ в описаниях
+    window: "#7F7F7F"     # заголовки окон
 
 storage:
   # file = всё на этом сервере. mysql = MySQL или MariaDB, один аукцион на несколько серверов.
@@ -129,13 +134,22 @@ history-days: 30
 # Часовой пояс дат, например Europe/Moscow. "" = как у сервера.
 time-zone: ""
 
-# Звуки игры, "" = тихо. Игрок может выключить их себе: /ah sound
+# Звуки игры: "звук громкость высота", громкость 0-1, высота 0.5-2. "" = тихо.
+# Игрок может выключить их себе: /ah sound
 sounds:
-  click: ui.button.click
-  open: block.chest.open
-  put: entity.item.pickup
-  bought: entity.experience_orb.pickup
-  sold: entity.player.levelup
-  bid: block.note_block.bell
-  outbid: block.note_block.bass
-  refused: block.note_block.didgeridoo
+  # Страницы, сортировка, категории, кнопки.
+  click: block.azalea_leaves.step 0.6 1.0
+  # Открыть аукцион.
+  open: block.amethyst_block.chime 0.5 1.1
+  # Выставить, снять, забрать.
+  put: item.book.page_turn 0.6 1.0
+  # Покупка.
+  bought: entity.villager.yes 0.5 1.0
+  # У вас купили.
+  sold: block.note_block.chime 0.4 1.2
+  # Ставка сделана.
+  bid: block.amethyst_cluster.step 0.6 1.1
+  # Вашу ставку перебили.
+  outbid: entity.villager.trade 0.5 1.0
+  # Нельзя.
+  refused: entity.villager.no 0.5 1.0

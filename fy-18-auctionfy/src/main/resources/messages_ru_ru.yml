@@ -1,6 +1,6 @@
 # Тексты AuctionFy на русском. Строку "" плагин не отправляет.
-texts-version: 1
-# Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end}.
+texts-version: 2
+# Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end} {#silver} {#silver-end} {#accent-light} {#bar} {#window}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 # {n|предмет|предмета|предметов} - слово к числу n. {item} - название предмета, игра переводит его сама.
 # {list} в начале строки - без приставки.
@@ -99,8 +99,8 @@ categories:
 gui:
   # Строки, которые вставляются в описания.
   lines:
-    chosen: "{#accent}✓ {name}"
-    other: "{#dark}• {name}"
+    chosen: "<gradient:{#accent}:{#accent-light}>✓ {name}</gradient>"
+    other: "<gradient:{#silver}:{#silver-end}>• {name}</gradient>"
   common:
     back:
       name: "{#main}Назад"
@@ -112,64 +112,90 @@ gui:
       name: "{#good}Следующая страница ►"
       lore: []
   main:
-    title: "{#deep}Аукцион ({page}/{pages})"
+    title: "{#window}Аукцион ({page}/{pages})"
     own:
       name: "<gradient:{#title}:{#title-end}>Товары на продаже</gradient>"
       lore:
-        - "{#soft}Что вы сейчас продаёте"
+        - "<gradient:{#silver}:{#silver-end}>Что вы сейчас продаёте</gradient>"
         - ""
-        - "{#soft}На продаже: {#accent}{n} {#soft}из {#accent}{max}"
+        - "<gradient:{#silver}:{#silver-end}>На продаже:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>из</gradient> {#accent}{max}"
         - ""
         - "{#text}► Нажмите, чтобы открыть"
     box:
       name: "<gradient:{#title}:{#title-end}>Просроченные товары</gradient>"
       lore:
-        - "{#soft}Что никто не купил и что"
-        - "{#soft}не поместилось в инвентарь"
+        - "<gradient:{#silver}:{#silver-end}>Что никто не купил и что</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>не поместилось в инвентарь</gradient>"
         - ""
-        - "{#soft}Предметов: {#accent}{n}"
+        - "<gradient:{#silver}:{#silver-end}>Предметов:</gradient> {#accent}{n}"
         - ""
         - "{#text}► Нажмите, чтобы открыть"
     refresh:
       name: "{#good}⇅ Обновить аукцион"
       lore: []
     to-bids:
-      name: "<gradient:{#title}:{#title-end}>Торги</gradient>"
+      name: "{#silver-end}<st>                                            </st>"
       lore:
-        - "{#soft}Вещи с ценой: продавайте"
-        - "{#soft}свои и покупайте чужие"
+        - "                <gradient:{#accent}:{#accent-light}><b>Аукцион</b></gradient>"
+        - "<gradient:{#silver}:{#silver-end}>Вы выставляете свои вещи, а</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>другие игроки режима покупают</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>их у вас.</gradient>"
+        - "{#silver-end}<st>                                            </st>"
         - ""
-        - "{#text}► Нажмите, чтобы открыть Ставки"
+        - "{#text}► Нажмите, чтобы выбрать режим: Ставки"
     to-market:
-      name: "{#info}Ставки"
+      name: "{#silver-end}<st>                                            </st>"
       lore:
-        - "{#soft}Вещь достанется тому,"
-        - "{#soft}кто поставит больше всех"
+        - "                 <gradient:{#accent}:{#accent-light}><b>Ставки</b></gradient>"
+        - "<gradient:{#silver}:{#silver-end}>Вы выставляете вещи на ставки,</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>а забирает их тот, кто</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>поставит больше всех.</gradient>"
+        - "{#silver-end}<st>                                            </st>"
         - ""
-        - "{#text}► Нажмите, чтобы открыть Торги"
+        - "{#text}► Нажмите, чтобы выбрать режим: Торги"
     help:
-      name: "<gradient:{#title}:{#title-end}>Помощь по аукциону</gradient>"
+      name: "<gradient:{#accent}:{#accent-light}>Помощь по системе аукциона:</gradient>"
       lore:
-        - "{#soft}Возьмите вещь и напишите:"
-        - "{#text}/ah sell <цена за 1 шт.>"
-        - "{#soft}Продать только целиком:"
-        - "{#text}/ah sell <цена за всё> full"
         - ""
-        - "{#text}/ah search <название> {#dark}- {#soft}найти"
-        - "{#text}/ah player <ник> {#dark}- {#soft}чужие лоты"
-        - "{#text}/ah hist {#dark}- {#soft}ваши продажи"
-        - "{#text}/ah sound {#dark}- {#soft}звуки"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Чтобы выставить предметы на торги,</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>нужно просто написать команду:</gradient>"
+        - "{#bar}┃ {#accent}/ah sell <цена за 1 шт.>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Если вы хотите выставить предметы</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>без поштучной возможности покупки:</gradient>"
+        - "{#bar}┃ {#accent}/ah sell <цена за всё> full"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Чтобы найти нужный предмет:</gradient>"
+        - "{#bar}┃ {#accent}/ah search <название>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Чтобы посмотреть товары игрока:</gradient>"
+        - "{#bar}┃ {#accent}/ah player <никнейм>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Что у вас купили:</gradient>"
+        - "{#bar}┃ {#accent}/ah hist"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Включить или выключить звуки:</gradient>"
+        - "{#bar}┃ {#accent}/ah sound"
     help-bids:
-      name: "{#info}Помощь по ставкам"
+      name: "<gradient:{#accent}:{#accent-light}>Помощь по системе аукциона:</gradient>"
       lore:
-        - "{#soft}Возьмите вещь и напишите:"
-        - "{#text}/ah sell <цена> <шаг>"
-        - "{#soft}На своё время, например 5 часов:"
-        - "{#text}/ah sell <цена> <шаг> 5h"
         - ""
-        - "{#text}/ah search <название> {#dark}- {#soft}найти"
-        - "{#text}/ah player <ник> {#dark}- {#soft}чужие лоты"
-        - "{#text}/ah sound {#dark}- {#soft}звуки"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Чтобы выставить предмет на ставки,</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>нужно просто написать команду:</gradient>"
+        - "{#bar}┃ {#accent}/ah sell <нач. цена> <шаг>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Если вы хотите выставить предмет</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>на определённое время (1-12 ч):</gradient>"
+        - "{#bar}┃ {#accent}/ah sell <нач. цена> <шаг> <время>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Чтобы найти нужный предмет:</gradient>"
+        - "{#bar}┃ {#accent}/ah search <название>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Чтобы посмотреть товары игрока:</gradient>"
+        - "{#bar}┃ {#accent}/ah player <никнейм>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Включить или выключить звуки:</gradient>"
+        - "{#bar}┃ {#accent}/ah sound"
     sort:
       name: "<gradient:{#title}:{#title-end}>Сортировка</gradient>"
       lore:
@@ -186,53 +212,53 @@ gui:
         - "{#text}► ЛКМ - следующая"
         - "{#text}► ПКМ - предыдущая"
   main-bids:
-    title: "{#deep}Аукцион: ставки ({page}/{pages})"
+    title: "{#window}Аукцион: ставки ({page}/{pages})"
   own:
-    title: "{#deep}Товары на продаже ({page}/{pages})"
+    title: "{#window}Товары на продаже ({page}/{pages})"
     # Под предметом: лот с ценой, лот со ставками без ставок и со ставкой.
     lot:
       - ""
-      - "{#dark}┃ {#soft}Цена: {#accent}{price}"
-      - "{#dark}┃ {#soft}Истекает через: {#accent}{left}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Цена:</gradient> {#accent}{price}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Истекает через:</gradient> {#accent}{left}"
       - ""
       - "{#bad}► Нажмите, чтобы снять"
     bids:
       - ""
-      - "{#dark}┃ {#soft}Начальная цена: {#accent}{price}"
-      - "{#dark}┃ {#soft}Истекает через: {#accent}{left}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Начальная цена:</gradient> {#accent}{price}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Истекает через:</gradient> {#accent}{left}"
       - ""
       - "{#bad}► Нажмите, чтобы снять"
     bids-taken:
       - ""
-      - "{#dark}┃ {#soft}Ставка: {#accent}{price}"
-      - "{#dark}┃ {#soft}Поставил: {#text}{player}"
-      - "{#dark}┃ {#soft}Истекает через: {#accent}{left}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Ставка:</gradient> {#accent}{price}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Поставил:</gradient> {#text}{player}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Истекает через:</gradient> {#accent}{left}"
       - ""
-      - "{#soft}Снять уже нельзя"
+      - "<gradient:{#silver}:{#silver-end}>Снять уже нельзя</gradient>"
     book:
       name: "<gradient:{#title}:{#title-end}>Как снять с продажи?</gradient>"
       lore:
-        - "{#soft}Нажмите на предмет, и он"
-        - "{#soft}вернётся в инвентарь"
+        - "<gradient:{#silver}:{#silver-end}>Нажмите на предмет, и он</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>вернётся в инвентарь</gradient>"
   box:
-    title: "{#deep}Просроченные товары ({page}/{pages})"
+    title: "{#window}Просроченные товары ({page}/{pages})"
     expired:
       - ""
-      - "{#dark}┃ {#soft}Пропадёт через: {#accent}{left}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Пропадёт через:</gradient> {#accent}{left}"
       - ""
       - "{#text}► Нажмите, чтобы забрать"
     expired-stays:
       - ""
-      - "{#dark}┃ {#soft}Не пропадёт"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Не пропадёт</gradient>"
       - ""
       - "{#text}► Нажмите, чтобы забрать"
     paid:
       - ""
-      - "{#dark}┃ {#good}Куплено, не пропадёт"
+      - "{#bar}┃ {#good}Куплено, не пропадёт"
       - ""
       - "{#text}► Нажмите, чтобы забрать"
     book:
       name: "<gradient:{#title}:{#title-end}>Как забрать предмет?</gradient>"
       lore:
-        - "{#soft}Нажмите на предмет, и он"
-        - "{#soft}вернётся в инвентарь"
+        - "<gradient:{#silver}:{#silver-end}>Нажмите на предмет, и он</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>вернётся в инвентарь</gradient>"

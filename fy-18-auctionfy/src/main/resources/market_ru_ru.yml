@@ -1,35 +1,35 @@
 # Тексты Торгов: лоты с ценой, покупка целиком и поштучно, /ah sell.
-texts-version: 1
+texts-version: 2
 
 market:
   # Под предметом в списке аукциона. Строка, в которой только {unit} или {hints}, пропадает, когда сказать нечего.
   lore:
     - ""
-    - "{#dark}┃ {#soft}Продавец: {#text}{seller}"
-    - "{#dark}┃ {#soft}Истекает через: {#text}{left}"
-    - "{#dark}┃ {#soft}Цена: {#accent}{price}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Продавец:</gradient> {#text}{seller}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Истекает через:</gradient> {#text}{left}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Цена:</gradient> {#accent}{price}"
     - "{unit}"
     - ""
     - "{hints}"
   # Только когда в лоте больше одной штуки.
-  unit: "{#dark}┃ {#soft}Цена за 1 ед.: {#accent}{unit-price}"
+  unit: "{#bar}┃ <gradient:{#silver}:{#silver-end}>Цена за 1 ед.:</gradient> {#accent}{unit-price}"
   hint-whole: "{#text}► Нажмите ЛКМ, чтобы купить полностью"
   hint-pieces: "{#text}► Нажмите ПКМ, чтобы купить поштучно"
-  hint-only-whole: "{#main}● Данный товар можно купить только полностью."
-  hint-own: "{#main}● Это ваш товар."
+  hint-only-whole: "<gradient:{#silver}:{#silver-end}>● Данный товар можно купить только</gradient>\n<gradient:{#silver}:{#silver-end}>  полностью.</gradient>"
+  hint-own: "<gradient:{#silver}:{#silver-end}>● Это ваш товар.</gradient>"
   # Под предметом в окне покупки целиком: без времени.
   confirm-lore:
     - ""
-    - "{#dark}┃ {#soft}Продавец: {#text}{seller}"
-    - "{#dark}┃ {#soft}Цена: {#accent}{price}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Продавец:</gradient> {#text}{seller}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Цена:</gradient> {#accent}{price}"
     - "{unit}"
   # Под предметом в окне покупки поштучно; {n} - сколько, {sum} - сколько это стоит.
   pieces-lore:
     - ""
-    - "{#dark}┃ {#soft}Продавец: {#text}{seller}"
-    - "{#dark}┃ {#soft}Количество: {#accent}{n} {#soft}из {#accent}{max}"
-    - "{#dark}┃ {#soft}Цена за 1 ед.: {#accent}{unit-price}"
-    - "{#dark}┃ {#soft}Итого: {#accent}{sum}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Продавец:</gradient> {#text}{seller}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Количество:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>из</gradient> {#accent}{max}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Цена за 1 ед.:</gradient> {#accent}{unit-price}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Итого:</gradient> {#accent}{sum}"
     - ""
     - "{#text}► Нажмите, чтобы купить {n} {n|штуку|штуки|штук}"
   # Сколько осталось: 11ч. 59мин. 36сек.
@@ -44,30 +44,30 @@ market:
 
 gui:
   market-buy:
-    title: "{#deep}Покупка предмета"
+    title: "{#window}Покупка предмета"
     buy:
       name: "{#good}► Купить"
       lore:
-        - "{#soft}Всего: {#accent}{amount} {#soft}шт."
-        - "{#soft}Цена: {#accent}{price}"
+        - "<gradient:{#silver}:{#silver-end}>Всего:</gradient> {#accent}{amount} <gradient:{#silver}:{#silver-end}>шт.</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>Цена:</gradient> {#accent}{price}"
     cancel:
       name: "{#bad}► Отменить покупку"
       lore: []
   market-pieces:
-    title: "{#deep}Покупка предмета"
+    title: "{#window}Покупка предмета"
     minus-10:
       name: "{#bad}-10"
       lore:
-        - "{#soft}Сейчас: {#accent}{n} {#soft}из {#accent}{max}"
+        - "<gradient:{#silver}:{#silver-end}>Сейчас:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>из</gradient> {#accent}{max}"
     minus-1:
       name: "{#bad}-1"
       lore:
-        - "{#soft}Сейчас: {#accent}{n} {#soft}из {#accent}{max}"
+        - "<gradient:{#silver}:{#silver-end}>Сейчас:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>из</gradient> {#accent}{max}"
     plus-1:
       name: "{#good}+1"
       lore:
-        - "{#soft}Сейчас: {#accent}{n} {#soft}из {#accent}{max}"
+        - "<gradient:{#silver}:{#silver-end}>Сейчас:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>из</gradient> {#accent}{max}"
     plus-10:
       name: "{#good}+10"
       lore:
-        - "{#soft}Сейчас: {#accent}{n} {#soft}из {#accent}{max}"
+        - "<gradient:{#silver}:{#silver-end}>Сейчас:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>из</gradient> {#accent}{max}"

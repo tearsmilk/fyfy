@@ -1,35 +1,35 @@
 # Texts of the market: lots with a price, bought whole or by the piece, /ah sell.
-texts-version: 1
+texts-version: 2
 
 market:
   # Below the item in the auction list. A line that is only {unit} or {hints} disappears when there is nothing to say.
   lore:
     - ""
-    - "{#dark}┃ {#soft}Seller: {#text}{seller}"
-    - "{#dark}┃ {#soft}Expires in: {#text}{left}"
-    - "{#dark}┃ {#soft}Price: {#accent}{price}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Seller:</gradient> {#text}{seller}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Expires in:</gradient> {#text}{left}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Price:</gradient> {#accent}{price}"
     - "{unit}"
     - ""
     - "{hints}"
   # Only when the lot has more than one piece.
-  unit: "{#dark}┃ {#soft}Price per piece: {#accent}{unit-price}"
+  unit: "{#bar}┃ <gradient:{#silver}:{#silver-end}>Price per piece:</gradient> {#accent}{unit-price}"
   hint-whole: "{#text}► Left-click to buy it all"
   hint-pieces: "{#text}► Right-click to buy some pieces"
-  hint-only-whole: "{#main}● This lot is sold only whole."
-  hint-own: "{#main}● This is your lot."
+  hint-only-whole: "<gradient:{#silver}:{#silver-end}>● This lot is sold only whole.</gradient>"
+  hint-own: "<gradient:{#silver}:{#silver-end}>● This is your lot.</gradient>"
   # Below the item when buying it whole: no time.
   confirm-lore:
     - ""
-    - "{#dark}┃ {#soft}Seller: {#text}{seller}"
-    - "{#dark}┃ {#soft}Price: {#accent}{price}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Seller:</gradient> {#text}{seller}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Price:</gradient> {#accent}{price}"
     - "{unit}"
   # Below the item when buying pieces; {n} how many, {sum} what they cost.
   pieces-lore:
     - ""
-    - "{#dark}┃ {#soft}Seller: {#text}{seller}"
-    - "{#dark}┃ {#soft}Amount: {#accent}{n} {#soft}of {#accent}{max}"
-    - "{#dark}┃ {#soft}Price per piece: {#accent}{unit-price}"
-    - "{#dark}┃ {#soft}Total: {#accent}{sum}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Seller:</gradient> {#text}{seller}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Amount:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>of</gradient> {#accent}{max}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Price per piece:</gradient> {#accent}{unit-price}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Total:</gradient> {#accent}{sum}"
     - ""
     - "{#text}► Click to buy {n} {n|piece|pieces|pieces}"
   # Time left: 11h 59m 36s
@@ -44,30 +44,30 @@ market:
 
 gui:
   market-buy:
-    title: "{#deep}Buying an item"
+    title: "{#window}Buying an item"
     buy:
       name: "{#good}► Buy"
       lore:
-        - "{#soft}Pieces: {#accent}{amount}"
-        - "{#soft}Price: {#accent}{price}"
+        - "<gradient:{#silver}:{#silver-end}>Pieces:</gradient> {#accent}{amount}"
+        - "<gradient:{#silver}:{#silver-end}>Price:</gradient> {#accent}{price}"
     cancel:
       name: "{#bad}► Cancel"
       lore: []
   market-pieces:
-    title: "{#deep}Buying an item"
+    title: "{#window}Buying an item"
     minus-10:
       name: "{#bad}-10"
       lore:
-        - "{#soft}Now: {#accent}{n} {#soft}of {#accent}{max}"
+        - "<gradient:{#silver}:{#silver-end}>Now:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>of</gradient> {#accent}{max}"
     minus-1:
       name: "{#bad}-1"
       lore:
-        - "{#soft}Now: {#accent}{n} {#soft}of {#accent}{max}"
+        - "<gradient:{#silver}:{#silver-end}>Now:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>of</gradient> {#accent}{max}"
     plus-1:
       name: "{#good}+1"
       lore:
-        - "{#soft}Now: {#accent}{n} {#soft}of {#accent}{max}"
+        - "<gradient:{#silver}:{#silver-end}>Now:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>of</gradient> {#accent}{max}"
     plus-10:
       name: "{#good}+10"
       lore:
-        - "{#soft}Now: {#accent}{n} {#soft}of {#accent}{max}"
+        - "<gradient:{#silver}:{#silver-end}>Now:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>of</gradient> {#accent}{max}"

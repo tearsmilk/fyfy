@@ -612,11 +612,32 @@ public final class AuctionFyPlugin extends JavaPlugin implements Listener {
         to.sendMessage(item == null ? line : line.replaceText(b -> b.matchLiteral("\u0001").replacement(goods.name(item))));
     }
 
+    /** A sound of config.yml: "entity.villager.yes 0.5 1.1" = the sound, how loud (0..1) and how high (0.5..2). */
+    public record Tone(String key, float volume, float pitch) {
+
+        /** Null when it is silent. Without numbers it is 0.5 loud at the usual height. */
+        public static Tone of(String text) {
+            String[] f = text == null ? new String[0] : text.trim().toLowerCase(Locale.ROOT).split("\\s+");
+            if (f.length == 0 || f[0].isEmpty()) {
+                return null;
+            }
+            return new Tone(f[0], number(f, 1, 0.5f, 0f, 1f), number(f, 2, 1f, 0.5f, 2f));
+        }
+
+        private static float number(String[] f, int i, float def, float min, float max) {
+            try {
+                return i < f.length ? Math.max(min, Math.min(max, Float.parseFloat(f[i].replace(',', '.')))) : def;
+            } catch (NumberFormatException e) {
+                return def;
+            }
+        }
+    }
+
     @SuppressWarnings("deprecation")
     public void sound(Player p, String what) {
-        String key = getConfig().getString("sounds." + what);
-        if (key != null && !key.isEmpty() && !silent.contains(p.getUniqueId())) {
-            p.playSound(p.getLocation(), key.toLowerCase(Locale.ROOT), 0.7f, 1f);
+        Tone t = silent.contains(p.getUniqueId()) ? null : Tone.of(getConfig().getString("sounds." + what));
+        if (t != null && t.volume() > 0) {
+            p.playSound(p.getLocation(), t.key(), t.volume(), t.pitch());
         }
     }
 

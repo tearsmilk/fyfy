@@ -1,6 +1,6 @@
 # Texts of AuctionFy in English. A line "" is not sent.
-texts-version: 1
-# Named colours are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end}.
+texts-version: 2
+# Named colours are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end} {#silver} {#silver-end} {#accent-light} {#bar} {#window}.
 # Your own work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 # {n|item|items|items} - the word for the number n. {item} - the name of the thing, the game translates it.
 # {list} at the start of a line - without the prefix.
@@ -99,8 +99,8 @@ categories:
 gui:
   # Lines that go into the descriptions.
   lines:
-    chosen: "{#accent}✓ {name}"
-    other: "{#dark}• {name}"
+    chosen: "<gradient:{#accent}:{#accent-light}>✓ {name}</gradient>"
+    other: "<gradient:{#silver}:{#silver-end}>• {name}</gradient>"
   common:
     back:
       name: "{#main}Back"
@@ -112,64 +112,90 @@ gui:
       name: "{#good}Next page ►"
       lore: []
   main:
-    title: "{#deep}Auction ({page}/{pages})"
+    title: "{#window}Auction ({page}/{pages})"
     own:
       name: "<gradient:{#title}:{#title-end}>On sale</gradient>"
       lore:
-        - "{#soft}What you are selling now"
+        - "<gradient:{#silver}:{#silver-end}>What you are selling now</gradient>"
         - ""
-        - "{#soft}On sale: {#accent}{n} {#soft}of {#accent}{max}"
+        - "<gradient:{#silver}:{#silver-end}>On sale:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>of</gradient> {#accent}{max}"
         - ""
         - "{#text}► Click to open"
     box:
       name: "<gradient:{#title}:{#title-end}>Expired things</gradient>"
       lore:
-        - "{#soft}What nobody has bought, and"
-        - "{#soft}what did not fit"
+        - "<gradient:{#silver}:{#silver-end}>What nobody has bought, and</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>what did not fit</gradient>"
         - ""
-        - "{#soft}Things: {#accent}{n}"
+        - "<gradient:{#silver}:{#silver-end}>Things:</gradient> {#accent}{n}"
         - ""
         - "{#text}► Click to open"
     refresh:
       name: "{#good}⇅ Refresh"
       lore: []
     to-bids:
-      name: "<gradient:{#title}:{#title-end}>Market</gradient>"
+      name: "{#silver-end}<st>                                            </st>"
       lore:
-        - "{#soft}Things with a price: sell"
-        - "{#soft}yours and buy others"
+        - "                 <gradient:{#accent}:{#accent-light}><b>Market</b></gradient>"
+        - "<gradient:{#silver}:{#silver-end}>You put up your things, and</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>other players of the mode</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>buy them from you.</gradient>"
+        - "{#silver-end}<st>                                            </st>"
         - ""
-        - "{#text}► Click for the bids"
+        - "{#text}► Click to choose the mode: Bids"
     to-market:
-      name: "{#info}Bids"
+      name: "{#silver-end}<st>                                            </st>"
       lore:
-        - "{#soft}Whoever bids most"
-        - "{#soft}gets the thing"
+        - "                  <gradient:{#accent}:{#accent-light}><b>Bids</b></gradient>"
+        - "<gradient:{#silver}:{#silver-end}>You put up things for bids,</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>and whoever bids most</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>takes them.</gradient>"
+        - "{#silver-end}<st>                                            </st>"
         - ""
-        - "{#text}► Click for the market"
+        - "{#text}► Click to choose the mode: Market"
     help:
-      name: "<gradient:{#title}:{#title-end}>How to sell</gradient>"
+      name: "<gradient:{#accent}:{#accent-light}>Auction help:</gradient>"
       lore:
-        - "{#soft}Take it into your hand, write:"
-        - "{#text}/ah sell <price of one>"
-        - "{#soft}Only as a whole:"
-        - "{#text}/ah sell <price of all> full"
         - ""
-        - "{#text}/ah search <name> {#dark}- {#soft}find"
-        - "{#text}/ah player <name> {#dark}- {#soft}lots of one"
-        - "{#text}/ah hist {#dark}- {#soft}your sales"
-        - "{#text}/ah sound {#dark}- {#soft}sounds"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>To put things on the market,</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>just write the command:</gradient>"
+        - "{#bar}┃ {#accent}/ah sell <price of 1 piece>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>To sell them only as a whole,</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>without buying by the piece:</gradient>"
+        - "{#bar}┃ {#accent}/ah sell <price of all> full"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>To find an item:</gradient>"
+        - "{#bar}┃ {#accent}/ah search <name>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>To see what a player sells:</gradient>"
+        - "{#bar}┃ {#accent}/ah player <nick>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>What was bought from you:</gradient>"
+        - "{#bar}┃ {#accent}/ah hist"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Sounds on or off:</gradient>"
+        - "{#bar}┃ {#accent}/ah sound"
     help-bids:
-      name: "{#info}How bids work"
+      name: "<gradient:{#accent}:{#accent-light}>Auction help:</gradient>"
       lore:
-        - "{#soft}Take it into your hand, write:"
-        - "{#text}/ah sell <price> <step>"
-        - "{#soft}For a time, for example 5 hours:"
-        - "{#text}/ah sell <price> <step> 5h"
         - ""
-        - "{#text}/ah search <name> {#dark}- {#soft}find"
-        - "{#text}/ah player <name> {#dark}- {#soft}lots of one"
-        - "{#text}/ah sound {#dark}- {#soft}sounds"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>To put an item up for bids,</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>just write the command:</gradient>"
+        - "{#bar}┃ {#accent}/ah sell <start> <step>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>To put it up for a time</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>of your own (1-12 h):</gradient>"
+        - "{#bar}┃ {#accent}/ah sell <start> <step> <time>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>To find an item:</gradient>"
+        - "{#bar}┃ {#accent}/ah search <name>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>To see what a player sells:</gradient>"
+        - "{#bar}┃ {#accent}/ah player <nick>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Sounds on or off:</gradient>"
+        - "{#bar}┃ {#accent}/ah sound"
     sort:
       name: "<gradient:{#title}:{#title-end}>Order</gradient>"
       lore:
@@ -186,53 +212,53 @@ gui:
         - "{#text}► Left click - the next one"
         - "{#text}► Right click - the one before"
   main-bids:
-    title: "{#deep}Auction: bids ({page}/{pages})"
+    title: "{#window}Auction: bids ({page}/{pages})"
   own:
-    title: "{#deep}On sale ({page}/{pages})"
+    title: "{#window}On sale ({page}/{pages})"
     # Below the thing: a lot with a price, one for bids without a bid, and with one.
     lot:
       - ""
-      - "{#dark}┃ {#soft}Price: {#accent}{price}"
-      - "{#dark}┃ {#soft}Time left: {#accent}{left}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Price:</gradient> {#accent}{price}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Time left:</gradient> {#accent}{left}"
       - ""
       - "{#bad}► Click to take it off"
     bids:
       - ""
-      - "{#dark}┃ {#soft}First bid: {#accent}{price}"
-      - "{#dark}┃ {#soft}Time left: {#accent}{left}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>First bid:</gradient> {#accent}{price}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Time left:</gradient> {#accent}{left}"
       - ""
       - "{#bad}► Click to take it off"
     bids-taken:
       - ""
-      - "{#dark}┃ {#soft}Bid: {#accent}{price}"
-      - "{#dark}┃ {#soft}By: {#text}{player}"
-      - "{#dark}┃ {#soft}Time left: {#accent}{left}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Bid:</gradient> {#accent}{price}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>By:</gradient> {#text}{player}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Time left:</gradient> {#accent}{left}"
       - ""
-      - "{#soft}It cannot be taken off now"
+      - "<gradient:{#silver}:{#silver-end}>It cannot be taken off now</gradient>"
     book:
       name: "<gradient:{#title}:{#title-end}>How to take it off?</gradient>"
       lore:
-        - "{#soft}Click on it, and it goes"
-        - "{#soft}back into your inventory"
+        - "<gradient:{#silver}:{#silver-end}>Click on it, and it goes</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>back into your inventory</gradient>"
   box:
-    title: "{#deep}Expired things ({page}/{pages})"
+    title: "{#window}Expired things ({page}/{pages})"
     expired:
       - ""
-      - "{#dark}┃ {#soft}Gone in: {#accent}{left}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Gone in:</gradient> {#accent}{left}"
       - ""
       - "{#text}► Click to take it"
     expired-stays:
       - ""
-      - "{#dark}┃ {#soft}It stays here"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>It stays here</gradient>"
       - ""
       - "{#text}► Click to take it"
     paid:
       - ""
-      - "{#dark}┃ {#good}Paid, it stays here"
+      - "{#bar}┃ {#good}Paid, it stays here"
       - ""
       - "{#text}► Click to take it"
     book:
       name: "<gradient:{#title}:{#title-end}>How to get it back?</gradient>"
       lore:
-        - "{#soft}Click on it, and it goes"
-        - "{#soft}back into your inventory"
+        - "<gradient:{#silver}:{#silver-end}>Click on it, and it goes</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>back into your inventory</gradient>"
