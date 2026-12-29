@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 
 /**
  * Brings a file of an older version to the present one. The jar still has the old original, so what the owner has
@@ -54,6 +55,9 @@ public final class Upgrade {
         String out = now;
         for (Map.Entry<String, Object> e : mine.entrySet()) {
             boolean gone = old.containsKey(e.getKey()) && !next.containsKey(e.getKey()); // the new version has no use for it
+            if (gone && !e.getValue().equals(old.get(e.getKey()))) {
+                lost.add(e.getKey().replace('\n', '.'));
+            }
             if (!e.getKey().endsWith("-version") && !gone && !e.getValue().equals(old.get(e.getKey()))) {
                 out = set(out, e.getKey(), e.getValue(), lost);
             }
@@ -108,9 +112,10 @@ public final class Upgrade {
     /**
      * @param key    where the file says its version; without it the file is of version 1
      * @param before gives the original of a version
+     * @param renamed gives keys of older versions their name of today
      * @return the copy of the old file, or null when there was nothing to do
      */
-    public static File file(File file, String key, Original before, String now, boolean deletions, List<String> lost) throws IOException, InvalidConfigurationException {
+    public static File file(File file, String key, Original before, String now, boolean deletions, List<String> lost, UnaryOperator<String> renamed) throws IOException, InvalidConfigurationException {
         byte[] content = SafeFile.read(file);
         if (content == null) {
             return null;
@@ -122,7 +127,7 @@ public final class Upgrade {
         if (version >= y.getInt(key, 1)) {
             return null;
         }
-        String next = merge(own, before.of(version), now, deletions, lost);
+        String next = merge(renamed.apply(own), renamed.apply(before.of(version)), now, deletions, lost);
         SafeFile.parse(next.getBytes(StandardCharsets.UTF_8));
         File copy = SafeFile.copy(file, content, "before-update");
         SafeFile.write(file, next);

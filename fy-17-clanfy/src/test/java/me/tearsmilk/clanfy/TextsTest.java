@@ -173,6 +173,24 @@ public class TextsTest {
         assertEquals(problems.toString(), 3, problems.size());
     }
 
+    /** The file of the owner has the one of the jar behind it, as in the game. */
+    @Test
+    public void whatTheOwnerTakesOutStaysOut() throws Exception {
+        YamlConfiguration c = new YamlConfiguration();
+        c.loadFromString("levels:\n  2: {points: 1, coins: 5}\n  3: {points: 7}\nroles:\n  deputy: {kick: true}");
+        c.setDefaults(yaml("config.yml"));
+        List<String> problems = new ArrayList<>();
+        Rules r = ClanFyPlugin.rules(c, problems);
+        assertEquals("[Need[points=1, coins=5], Need[points=7, coins=0]]", r.levels().toString());
+        assertEquals("[config.yml, levels.3.coins is missing, so it costs none of them]", problems.toString());
+        assertEquals("[KICK]", r.rights().get(Clan.Role.DEPUTY).toString());
+        c = new YamlConfiguration();
+        c.setDefaults(yaml("config.yml"));
+        assertEquals("nothing at all: as in the jar", 19, ClanFyPlugin.rules(c, new ArrayList<>()).levels().size());
+        assertEquals(21, ClanFyPlugin.colors(c, new ArrayList<>()).size());
+        assertEquals(5, ClanFyPlugin.rules(c, new ArrayList<>()).rights().get(Clan.Role.DEPUTY).size());
+    }
+
     /** Every text the code asks for by its whole name is there. */
     @Test
     public void nothingIsMissing() throws Exception {

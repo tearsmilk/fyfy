@@ -1,5 +1,5 @@
 # Texts of ClanFy in English. A line "" is not sent.
-texts-version: 4
+texts-version: 5
 # Named colours are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end}.
 # Your own work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 # {n|point|points|points} - the word for the number n.
@@ -31,6 +31,8 @@ answer:
   treasury-full: "{#bad}The treasury cannot hold that much."
   few-points: "{#bad}Not enough clan points."
   max-level: "{#bad}There is no higher level."
+  paid-later: "{#soft}Your coins are taken, the rest follows a little later: the disk of the server is busy."
+  two-names: "{#bad}The clan has several members with this name. {#soft}Choose in the menu: {#text}/clan members"
   full: "{#bad}The clan has no free place. {#soft}Open more: {#text}/clan members"
   all-slots: "{#bad}All places are open."
   not-member: "{#bad}This player is not in the clan."
@@ -125,6 +127,7 @@ spot:
   no-world: "{#bad}The world of this point is not there right now."
   wait: "{#soft}Do not move for {#accent}{n} {n|second|seconds|seconds}{#soft}..."
   bar: "{#soft}Teleport in {#accent}{n}"
+  changed: "{#bad}Teleport cancelled: the point has changed, or you are not in the clan any more."
   moved: "{#bad}Teleport cancelled: stand still and do not get hurt."
   there: "{#good}You are at the clan point."
   failed: "{#bad}The teleport did not work."

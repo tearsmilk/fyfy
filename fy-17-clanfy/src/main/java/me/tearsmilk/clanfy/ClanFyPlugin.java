@@ -33,6 +33,7 @@ import me.tearsmilk.clanfy.util.Upgrade;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.Configuration;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -115,7 +116,7 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
         travel = new Travel(this);
         confirm = new Confirm(this);
         writer = Executors.newSingleThreadExecutor(r -> new Thread(r, "ClanFy files"));
-        IdentityMoves.start(this, (from, to) -> CompletableFuture.completedFuture(IdentityMoves.what("clan", book.move(from, to)))); // before our own join
+        IdentityMoves.start(this, (from, to) -> move(from, to)); // before our own join
         for (Listener l : new Listener[] {menuListener, armor, talk, travel, confirm, new Peace(this), this}) {
             getServer().getPluginManager().registerEvents(l, this);
         }
@@ -189,6 +190,24 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
         });
     }
 
+    /** On the main thread like everything else that changes clans: never in the middle of a payment. */
+    private CompletableFuture<String> move(UUID from, UUID to) {
+        CompletableFuture<String> out = new CompletableFuture<>();
+        Runnable task = () -> {
+            try {
+                out.complete(IdentityMoves.what("clan", book.move(from, to)));
+            } catch (IOException | RuntimeException e) {
+                out.completeExceptionally(e);
+            }
+        };
+        if (Bukkit.isPrimaryThread()) {
+            task.run();
+        } else {
+            Bukkit.getScheduler().runTask(this, task);
+        }
+        return out;
+    }
+
     private void seen(Player p) {
         try {
             book.seen(p.getUniqueId(), p.getName(), Texts.skin(p));
@@ -215,17 +234,12 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
 
     /** To everybody of a clan who is here. */
     public void tell(Clan c, String path, String... values) {
-        for (UUID id : c.everybody()) {
-            Player to = Bukkit.getPlayer(id);
-            if (to != null) {
-                messages.send(to, path, values);
-            }
-        }
+        c.everybody().forEach(id -> tell(id, path, values));
     }
 
     private void tell(UUID who, String path, String... values) {
         Player to = Bukkit.getPlayer(who);
-        if (to != null) {
+        if (to != null && Login.passed(to)) {
             messages.send(to, path, values);
         }
     }
@@ -481,7 +495,7 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
         } else if (c.spots().get(n) == null) {
             messages.send(p, clans.wait(c, n) > 0 ? Answer.SPOT_LOCKED.key() : "spot.not-set", "n", String.valueOf(n));
         } else {
-            travel.go(p, c.spots().get(n));
+            travel.go(p, c, n);
         }
     }
 
@@ -505,7 +519,7 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
             String key = texts ? "texts-version" : "file-version";
             File file = new File(getDataFolder(), name);
             try {
-                File copy = Upgrade.file(file, key, v -> text("old/" + v + "/" + name), text(name), !texts, lost);
+                File copy = Upgrade.file(file, key, v -> text("old/" + v + "/" + name), text(name), !texts, lost, ClanFyPlugin::renamed);
                 if (copy != null) {
                     getLogger().info(name + " is brought up to date, your own changes are in it. The old file is " + copy.getName());
                     if (!lost.isEmpty()) {
@@ -521,6 +535,11 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
                 getLogger().warning("Could not bring " + name + " up to date: " + e);
             }
         }
+    }
+
+    /** Keys that have another name now: what the owner has written there goes with them. */
+    public static String renamed(String text) {
+        return text.replace("  mode-session:", "  mode-leader:"); // until texts-version 3
     }
 
     private String text(String name) throws IOException {
@@ -560,7 +579,7 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
     /** The colours of armour in their order. */
     static Map<String, String> colors(ConfigurationSection config, List<String> problems) {
         Map<String, String> out = new LinkedHashMap<>();
-        ConfigurationSection s = config.getConfigurationSection("armor.colors");
+        ConfigurationSection s = section(config, "armor.colors");
         for (String key : s == null ? List.<String>of() : new ArrayList<>(s.getKeys(false))) {
             String hex = String.valueOf(s.get(key));
             if (hex.matches("#[0-9A-Fa-f]{6}")) {
@@ -575,9 +594,15 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
         return out;
     }
 
+    /** That part of the file of the owner, without what the jar has on top of it. That of the jar when he has none. */
+    private static ConfigurationSection section(ConfigurationSection c, String path) {
+        Configuration jar = c.getRoot() == null ? null : c.getRoot().getDefaults();
+        return c.contains(path, true) || jar == null ? c.getConfigurationSection(path) : jar.getConfigurationSection(path);
+    }
+
     private static Set<Rules.Right> rights(ConfigurationSection c, String path, List<String> problems) {
         Set<Rules.Right> out = EnumSet.noneOf(Rules.Right.class);
-        ConfigurationSection s = c.getConfigurationSection(path);
+        ConfigurationSection s = section(c, path);
         for (String key : s == null ? Set.<String>of() : s.getKeys(false)) {
             try {
                 Rules.Right r = Rules.Right.valueOf(key.toUpperCase(Locale.ROOT));
@@ -593,9 +618,18 @@ public final class ClanFyPlugin extends JavaPlugin implements Listener {
 
     static Rules rules(ConfigurationSection c, List<String> problems) {
         List<Rules.Need> levels = new ArrayList<>();
-        ConfigurationSection s = c.getConfigurationSection("levels");
-        for (int n = 2; s != null && s.contains(String.valueOf(n)); n++) {
-            levels.add(new Rules.Need(Math.max(0, s.getLong(n + ".points")), Math.max(0, s.getLong(n + ".coins"))));
+        ConfigurationSection s = section(c, "levels");
+        for (int n = 2; s != null && s.contains(String.valueOf(n), true); n++) { // only what stands there: the table may be shorter than that of the jar
+            long[] need = new long[2];
+            for (int i = 0; i < 2; i++) {
+                String path = n + (i == 0 ? ".points" : ".coins");
+                if (s.contains(path, true)) {
+                    need[i] = Math.max(0, s.getLong(path));
+                } else {
+                    problems.add("config.yml, levels." + path + " is missing, so it costs none of them");
+                }
+            }
+            levels.add(new Rules.Need(need[0], need[1]));
         }
         if (s != null && s.getKeys(false).size() > levels.size()) {
             problems.add("config.yml, levels: they must be numbered from 2 without a gap, " + (s.getKeys(false).size() - levels.size()) + " of them do not count");

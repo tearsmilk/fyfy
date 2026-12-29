@@ -3,6 +3,7 @@ package me.tearsmilk.clanfy.play;
 import me.tearsmilk.clanfy.ClanFyPlugin;
 import me.tearsmilk.clanfy.core.Clan;
 import me.tearsmilk.clanfy.util.Hooks;
+import me.tearsmilk.clanfy.util.Login;
 import me.tearsmilk.clanfy.util.Messages;
 import me.tearsmilk.clanfy.util.Texts;
 import net.kyori.adventure.text.Component;
@@ -112,7 +113,7 @@ public final class Talk implements Listener {
         Component out = Texts.component(line).replaceText(b -> b.matchLiteral("\u0001").replacement(Component.text(plain))); // what he types is never read as colours or placeholders
         for (UUID id : c.everybody()) {
             Player to = Bukkit.getPlayer(id);
-            if (to != null) {
+            if (to != null && Login.passed(to)) { // until then it may be anybody with this name
                 to.sendMessage(out);
             }
         }

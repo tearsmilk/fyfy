@@ -27,11 +27,17 @@ public final class Travel implements Listener {
     private static final class Trip {
         final Location from;
         final Location to;
+        final long clan;
+        final int n;
+        final Clan.Spot spot;
         int left;
 
-        Trip(Location from, Location to, int left) {
+        Trip(Location from, Location to, long clan, int n, Clan.Spot spot, int left) {
             this.from = from;
             this.to = to;
+            this.clan = clan;
+            this.n = n;
+            this.spot = spot;
             this.left = left;
         }
     }
@@ -44,7 +50,9 @@ public final class Travel implements Listener {
         plugin.sched().globalTimer(this::tick, EVERY);
     }
 
-    public void go(Player p, Clan.Spot s) {
+    /** To a point of his clan that stands. */
+    public void go(Player p, Clan c, int n) {
+        Clan.Spot s = c.spots().get(n);
         World w = Bukkit.getWorld(s.world());
         if (w == null) {
             plugin.messages().send(p, "spot.no-world");
@@ -56,7 +64,7 @@ public final class Travel implements Listener {
             arrive(p, to);
             return;
         }
-        trips.put(p.getUniqueId(), new Trip(p.getLocation(), to, seconds * 20));
+        trips.put(p.getUniqueId(), new Trip(p.getLocation(), to, c.id(), n, s, seconds * 20));
         plugin.messages().send(p, "spot.wait", "n", String.valueOf(seconds));
     }
 
@@ -66,6 +74,9 @@ public final class Travel implements Listener {
             Player p = Bukkit.getPlayer(id);
             if (p == null || p.isDead()) {
                 trips.remove(id);
+            } else if (!stands(id, t)) {
+                trips.remove(id);
+                plugin.messages().send(p, "spot.changed");
             } else if (!p.getWorld().equals(t.from.getWorld()) || p.getLocation().distanceSquared(t.from) > 0.25) {
                 stop(p);
             } else if ((t.left -= EVERY) <= 0) {
@@ -76,6 +87,12 @@ public final class Travel implements Listener {
                 p.sendActionBar(Texts.component(Messages.format(p, plugin.messages().plain("spot.bar"), "n", n)));
             }
         }
+    }
+
+    /** Whether he is still in that clan and the point where it was. */
+    private boolean stands(UUID who, Trip t) {
+        Clan c = plugin.book().of(who);
+        return c != null && c.id() == t.clan && t.spot.equals(c.spots().get(t.n));
     }
 
     private void stop(Player p) {

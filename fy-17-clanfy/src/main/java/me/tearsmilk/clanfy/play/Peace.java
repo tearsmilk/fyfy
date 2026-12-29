@@ -2,7 +2,6 @@ package me.tearsmilk.clanfy.play;
 
 import me.tearsmilk.clanfy.ClanFyPlugin;
 import me.tearsmilk.clanfy.core.Clan;
-import org.bukkit.entity.AnimalTamer;
 import org.bukkit.entity.AreaEffectCloud;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
@@ -38,10 +37,12 @@ public final class Peace implements Listener {
             if (source instanceof Player p) {
                 return p.getUniqueId();
             }
-            source = source instanceof Projectile x ? x.getShooter() : source instanceof TNTPrimed x ? x.getSource() : source instanceof AreaEffectCloud x ? x.getSource()
-                    : source instanceof Tameable x ? x.getOwner() : null;
+            if (source instanceof Tameable pet) {
+                return pet.getOwnerUniqueId(); // he may be away
+            }
+            source = source instanceof Projectile x ? x.getShooter() : source instanceof TNTPrimed x ? x.getSource() : source instanceof AreaEffectCloud x ? x.getSource() : null;
         }
-        return source instanceof AnimalTamer t ? t.getUniqueId() : null;
+        return null;
     }
 
     private boolean friends(UUID a, Entity victim) {

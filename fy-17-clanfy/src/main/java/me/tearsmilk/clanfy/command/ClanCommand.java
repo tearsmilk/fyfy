@@ -1,6 +1,7 @@
 package me.tearsmilk.clanfy.command;
 
 import me.tearsmilk.clanfy.ClanFyPlugin;
+import me.tearsmilk.clanfy.core.Book;
 import me.tearsmilk.clanfy.core.Clan;
 import me.tearsmilk.clanfy.core.Clans.Answer;
 import me.tearsmilk.clanfy.core.Invites;
@@ -21,6 +22,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 /** /clan */
@@ -102,16 +104,15 @@ public final class ClanCommand implements TabExecutor, Listener {
             case "kick" -> {
                 if (one == null) {
                     say(p, "general.usage", "usage", "/clan kick " + plugin.messages().raw("general.nick", "<name>"));
-                } else if (mine(p) != null) {
-                    UUID member = member(mine(p), one);
-                    plugin.kick(p, member == null ? new UUID(0, 0) : member);
+                } else {
+                    member(p, one, id -> plugin.kick(p, id));
                 }
             }
             case "deputy" -> {
                 if (one == null) {
                     say(p, "general.usage", "usage", "/clan deputy " + plugin.messages().raw("general.nick", "<name>"));
-                } else if (mine(p) != null) {
-                    plugin.toggleDeputy(p, member(mine(p), one));
+                } else {
+                    member(p, one, id -> plugin.toggleDeputy(p, id));
                 }
             }
             case "leave" -> plugin.leave(p);
@@ -153,8 +154,29 @@ public final class ClanCommand implements TabExecutor, Listener {
         return c;
     }
 
-    private UUID member(Clan c, String name) {
-        return c.everybody().stream().filter(id -> plugin.book().name(id).equalsIgnoreCase(name)).findFirst().orElse(null);
+    /** A member by his name. Somebody who is here has it for sure; of those who are away only the last one is known. */
+    private void member(Player p, String name, Consumer<UUID> then) {
+        Clan c = mine(p);
+        if (c == null) {
+            return;
+        }
+        Player here = Bukkit.getPlayerExact(name);
+        if (here != null && c.has(here.getUniqueId())) {
+            then.accept(here.getUniqueId());
+            return;
+        }
+        List<UUID> all = c.everybody().stream().filter(id -> !name.equals("?") && plugin.book().name(id).equalsIgnoreCase(name)).toList();
+        if (all.size() == 1) {
+            then.accept(all.get(0));
+        } else {
+            plugin.say(p, all.isEmpty() ? Answer.NOT_MEMBER : Answer.TWO_NAMES);
+        }
+    }
+
+    /** What somebody has typed, before it goes into a text: nothing in it may be read as a colour or a placeholder. */
+    private static String typed(String text) {
+        String out = text.replaceAll("[^\\p{L}\\p{N}_.*-]", "");
+        return out.length() > 20 ? out.substring(0, 20) : out;
     }
 
     // ---------------------------------------------------------------- invitations
@@ -171,7 +193,7 @@ public final class ClanCommand implements TabExecutor, Listener {
         }
         Player to = Bukkit.getPlayerExact(name);
         if (to == null || !p.canSee(to) || !Login.passed(to)) {
-            say(p, "general.not-here", "player", name);
+            say(p, "general.not-here", "player", typed(name));
         } else if (to.equals(p)) {
             plugin.say(p, Answer.SELF);
         } else if (plugin.book().of(to.getUniqueId()) != null) {
@@ -217,11 +239,12 @@ public final class ClanCommand implements TabExecutor, Listener {
 
     private void pass(Player p, String name) {
         Clan c = plugin.book().of(p.getUniqueId());
-        UUID to = c == null || name == null ? null : member(c, name);
         if (name == null && c != null && c.leader().equals(p.getUniqueId())) {
             say(p, "general.usage", "usage", "/clan newleader " + plugin.messages().raw("general.nick", "<name>"));
+        } else if (c == null || !c.leader().equals(p.getUniqueId())) {
+            plugin.say(p, c == null ? Answer.NO_CLAN : Answer.NOT_LEADER);
         } else {
-            askToPass(p, to);
+            member(p, name, id -> askToPass(p, id));
         }
     }
 
@@ -278,7 +301,7 @@ public final class ClanCommand implements TabExecutor, Listener {
             }
         } else {
             long n = a.length > 3 ? a[3].equals("0") ? 0 : Numbers.whole(a[3]) : -1;
-            if (n < 0 || what.equals("level") && (n < 1 || n > plugin.rules().levels().size() + 1)) {
+            if (n < 0 || n > Book.MOST || what.equals("level") && (n < 1 || n > plugin.rules().levels().size() + 1)) {
                 say(s, "general.bad-sum");
                 return;
             }

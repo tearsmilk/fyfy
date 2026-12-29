@@ -43,6 +43,9 @@ public class ClansTest {
         boolean refuses;
         /** 1 = before the money moves, 2 = after it. */
         int dies;
+        /** Runs when somebody asks for a balance, and when coins have moved. */
+        Runnable asked = () -> { };
+        Runnable moved = () -> { };
 
         @Override
         public String id() {
@@ -56,6 +59,7 @@ public class ClansTest {
 
         @Override
         public double balance(UUID player) {
+            asked.run();
             return has.getOrDefault(player, 0D);
         }
 
@@ -70,6 +74,7 @@ public class ClansTest {
             if (dies == 2) {
                 throw new Death();
             }
+            moved.run();
             return true;
         }
 
@@ -127,7 +132,7 @@ public class ClansTest {
     private void open() throws IOException {
         purse.dies = 0;
         book = new Book(file, logger);
-        money = new Money(book, id -> purse.here ? purse : null, logger);
+        money = new Money(book, id -> purse.here && !id.equals("old") ? purse : null, logger);
         clans = new Clans(book, money, () -> rules);
     }
 
@@ -334,6 +339,132 @@ public class ClansTest {
         Files.writeString(file.toPath(), "1\tGLOW\t" + A + "\ttrue\t.\n1\tGLOW\t" + B + "\tfalse\t.\n", StandardOpenOption.APPEND);
         open();
         assertEquals("lines of an older version", "ALWAYS OFF", book.glow(A) + " " + book.glow(B));
+    }
+
+    /** What cannot be is not in the file either. */
+    @Test
+    public void aSenselessChangeLeavesNothing() throws Exception {
+        clan(1000);
+        long id = mine().id();
+        long size = file.length();
+        is(Answer.FAILED, clans.set(mine(), "treasury", 5_000_000_000_000L));
+        is(Answer.FAILED, clans.set(mine(), "points", Book.MOST + 1));
+        try {
+            book.leave(id, B, true); // somebody else was faster
+            throw new AssertionError();
+        } catch (Book.Refused e) {
+            assertTrue(e.getMessage(), e.getMessage().contains("not a member"));
+        }
+        try {
+            book.level(77, 0, 0);
+            throw new AssertionError();
+        } catch (Book.Refused e) {
+            assertEquals(size, file.length());
+        }
+        assertFalse("it is not the disk", log.toString().contains("disk"));
+        is(Answer.DONE, clans.friendly(A));
+        log.setLength(0);
+        open();
+        assertEquals(1000, mine().treasury());
+        assertTrue(mine().friendly());
+        assertEquals("", log.toString());
+    }
+
+    /** Payments of an economy that was taken off the server do not stop everybody else. */
+    @Test
+    public void aBankThatIsGone() throws Exception {
+        clan(10_000);
+        clans.join(mine().id(), B, "Bob");
+        Purse old = new Purse();
+        long lost = book.take(B, "Bob", 700, "old", 1000, mine().id(), "");
+        book.out(mine().id(), A, "Ann", 5000);
+        long open = book.pay(A, 5000, "old", 0);
+        is(Answer.DONE, clans.create(C, "Cid", "Bears"));
+        is(Answer.DONE, clans.invest(B, "Bob", 5)); // he too: what is open lies in another economy
+        assertEquals("not a second time, he may have them", 5000, (long) book.due().get(A));
+        double before = purse.balance(A);
+        money.payAll();
+        assertEquals(before, purse.balance(A), 0);
+        book.out(mine().id(), A, "Ann", 40);
+        money.payAll();
+        assertEquals("what is owed for something else", before + 40, purse.balance(A), 0);
+        old.has.put(B, 300D);
+        old.has.put(A, 0D);
+        money = new Money(book, id -> id.equals("old") ? old : purse, logger); // it is back
+        clans = new Clans(book, money, () -> rules);
+        long treasury = mine().treasury();
+        money.payAll();
+        assertEquals("he had paid", treasury + 700, mine().treasury());
+        assertEquals("she had not got them", before + 5040, purse.balance(A), 0);
+        assertTrue(lost != open && book.due().isEmpty() && book.taking().isEmpty() && book.paying().isEmpty());
+        is(Answer.DONE, clans.invest(B, "Bob", 5));
+    }
+
+    private Object disk;
+
+    /** @param works whether the file can be written */
+    private void disk(boolean works) {
+        try {
+            java.lang.reflect.Field out = Book.class.getDeclaredField("out");
+            out.setAccessible(true);
+            disk = disk == null ? out.get(book) : disk;
+            out.set(book, works ? disk : null);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    /** The disk is full at the worst moment, and he spends coins before it works again. */
+    @Test
+    public void aFullDiskAfterTheCoinsHaveMoved() throws Exception {
+        clan(10_000);
+        purse.moved = () -> disk(false);
+        double before = purse.balance(A);
+        is(Answer.PAID_LATER, clans.invest(A, "Ann", 900));
+        purse.moved = () -> { };
+        assertEquals(before - 900, purse.balance(A), 0);
+        purse.has.merge(A, -33D, Double::sum);
+        money.payAll();
+        disk(true);
+        money.payAll();
+        assertEquals(10_900, mine().treasury());
+        assertTrue(book.taking().isEmpty());
+        purse.moved = () -> disk(false);
+        clans.withdraw(A, "Ann", 400);
+        purse.moved = () -> { };
+        purse.has.merge(A, -5D, Double::sum);
+        disk(true);
+        money.payAll();
+        money.payAll();
+        assertEquals("once", before - 900 - 33 + 400 - 5, purse.balance(A), 0);
+        assertTrue(book.due().isEmpty() && book.paying().isEmpty());
+        assertFalse(log.toString(), log.toString().contains("not clear"));
+    }
+
+    /** He gets a new id between the look at the debts and the payment. */
+    @Test
+    public void aMoveInTheMiddleOfAPayment() throws Exception {
+        clan(5000);
+        purse.refuses = true;
+        clans.withdraw(A, "Ann", 5000);
+        purse.refuses = false;
+        open();
+        UUID now = new UUID(3, 3);
+        double before = purse.balance(A);
+        purse.asked = () -> {
+            purse.asked = () -> { };
+            try {
+                book.move(A, now);
+            } catch (IOException e) {
+                throw new AssertionError(e);
+            }
+        };
+        money.payAll();
+        assertEquals("not to the old id", before, purse.balance(A), 0);
+        money.payAll();
+        money.payAll();
+        assertEquals("to the new one, once", 5000, purse.balance(now), 0);
+        assertTrue(book.due().isEmpty());
     }
 
     @Test

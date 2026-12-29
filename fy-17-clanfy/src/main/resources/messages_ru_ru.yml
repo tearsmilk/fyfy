@@ -1,5 +1,5 @@
 # Тексты ClanFy на русском. Строку "" плагин не отправляет.
-texts-version: 4
+texts-version: 5
 # Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 # {n|очко|очка|очков} - слово к числу n.
@@ -31,6 +31,8 @@ answer:
   treasury-full: "{#bad}Столько в казну не поместится."
   few-points: "{#bad}Не хватает очков клана."
   max-level: "{#bad}Выше уровня уже нет."
+  paid-later: "{#soft}Монеты списаны, запись появится чуть позже: диск сервера сейчас занят."
+  two-names: "{#bad}Таких ников в клане несколько. {#soft}Выбери игрока в меню: {#text}/clan members"
   full: "{#bad}В клане нет свободных мест. {#soft}Открыть новые: {#text}/clan members"
   all-slots: "{#bad}Все места уже открыты."
   not-member: "{#bad}Этого игрока нет в клане."
@@ -125,6 +127,7 @@ spot:
   no-world: "{#bad}Мира, где стоит эта точка, сейчас нет."
   wait: "{#soft}Не двигайся {#accent}{n} {n|секунду|секунды|секунд}{#soft}..."
   bar: "{#soft}Телепорт через {#accent}{n}"
+  changed: "{#bad}Телепорт отменён: точку изменили или ты больше не в клане."
   moved: "{#bad}Телепорт отменён: стой на месте и не получай урон."
   there: "{#good}Ты на клановой точке."
   failed: "{#bad}Телепорт не удался."

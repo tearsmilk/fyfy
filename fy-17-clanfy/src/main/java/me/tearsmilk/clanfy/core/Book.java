@@ -126,7 +126,14 @@ public final class Book {
         return b.append(END).append('\n').toString();
     }
 
-    /** Written, and then it counts. @throws IOException when it cannot be written: then nothing has changed */
+    /** A change that makes no sense (any more): somebody else was faster, or a number is too big. Nothing has changed. */
+    public static final class Refused extends IOException {
+        Refused(String line, RuntimeException why) {
+            super(line.trim() + ": " + why, why);
+        }
+    }
+
+    /** Written, and then it counts. @throws IOException when it cannot be written, or {@link Refused}: then nothing has changed */
     private void add(Object... fields) throws IOException {
         if (out == null) {
             throw new IOException("closed");
@@ -140,7 +147,12 @@ public final class Book {
             out.getChannel().truncate(before); // a full disk: half a line must not stay
             throw e;
         }
-        apply(line.substring(0, line.length() - END.length() - 1).split("\t", -1));
+        try {
+            apply(line.substring(0, line.length() - END.length() - 1).split("\t", -1));
+        } catch (RuntimeException e) {
+            out.getChannel().truncate(before); // else it would be a bad line at every start
+            throw new Refused(line, e);
+        }
     }
 
     private static UUID id(String text) {
@@ -504,7 +516,11 @@ public final class Book {
         add("OUT", clan, who, name, coins);
     }
 
+    /** @throws Refused when he is not owed so much (any more), for example because the debt has moved to another id */
     public synchronized long pay(UUID who, long coins, String bank, double before) throws IOException {
+        if (due.getOrDefault(who, 0L) < coins) {
+            throw new Refused("PAY " + who + " " + coins, new IllegalStateException("only " + due.get(who)));
+        }
         long id = last + 1;
         add("PAY", id, who, coins, bank, before);
         return id;

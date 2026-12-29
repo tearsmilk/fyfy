@@ -15,7 +15,8 @@ import java.util.logging.Logger;
  */
 public final class Money {
 
-    public enum Result { DONE, NO_BANK, NOT_ENOUGH, FAILED }
+    /** LATER = he has paid, and it is written down as soon as the disk works again. */
+    public enum Result { DONE, NO_BANK, NOT_ENOUGH, FAILED, LATER }
 
     private static final long PAUSE = 60_000_000_000L;
     private final Book book;
@@ -23,6 +24,10 @@ public final class Money {
     private final Logger logger;
     /** Whom the money plugin has refused, and when. */
     private final Map<UUID, Long> refused = new HashMap<>();
+    /** Whether the coins of a payment have moved, when that could not be written down. */
+    private final Map<Long, Boolean> known = new HashMap<>();
+    /** Payments whose economy is not here, since when. */
+    private final Map<Long, Long> waiting = new HashMap<>();
     private boolean warned;
 
     /** @param banks by its id; "" = the one that is used now, or null */
@@ -33,7 +38,11 @@ public final class Money {
     }
 
     void failed(IOException e) {
-        logger.severe("data/clans.txt cannot be written, is the disk full? Nothing is changed until it works: " + e);
+        if (e instanceof Book.Refused) {
+            logger.warning("A change of a clan was refused, nothing has changed: " + e.getMessage());
+        } else {
+            logger.severe("data/clans.txt cannot be written, is the disk full? Nothing is changed until it works: " + e);
+        }
     }
 
     /**
@@ -43,27 +52,36 @@ public final class Money {
      */
     public Result take(UUID who, String name, long coins, long clan, String newName) {
         Bank bank = banks.apply("");
-        double before = bank == null || !recover() ? Double.NaN : bank.balance(who);
+        double before = bank == null || !ready(who) ? Double.NaN : bank.balance(who);
         if (Double.isNaN(before)) {
             return Result.NO_BANK;
         }
         if (before < coins) {
             return Result.NOT_ENOUGH;
         }
+        long id;
         try {
-            long id = book.take(who, name, coins, bank.id(), before, clan, newName);
-            boolean paid = coins == 0 || bank.take(who, coins);
-            book.taken(id, paid);
-            return paid ? Result.DONE : Result.FAILED;
+            id = book.take(who, name, coins, bank.id(), before, clan, newName);
         } catch (IOException e) {
             failed(e);
             return Result.FAILED;
         }
+        boolean paid = coins == 0 || bank.take(who, coins);
+        try {
+            book.taken(id, paid);
+            return paid ? Result.DONE : Result.FAILED;
+        } catch (IOException e) {
+            known.put(id, paid);
+            failed(e);
+            return paid ? Result.LATER : Result.FAILED;
+        }
     }
 
-    /** Whether coins can move now. */
-    public boolean ready() {
-        return banks.apply("") != null && recover();
+    /** Whether his coins can move now: there is an economy, the file can be written, and nothing of his is open there. */
+    public boolean ready(UUID who) {
+        Bank bank = banks.apply("");
+        return bank != null && recover() && book.taking().stream().noneMatch(t -> t.who().equals(who) && t.bank().equals(bank.id()))
+                && book.paying().stream().noneMatch(p -> p.who().equals(who) && p.bank().equals(bank.id()));
     }
 
     /** Pays everybody what he is owed, also players who are away. What does not work is tried again after a minute. */
@@ -73,6 +91,9 @@ public final class Money {
             return;
         }
         due = book.due();
+        for (Book.Pay p : book.paying()) { // whether he has got that part is not known yet
+            due.computeIfPresent(p.who(), (k, v) -> v <= p.coins() ? null : v - p.coins());
+        }
         Bank bank = due.isEmpty() ? null : banks.apply("");
         if (bank == null) {
             if (!due.isEmpty() && !warned) {
@@ -88,17 +109,24 @@ public final class Money {
             if (Double.isNaN(before)) {
                 return;
             }
+            long id;
             try {
-                long id = book.pay(who, coins, bank.id(), before);
-                boolean done = bank.give(who, coins);
-                book.paid(id, done);
-                if (done) {
-                    refused.remove(who);
-                } else {
-                    refused.put(who, nano);
-                    logger.warning("The economy " + bank.id() + " refused to pay " + coins + " to " + book.name(who) + " (" + who + "). It is tried again every minute");
-                }
+                id = book.pay(who, coins, bank.id(), before);
             } catch (IOException e) {
+                failed(e);
+                return;
+            }
+            boolean done = bank.give(who, coins);
+            if (done) {
+                refused.remove(who);
+            } else {
+                refused.put(who, nano);
+                logger.warning("The economy " + bank.id() + " refused to pay " + coins + " to " + book.name(who) + " (" + who + "). It is tried again every minute");
+            }
+            try {
+                book.paid(id, done);
+            } catch (IOException e) {
+                known.put(id, done);
                 failed(e);
             }
         });
@@ -108,30 +136,47 @@ public final class Money {
         return Math.abs(a - b) < 0.005;
     }
 
-    /** What was in the middle when the server died. @return whether nothing is open any more */
+    /**
+     * Closes what was in the middle when the server died or the disk was full. What belongs to an economy that is not here
+     * stays open; the others do not wait for it.
+     *
+     * @return false when the file cannot be written
+     */
     public boolean recover() {
         try {
             for (Book.Take t : book.taking()) {
-                double now = now(t.bank(), t.who());
-                if (Double.isNaN(now)) {
-                    return false;
+                Boolean paid = known.get(t.id());
+                if (paid == null) {
+                    double now = now(t.id(), t.bank(), t.who());
+                    if (Double.isNaN(now)) {
+                        continue;
+                    }
+                    paid = same(now, t.before() - t.coins());
+                    book.taken(t.id(), paid);
+                    if (!paid && !same(now, t.before())) {
+                        unclear(t.who(), t.before(), now, "was paying " + t.coins() + (t.clan() == 0 ? " for the new clan " + t.name() : " into the treasury of a clan") + ". It does not count");
+                    }
+                } else {
+                    book.taken(t.id(), paid);
                 }
-                boolean paid = same(now, t.before() - t.coins());
-                book.taken(t.id(), paid);
-                if (!paid && !same(now, t.before())) {
-                    unclear(t.who(), t.before(), now, "was paying " + t.coins() + (t.clan() == 0 ? " for the new clan " + t.name() : " into the treasury of a clan") + ". It does not count");
-                }
+                known.remove(t.id());
             }
             for (Book.Pay p : book.paying()) {
-                double now = now(p.bank(), p.who());
-                if (Double.isNaN(now)) {
-                    return false;
+                Boolean paid = known.get(p.id());
+                if (paid == null) {
+                    double now = now(p.id(), p.bank(), p.who());
+                    if (Double.isNaN(now)) {
+                        continue;
+                    }
+                    paid = !same(now, p.before());
+                    book.paid(p.id(), paid);
+                    if (paid && !same(now, p.before() + p.coins())) {
+                        unclear(p.who(), p.before(), now, "got " + p.coins() + " from the treasury of a clan. It is not paid a second time");
+                    }
+                } else {
+                    book.paid(p.id(), paid);
                 }
-                boolean before = same(now, p.before());
-                book.paid(p.id(), !before);
-                if (!before && !same(now, p.before() + p.coins())) {
-                    unclear(p.who(), p.before(), now, "got " + p.coins() + " from the treasury of a clan. It is not paid a second time");
-                }
+                known.remove(p.id());
             }
             return true;
         } catch (IOException e) {
@@ -140,9 +185,18 @@ public final class Money {
         }
     }
 
-    private double now(String id, UUID who) {
+    /** NaN when that economy cannot be asked; after a while it is said once. */
+    private double now(long payment, String id, UUID who) {
         Bank bank = banks.apply(id);
-        return bank == null ? Double.NaN : bank.balance(who);
+        double now = bank == null ? Double.NaN : bank.balance(who);
+        if (!Double.isNaN(now)) {
+            waiting.remove(payment);
+        } else if (System.nanoTime() - waiting.computeIfAbsent(payment, k -> System.nanoTime()) > PAUSE) {
+            waiting.put(payment, Long.MAX_VALUE / 2 + System.nanoTime()); // not again
+            logger.warning("The server died while coins of " + book.name(who) + " (" + who + ") were moving, and the economy \"" + id + "\" that knows whether they have is not here. "
+                    + "That payment waits for it, everything else goes on.");
+        }
+        return now;
     }
 
     private void unclear(UUID who, double before, double now, String what) {

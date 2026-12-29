@@ -9,7 +9,7 @@ public final class Clans {
 
     /** What came out of it; the texts have a line for each, see {@link #key}. */
     public enum Answer {
-        DONE, NO_CLAN, HAS_CLAN, NOT_LEADER, NOT_DEPUTY, NAME_LENGTH, NAME_LETTERS, NAME_TAKEN, NO_BANK, NOT_ENOUGH, TREASURY_EMPTY, TREASURY_FULL, FEW_POINTS, MAX_LEVEL, FULL, ALL_SLOTS,
+        DONE, NO_CLAN, HAS_CLAN, NOT_LEADER, NOT_DEPUTY, NAME_LENGTH, NAME_LETTERS, NAME_TAKEN, NO_BANK, NOT_ENOUGH, TREASURY_EMPTY, TREASURY_FULL, FEW_POINTS, MAX_LEVEL, FULL, PAID_LATER, TWO_NAMES, ALL_SLOTS,
         NOT_MEMBER, MOVE_SPOT, SAME_RANK, MANY_DEPUTIES, SELF, LEADER_LEAVES, SPOT_LOCKED, FAILED;
 
         public String key() {
@@ -64,6 +64,7 @@ public final class Clans {
             case NO_BANK -> Answer.NO_BANK;
             case NOT_ENOUGH -> Answer.NOT_ENOUGH;
             case FAILED -> Answer.FAILED;
+            case LATER -> Answer.PAID_LATER;
         };
     }
 
@@ -90,7 +91,7 @@ public final class Clans {
     public Answer withdraw(UUID who, String player, long coins) {
         Clan c = book.of(who);
         Answer no = allowed(who, Rules.Right.WITHDRAW);
-        no = no != null ? no : coins < 1 || c.treasury() < coins ? Answer.TREASURY_EMPTY : !money.ready() ? Answer.NO_BANK : null;
+        no = no != null ? no : coins < 1 || c.treasury() < coins ? Answer.TREASURY_EMPTY : !money.ready(who) ? Answer.NO_BANK : null;
         no = no != null ? no : write(() -> book.out(c.id(), who, player, coins));
         if (no == Answer.DONE) {
             money.payAll();
