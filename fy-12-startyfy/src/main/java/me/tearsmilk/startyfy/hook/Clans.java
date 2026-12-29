@@ -23,7 +23,9 @@ public final class Clans {
     static final String EVENT = "me.tearsmilk.clanfy" + ".api.ClanChangeEvent";
     static final String NAME = "ClanFy";
     /** {clan_WORD} : the word ClanFy has for it. */
-    public static final List<String> WORDS = Arrays.asList("tag", "name", "level", "points", "treasury");
+    public static final List<String> WORDS = Arrays.asList("tag", "name", "level", "points", "treasury", "display");
+    /** {clan_display} without a clan: a long dash. */
+    static final String NO_CLAN = "\u2014";
 
     static final class Api {
         final Object plugin;
@@ -65,6 +67,10 @@ public final class Clans {
 
     /** One of {@link #WORDS} (or another word ClanFy knows); "" without ClanFy, without a clan or for a word it does not know. */
     public static String value(UUID id, String word) {
+        if ("display".equals(word)) {
+            String name = value(id, "name");
+            return name.isEmpty() ? NO_CLAN : name;
+        }
         Api a = id == null ? null : api();
         if (a == null) {
             return "";

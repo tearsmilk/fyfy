@@ -219,7 +219,7 @@
 
 Слова без других плагинов: `{name}`, `{group}`, `{prefix}`, `{suffix}`, `{ping}`, `{world}`, `{x}` `{y}` `{z}`, `{kills}`, `{deaths}`, `{playtime}`, `{balance}`, `{homes}`, `{claims}`, `{online}`, `{max}`, `{most}`, `{tps}`, `{date}`, `{time}`, `{amethysts}` (или `{rubies}`). Топы и места тоже: `{top_balance_1_name}`, `{top_balance_1_value}`, `{rank_kills}`.
 
-Кланы из плагина ClanFy, без PlaceholderAPI: `{clan_tag}` (тег с цветами и пробелом в конце), `{clan_name}`, `{clan_level}`, `{clan_points}`, `{clan_treasury}`. Работают в табе (имя в списке, префикс над головой), на табло и в чате. Без клана или без ClanFy там пусто. Меняются сразу, как только клан игрока стал другим. С PlaceholderAPI то же самое: `%startyfy_clan_tag%` и так далее.
+Кланы из плагина ClanFy, без PlaceholderAPI: `{clan_tag}` (тег с цветами и пробелом в конце), `{clan_name}`, `{clan_level}`, `{clan_points}`, `{clan_treasury}`, `{clan_display}` (название клана, а без клана длинное тире «—», удобно для табло). Работают в табе (имя в списке, префикс над головой), на табло и в чате. Без клана или без ClanFy там пусто. Меняются сразу, как только клан игрока стал другим. С PlaceholderAPI то же самое: `%startyfy_clan_tag%` и так далее.
 
 ## Список серверов
 Две строки в списке серверов с градиентами, название, версии, число мест и иконка. Настройки: `modules/motd.yml`, посмотреть в чате: `/motd`.
