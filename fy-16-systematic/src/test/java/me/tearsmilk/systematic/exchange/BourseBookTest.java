@@ -161,7 +161,7 @@ public class BourseBookTest {
             if (what < 3 && !book().busy(p)) {
                 int n = 5 + r.nextInt(30);
                 BourseBook.Order top = book().topOrder();
-                long rate = top == null ? 100_000 : top.rate() + top.wanted();
+                long rate = top == null ? 100_000 : top.rate() + 2L * top.wanted();
                 long id = book().pay(p, "x", n, rate, "builtin", 1e12);
                 boolean ok = r.nextInt(5) > 0;
                 book().paid(id, ok);
