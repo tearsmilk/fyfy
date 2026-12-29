@@ -248,10 +248,44 @@ public final class TradeService {
         return n;
     }
 
-    /** What waits for him goes into his inventory, and what does not fit lies at his feet. */
+    private static boolean tag(ItemStack item) {
+        return me.tearsmilk.systematic.api.Systematic.titles().isTitleTag(item);
+    }
+
+    /** Free slots of his 36. */
+    private static int free(Player p) {
+        int n = 0;
+        for (ItemStack there : p.getInventory().getStorageContents()) {
+            n += there == null || there.isEmpty() ? 1 : 0;
+        }
+        return n;
+    }
+
+    /** Title tags among these. */
+    private int tags(List<TradeBook.Entry> all) {
+        int n = 0;
+        for (TradeBook.Entry e : all) {
+            n += tag(read(e)) ? e.n() : 0;
+        }
+        return n;
+    }
+
+    /**
+     * What waits for him goes into his inventory, and what does not fit lies at his feet. A title tag never lies on the
+     * ground: while he has no free slot for each of them, all of it waits in the box, and he is told.
+     */
     private void give(Player p) {
         List<TradeBook.Entry> all = book.box(p.getUniqueId());
         if (all.isEmpty()) {
+            return;
+        }
+        int tags = tags(all);
+        if (tags > free(p)) {
+            long now = System.currentTimeMillis();
+            if (now - toldRoom.getOrDefault(p.getUniqueId(), 0L) > 10_000) {
+                toldRoom.put(p.getUniqueId(), now);
+                say(p, "trade.tag-wait", "count", String.valueOf(tags));
+            }
             return;
         }
         try {
@@ -397,8 +431,20 @@ public final class TradeService {
         money.payAll();
     }
 
+    private final Map<UUID, Long> toldRoom = new java.util.concurrent.ConcurrentHashMap<>();
+
     /** Only the difference of the coins moves. It is taken first; if that does not work, nothing has happened. */
     private void finish(Session s) {
+        for (int i = 0; i < 2; i++) { // a title tag must find a free slot: it is never dropped
+            int tags = tags(book.offer(s.id, s.players[1 - i].getUniqueId()));
+            if (tags > free(s.players[i])) {
+                s.deal.change(1 - i, System.currentTimeMillis());
+                say(s.players[i], "trade.tag-room", "count", String.valueOf(tags));
+                say(s.players[1 - i], "trade.tag-room-other", "player", s.players[i].getName(), "count", String.valueOf(tags));
+                window.draw(s);
+                return;
+            }
+        }
         double tax = tax();
         long[] net = {s.deal.net(0, tax), s.deal.net(1, tax)};
         for (int i = 0; i < 2; i++) {
@@ -417,6 +463,14 @@ public final class TradeService {
             return;
         }
         leave(s);
+        for (int i = 0; i < 2; i++) { // a title tag belongs to the one who got it
+            for (TradeBook.Entry e : gave.get(1 - i)) {
+                ItemStack item = read(e);
+                if (tag(item)) {
+                    me.tearsmilk.systematic.api.Systematic.titles().transfer(item, s.players[i].getUniqueId(), s.players[i].getName(), "/trade with " + s.players[1 - i].getName());
+                }
+            }
+        }
         for (int i = 0; i < 2; i++) {
             Player p = s.players[i];
             give(p);
@@ -501,7 +555,7 @@ public final class TradeService {
             cancel(s, "trade.cancelled");
         }
         List<TradeBook.Entry> all = keeps ? List.of() : book.box(p.getUniqueId());
-        if (all.isEmpty()) {
+        if (all.isEmpty() || tags(all) > 0) { // with a title tag in it all of it waits until he lives again: a tag never falls
             return List.of();
         }
         try {

@@ -70,9 +70,13 @@ public final class TagPlaces implements Listener {
         boolean key = e.getClick() == ClickType.NUMBER_KEY && e.getHotbarButton() >= 0 && tag(p.getInventory().getItem(e.getHotbarButton()));
         boolean offhand = e.getClick() == ClickType.SWAP_OFFHAND && tag(p.getInventory().getItemInOffHand());
         if (e instanceof InventoryCreativeEvent) {
-            if ((lies || held) && !p.hasPermission("systematic.admin")) {
+            if (lies || held) { // creative mode makes items as it likes: also admins give titles with /tituls give
                 refuse(e, p);
             }
+            return;
+        }
+        if (held && e.getRawSlot() < 0 || (lies || held) && e.getAction().name().startsWith("DROP_")) {
+            refuse(e, p); // outside of the window it would fall
             return;
         }
         if (held && bundle(e.getCurrentItem()) || lies && bundle(e.getCursor()) || lies && e.getAction() == InventoryAction.CLONE_STACK) {
@@ -99,16 +103,44 @@ public final class TagPlaces implements Listener {
         }
     }
 
-    /** What he holds when a window closes goes back into his inventory, not onto the ground. */
+    /**
+     * What he holds when a window closes goes back into his inventory, not onto the ground. With no free slot something else
+     * makes room for it: that falls at his feet instead.
+     */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onClose(InventoryCloseEvent e) {
         if (e.getPlayer() instanceof Player p && tag(p.getItemOnCursor())) {
             ItemStack hand = p.getItemOnCursor();
             p.setItemOnCursor(null);
-            Map<Integer, ItemStack> left = p.getInventory().addItem(hand);
-            if (!left.isEmpty()) {
-                p.setItemOnCursor(left.values().iterator().next());
+            home(p, hand);
+        }
+    }
+
+    /** Into a free slot of his 36, or in the place of something that is no tag. */
+    static void home(Player p, ItemStack tag) {
+        org.bukkit.inventory.PlayerInventory inv = p.getInventory();
+        int free = inv.firstEmpty();
+        if (free >= 0 && free < 36) {
+            inv.setItem(free, tag);
+            return;
+        }
+        for (int i = 35; i >= 0; i--) {
+            ItemStack other = inv.getItem(i);
+            if (other != null && !me.tearsmilk.systematic.api.Systematic.titles().isTitleTag(other)) {
+                inv.setItem(i, tag);
+                p.getWorld().dropItemNaturally(p.getLocation(), other);
+                return;
             }
+        }
+        ItemStack off = inv.getItemInOffHand(); // 36 tags: the off hand is the last place, never the ground
+        if (off != null && !off.isEmpty() && !me.tearsmilk.systematic.api.Systematic.titles().isTitleTag(off)) {
+            p.getWorld().dropItemNaturally(p.getLocation(), off);
+            off = null;
+        }
+        if (off == null || off.isEmpty()) {
+            inv.setItemInOffHand(tag);
+        } else {
+            p.setItemOnCursor(tag); // 37 tags: nothing to make room with
         }
     }
 

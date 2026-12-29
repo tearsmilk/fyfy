@@ -119,6 +119,9 @@ trade:
   cancelled: "{#main}The trade is off. {#soft}Everybody has his things again."
   stopped: "{#main}The trade was stopped, the server goes down. {#soft}Everybody has his things again."
   failed: "{#bad}It did not work, everybody keeps his things. Tell an admin."
+  tag-wait: "{#bad}Free {#accent}{count} {#bad}{count|slot|slots|slots} in your inventory: title tags from the trade are waiting, they never fall to the ground."
+  tag-room: "{#bad}Free {#accent}{count} {#bad}{count|slot|slots|slots} in your inventory for the title tags, then click ready again."
+  tag-room-other: "{#text}{player} {#bad}has no room for the title tags, the trade waits."
   dropped: "{#bad}Your inventory is full, {#accent}{count} {#bad}{count|item lies|items lie|items lie} at your feet!"
   done: "{#good}Traded with {#text}{player}"
   # What he gave and got. Empty = say nothing.
@@ -343,6 +346,8 @@ titles:
   added: "{#good}Title {title} {#good}was added to your collection {#text}/tituls{#good}."
   invalid: "{#bad}This tag was used already, it is gone."
   not-here: "{#bad}A title tag stays in your inventory only"
+  too-fast: "{#bad}Not so fast: one tag a second."
+  unknown: "{#bad}This tag is not in the journal of titles. It stays with you, ask the staff."
   no-throw: "{#bad}A title tag cannot be thrown away."
   failed: "{#bad}That could not be written down, nothing has changed."
   given: "{#good}Title {title} {#good}given to {#text}{player}{#good}."

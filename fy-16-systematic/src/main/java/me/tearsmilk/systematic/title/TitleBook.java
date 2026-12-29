@@ -23,7 +23,7 @@ import java.util.logging.Logger;
  *
  * <pre>
  * ADD id uuid name title reason     a new copy in his collection
- * TAG id uuid                       it is becoming a tag: out of the collection, the item is not saved yet
+ * TAG id uuid token                 it is becoming a tag with a new token: only an item with this token counts
  * OUT id                            the item is saved in his inventory: the copy lives as a tag
  * BACK id                           the item never arrived (a crash): the copy is in his collection again
  * USE id uuid name                  a tag was used: the copy is in the collection of whoever used it
@@ -38,8 +38,15 @@ public final class TitleBook {
 
     public enum State { IN, PENDING, OUT }
 
-    /** @param time when he got it, for the order "newest first" */
-    public record Copy(long id, UUID owner, String title, State state, long time) {}
+    /**
+     * @param time  when he got it, for the order "newest first"
+     * @param token of its present tag: a tag item counts only with this one, so older items of the same copy stay dead
+     */
+    public record Copy(long id, UUID owner, String title, State state, long time, long token) {
+        Copy with(UUID who, State now) {
+            return new Copy(id, who, title, now, time, token);
+        }
+    }
 
     private static final String END = "\t.";
     private static final int LONG = 20_000;
@@ -119,7 +126,16 @@ public final class TitleBook {
             out.write(line.getBytes(StandardCharsets.UTF_8));
             out.getFD().sync(); // rare, and a title may be worth a lot
         } catch (IOException e) {
-            out.getChannel().truncate(before);
+            try {
+                out.getChannel().truncate(before);
+            } catch (IOException ignored) {
+                // the half line stays: at the next start it is the last one and is cut off
+            }
+            try {
+                out.close();
+            } finally {
+                out = null; // nothing more is written behind it until a start has repaired the file
+            }
             throw e;
         }
         apply(f);
@@ -145,7 +161,7 @@ public final class TitleBook {
                 if (copies.containsKey(n)) {
                     throw new IllegalArgumentException("copy " + n + " exists");
                 }
-                copies.put(n, new Copy(n, id(f[3]), f[5], State.IN, time));
+                copies.put(n, new Copy(n, id(f[3]), f[5], State.IN, time, 0));
                 name(f[3], f[4]);
                 last = Math.max(last, n);
             }
@@ -154,7 +170,7 @@ public final class TitleBook {
                 if (c.state != State.IN || !c.owner.equals(id(f[3]))) {
                     throw new IllegalArgumentException("not his");
                 }
-                copies.put(c.id, new Copy(c.id, c.owner, c.title, State.PENDING, c.time));
+                copies.put(c.id, new Copy(c.id, c.owner, c.title, State.PENDING, c.time, f.length > 4 ? Long.parseLong(f[4]) : 0));
                 active.remove(c.owner, c.id);
             }
             case "OUT" -> {
@@ -162,21 +178,21 @@ public final class TitleBook {
                 if (c.state != State.PENDING) {
                     throw new IllegalArgumentException("not on its way");
                 }
-                copies.put(c.id, new Copy(c.id, c.owner, c.title, State.OUT, c.time));
+                copies.put(c.id, c.with(c.owner, State.OUT));
             }
             case "BACK" -> {
                 Copy c = copy(f[2]);
                 if (c.state != State.PENDING) {
                     throw new IllegalArgumentException("not on its way");
                 }
-                copies.put(c.id, new Copy(c.id, c.owner, c.title, State.IN, c.time));
+                copies.put(c.id, c.with(c.owner, State.IN));
             }
             case "USE" -> {
                 Copy c = copy(f[2]);
                 if (c.state == State.IN) {
                     throw new IllegalArgumentException("used already");
                 }
-                copies.put(c.id, new Copy(c.id, id(f[3]), c.title, State.IN, time));
+                copies.put(c.id, new Copy(c.id, id(f[3]), c.title, State.IN, time, c.token));
                 name(f[3], f[4]);
             }
             case "ACTIVE" -> {
@@ -196,7 +212,7 @@ public final class TitleBook {
                 if (c.state == State.IN) {
                     throw new IllegalArgumentException("no tag");
                 }
-                copies.put(c.id, new Copy(c.id, id(f[3]), c.title, c.state, c.time));
+                copies.put(c.id, c.with(id(f[3]), c.state));
                 name(f[3], f[4]);
             }
             case "RETURN" -> {
@@ -204,7 +220,7 @@ public final class TitleBook {
                 if (c.state == State.IN) {
                     throw new IllegalArgumentException("no tag");
                 }
-                copies.put(c.id, new Copy(c.id, c.owner, c.title, State.IN, c.time));
+                copies.put(c.id, c.with(c.owner, State.IN));
             }
             case "DEL" -> {
                 Copy c = copies.remove(Long.parseLong(f[2]));
@@ -215,7 +231,7 @@ public final class TitleBook {
             case "MOVE" -> {
                 UUID from = id(f[2]);
                 UUID to = id(f[3]);
-                copies.replaceAll((k, c) -> from.equals(c.owner) ? new Copy(c.id, to, c.title, c.state, c.time) : c);
+                copies.replaceAll((k, c) -> from.equals(c.owner) ? c.with(to, c.state) : c);
                 Long a = active.remove(from);
                 if (a != null) {
                     active.put(to, a);
@@ -226,9 +242,9 @@ public final class TitleBook {
                 }
             }
             case "=LAST" -> last = Math.max(last, Long.parseLong(f[2]));
-            case "=COPY" -> { // id owner title state time
+            case "=COPY" -> { // id owner title state time token
                 long n = Long.parseLong(f[2]);
-                copies.put(n, new Copy(n, id(f[3]), f[4], State.valueOf(f[5]), Long.parseLong(f[6])));
+                copies.put(n, new Copy(n, id(f[3]), f[4], State.valueOf(f[5]), Long.parseLong(f[6]), f.length > 7 ? Long.parseLong(f[7]) : 0));
                 last = Math.max(last, n);
             }
             case "=NAME" -> names.put(id(f[2]), f[3]);
@@ -245,7 +261,7 @@ public final class TitleBook {
     private String snapshot() {
         StringBuilder b = new StringBuilder(line("=LAST", last));
         names.forEach((k, v) -> b.append(line("=NAME", k, v)));
-        copies.values().forEach(c -> b.append(line("=COPY", c.id, c.owner, c.title, c.state, c.time)));
+        copies.values().forEach(c -> b.append(line("=COPY", c.id, c.owner, c.title, c.state, c.time, c.token)));
         active.forEach((k, v) -> b.append(line("ACTIVE", k, v)));
         return b.toString();
     }
@@ -294,14 +310,25 @@ public final class TitleBook {
         return true;
     }
 
-    /** The first step of making a tag. @return false when it is not a copy in his collection */
-    public synchronized boolean tag(UUID who, long id) throws IOException {
+    private static final java.security.SecureRandom RANDOM = new java.security.SecureRandom();
+
+    /** The first step of making a tag. @return its new token, 0 when it is not a copy in his collection */
+    public synchronized long tag(UUID who, long id) throws IOException {
         Copy c = copies.get(id);
         if (c == null || c.state != State.IN || !who.equals(c.owner)) {
-            return false;
+            return 0;
         }
-        add("TAG", id, who);
-        return true;
+        long token;
+        do {
+            token = RANDOM.nextLong();
+        } while (token == 0 || token == c.token);
+        add("TAG", id, who, token);
+        return token;
+    }
+
+    /** Whether an item with this copy and token is the present tag of the copy. */
+    private boolean valid(Copy c, long token) {
+        return c != null && c.state != State.IN && c.token == token;
     }
 
     /** The item is saved: the second step. */
@@ -336,9 +363,9 @@ public final class TitleBook {
      *
      * @return false when the copy is no tag any more (used already, the item is a duplicate) or does not exist
      */
-    public synchronized boolean use(long id, UUID who, String name) throws IOException {
+    public synchronized boolean use(long id, long token, UUID who, String name) throws IOException {
         Copy c = copies.get(id);
-        if (c == null || c.state == State.IN) {
+        if (!valid(c, token)) {
             return false;
         }
         add("USE", id, who, name == null ? "" : name);
@@ -346,9 +373,8 @@ public final class TitleBook {
     }
 
     /** Whether an item with this copy id counts as a tag. */
-    public synchronized boolean isOut(long id) {
-        Copy c = copies.get(id);
-        return c != null && c.state != State.IN;
+    public synchronized boolean isOut(long id, long token) {
+        return valid(copies.get(id), token);
     }
 
     /**
@@ -356,9 +382,9 @@ public final class TitleBook {
      *
      * @return false when the copy is no tag (any more); true also when he was the owner already
      */
-    public synchronized boolean owner(long id, UUID who, String name, String reason) throws IOException {
+    public synchronized boolean owner(long id, long token, UUID who, String name, String reason) throws IOException {
         Copy c = copies.get(id);
-        if (c == null || c.state == State.IN) {
+        if (!valid(c, token)) {
             return false;
         }
         if (!who.equals(c.owner)) {

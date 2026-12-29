@@ -67,42 +67,50 @@ public class TitleBookTest {
     public void aTagIsUsedOnce() throws IOException {
         long one = book.add(A, "Ann", "loli", "test");
         book.activate(A, one);
-        assertTrue(book.tag(A, one));
+        long t1 = book.tag(A, one);
+        assertTrue(t1 != 0);
         assertEquals("making it a tag takes it off", 0, book.active(A));
         assertTrue(book.collection(A).isEmpty());
-        assertFalse("not twice", book.tag(A, one));
+        assertEquals("not twice", 0, book.tag(A, one));
         book.out(one);
-        assertTrue(book.isOut(one));
+        assertTrue(book.isOut(one, t1));
+        assertFalse("another token is no tag of it", book.isOut(one, t1 + 1));
         assertFalse("a tag cannot be set", book.activate(A, one));
-        assertTrue("traded to Bob, he uses it", book.use(one, B, "Bob"));
+        assertTrue("traded to Bob, he uses it", book.use(one, t1, B, "Bob"));
         assertEquals(1, book.collection(B).size());
-        assertFalse("a duplicated item gives nothing", book.use(one, C, "Cid"));
-        assertFalse(book.isOut(one));
+        assertFalse("a duplicated item gives nothing", book.use(one, t1, C, "Cid"));
+        assertFalse(book.isOut(one, t1));
+        long t2 = book.tag(B, one);
+        book.out(one);
+        assertTrue("a new tag of the same copy has a new token", t2 != 0 && t2 != t1);
+        assertFalse("so the old item stays dead", book.use(one, t1, C, "Cid"));
+        assertFalse(book.owner(one, t1, C, "Cid", "x"));
         again();
-        assertEquals(1, book.collection(B).size());
-        assertTrue(book.collection(C).isEmpty());
-        assertFalse(book.use(one, C, "Cid"));
-        assertFalse("no such copy", book.use(999, C, "Cid"));
+        assertTrue(book.isOut(one, t2));
+        assertTrue(book.use(one, t2, C, "Cid"));
+        assertEquals(1, book.collection(C).size());
+        assertFalse("no such copy", book.use(999, t1, C, "Cid"));
     }
 
     @Test
     public void aCrashWhileTheTagIsMade() throws IOException {
         long one = book.add(A, "Ann", "loli", "test");
         long two = book.add(A, "Ann", "loli", "test");
-        book.tag(A, one);
+        long t1 = book.tag(A, one);
         book.tag(A, two);
         again();
         assertEquals("both on their way", 2, book.pending(A).size());
+        assertTrue("the token survives a restart", book.isOut(one, t1));
         assertTrue("on its way it is no copy in the collection", book.collection(A).isEmpty());
         book.out(one); // found in his saved inventory
         book.back(two); // never arrived
-        assertTrue(book.isOut(one));
+        assertTrue(book.isOut(one, t1));
         assertEquals(1, book.collection(A).size());
         assertEquals(two, book.collection(A).get(0).id());
         assertTrue(book.pending(A).isEmpty());
         long three = book.add(A, "Ann", "loli", "test");
-        book.tag(A, three);
-        assertTrue("a tag that was saved but not yet marked can be used too", book.use(three, B, "Bob"));
+        long t3 = book.tag(A, three);
+        assertTrue("a tag that was saved but not yet marked can be used too", book.use(three, t3, B, "Bob"));
     }
 
     @Test
@@ -127,14 +135,14 @@ public class TitleBookTest {
         long two = book.add(A, "Ann", "loli", "test");
         long three = book.add(B, "Bob", "loli", "test");
         long kept = book.add(B, "Bob", "loli", "test");
-        book.tag(A, one);
+        long t1 = book.tag(A, one);
         book.out(one);
-        book.tag(A, two);
+        long t2 = book.tag(A, two);
         book.out(two);
         book.tag(B, three); // the server died while it was made
-        assertTrue("sold on the auction to Cid", book.owner(one, C, "Cid", "auction"));
-        assertTrue("the same owner again is harmless", book.owner(one, C, "Cid", "auction"));
-        assertFalse("a copy in a collection has no tag", book.owner(kept, C, "Cid", "x"));
+        assertTrue("sold on the auction to Cid", book.owner(one, t1, C, "Cid", "auction"));
+        assertTrue("the same owner again is harmless", book.owner(one, t1, C, "Cid", "auction"));
+        assertFalse("a copy in a collection has no tag", book.owner(kept, 0, C, "Cid", "x"));
         assertEquals(3, book.outstanding().size());
         again();
         assertEquals(C, book.get(one).owner());
@@ -143,10 +151,15 @@ public class TitleBookTest {
         assertEquals("his tag was with him", 1, book.collection(A).size());
         assertEquals(2, book.collection(B).size());
         assertTrue(book.outstanding().isEmpty());
-        assertFalse("a leftover item is dead", book.use(one, A, "Ann"));
+        assertFalse("a leftover item is dead", book.use(one, t1, A, "Ann"));
+        long again1 = book.tag(C, one);
+        book.out(one);
+        assertFalse("and stays dead when the copy is a tag again", book.use(one, t1, A, "Ann"));
+        assertTrue(book.isOut(one, again1));
+        book.use(one, again1, C, "Cid");
         again();
         assertEquals(1, book.collection(C).size());
-        assertFalse(book.use(two, C, "Cid"));
+        assertFalse(book.use(two, t2, C, "Cid"));
         assertEquals(0, book.returnAll("again"));
     }
 

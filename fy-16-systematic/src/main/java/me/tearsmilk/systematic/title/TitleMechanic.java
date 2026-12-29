@@ -39,8 +39,10 @@ public final class TitleMechanic implements Titles, Listener {
 
     /** The copy a tag stands for. */
     private static final NamespacedKey COPY = new NamespacedKey("systematic", "title");
-    /** Which title; only for others who read the item. */
+    /** Which title: it must be the title of the copy. */
     private static final NamespacedKey KIND = new NamespacedKey("systematic", "title_id");
+    /** The token of this tag: only the newest tag of a copy counts. */
+    private static final NamespacedKey TOKEN = new NamespacedKey("systematic", "title_token");
 
     private final SystematicPlugin plugin;
     private final TitleBook book;
@@ -82,6 +84,21 @@ public final class TitleMechanic implements Titles, Listener {
         }
         Long n = item.getPersistentDataContainer().get(COPY, PersistentDataType.LONG);
         return n == null ? 0 : n;
+    }
+
+    static long tokenOf(ItemStack item) {
+        Long n = item == null ? null : item.getPersistentDataContainer().get(TOKEN, PersistentDataType.LONG);
+        return n == null ? 0 : n;
+    }
+
+    /** The copy of this item when the item is its present tag: the right token and the right title. Null otherwise. */
+    private TitleBook.Copy current(ItemStack item) {
+        long id = copyOf(item);
+        TitleBook.Copy c = id == 0 ? null : book.get(id);
+        if (c == null || !book.isOut(id, tokenOf(item)) || !c.title().equals(item.getPersistentDataContainer().get(KIND, PersistentDataType.STRING))) {
+            return null;
+        }
+        return c;
     }
 
     @Override
@@ -146,12 +163,12 @@ public final class TitleMechanic implements Titles, Listener {
 
     @Override
     public boolean transfer(ItemStack tag, UUID newOwner, String name, String reason) {
-        long id = copyOf(tag);
-        if (id == 0 || newOwner == null) {
+        TitleBook.Copy c = current(tag);
+        if (c == null || newOwner == null) {
             return false;
         }
         try {
-            return book.owner(id, newOwner, name, reason);
+            return book.owner(c.id(), tokenOf(tag), newOwner, name, reason);
         } catch (IOException e) {
             broken(e);
             return false;
@@ -160,14 +177,16 @@ public final class TitleMechanic implements Titles, Listener {
 
     /** The tags he carries (and has in his ender chest) are his: after a wipe they come back to him. */
     public void claim(Player p, String why) {
+        if (p.getGameMode() == org.bukkit.GameMode.CREATIVE) {
+            return; // what creative mode can make does not decide whose a title is
+        }
         for (Inventory inv : new Inventory[] {p.getInventory(), p.getEnderChest()}) {
             for (ItemStack item : inv.getContents()) {
-                long id = copyOf(item);
-                if (id != 0) {
-                    TitleBook.Copy c = book.get(id);
-                    if (c != null && c.state() != TitleBook.State.IN && !p.getUniqueId().equals(c.owner())) {
+                TitleBook.Copy c = copyOf(item) == 0 ? null : current(item);
+                if (c != null) {
+                    if (!p.getUniqueId().equals(c.owner())) {
                         try {
-                            book.owner(id, p.getUniqueId(), p.getName(), why);
+                            book.owner(c.id(), tokenOf(item), p.getUniqueId(), p.getName(), why);
                         } catch (IOException e) {
                             broken(e);
                             return;
@@ -227,13 +246,19 @@ public final class TitleMechanic implements Titles, Listener {
         if (slot < 0 || slot > 35) {
             return "titles.no-room";
         }
+        long now = System.currentTimeMillis();
+        if (now - lastTag.getOrDefault(who, 0L) < 1000) { // the file of the player is saved for each: not faster than once a second
+            return "titles.too-fast";
+        }
+        lastTag.put(who, now);
         String before = activeTitle(who);
         String beforeId = activeTitleId(who);
         try {
-            if (!book.tag(who, id)) {
+            long token = book.tag(who, id);
+            if (token == 0) {
                 return "titles.not-yours";
             }
-            p.getInventory().setItem(slot, item(id, c.title()));
+            p.getInventory().setItem(slot, item(id, token, c.title()));
             p.saveData(); // his file has it for sure before it counts as a tag
             book.out(id);
         } catch (IOException e) {
@@ -244,8 +269,10 @@ public final class TitleMechanic implements Titles, Listener {
         return "titles.tagged";
     }
 
+    private final java.util.Map<UUID, Long> lastTag = new java.util.concurrent.ConcurrentHashMap<>();
+
     /** The tag of one copy. */
-    public ItemStack item(long id, String titleId) {
+    public ItemStack item(long id, long token, String titleId) {
         TitleRules.Title t = rules.get(titleId);
         ItemStack item = new ItemStack(Material.NAME_TAG);
         String[] values = values(t, titleId);
@@ -258,6 +285,7 @@ public final class TitleMechanic implements Titles, Listener {
         item.editPersistentDataContainer(data -> {
             data.set(COPY, PersistentDataType.LONG, id);
             data.set(KIND, PersistentDataType.STRING, titleId);
+            data.set(TOKEN, PersistentDataType.LONG, token);
         });
         return item;
     }
@@ -274,16 +302,20 @@ public final class TitleMechanic implements Titles, Listener {
         if (id == 0) {
             return;
         }
+        if (book.get(id) == null) { // the journal does not know it (a damaged line): it stays, an admin can look
+            plugin.getLogger().warning(p.getName() + " has a title tag of copy " + id + " that data/titles.txt does not know; it is left with him");
+            plugin.messages().send(p, "titles.unknown");
+            return;
+        }
         boolean done;
         try {
-            done = book.use(id, p.getUniqueId(), p.getName());
+            done = current(item) != null && book.use(id, tokenOf(item), p.getUniqueId(), p.getName());
         } catch (IOException e) {
             broken(e);
             plugin.messages().send(p, "titles.failed");
             return;
         }
-        take(p, hand, item);
-        p.saveData();
+        take(p, hand, item); // a dead one goes too; his file needs no save: after a crash the item is dead anyway
         if (done) {
             TitleBook.Copy c = book.get(id);
             TitleRules.Title t = c == null ? null : rules.get(c.title());
@@ -355,9 +387,9 @@ public final class TitleMechanic implements Titles, Listener {
         List<Long> carried = new ArrayList<>();
         for (Inventory inv : new Inventory[] {p.getInventory(), p.getEnderChest()}) {
             for (ItemStack item : inv.getContents()) {
-                long n = copyOf(item);
-                if (n != 0) {
-                    carried.add(n);
+                TitleBook.Copy c = copyOf(item) == 0 ? null : current(item);
+                if (c != null) {
+                    carried.add(c.id());
                 }
             }
         }
