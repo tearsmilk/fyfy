@@ -254,10 +254,10 @@ public final class Goods {
         return item != null && stones.is(item);
     }
 
-    /** The same material, the same own name and the same mark of another plugin; enchantments and wear do not count. */
-    public boolean sameKind(ItemStack a, ItemStack b) {
-        return a.getType() == b.getType() && String.valueOf(own(a)).equalsIgnoreCase(String.valueOf(own(b))) && String.valueOf(Hooks.id(a)).equals(String.valueOf(Hooks.id(b)))
-                && kind(a).equals(kind(b));
+    /** The name he would write for it: its own name, else the one in the language of the server; for TAB and /ah search with it in the hand. */
+    public String shown(ItemStack item) {
+        boolean pebble = isPebble(item);
+        return facts(pebble ? new byte[0] : bytes(item.asOne()), pebble).shown;
     }
 
     // ---------------------------------------------------------------- kinds

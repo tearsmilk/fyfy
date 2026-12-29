@@ -106,11 +106,9 @@ public final class Browser {
         find(p, l -> Words.matches(plugin.goods().names(l), text));
     }
 
-    /** The same kind of thing as this one. */
+    /** What is called like the thing in his hand: the same as writing its name. */
     public void like(Player p, ItemStack item) {
-        boolean pebble = plugin.goods().isPebble(item);
-        ItemStack copy = item.asOne();
-        find(p, l -> pebble ? l.pebble() : !l.pebble() && plugin.goods().sameKind(plugin.goods().one(l), copy));
+        search(p, plugin.goods().shown(item)); // as if he had written its name
     }
 
     /** What one player sells. */

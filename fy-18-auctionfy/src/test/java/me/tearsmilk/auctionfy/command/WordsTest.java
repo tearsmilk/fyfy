@@ -64,4 +64,19 @@ public class WordsTest {
     public void nicks() {
         assertEquals(List.of("Steve", "stevie"), Words.starting(List.of("stevie", "Steve", "Alex", "STEVE"), "st"));
     }
+
+    /** /ah search with a thing in the hand: its name is the search. A lot knows its own name, the translated and the English one. */
+    @Test
+    public void searchByTheNameOfTheThingInTheHand() {
+        Set<String> renamed = Set.of("mine", "алмазный меч", "diamond sword");
+        Set<String> plain = Set.of("алмазный меч", "diamond sword");
+        Set<String> other = Set.of("железный меч", "iron sword");
+        assertTrue(Words.matches(renamed, "Алмазный меч"));
+        assertTrue(Words.matches(plain, "Алмазный меч"));
+        assertFalse(Words.matches(other, "Алмазный меч"));
+        assertTrue(Words.matches(renamed, "Mine"));
+        assertFalse(Words.matches(plain, "Mine"));
+        assertTrue(Words.matches(Set.of("штуковина"), "Штуковина"));
+        assertTrue(Words.matches(Set.of("§6король арены", "name tag"), "Король арены"));
+    }
 }
