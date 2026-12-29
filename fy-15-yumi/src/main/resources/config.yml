@@ -9,7 +9,7 @@
 #
 # После правок руками: /yumi reload
 
-file-version: 1
+file-version: 2
 
 # ru_ru или en_en. Свой язык: скопируй файл, назови messages_имя.yml и впиши имя сюда.
 language: ru_ru
@@ -21,7 +21,7 @@ style:
     soft: "#A9C4D2"       # обычный текст
     dark: "#5E7F8F"       # линии и мелочи
     deep: "#3F5663"       # тёмные мелочи
-    window: "#7F7F7F"     # заголовки окон: просто серый
+    window: "#555555"     # заголовки окон: тёмно-серый
     text: "#DDE8EE"       # числа и имена
     accent: "#7CC7FF"     # важное
     good: "#7FD1AE"       # получилось

@@ -30,11 +30,11 @@ usage:
   npc: "{label} [create|edit|type|skin|text|gear|click|look|cooldown|price|permission|here|tp|copy|delete|list] <name> ..."
 gui:
   npc:
-    title: "&#7F7F7FNpcs"
+    title: "&#555555Npcs"
     one: {name: "&d{name}", lore: ["&7Kind: &f{type}", "&7World: &f{world}", "", "&eClick &7- edit"]}
     create: {name: "&aNew npc", lore: ["&7It appears where you stand"]}
   npc-edit:
-    title: "&#7F7F7FNpc {name}"
+    title: "&#555555Npc {name}"
     type: {name: "&eKind: &f{type}", lore: ["&eClick &7- choose another"]}
     skin: {name: "&eSkin: &f{skin}", lore: ["&7By a licensed name"]}
     text: {name: "&eText above the head", lore: ["{text}"]}
@@ -46,5 +46,5 @@ gui:
     gear: {name: "&f{slot}", lore: ["&eLeft &7- wear what is in your hand", "&eRight &7- take off"]}
     delete: {name: "&cDelete", lore: ["&eShift+click"]}
   npc-type:
-    title: "&#7F7F7FKind: {name}"
+    title: "&#555555Kind: {name}"
     one: {name: "&f{type}", lore: []}

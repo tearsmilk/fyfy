@@ -90,4 +90,15 @@ public class UpgradeTest {
         assertEquals("Заместитель", y.getString("role.deputy"));
         assertTrue(y.getString("gui.members.member.kick").contains("Нажмите ПКМ"));
     }
+
+    /** Window titles became darker: the palette colour changes only where the owner never set his own. */
+    @Test
+    public void darkerWindowTitlesOnlyWhereUntouched() throws Exception {
+        assertEquals(jar("config.yml"), upgrade("config.yml", jar("old/3/config.yml")));
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString(upgrade("config.yml", jar("old/3/config.yml")));
+        assertEquals("#555555", y.getString("style.palette.window"));
+        y.loadFromString(upgrade("config.yml", jar("old/3/config.yml").replace("window: \"#7F7F7F\"", "window: \"#123456\"")));
+        assertEquals("#123456", y.getString("style.palette.window"));
+    }
 }

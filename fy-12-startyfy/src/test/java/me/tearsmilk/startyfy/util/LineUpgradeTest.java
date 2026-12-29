@@ -78,4 +78,16 @@ public class LineUpgradeTest {
             }
         }
     }
+
+    /** The window titles became darker: from the first grey and from the colours before it, only where they are untouched. */
+    @Test
+    public void darkerWindowTitles() throws Exception {
+        File lang = new File(dir.getRoot(), "lang/ru_ru");
+        assertTrue(lang.mkdirs());
+        File f = new File(lang, "worlds.yml");
+        Files.write(f.toPath(), ("  a:\n    title: \"&#7F7F7FПорталы\"\n  b:\n    title: \"Миры\"\n  c:\n    title: \"&cМои миры\"\n").getBytes(StandardCharsets.UTF_8));
+        assertEquals(Collections.singletonList("lang/ru_ru/worlds.yml"), LineUpgrade.run(dir.getRoot(), table(), t -> { throw new AssertionError(t); }));
+        assertEquals("  a:\n    title: \"&#555555Порталы\"\n  b:\n    title: \"&#555555Миры\"\n  c:\n    title: \"&cМои миры\"\n", new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+        assertTrue("a second time nothing to do", LineUpgrade.run(dir.getRoot(), table(), t -> { }).isEmpty());
+    }
 }

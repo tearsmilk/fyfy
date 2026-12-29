@@ -75,7 +75,7 @@ usage:
   rg: "{label} [claim|info|list|show|add|kick|owner|flag|home|sethome|rename|resize|remove|blocks] ..."
 gui:
   claims:
-    title: "&#7F7F7FМои приваты"
+    title: "&#555555Мои приваты"
     help: {name: "&aПриваты: {count} из {limit}", lore: ["&7Ты сейчас здесь: &f{claim}", "", "&71. &f/rg wand &7и отметь два угла", "&72. &f/rg claim название"]}
     own: {name: "&a{claim}", lore: ["&7Размер: &f{width}x{height}x{length}", "&7Место: &f{world}&7, &f{from}", "&7Свои: &f{members}", "", "&eЩелчок &7- открыть"]}
     guest: {name: "&b{claim}", lore: ["&7Хозяин: &f{owners}", "&7Место: &f{world}&7, &f{from}", "", "&eЩелчок &7- открыть"]}
@@ -83,7 +83,7 @@ gui:
     shop: {name: "&eБлоки приватов", lore: ["&7Поставил - земля защищена", "&f/rg blocks"]}
     private-block: {name: "&aБлок привата", lore: ["&7Защитит &f{width}x{width}&7, высота: &f{height}", "&7Поставь посередине своей земли.", "&7Сломаешь - защита снимется."]}
   claim:
-    title: "&#7F7F7FПриват {claim}"
+    title: "&#555555Приват {claim}"
     info: {name: "&a{claim}", lore: ["&7Хозяин: &f{owners}", "&7Свои: &f{members}", "&7Размер: &f{width}x{height}x{length}", "&7От &f{from} &7до &f{to}"]}
     people: {name: "&aЛюди", lore: ["&7Кто может здесь строить"]}
     flags: {name: "&eПравила", lore: ["&7Что можно чужим,", "&7взрывы, огонь, драки"]}
@@ -92,17 +92,17 @@ gui:
     rename: {name: "&eПереименовать", lore: []}
     remove: {name: "&cУбрать приват", lore: ["&7Постройки останутся,", "&7но защиты не будет"]}
   claim-remove:
-    title: "&#7F7F7FУбрать {claim}?"
+    title: "&#555555Убрать {claim}?"
     "yes": {name: "&aДа, убрать &f{claim}", lore: ["&7Защиты больше не будет"]}
     "no": {name: "&cНет, оставить", lore: []}
   claim-people:
-    title: "&#7F7F7FЛюди: {claim}"
+    title: "&#555555Люди: {claim}"
     owner: {name: "&6{player}", lore: ["&7Хозяин"]}
     member: {name: "&a{player}", lore: ["&7Может строить", "", "&eЩелчок &7- убрать"]}
     member-view: {name: "&a{player}", lore: ["&7Может строить"]}
     add: {name: "&aДобавить", lore: ["&7Напишешь ник в чат"]}
   claim-flags:
-    title: "&#7F7F7FПравила: {claim}"
+    title: "&#555555Правила: {claim}"
     build: {name: "&fЧужие ломают и ставят", lore: ["{value}"]}
     use: {name: "&fЧужие открывают двери, жмут кнопки", lore: ["{value}"]}
     chests: {name: "&fЧужие открывают сундуки", lore: ["{value}"]}
@@ -121,6 +121,6 @@ gui:
     greeting: {name: "&fПриветствие", lore: ["&7{value}"]}
     farewell: {name: "&fПрощание", lore: ["&7{value}"]}
   claim-shop:
-    title: "&#7F7F7FБлоки приватов"
+    title: "&#555555Блоки приватов"
     sale: {name: "&aЗащита {width}x{width}", lore: ["&7Высота: &f{height}", "&7Цена: &6{price}", "", "&eЩелчок &7- купить"]}
     view: {name: "&aЗащита {width}x{width}", lore: ["&7Высота: &f{height}", "&7Выдаёт администрация"]}

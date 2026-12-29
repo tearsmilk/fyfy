@@ -68,7 +68,7 @@ gui:
     next: {name: "&eNext page", lore: []}
     back: {name: "&eBack", lore: []}
   starty:
-    title: "&#7F7F7FStartyFy: parts"
+    title: "&#555555StartyFy: parts"
     module:
       name: "<#38BDF8>{name}"
       lore: ["&7{about}", "", "&7Now: {state}", "", "{click}", "&eRight click &7- commands"]
@@ -90,7 +90,7 @@ identity:
   not-now: "&eThe server is still starting.\n&7Wait half a minute and join again, nothing is lost."
   still-here: "&eYour last visit has not ended yet.\n&7Try again in a minute. The name is not bound yet, nothing is lost."
 export: # main menu for DeluxeMenus and ChestCommands
-  title: "&#7F7F7FServer menu"
+  title: "&#555555Server menu"
   spawn: {name: "&aSpawn", lore: ["&7Back to the spawn"]}
   warps: {name: "&bWarps", lore: ["&7Places to see"]}
   homes: {name: "&6Homes", lore: ["&7Your own places"]}

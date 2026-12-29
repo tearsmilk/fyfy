@@ -319,7 +319,8 @@ public final class StartyFyPlugin extends JavaPlugin {
             for (int n = in.read(part); n > 0; n = in.read(part)) {
                 all.write(part, 0, n);
             }
-            for (String name : me.tearsmilk.startyfy.util.LineUpgrade.run(getDataFolder(), new String(all.toByteArray(), StandardCharsets.UTF_8), t -> getLogger().warning(t))) {
+            // the files of another brand name were written with that name in them: the table gets it too
+            for (String name : me.tearsmilk.startyfy.util.LineUpgrade.run(getDataFolder(), Brand.text(new String(all.toByteArray(), StandardCharsets.UTF_8)), t -> getLogger().warning(t))) {
                 getLogger().info(name + ": default texts brought up to date, your own lines are kept");
             }
         } catch (IOException e) {

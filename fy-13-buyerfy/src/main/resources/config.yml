@@ -12,7 +12,7 @@
 # Почти всё меняется и в игре: /buyerfy admin
 # Цвета в текстах: {#accent} из style.palette ниже, &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>, <rainbow>. Глифы: {glyph:имя}.
 
-file-version: 3
+file-version: 4
 
 # Имя скупщика в меню и сообщениях, слово {buyer} в текстах.
 buyer-name: "Скупщик"
@@ -27,7 +27,7 @@ style:
     soft: "#9AA4B2"       # обычный текст
     dark: "#6F7885"       # линии и мелочи
     deep: "#4A525E"       # тёмные мелочи
-    window: "#7F7F7F"     # заголовки окон: просто серый
+    window: "#555555"     # заголовки окон: тёмно-серый
     text: "#E8ECF1"       # имена
     accent: "#FFD54F"     # числа и цены
     good: "#8FD1A8"       # выросло, получилось

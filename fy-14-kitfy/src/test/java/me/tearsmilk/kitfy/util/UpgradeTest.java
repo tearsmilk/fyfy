@@ -74,4 +74,13 @@ public class UpgradeTest {
         assertTrue(y.getString("prefix").startsWith("!"));
         assertTrue(y.getString("box.rest").contains("ждёт тебя"));
     }
+
+    /** Window titles became darker: the palette colour changes only where the owner never set his own. */
+    @Test
+    public void darkerWindowTitlesOnlyWhereUntouched() throws Exception {
+        assertEquals(jar("config.yml"), upgrade("config.yml", jar("old/2/config.yml")));
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString(upgrade("config.yml", jar("old/2/config.yml").replace("window: \"#7F7F7F\"", "window: \"#123456\"")));
+        assertEquals("#123456", y.getString("style.palette.window"));
+    }
 }

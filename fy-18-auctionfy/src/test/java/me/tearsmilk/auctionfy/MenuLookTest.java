@@ -190,10 +190,17 @@ public class MenuLookTest {
         assertEquals("my.own.sound", y.getString("sounds.bid"));
     }
 
-    /** Window titles: plain grey #7F7F7F, nothing else. */
+    /** Window titles: plain dark grey #555555, nothing else; an untouched first grey becomes it, his own colour stays. */
     @Test
     public void greyTitles() throws Exception {
-        assertEquals("#7F7F7F", Palette.colors().get("window"));
+        assertEquals("#555555", Palette.colors().get("window"));
+        String before = Files.readString(new File("src/main/resources/old/2/config.yml").toPath());
+        String now = Files.readString(new File("src/main/resources/config.yml").toPath());
+        assertEquals(now, me.tearsmilk.auctionfy.util.Upgrade.merge(before, before, now, true, new ArrayList<>()));
+        YamlConfiguration mine = new YamlConfiguration();
+        mine.loadFromString(me.tearsmilk.auctionfy.util.Upgrade.merge(before.replace("window: \"#7F7F7F\"", "window: \"#123456\""), before, now, true, new ArrayList<>()));
+        assertEquals("#123456", mine.getString("style.palette.window"));
+        assertEquals(3, mine.getInt("file-version"));
         int n = 0;
         for (String f : FILES) {
             for (String lang : new String[] {"ru_ru", "en_en"}) {

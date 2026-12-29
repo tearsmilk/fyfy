@@ -134,11 +134,11 @@ do:
   tphere: "&f{player} &ais with you now."
 gui:
   homes:
-    title: "&#7F7F7FHomes: {count} of {max}"
+    title: "&#555555Homes: {count} of {max}"
     home: {name: "&6{home}", lore: ["&7{place}", "", "&eClick &7- go there", "&eShift + right click &7- delete"]}
     add: {name: "&aSet a home here", lore: ["&7Type its name into the chat"]}
   homes-of:
-    title: "&#7F7F7FHomes and claims: {player}"
+    title: "&#555555Homes and claims: {player}"
     home: {name: "&#E8A87C{home}", lore: ["&#94A3B8World and place: &#E2E8F0{place}", "", "&#38BDF8Right click &#94A3B8- teleport"]}
     home-chain: {name: " ", lore: []}
     claim: {name: "&#5FD3BC{claim}", lore: ["&#94A3B8World: &#E2E8F0{world}", "&#94A3B8Place: &#E2E8F0{x} {y} {z}", "&#94A3B8Owner: &#E2E8F0{owner}", "&#94A3B8Members: &#E2E8F0{members}", "", "&#38BDF8Right click &#94A3B8- teleport"]}
@@ -146,20 +146,20 @@ gui:
     empty: {name: "&#94A3B8No homes and no claims", lore: []}
     close: {name: "&#F87171Close", lore: ["&#94A3B8Page &#E2E8F0{page} &#94A3B8of &#E2E8F0{pages}"]}
   warps:
-    title: "&#7F7F7FWarps"
+    title: "&#555555Warps"
     about: "&7{text}"
     price: "&7Price: &a{price}"
     wait: "&cWait &f{time}"
     warp: {name: "&b{warp}", lore: ["{about}", "{price}", "{wait}", "", "&eClick &7- go there"]}
   kits:
-    title: "&#7F7F7FKits"
+    title: "&#555555Kits"
     ready: "&aReady"
     wait: "&cWait &f{time}"
     taken: "&cTaken"
     again: "&7Again after &f{time}"
     kit: {name: "&e{kit}", lore: ["{price}", "{again}", "{state}", "", "&eLeft click &7- take it", "&eRight click &7- look inside"]}
   kit-inside:
-    title: "&#7F7F7FKit: {kit}"
+    title: "&#555555Kit: {kit}"
 usage:
   homes: "{label} [player]"
   spawn: "{label} [player]"

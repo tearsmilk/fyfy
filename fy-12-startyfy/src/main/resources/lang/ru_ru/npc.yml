@@ -30,11 +30,11 @@ usage:
   npc: "{label} [create|edit|type|skin|text|gear|click|look|cooldown|price|permission|here|tp|copy|delete|list] <имя> ..."
 gui:
   npc:
-    title: "&#7F7F7FПерсонажи"
+    title: "&#555555Персонажи"
     one: {name: "&d{name}", lore: ["&7Вид: &f{type}", "&7Мир: &f{world}", "", "&eЩелчок &7- править"]}
     create: {name: "&aНовый персонаж", lore: ["&7Встанет там, где ты стоишь"]}
   npc-edit:
-    title: "&#7F7F7FПерсонаж {name}"
+    title: "&#555555Персонаж {name}"
     type: {name: "&eВид: &f{type}", lore: ["&eЩелчок &7- выбрать другой"]}
     skin: {name: "&eСкин: &f{skin}", lore: ["&7По нику с лицензией"]}
     text: {name: "&eТекст над головой", lore: ["{text}"]}
@@ -46,5 +46,5 @@ gui:
     gear: {name: "&f{slot}", lore: ["&eЛевый &7- надеть то, что у тебя в руке", "&eПравый &7- снять"]}
     delete: {name: "&cУдалить", lore: ["&eShift+щелчок"]}
   npc-type:
-    title: "&#7F7F7FВид: {name}"
+    title: "&#555555Вид: {name}"
     one: {name: "&f{type}", lore: []}

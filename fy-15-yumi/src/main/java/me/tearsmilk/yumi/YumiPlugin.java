@@ -467,21 +467,26 @@ public final class YumiPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    /** Texts of an older jar: the new ones with the changes of the owner in them, the old file beside it. The jar has the old originals. */
+    /** Files of an older jar (config.yml and the texts): the new ones with the changes of the owner in them, the old file beside it. The jar has the old originals. */
     private void upgradeTexts() {
-        for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml"}) {
+        for (String name : new String[] {"config.yml", "messages_ru_ru.yml", "messages_en_en.yml"}) {
             File file = new File(getDataFolder(), name);
             List<String> lost = new ArrayList<>();
+            boolean texts = name.startsWith("messages");
+            String key = texts ? "texts-version" : "file-version";
             try {
                 String before;
                 try {
-                    before = text("old/" + Upgrade.version(file, "texts-version") + "/" + name);
+                    before = text("old/" + Upgrade.version(file, key) + "/" + name);
                 } catch (IOException e) {
                     continue; // a version this jar does not know, or the newest one
                 }
-                File copy = Upgrade.file(file, "texts-version", before, text(name), false, lost);
+                File copy = Upgrade.file(file, key, before, text(name), !texts, lost);
                 if (copy != null) {
                     getLogger().info(name + " is brought up to date, your own changes are in it. The old file is " + copy.getName());
+                    if (!texts) {
+                        reloadConfig();
+                    }
                 }
                 if (!lost.isEmpty()) {
                     getLogger().warning(name + ": these changes of yours found no place in the new file, please set them again: " + String.join(", ", lost));

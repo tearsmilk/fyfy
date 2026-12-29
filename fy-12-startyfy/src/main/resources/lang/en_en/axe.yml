@@ -165,7 +165,7 @@ usage:
   "/brush": "{label} <sphere|cyl|smooth|paste|size|mask|off> [blocks] [size]"
 gui:
   axe:
-    title: "&#7F7F7FAxe"
+    title: "&#555555Axe"
     selection: {name: "&bNow", lore: ["&7Selected: &f{text}", "&7Copied: &f{copy}", "&7One action: up to &f{limit} &7blocks"]}
     wand: {name: "&aTake the axe", lore: ["&7Left click a block: first corner", "&7Right click: second corner"]}
     pos1: {name: "&aFirst corner here", lore: ["&7Where you stand", "&f//pos1"]}
@@ -193,5 +193,5 @@ gui:
     schem: {name: "&6Buildings from files", lore: ["&7Folder plugins/StartyFy/schematics", "&f//schem list"]}
     help: {name: "&fAll commands", lore: ["&f/starty help axe"]}
   axe-schem:
-    title: "&#7F7F7FBuildings"
+    title: "&#555555Buildings"
     file: {name: "&f{name}", lore: ["&eClick &7- load it"]}

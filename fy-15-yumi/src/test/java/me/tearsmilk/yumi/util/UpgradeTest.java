@@ -58,4 +58,27 @@ public class UpgradeTest {
         assertTrue(y.getString("prefix").startsWith("!"));
         assertEquals(2, y.getInt("texts-version"));
     }
+
+    /** Window titles became darker: the palette colour of config.yml changes only where the owner never set his own. */
+    @Test
+    public void darkerWindowTitlesOnlyWhereUntouched() throws Exception {
+        for (String own : new String[] {jar("old/1/config.yml"), jar("old/1/config.yml").replace("window: \"#7F7F7F\"", "window: \"#123456\"").replace("language: ru_ru", "language: en_en")}) {
+            File f = new File(dir.getRoot(), "config.yml");
+            Files.write(f.toPath(), own.getBytes(StandardCharsets.UTF_8));
+            assertNotNull(Upgrade.file(f, "file-version", jar("old/1/config.yml"), jar("config.yml"), true, lost));
+            assertNull("only once", Upgrade.file(f, "file-version", jar("old/1/config.yml"), jar("config.yml"), true, lost));
+            String now = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+            YamlConfiguration y = new YamlConfiguration();
+            y.loadFromString(now);
+            if (own.contains("#123456")) {
+                assertEquals("#123456", y.getString("style.palette.window"));
+                assertEquals("en_en", y.getString("language"));
+            } else {
+                assertEquals(jar("config.yml"), now);
+                assertEquals("#555555", y.getString("style.palette.window"));
+            }
+            assertEquals(2, y.getInt("file-version"));
+        }
+        assertTrue(lost.toString(), lost.isEmpty());
+    }
 }

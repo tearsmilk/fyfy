@@ -208,11 +208,11 @@ link: # какой нижний мир и край у обычного мира
   wrong: "&cТак связать нельзя: &f{world} &c→ &f{to}&c. &7Сначала обычный мир, потом нижний или край."
 gui:
   portals:
-    title: "&#7F7F7FПорталы"
+    title: "&#555555Порталы"
     one: {name: "&d{portal}", lore: ["&7Где: &f{place}", "&7Ведёт: &f{to}", "", "&eЩелчок &7- настроить"]}
     create: {name: "&aНовый портал", lore: ["&7Посмотри внутрь рамки или", "&7отметь углы: &f/world portal wand"]}
   portal:
-    title: "&#7F7F7FПортал {portal}"
+    title: "&#555555Портал {portal}"
     to: {name: "&eКуда ведёт", lore: ["&7Сейчас: &f{to}", "", "&eЩелчок &7- написать в чат"]}
     place: {name: "&eГде стоит", lore: ["&7Сейчас: &f{place}", "", "&eЩелчок &7- перенести в рамку,", "&7на которую ты смотришь"]}
     permission: {name: "&eВход по праву", lore: ["&7Сейчас: &f{value}", "&7startyfy.portal.{portal}", "", "&eЩелчок &7- поменять"]}
@@ -222,11 +222,11 @@ gui:
     go: {name: "&bПерейти к порталу", lore: []}
     delete: {name: "&cУдалить портал", lore: ["&7Рамка останется", "", "&eShift+щелчок &7- удалить"]}
   world-links:
-    title: "&#7F7F7FСвязи: {world}"
+    title: "&#555555Связи: {world}"
     nether: {name: "&cНижний мир", lore: ["&7Сейчас: &f{value}", "&7Туда ведут порталы из обсидиана", "", "&eЩелчок &7- следующий, &eправый &7- прошлый"]}
     end: {name: "&eКрай", lore: ["&7Сейчас: &f{value}", "&7Туда ведут порталы края", "", "&eЩелчок &7- следующий, &eправый &7- прошлый"]}
   world:
-    title: "&#7F7F7FМиры"
+    title: "&#555555Миры"
     one: {name: "&a{world}", lore: ["&7Вид: &f{kind}", "&7Сейчас: {state}", "&7Игроков: &f{players}", "{price}", "", "&eЩелчок &7- перейти", "{edit}"]}
     price: "&7Вход: &f{price}"
     edit: "&eПравый &7- настроить"
@@ -234,10 +234,10 @@ gui:
     restart: "&7На Folia нужен перезапуск"
     create: {name: "&aНовый мир", lore: ["{restart}"]}
   world-new:
-    title: "&#7F7F7FНовый мир"
+    title: "&#555555Новый мир"
     kind: {name: "&a{kind}", lore: ["&eЩелчок &7- выбрать и дать имя"]}
   world-edit:
-    title: "&#7F7F7FМир {name}"
+    title: "&#555555Мир {name}"
     setting: {name: "&e{setting}", lore: ["&7Сейчас: &f{value}", "&7{hint}", "", "{click}", "&eShift+щелчок &7- убрать"]}
     click-turn: "&eЩелчок &7- следующее, &eправый &7- прошлое"
     click-type: "&eЩелчок &7- написать в чат"
@@ -247,5 +247,5 @@ gui:
     go: {name: "&bПерейти", lore: []}
     delete: {name: "&cУдалить мир", lore: ["&7Спросит ещё раз"]}
   world-rules:
-    title: "&#7F7F7FПравила: {world}"
+    title: "&#555555Правила: {world}"
     one: {name: "&f{rule}", lore: ["&7{about}", "&7Сейчас: &f{value}", "", "&eЩелчок &7- поменять"]}

@@ -166,4 +166,18 @@ public class UpgradeTest {
             assertEquals("language: ru_ru\n : : [", new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
         }
     }
+
+    /** Window titles became darker: the palette colour changes only where the owner never set his own. */
+    @Test
+    public void darkerWindowTitlesOnlyWhereUntouched() throws Exception {
+        File f = file("config.yml", jar("old/3/config.yml"));
+        assertNotNull(upgrade(f));
+        assertEquals(jar("config.yml"), new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+        f = file("config.yml", jar("old/3/config.yml").replace("window: \"#7F7F7F\"", "window: \"#123456\""));
+        assertNotNull(upgrade(f));
+        assertEquals("#123456", YamlConfiguration.loadConfiguration(f).getString("style.palette.window"));
+        f = file("config.yml", jar("old/3/config.yml"));
+        upgrade(f);
+        assertEquals("#555555", YamlConfiguration.loadConfiguration(f).getString("style.palette.window"));
+    }
 }
