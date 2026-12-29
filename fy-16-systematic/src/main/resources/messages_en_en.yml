@@ -1,5 +1,5 @@
 # Texts of Systematic in English. An empty text "" is not sent.
-texts-version: 6
+texts-version: 7
 # Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
 # Your own ones work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
 prefix: "<gradient:{#title}:{#title-end}>Gizmos</gradient> {#soft}» "
@@ -140,38 +140,38 @@ trade:
 
 gui:
   titles:
-    title: "<gradient:{#deep}:{#dark}>Titles of {player}</gradient>"
+    title: "<gradient:#FFE082:#FFB300>Titles of</gradient> &#FFF3D6{player}"
     copy:
       name: "{title}"
       lore:
-        - "{#dark}┃ {#soft}Rarity: {rarity}"
-        - "{#dark}┃ {#soft}Appeared: {#text}{date}"
+        - "<gradient:#FFE082:#FFB300>┃</gradient> <gradient:#FFFFFF:#FFF3D6>Rarity:</gradient> {rarity}"
+        - "<gradient:#FFE082:#FFB300>┃</gradient> <gradient:#FFFFFF:#FFF3D6>Appeared:</gradient> &#FFD54F{date}"
         - "{active}"
         - ""
-        - "{#good}► {#soft}Left click to set the title"
-        - "{#accent}► {#soft}Right click to make it a tag"
-      is-active: "{#good}✔ Active title"
+        - "<gradient:#FFE082:#FFB300>►</gradient> <gradient:#FFFFFF:#FFF3D6>Click</gradient> &#FFD54Fleft<gradient:#FFFFFF:#FFF3D6> to set the title</gradient>"
+        - "<gradient:#FFE082:#FFB300>►</gradient> <gradient:#FFFFFF:#FFF3D6>Click</gradient> &#FFD54Fright<gradient:#FFFFFF:#FFF3D6> to make it a tag</gradient>"
+      is-active: "<gradient:#FFE082:#FFB300>✔ Active title</gradient>"
     unset:
       name: "{#bad}✗ Remove the active title"
       lore:
-        - "{#soft}If you had an active title,"
-        - "{#soft}it will not be shown."
+        - "<gradient:#FFFFFF:#FFF3D6>If you had an active title,</gradient>"
+        - "<gradient:#FFFFFF:#FFF3D6>it will not be shown.</gradient>"
         - ""
-        - "{#bad}► {#soft}Click to remove the title"
+        - "<gradient:#FFE082:#FFB300>►</gradient> <gradient:#FFFFFF:#FFF3D6>Click to remove the title</gradient>"
     sort:
-      name: "{#main}Sorting"
+      name: "<gradient:#FFE082:#FFB300>Sorting</gradient>"
       lore:
         - "{sorts}"
         - ""
-        - "{#dark}● {#soft}Titles: {#accent}{count}"
-      current: "{#accent}✓ {name}"
-      other: "{#dark}• {#soft}{name}"
+        - "<gradient:#FFE082:#FFB300>●</gradient> <gradient:#FFFFFF:#FFF3D6>Titles:</gradient> &#FFD54F{count}"
+      current: "<gradient:#FFE082:#FFB300>✓ {name}</gradient>"
+      other: "&#FFF3D6• <gradient:#FFFFFF:#FFF3D6>{name}</gradient>"
       new: "Newest first"
       old: "Oldest first"
       rare: "Rarest first"
-    previous: {name: "{#main}◄ Previous page", lore: ["{#soft}Page {page} of {pages}"]}
-    next: {name: "{#main}Next page ►", lore: ["{#soft}Page {page} of {pages}"]}
-    close: {name: "{#main}◄ Close"}
+    previous: {name: "<gradient:#FFE082:#FFB300>◄ Previous page</gradient>", lore: ["<gradient:#FFFFFF:#FFF3D6>Page</gradient> &#FFD54F{page} <gradient:#FFFFFF:#FFF3D6>of</gradient> &#FFD54F{pages}"]}
+    next: {name: "<gradient:#FFE082:#FFB300>Next page ►</gradient>", lore: ["<gradient:#FFFFFF:#FFF3D6>Page</gradient> &#FFD54F{page} <gradient:#FFFFFF:#FFF3D6>of</gradient> &#FFD54F{pages}"]}
+    close: {name: "<gradient:#FFE082:#FFB300>◄ Close</gradient>"}
   common:
     back: {name: "{#main}Back"}
   # The help. The bar ▍ at the start of a line is the colour of the section.
@@ -334,41 +334,42 @@ credits:
     - "{#text}/credits give <name> <number> {#soft}- give"
     - "{#text}/credits take <name> <number> {#soft}- take"
 
-# Titles: /tituls. {title} - the text of the title, {rarity} - the rarity in its colour, {date} - when it appeared.
+# Titles: /tituls. {title} - the title in its own gradient, {rarity} - the rarity in its own, {date} - when it appeared.
+# Titles are styled in gold.
 titles:
-  prefix: "<gradient:{#title}:{#title-end}>Titles</gradient> {#soft}» "
-  set: "{#good}Title {title} {#good}is set."
-  unset: "{#good}The active title is removed."
+  prefix: "<gradient:#FFE082:#FFB300>Titles</gradient> &#FFB300» "
+  set: "<gradient:#FFFFFF:#FFF3D6>Title</gradient> {title} <gradient:#FFFFFF:#FFF3D6>is set.</gradient>"
+  unset: "<gradient:#FFFFFF:#FFF3D6>The active title is removed.</gradient>"
   none-active: "{#bad}You have no active title."
-  tagged: "{#good}The title is a tag now, it is in your inventory."
+  tagged: "<gradient:#FFFFFF:#FFF3D6>The title is a tag now, it is in your inventory.</gradient>"
   no-room: "{#bad}There is no room for the tag in your inventory."
   not-yours: "{#bad}You do not have this title any more."
-  added: "{#good}Title {title} {#good}was added to your collection {#text}/tituls{#good}."
+  added: "<gradient:#FFFFFF:#FFF3D6>Title</gradient> {title} <gradient:#FFFFFF:#FFF3D6>was added to your collection</gradient> &#FFD54F/tituls"
   invalid: "{#bad}This tag was used already, it is gone."
-  not-here: "{#bad}A title tag stays in your inventory only"
   too-fast: "{#bad}Not so fast: one tag a second."
   unknown: "{#bad}This tag is not in the journal of titles. It stays with you, ask the staff."
+  not-here: "{#bad}A title tag stays in your inventory only"
   no-throw: "{#bad}A title tag cannot be thrown away."
   failed: "{#bad}That could not be written down, nothing has changed."
-  given: "{#good}Title {title} {#good}given to {#text}{player}{#good}."
-  got: "{#good}You got the title {title}{#good}. It is in {#text}/tituls{#good}."
-  no-player: "{#text}{player} {#bad}has never been here."
-  no-title: "{#bad}There is no title {#text}{title} {#bad}in mechanics/titles.yml."
-  wipe-ask: "{#bad}After a wipe: all {#accent}{count} {#bad}title tags go back to /tituls of their last owners, the items become dead. Sure? {#text}/tituls admin wipe-return confirm"
-  wipe-done: "{#good}Tags back in collections: {#accent}{count}{#good}."
-  list: "{#soft}Titles: {#text}{ids}"
+  given: "<gradient:#FFFFFF:#FFF3D6>Title</gradient> {title} <gradient:#FFFFFF:#FFF3D6>given to</gradient> &#FFD54F{player}"
+  got: "<gradient:#FFFFFF:#FFF3D6>You got the title</gradient> {title}<gradient:#FFFFFF:#FFF3D6>. It is in</gradient> &#FFD54F/tituls"
+  no-player: "&#FFD54F{player} {#bad}has never been here."
+  no-title: "{#bad}There is no title &#FFD54F{title} {#bad}in mechanics/titles.yml."
+  wipe-ask: "{#bad}After a wipe: all &#FFD54F{count} {#bad}title tags go back to /tituls of their last owners, the items become dead. Sure? &#FFD54F/tituls admin wipe-return confirm"
+  wipe-done: "<gradient:#FFFFFF:#FFF3D6>Tags back in collections:</gradient> &#FFD54F{count}"
+  list: "<gradient:#FFFFFF:#FFF3D6>Titles:</gradient> &#FFD54F{ids}"
   help:
-    - "{#main}Titles"
-    - "{#text}/tituls {#soft}- your collection"
-    - "{#text}/tituls give <name> <title> {#soft}- give a title"
-    - "{#text}/tituls list {#soft}- all titles"
-    - "{#text}/tituls admin wipe-return {#soft}- after a wipe, all tags back to their owners"
+    - "<gradient:#FFE082:#FFB300>Titles</gradient>"
+    - "&#FFD54F/tituls &#FFB300- <gradient:#FFFFFF:#FFF3D6>your collection</gradient>"
+    - "&#FFD54F/tituls give <name> <title> &#FFB300- <gradient:#FFFFFF:#FFF3D6>give a title</gradient>"
+    - "&#FFD54F/tituls list &#FFB300- <gradient:#FFFFFF:#FFF3D6>all titles</gradient>"
+    - "&#FFD54F/tituls admin wipe-return &#FFB300- <gradient:#FFFFFF:#FFF3D6>after a wipe, all tags back to their owners</gradient>"
   tag:
     lore:
-      - "{#soft}Title"
-      - "{#dark}┃ {#soft}Rarity: {rarity}"
-      - "{#dark}┃ {#soft}Appeared: {#text}{date}"
+      - "<gradient:#FFE082:#FFB300>Title</gradient>"
+      - "<gradient:#FFE082:#FFB300>┃</gradient> <gradient:#FFFFFF:#FFF3D6>Rarity:</gradient> {rarity}"
+      - "<gradient:#FFE082:#FFB300>┃</gradient> <gradient:#FFFFFF:#FFF3D6>Appeared:</gradient> &#FFD54F{date}"
       - ""
-      - "{#main}Features:"
-      - "{#dark}▪ {#soft}right click adds this title"
-      - "{#soft}  to your collection in {#text}/tituls"
+      - "<gradient:#FFFFFF:#FFF3D6>Features:</gradient>"
+      - "<gradient:#FFE082:#FFB300>▪</gradient> &#FFD54FRight click <gradient:#FFFFFF:#FFF3D6>adds this title</gradient>"
+      - "  <gradient:#FFFFFF:#FFF3D6>to your collection in</gradient> &#FFD54F/tituls"

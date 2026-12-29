@@ -51,7 +51,7 @@ public class UpgradeTest {
     @Test
     public void untouchedFilesAreReplaced() throws Exception {
         for (String name : ALL) {
-            for (int v = 1; v <= 5; v++) {
+            for (int v = 1; v <= 6; v++) {
                 if (v >= 4 && !name.startsWith("messages")) {
                     continue; // has not changed since
                 }
@@ -87,6 +87,19 @@ public class UpgradeTest {
     }
 
     @Test
+    public void titlesOfVersionOneGetTheirColour() throws Exception {
+        YamlConfiguration y = new YamlConfiguration();
+        String old = jar("old/1/mechanics/titles.yml");
+        assertEquals("the untouched file becomes the new one", jar("mechanics/titles.yml"), upgrade(1, "mechanics/titles.yml", old));
+        String own = old.replace("titles:\n", "titles:\n  boss: {text: \"&#FF0000Босс\", rarity: top, date: \"01.01.2027\"}\n");
+        y.loadFromString(upgrade(1, "mechanics/titles.yml", own));
+        assertEquals("his own title stays", "&#FF0000Босс", y.getString("titles.boss.text"));
+        assertEquals("#3FD8F0", y.getString("titles.loli.color"));
+        assertEquals(2, y.getInt("file-version"));
+        assertEquals("[]", lost.toString());
+    }
+
+    @Test
     public void theAuctionIsNotBlockedAnyMore() throws Exception {
         YamlConfiguration y = new YamlConfiguration();
         for (int v = 1; v <= 3; v++) {
@@ -112,7 +125,7 @@ public class UpgradeTest {
         YamlConfiguration y = new YamlConfiguration();
         y.loadFromString(upgrade(4, "messages_ru_ru.yml", jar("old/4/messages_ru_ru.yml").replace("not-here: \"", "not-here: \"!")));
         assertTrue("his line stays", y.getString("pebble.not-here").startsWith("!"));
-        assertEquals(6, y.getInt("texts-version"));
+        assertEquals(7, y.getInt("texts-version"));
         assertEquals(7, y.getStringList("titles.tag.lore").size());
         assertTrue(y.getString("credits.own").contains("{n|кредит|кредита|кредитов}"));
         assertEquals(4, y.getStringList("credits.help").size());

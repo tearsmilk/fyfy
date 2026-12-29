@@ -114,7 +114,7 @@ public final class TitleMechanic implements Titles, Listener {
     @Override
     public String text(String titleId) {
         TitleRules.Title t = rules.get(titleId);
-        return t == null ? null : Messages.format(null, t.text());
+        return t == null ? null : Messages.format(null, t.display());
     }
 
     @Override
@@ -138,7 +138,7 @@ public final class TitleMechanic implements Titles, Listener {
     @Override
     public String activeTitle(UUID player) {
         TitleRules.Title t = active(player);
-        return t == null ? "" : Messages.format(null, t.text());
+        return t == null ? "" : Messages.format(null, t.display());
     }
 
     @Override
@@ -277,7 +277,7 @@ public final class TitleMechanic implements Titles, Listener {
         ItemStack item = new ItemStack(Material.NAME_TAG);
         String[] values = values(t, titleId);
         item.editMeta(meta -> {
-            meta.displayName(Pebble.text(t == null ? titleId : t.text()));
+            meta.displayName(Pebble.text(t == null ? titleId : t.display()));
             meta.lore(Icons.lines(null, plugin.messages().rawList("titles.tag.lore"), values).stream().map(Pebble::text).toList());
             meta.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
         });
@@ -292,8 +292,8 @@ public final class TitleMechanic implements Titles, Listener {
 
     /** The words of a title for texts: title, rarity, date. */
     public String[] values(TitleRules.Title t, String titleId) {
-        String rarity = t == null ? "?" : "&" + t.rarity().color() + t.rarity().name();
-        return new String[] {"title", t == null ? titleId : t.text(), "rarity", rarity, "date", t == null ? "" : t.date()};
+        String rarity = t == null ? "?" : t.rarity().display();
+        return new String[] {"title", t == null ? titleId : t.display(), "rarity", rarity, "date", t == null ? "" : t.date()};
     }
 
     private void use(Player p, EquipmentSlot hand) {

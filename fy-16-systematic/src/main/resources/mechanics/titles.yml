@@ -1,15 +1,20 @@
 # Титулы: /tituls. Титул стоит после ника в чате, табе и над головой (это делает плагин таба и чата).
 # Выдать: /tituls give <ник> <титул>. После правок: /systematic reload
-file-version: 1
+file-version: 2
 
-# Редкости по ценности снизу вверх (order). color - цвет строки "Редкость".
+# Редкости по ценности снизу вверх (order). Имя редкости рисуется переливом:
+#   color: "#RRGGBB"            - от этого цвета к чуть более светлому
+#   gradient: ["#A", "#B"]      - свой перелив
 rarities:
   case: {name: "Кейсовый", color: "#3FD8F0", order: 1}
   unique: {name: "Уникальный", color: "#D63AD6", order: 2}
   top: {name: "За топ", color: "#FFC83D", order: 3}
   secret: {name: "Секрет", color: "#C8102E", order: 4}
 
-# Титулы. id (латиница) -> text (цвета: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>), rarity, date (дата появления).
+# Титулы. id (латиница) -> text, rarity, date (дата появления) и цвет:
+#   color: "#RRGGBB"            - перелив от этого цвета к чуть более светлому
+#   gradient: ["#A", "#B"]      - свой перелив
+#   без них text как есть: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>
 # Удалённый отсюда титул ни у кого не пропадает, но не показывается, пока его не вернут.
 titles:
-  loli: {text: "&#3FD8F0Лоли", rarity: secret, date: "29.12.2026"}
+  loli: {text: "Лоли", color: "#3FD8F0", rarity: secret, date: "29.12.2026"}

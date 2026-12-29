@@ -169,7 +169,13 @@ public class TitleBookTest {
         TitleRules rules = new TitleRules(YamlConfiguration.loadConfiguration(new File("src/main/resources/mechanics/titles.yml")), problems);
         assertEquals("[]", problems.toString());
         TitleRules.Title loli = rules.get("loli");
-        assertEquals("&#3FD8F0Лоли", loli.text());
+        assertEquals("Лоли", loli.text());
+        assertEquals("a gradient from its colour to a lighter one", "<gradient:#3FD8F0:#6FE1F3>Лоли</gradient>", loli.display());
+        assertEquals("<gradient:#C8102E:#D54B62>Секрет</gradient>", loli.rarity().display());
+        assertEquals("#FFFFFF", TitleRules.lighter("#FFFFFF"));
+        assertEquals("an entry of the first version gets its gradient too", "<gradient:#3FD8F0:#6FE1F3>Лоли</gradient>", TitleRules.gradient("&#3FD8F0Лоли", null, null));
+        assertEquals("<gradient:#111111:#222222>X</gradient>", TitleRules.gradient("X", List.of("#111111", "#222222"), "#3FD8F0"));
+        assertEquals("text with its own colours stays", "&aX&bY", TitleRules.gradient("&aX&bY", null, null));
         assertEquals("secret", loli.rarity().id());
         assertEquals("Секрет", loli.rarity().name());
         assertEquals(4, loli.rarity().order());
