@@ -46,7 +46,7 @@ public final class Browser {
     static final Sort FIRST = Sort.CHEAP;
 
     /** How somebody looks at it. */
-    private static final class View {
+    static final class View {
         boolean bids;
         Sort sort = FIRST;
         /** -1 = all */
@@ -54,6 +54,14 @@ public final class Browser {
         int page;
         /** Null = everything. */
         Predicate<Lot> filter;
+
+        /** A fresh opening: all categories, the cheapest first, the first page. The mode stays. */
+        void restart(Predicate<Lot> with) {
+            filter = with;
+            page = 0;
+            category = -1;
+            sort = FIRST;
+        }
     }
 
     /** Where a lot can stand. */
@@ -83,9 +91,7 @@ public final class Browser {
     /** Everything, in the mode he had the last time, the cheapest first. */
     public void open(Player p) {
         View v = view(p);
-        v.filter = null;
-        v.page = 0;
-        v.sort = FIRST;
+        v.restart(null);
         show(p);
         plugin.sound(p, "open");
     }
@@ -114,10 +120,7 @@ public final class Browser {
 
     private void find(Player p, Predicate<Lot> filter) {
         View v = view(p);
-        v.filter = filter;
-        v.page = 0;
-        v.category = -1;
-        v.sort = FIRST;
+        v.restart(filter);
         Collection<Lot> all = plugin.desk().lots();
         if (all.stream().filter(this::shown).noneMatch(l -> l.bids() == v.bids && filter.test(l)) && all.stream().filter(this::shown).anyMatch(filter)) { // there are some, but in the other mode
             v.bids = !v.bids;
