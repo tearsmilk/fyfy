@@ -16,7 +16,7 @@ time:
   minute: " мин"
   second: " с"
 usage:
-  starty: "{label} <menu|help|status|on|off|reload|export> [часть]"
+  starty: "{label} <menu|help|status|on|off|reload|export|menus> [часть]"
 starty:
   reloaded: "&aНастройки прочитаны заново."
   reloaded-problems: "&eНастройки прочитаны, но есть ошибки: &f{count}"
@@ -52,6 +52,7 @@ module:
   motd: {name: "Список серверов", about: "две строки, иконка, техработы"}
   rubies: {name: "Аметисты", about: "донат-валюта рядом с деньгами"}
   stats: {name: "Статистика", about: "убийства, смерти, время в игре, таблицы лучших"}
+  custom: {name: "Свои меню", about: "меню из файлов: помощь, донат, описания"}
 log:
   aside: "Часть {module} не включена: её работу делает {plugin}. Включить всё равно: force: true в modules/{module}.yml"
   unable: "Часть {module} не включена: {why}"

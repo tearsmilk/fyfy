@@ -144,3 +144,6 @@ lang/ru_ru/worlds.yml	    title: "&#7F7F7FМиры"	    title: "&#555555Миры
 lang/ru_ru/worlds.yml	    title: "&#7F7F7FНовый мир"	    title: "&#555555Новый мир"
 lang/ru_ru/worlds.yml	    title: "&#7F7F7FМир {name}"	    title: "&#555555Мир {name}"
 lang/ru_ru/worlds.yml	    title: "&#7F7F7FПравила: {world}"	    title: "&#555555Правила: {world}"
+# /starty menus (custom menus)
+lang/ru_ru/core.yml	  starty: "{label} <menu|help|status|on|off|reload|export> [часть]"	  starty: "{label} <menu|help|status|on|off|reload|export|menus> [часть]"
+lang/en_en/core.yml	  starty: "{label} <menu|help|status|on|off|reload|export> [part]"	  starty: "{label} <menu|help|status|on|off|reload|export|menus> [part]"

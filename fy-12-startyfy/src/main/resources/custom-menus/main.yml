@@ -1,0 +1,64 @@
+# Пример главного меню. Его открывает /menu (main-menu: main в modules/custom.yml), своей команды у него нет.
+# Всё, что можно писать в файле меню, - в README, раздел "Свои меню". После правок: /starty menus reload
+title: "Меню сервера"
+rows: 3
+open-sound: "block.chest.open 0.5 1.2"
+border: GRAY_STAINED_GLASS_PANE
+items:
+  profile:
+    slot: 4
+    head: "{player}"
+    name: "&f{name}"
+    lore:
+      - "&7Группа: &f{group}"
+      - "&7Деньги: &f{balance}"
+      - "&7Аметисты: &f{amethysts}"
+      - "&7Кредиты: &f{credits}"
+      - "&7Клан: &f{clan_display}"
+  spawn:
+    slot: 10
+    material: COMPASS
+    name: "&aСпавн"
+    lore: ["&7Вернуться на спавн"]
+    actions:
+      - close
+      - "player: spawn"
+  warps:
+    slot: 11
+    material: ENDER_PEARL
+    name: "&bВарпы"
+    lore: ["&7Интересные места"]
+    actions:
+      - close
+      - "player: warps"
+  homes:
+    slot: 12
+    material: RED_BED
+    name: "&6Дома"
+    lore: ["&eЛевый щелчок &7- список домов", "&eПравый щелчок &7- домой"]
+    left:
+      - close
+      - "player: homes"
+    right:
+      - close
+      - "home:"
+  help:
+    slot: 14
+    material: BOOK
+    name: "&fПомощь"
+    lore: ["&7Команды и правила"]
+    actions:
+      - "menu: help"
+  donate:
+    slot: 15
+    material: GOLD_INGOT
+    glint: true
+    name: "&6Донат"
+    lore: ["&7Что дают группы"]
+    actions:
+      - "menu: donate"
+  close:
+    slot: 22
+    material: BARRIER
+    name: "&cЗакрыть"
+    actions: [close]

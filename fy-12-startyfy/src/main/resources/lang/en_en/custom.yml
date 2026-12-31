@@ -1,0 +1,33 @@
+# Texts of the custom menus. The texts of the menus themselves are in their files in custom-menus/.
+custom:
+  no-menu: "&cNo menu &f{menu}&c."
+  no-permission: "&cThis menu is not for you."
+  denied: "&cThis is not available now."
+  confirm: "Are you sure?"
+  menu-word: "menu"
+  not-enough-money: "&cNot enough money: &f{sum} &cneeded, you have &f{has}&c."
+  not-enough-amethysts: "&cNot enough amethysts: &f{sum} &cneeded, you have &f{has}&c."
+  not-enough-credits: "&cNot enough credits: &f{sum} &cneeded, you have &f{has}&c."
+  money-off: "&cThe money of the server does not work now."
+  amethysts-off: "&cAmethysts do not work now."
+  credits-off: "&cCredits do not work now."
+  paid-money: "&7Paid: &f{sum} &7coins."
+  paid-amethysts: "&7Paid: &f{sum} &7amethysts."
+  paid-credits: "&7Paid: &f{sum} &7credits."
+  got-money: "&7You got &f{sum} &7coins."
+  got-amethysts: "&7You got &f{sum} &7amethysts."
+  got-credits: "&7You got &f{sum} &7credits."
+  reloaded: "&aMenus read again: &f{count}&a."
+  reloaded-problems: "&eMenus read (&f{count}&e), with mistakes: &f{problems}"
+  list: "&7Menus ({count}): &f{list}"
+  list-empty: "&7No menus. Put a file into the folder &fcustom-menus&7."
+  opened: "&aMenu &f{menu} &ais open for &f{player}&a."
+help:
+  menu: "the menu of the server"
+usage:
+  menu: "{label} [menu] [page]"
+gui:
+  custom-confirm:
+    title: "&#555555{text}"
+    "yes": {name: "&aYes", lore: ["&7{text}"]}
+    "no": {name: "&cNo", lore: ["&7Go back"]}

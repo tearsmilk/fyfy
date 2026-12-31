@@ -5,6 +5,7 @@ import me.tearsmilk.startyfy.axe.AxeModule;
 import me.tearsmilk.startyfy.base.BaseModule;
 import me.tearsmilk.startyfy.chat.ChatModule;
 import me.tearsmilk.startyfy.claims.ClaimsModule;
+import me.tearsmilk.startyfy.custom.CustomModule;
 import me.tearsmilk.startyfy.holo.HoloModule;
 import me.tearsmilk.startyfy.module.Modules;
 import me.tearsmilk.startyfy.motd.MotdModule;
@@ -36,5 +37,6 @@ final class ModuleList {
         to.add(new MotdModule(plugin));
         to.add(new RubiesModule(plugin));
         to.add(new StatsModule(plugin));
+        to.add(new CustomModule(plugin)); // its menus show the words of all the others
     }
 }

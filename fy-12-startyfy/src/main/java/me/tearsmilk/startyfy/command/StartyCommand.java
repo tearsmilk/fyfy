@@ -47,6 +47,13 @@ public final class StartyCommand implements TabExecutor {
                 plugin.trouble("export", e);
                 plugin.messages().send(sender, "command.error");
             }
+        } else if (word.equals("menus")) {
+            Module m = plugin.modules().get("custom");
+            if (m instanceof me.tearsmilk.startyfy.custom.CustomModule && m.on()) {
+                ((me.tearsmilk.startyfy.custom.CustomModule) m).admin(sender, args);
+            } else {
+                plugin.messages().send(sender, "command.module-off", "module", "custom");
+            }
         } else if ((word.equals("on") || word.equals("off")) && args.length > 1 && plugin.modules().get(args[1].toLowerCase(Locale.ROOT)) != null) {
             plugin.sched().global(() -> turn(sender, plugin.modules().get(args[1].toLowerCase(Locale.ROOT)), word.equals("on")));
         } else {
@@ -128,7 +135,7 @@ public final class StartyCommand implements TabExecutor {
     private void menu(Player p) {
         Icons icons = plugin.icons();
         Menu menu = icons.menu(p, "starty", 5);
-        int[] slots = {11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 29, 30, 32, 33};
+        int[] slots = {11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 29, 30, 31, 32, 33};
         int n = 0;
         for (Module m : plugin.modules().all()) {
             String look = icons.line("starty", "module-" + m.id, "PAPER");
@@ -161,17 +168,26 @@ public final class StartyCommand implements TabExecutor {
         if (args.length == 1) {
             out.add("help");
             if (admin) {
-                for (String s : new String[] {"menu", "status", "on", "off", "reload", "export"}) {
+                for (String s : new String[] {"menu", "status", "on", "off", "reload", "export", "menus"}) {
                     out.add(s);
                 }
             }
         } else if (args.length == 2 && args[0].equalsIgnoreCase("export")) {
             out.add("deluxemenus");
             out.add("chestcommands");
+        } else if (args.length == 2 && args[0].equalsIgnoreCase("menus")) {
+            out.addAll(java.util.Arrays.asList("reload", "list", "open"));
+        } else if (args.length >= 3 && args[0].equalsIgnoreCase("menus") && args[1].equalsIgnoreCase("open") && admin) {
+            Module m = plugin.modules().get("custom");
+            if (args.length == 3 && m instanceof me.tearsmilk.startyfy.custom.CustomModule && m.on()) {
+                out.addAll(((me.tearsmilk.startyfy.custom.CustomModule) m).ids());
+            } else if (args.length == 4) {
+                org.bukkit.Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
+            }
         } else if (args.length == 2) {
             plugin.modules().all().forEach(m -> out.add(m.id));
         }
-        out.removeIf(s -> !s.startsWith(args[args.length - 1].toLowerCase(Locale.ROOT)));
+        out.removeIf(s -> !s.toLowerCase(Locale.ROOT).startsWith(args[args.length - 1].toLowerCase(Locale.ROOT)));
         return out;
     }
 }

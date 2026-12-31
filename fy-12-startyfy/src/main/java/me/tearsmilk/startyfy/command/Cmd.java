@@ -25,6 +25,8 @@ public final class Cmd {
     BiConsumer<Player, String[]> player;
     BiFunction<CommandSender, String[], Collection<String>> complete = (s, a) -> Collections.emptyList();
     int min;
+    /** Taken from another plugin that has the same word, as if it were in "take" of commands.yml. */
+    boolean take;
 
     public Cmd(Module module, String name, String... aliases) {
         this.module = module;
@@ -48,6 +50,12 @@ public final class Cmd {
     /** With fewer words the usage line is shown. */
     public Cmd min(int words) {
         min = words;
+        return this;
+    }
+
+    /** The words are taken from other plugins too (a menu with override: true). */
+    public Cmd take() {
+        take = true;
         return this;
     }
 

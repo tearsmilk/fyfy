@@ -16,7 +16,7 @@ time:
   minute: " min"
   second: " s"
 usage:
-  starty: "{label} <menu|help|status|on|off|reload|export> [part]"
+  starty: "{label} <menu|help|status|on|off|reload|export|menus> [part]"
 starty:
   reloaded: "&aSettings are read again."
   reloaded-problems: "&eSettings are read, but there are mistakes: &f{count}"
@@ -52,6 +52,7 @@ module:
   motd: {name: "Server list", about: "two lines, icon, maintenance"}
   rubies: {name: "Amethysts", about: "a second currency beside the money"}
   stats: {name: "Statistics", about: "kills, deaths, time played, tables of the best"}
+  custom: {name: "Custom menus", about: "menus from files: help, donate, descriptions"}
 log:
   aside: "Part {module} is off: {plugin} does this job. To run it anyway: force: true in modules/{module}.yml"
   unable: "Part {module} is off: {why}"

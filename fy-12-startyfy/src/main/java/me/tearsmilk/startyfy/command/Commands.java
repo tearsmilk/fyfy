@@ -96,10 +96,13 @@ public final class Commands {
             known.put(Brand.command(word), shell);
             known.put(Brand.FIRST_ID + ":" + word, shell); // menus and npcs of the owner may still say so
             Command now = known.get(word);
-            if (!take.contains(word) && (foreign.contains(word) || now != null && now != shell && !vanilla(now))) {
+            if (!cmd.take && !take.contains(word) && (foreign.contains(word) || now != null && now != shell && !vanilla(now))) {
                 left.add(word);
-            } else if (now != shell) {
-                known.put(word, shell);
+            } else {
+                left.remove(word);
+                if (now != shell) {
+                    known.put(word, shell);
+                }
             }
             shell.register(map);
         }
@@ -166,6 +169,17 @@ public final class Commands {
             plugin.getLogger().fine("syncCommands: " + e);
         }
         Bukkit.getOnlinePlayers().forEach(p -> plugin.sched().entity(p, p::updateCommands));
+    }
+
+    /** The command of ours that this word (lower case) leads to, or null. */
+    public Cmd of(String word) {
+        Shell shell = shells.get(word);
+        return shell == null || running.get(shell.cmd.name) != shell.cmd ? null : shell.cmd;
+    }
+
+    /** Whether the word is ours in the server's list now, not left to another plugin. */
+    public boolean holds(String word) {
+        return known != null && known.get(word) instanceof Shell && !left.contains(word);
     }
 
     /** Whether this word (lower case) leads to a command of ours. */

@@ -1,0 +1,60 @@
+# Пример меню помощи на две страницы: /help (или /menu help). Предмет с page: 2 виден только на второй странице.
+title: "Помощь: {page} из {pages}"
+rows: 4
+commands: [help]
+fill: BLACK_STAINED_GLASS_PANE
+items:
+  spawn:
+    page: 1
+    slot: 10
+    material: COMPASS
+    name: "&f/spawn"
+    lore: ["&7Вернуться на спавн"]
+  home:
+    page: 1
+    slot: 11
+    material: RED_BED
+    name: "&f/sethome, /home"
+    lore: ["&7Поставить дом и вернуться к нему"]
+  tpa:
+    page: 1
+    slot: 12
+    material: ENDER_EYE
+    name: "&f/tpa <ник>"
+    lore: ["&7Попроситься к другу"]
+  claim:
+    page: 1
+    slot: 13
+    material: SHIELD
+    name: "&f/rg"
+    lore: ["&7Защитить свою постройку"]
+  rule-1:
+    page: 2
+    slot: 10
+    material: PAPER
+    name: "&fПравило 1"
+    lore: ["&7Здесь текст первого правила."]
+  rule-2:
+    page: 2
+    slot: 11
+    material: PAPER
+    name: "&fПравило 2"
+    lore: ["&7Здесь текст второго правила."]
+  previous:
+    slot: 27
+    material: ARROW
+    name: "&eНазад по страницам"
+    show-if: [prev-page]
+    actions: [prev-page]
+  back:
+    slot: 31
+    material: SPECTRAL_ARROW
+    name: "&eВ главное меню"
+    actions:
+      - "menu: main"
+  next:
+    slot: 35
+    material: ARROW
+    name: "&eДальше"
+    show-if: [next-page]
+    actions: [next-page]

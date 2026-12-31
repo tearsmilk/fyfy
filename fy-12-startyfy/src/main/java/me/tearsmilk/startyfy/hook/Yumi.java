@@ -106,6 +106,44 @@ public final class Yumi {
         return s == null || s.isEmpty();
     }
 
+    /** The id of his main group ("default" too); null while Yumi is not here. */
+    public static String group(UUID id) {
+        Api a = api();
+        if (a == null || id == null) {
+            return null;
+        }
+        try {
+            String g = (String) a.group.invoke(null, id);
+            return g == null ? DEFAULT : g;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Whether a player in group "has" stands at least as high as "wanted" in the list of all groups (the highest first).
+     * A group that is not in the list is as high as nothing but itself.
+     */
+    public static boolean atLeast(List<String> all, String has, String wanted) {
+        if (has == null || wanted == null) {
+            return false;
+        }
+        if (has.equalsIgnoreCase(wanted)) {
+            return true;
+        }
+        int mine = -1;
+        int need = -1;
+        for (int i = 0; i < all.size(); i++) {
+            if (all.get(i).equalsIgnoreCase(has)) {
+                mine = i;
+            }
+            if (all.get(i).equalsIgnoreCase(wanted)) {
+                need = i;
+            }
+        }
+        return mine >= 0 && need >= 0 && mine <= need;
+    }
+
     /** Ids of all groups, the highest first; empty while Yumi is not here. */
     public static List<String> groups() {
         return groups(api());

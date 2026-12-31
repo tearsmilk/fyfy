@@ -1,0 +1,6 @@
+# Окно "Подтвердить?" перед покупкой (confirm: в предмете своего меню).
+custom-confirm:
+  frame: GRAY_STAINED_GLASS_PANE
+  corner: BLACK_STAINED_GLASS_PANE
+  "yes": LIME_CONCRETE
+  "no": RED_CONCRETE
