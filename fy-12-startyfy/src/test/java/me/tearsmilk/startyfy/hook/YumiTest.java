@@ -41,4 +41,18 @@ public class YumiTest {
         }
         assertNull(Yumi.read(null, hype));
     }
+
+    /** qwerty has the most weight (its prefix wins), but its tab place puts it between demon and succub. */
+    @Test
+    public void theTabOrder() throws Exception {
+        java.util.List<String> all = Arrays.asList("qwerty", "hype", "succub", "demon", "wizard", "crystal", "holly", "wipe", "aura", "chaos", "default");
+        java.util.Map<String, Integer> tab = new java.util.HashMap<>();
+        int[] places = {55, 70, 60, 50, 40, 30, 20, 15, 10, 5, 0};
+        for (int i = 0; i < all.size(); i++) {
+            tab.put(all.get(i), places[i]);
+        }
+        assertEquals(Arrays.asList("hype", "succub", "qwerty", "demon", "wizard", "crystal", "holly", "wipe", "aura", "chaos", "default"), Yumi.byTab(all, tab::get));
+        assertEquals("without places the order stays", all, Yumi.byTab(all, g -> 0));
+        assertEquals("a Yumi without tab places", null, new Yumi.Api(null, getClass().getClassLoader()).tab);
+    }
 }

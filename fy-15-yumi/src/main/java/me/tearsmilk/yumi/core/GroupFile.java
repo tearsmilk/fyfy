@@ -92,8 +92,12 @@ public final class GroupFile {
             }
             List<String> parents = new ArrayList<>();
             s.getStringList("parents").forEach(p -> parents.add(p.toLowerCase(Locale.ROOT)));
+            if (s.contains("tab") && !s.isInt("tab")) {
+                problems.add(key + ": tab is not a whole number, the weight is used");
+            }
             boolean normal = id.equals(Group.DEFAULT);
-            out.add(new Group(id, normal ? 0 : s.getInt("weight", 0), s.getString("display", key), s.getString("prefix", normal ? "" : "{display} &f"), s.getString("suffix", ""),
+            int weight = normal ? 0 : s.getInt("weight", 0);
+            out.add(new Group(id, weight, normal ? 0 : s.isInt("tab") ? s.getInt("tab") : weight, s.getString("display", key), s.getString("prefix", normal ? "" : "{display} &f"), s.getString("suffix", ""),
                     s.getBoolean("inherit", !normal), parents, Nodes.of(nodes).with(children)));
         }
         for (Group g : out) {
@@ -111,43 +115,40 @@ public final class GroupFile {
     // ---------------------------------------------------------------- upgrade
 
     /** The version of the groups of the jar; a file without the key is of version 1. */
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
     private static final String VERSION_KEY = "groups-version";
     private static final String[] CHAOS = {"weight: 5", "display: \"<gradient:#B0BEC5:#546E7A>ᴄʜᴀᴏꜱ</gradient>\"", "prefix: \"{display} &f\"", "suffix: \"\"", "inherit: true",
         "parents: []", "permissions: []"};
+    private static final String[] WIPE = {"weight: 15", "display: \"<gradient:#FFE082:#FF8F00>ᴡɪᴘᴇ</gradient>\"", "prefix: \"{display} &f\"", "suffix: \"\"", "inherit: true",
+        "parents: []", "permissions: []"};
+    private static final String[] QWERTY = {"weight: 100", "tab: 55", "display: \"<gradient:#E8ECF1:#9AA4B2>ǫᴡᴇʀᴛʏ</gradient>\"", "prefix: \"{display} &f\"", "suffix: \"\"",
+        "inherit: false", "parents: []", "permissions: []"};
 
     /**
-     * A file of an older jar gets the groups that came later, once: version 2 brings chaos, below aura. A group of that
-     * name the owner already has stays as it is. The version is written, so a group he deletes later does not come back.
+     * A file of an older jar gets the groups that came later, once: version 2 brings chaos, below aura; version 3 brings
+     * wipe, below holly, and qwerty at the end. A group of that name the owner already has stays as it is. The version is
+     * written, so a group he deletes later does not come back.
      *
      * @return the same object when there is nothing to do
      */
     public static String upgrade(String text) throws InvalidConfigurationException {
         YamlConfiguration y = yaml(text);
-        if (y.getInt(VERSION_KEY, 1) >= VERSION || y.getConfigurationSection(TOP) == null) {
+        int version = y.getInt(VERSION_KEY, 1);
+        if (version >= VERSION || y.getConfigurationSection(TOP) == null) {
             return text;
         }
         String nl = text.contains("\r\n") ? "\r\n" : "\n";
         String out = text.replace("\r\n", "\n");
-        boolean has = false;
-        for (String key : y.getConfigurationSection(TOP).getKeys(false)) {
-            has |= key.equalsIgnoreCase("chaos");
+        if (version < 2) {
+            out = add(y, out, "chaos", "Стартовая группа.", CHAOS, "aura");
         }
-        if (!has) {
-            java.util.regex.Matcher aura = java.util.regex.Pattern.compile("(?m)^([ \\t]+)aura:[ \\t]*(#.*)?$").matcher(out);
-            if (aura.find()) {
-                String in = aura.group(1);
-                StringBuilder b = new StringBuilder(in).append("# Стартовая группа.\n").append(in).append("chaos:\n");
-                for (String line : CHAOS) {
-                    b.append(in).append(in).append(line).append('\n');
-                }
-                out = out.substring(0, aura.start()) + b.append('\n') + out.substring(aura.start());
-            } else {
-                for (String line : CHAOS) {
-                    int at = line.indexOf(": ");
-                    out = YamlText.set(out, line.substring(at + 2), TOP, "chaos", line.substring(0, at));
-                }
+        if (version < 3) {
+            String weight = "#   weight       вес: чем больше, тем выше группа. Игроку показывается самая высокая из его групп\n";
+            if (out.contains(weight) && !out.contains("\n#   tab ")) { // the help at the top, when it is the one of the jar
+                out = out.replace(weight, weight + "#   tab          место в табе (чем больше, тем выше); без него - как weight\n");
             }
+            out = add(y, out, "wipe", "Вайп-донат: покупается только на вайп.", WIPE, "holly");
+            out = add(y, out, "qwerty", "Донат за Штуковины: префикс выше всех, а в табе он между demon и succub (tab).", QWERTY, null);
         }
         java.util.regex.Matcher top = java.util.regex.Pattern.compile("(?m)^" + VERSION_KEY + ":.*$").matcher(out);
         if (top.find()) {
@@ -159,6 +160,36 @@ public final class GroupFile {
         }
         yaml(out); // it must still be read
         return nl.equals("\n") ? out : out.replace("\n", nl);
+    }
+
+    /** @param before the group it goes above, null = after the last group */
+    private static String add(YamlConfiguration y, String out, String id, String comment, String[] lines, String before) throws InvalidConfigurationException {
+        for (String key : y.getConfigurationSection(TOP).getKeys(false)) {
+            if (key.equalsIgnoreCase(id)) {
+                return out;
+            }
+        }
+        java.util.regex.Matcher first = java.util.regex.Pattern.compile("(?m)^([ \\t]+)[A-Za-z0-9_-]+:[ \\t]*(#.*)?$").matcher(out.substring(Math.max(0, out.indexOf("\n" + TOP + ":"))));
+        String in = first.find() ? first.group(1) : "  ";
+        StringBuilder b = new StringBuilder(in).append("# ").append(comment).append('\n').append(in).append(id).append(":\n");
+        for (String line : lines) {
+            b.append(in).append(in).append(line).append('\n');
+        }
+        if (before != null) {
+            java.util.regex.Matcher at = java.util.regex.Pattern.compile("(?m)^" + java.util.regex.Pattern.quote(in) + before + ":[ \\t]*(#.*)?$").matcher(out);
+            if (at.find()) {
+                return out.substring(0, at.start()) + b.append('\n') + out.substring(at.start());
+            }
+        }
+        boolean last = !java.util.regex.Pattern.compile("(?m)^" + TOP + ":[\\s\\S]*\\n[A-Za-z]").matcher(out).find(); // nothing else comes after the groups
+        if (last) {
+            return (out.endsWith("\n") ? out : out + "\n") + "\n" + b;
+        }
+        for (String line : lines) {
+            int at = line.indexOf(": ");
+            out = YamlText.set(out, line.substring(at + 2), TOP, id, line.substring(0, at));
+        }
+        return out;
     }
 
     // ---------------------------------------------------------------- changes

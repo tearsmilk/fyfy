@@ -2,6 +2,7 @@
 # После правок руками: /yumi reload
 #
 #   weight       вес: чем больше, тем выше группа. Игроку показывается самая высокая из его групп
+#   tab          место в табе (чем больше, тем выше); без него - как weight
 #   display      имя группы
 #   prefix       что стоит перед ником. {display} - имя группы. Цвет в конце станет цветом ника
 #   suffix       что стоит после ника
@@ -16,7 +17,7 @@
 # Цвета: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>
 
 # Версия файла: по ней Yumi добавляет новые группы один раз. Не меняй.
-groups-version: 2
+groups-version: 3
 
 groups:
 
@@ -40,6 +41,16 @@ groups:
   aura:
     weight: 10
     display: "<gradient:#E0C3FC:#8EC5FC>ᴀᴜʀᴀ</gradient>"
+    prefix: "{display} &f"
+    suffix: ""
+    inherit: true
+    parents: []
+    permissions: []
+
+  # Вайп-донат: покупается только на вайп.
+  wipe:
+    weight: 15
+    display: "<gradient:#FFE082:#FF8F00>ᴡɪᴘᴇ</gradient>"
     prefix: "{display} &f"
     suffix: ""
     inherit: true
@@ -97,5 +108,16 @@ groups:
     prefix: "{display} &f"
     suffix: ""
     inherit: true
+    parents: []
+    permissions: []
+
+  # Донат за Штуковины: префикс выше всех, а в табе он между demon и succub (tab).
+  qwerty:
+    weight: 100
+    tab: 55
+    display: "<gradient:#E8ECF1:#9AA4B2>ǫᴡᴇʀᴛʏ</gradient>"
+    prefix: "{display} &f"
+    suffix: ""
+    inherit: false
     parents: []
     permissions: []

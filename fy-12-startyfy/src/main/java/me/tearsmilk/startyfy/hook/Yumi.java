@@ -6,10 +6,14 @@ import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.ToIntFunction;
 
 /**
  * The groups plugin Yumi, by reflection: nothing of it is needed to build or run StartyFy. Every method of its API
@@ -31,6 +35,8 @@ public final class Yumi {
         final Method suffix;
         final Method weight;
         final Method all;
+        /** Null with a Yumi older than the tab places: then the weight is the place. */
+        final Method tab;
 
         Api(Object plugin, ClassLoader loader) throws ReflectiveOperationException {
             this.plugin = plugin;
@@ -42,6 +48,13 @@ public final class Yumi {
             suffix = c.getMethod("suffix", UUID.class);
             weight = c.getMethod("weight", String.class);
             all = c.getMethod("allGroups");
+            Method t;
+            try {
+                t = c.getMethod("tab", String.class);
+            } catch (NoSuchMethodException e) {
+                t = null;
+            }
+            tab = t;
         }
     }
 
@@ -160,6 +173,36 @@ public final class Yumi {
         } catch (ReflectiveOperationException | RuntimeException e) {
             return Collections.emptyList();
         }
+    }
+
+    /**
+     * Ids of all groups in the order of the tab list, the highest first; empty while Yumi is not here. A group may stand in
+     * the tab elsewhere than its weight says (tab: in its groups.yml): its prefix wins over the others, its place does not.
+     */
+    public static List<String> tabOrder() {
+        Api a = api();
+        List<String> all = groups(a);
+        if (a == null || a.tab == null || all.isEmpty()) {
+            return all;
+        }
+        return byTab(all, g -> {
+            try {
+                return (Integer) a.tab.invoke(null, g);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                return Integer.MIN_VALUE; // keeps its place among those that cannot be asked either
+            }
+        });
+    }
+
+    /** @param all the highest first, by weight: equal tab places keep that order; "default" stays at the end */
+    static List<String> byTab(List<String> all, ToIntFunction<String> tab) {
+        Map<String, Integer> places = new HashMap<>();
+        for (String g : all) {
+            places.put(g, g.equals(DEFAULT) ? Integer.MIN_VALUE : tab.applyAsInt(g));
+        }
+        List<String> out = new ArrayList<>(all);
+        out.sort((x, y) -> Integer.compare(places.get(y), places.get(x))); // a stable sort
+        return out;
     }
 
     /**

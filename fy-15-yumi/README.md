@@ -21,9 +21,11 @@
 
 ## Группы
 
-Снизу вверх: `chaos`, `aura`, `holly`, `crystal`, `wizard`, `demon`, `succub`, `hype`. Группа `default` есть у каждого.
+Снизу вверх: `chaos`, `aura`, `wipe`, `holly`, `crystal`, `wizard`, `demon`, `succub`, `hype`, `qwerty`. Группа `default` есть у каждого.
+`wipe` (вайп-донат) стоит между `aura` и `holly`. У `qwerty` (донат за Штуковины) префикс выше всех, а в табе он между `demon` и `succub` (`tab: 55`).
 
-- У игрока может быть несколько групп. Перед ником видна самая высокая (`weight`).
+- У игрока может быть несколько групп. Перед ником видна самая высокая (`weight`), права всех его групп складываются.
+- `tab: <число>` у группы - её место в табе, отдельно от веса (без него - как `weight`).
 - Высокая группа получает все права тех, что ниже. Выключить: `inherit: false`. Взять права у конкретной группы: `parents`.
 - Выдал на время второй раз - время **прибавится** к остатку. Начинать заново: `give-again: replace` в `config.yml`.
 - Время считается до секунды, даже если игрока нет или сервер выключен. Когда группа кончится, игрок увидит сообщение.
@@ -84,7 +86,7 @@
 
 - **StartyFy:** чат, таб, скорборд и имя над головой берут группу сами.
 - **Vault:** если стоит, другие плагины видят группы, права и префиксы через него.
-- **PlaceholderAPI:** `%yumi_group%`, `%yumi_group_display%`, `%yumi_prefix%`, `%yumi_suffix%`, `%yumi_weight%`, `%yumi_expiry%`, `%yumi_expiry_hype%`, `%yumi_has_hype%`.
+- **PlaceholderAPI:** `%yumi_group%`, `%yumi_group_display%`, `%yumi_prefix%`, `%yumi_suffix%`, `%yumi_weight%`, `%yumi_tab%` (place in the tab list), `%yumi_expiry%`, `%yumi_expiry_hype%`, `%yumi_has_hype%`.
 
 ## Файлы
 
@@ -108,4 +110,4 @@
 
 ## Для разработчиков
 
-`YumiApi` (статические методы, любой поток): `primaryGroup`, `groups`, `prefix`, `suffix`, `weight`, `display`, `permission`, `give`, `take`, `set`. Событие `GroupChangeEvent` приходит при любом изменении, и когда время вышло. Сборка: `mvn package`, готовый файл `target/Yumi.jar`.
+`YumiApi` (статические методы, любой поток): `primaryGroup`, `groups`, `prefix`, `suffix`, `weight`, `tab`, `display`, `permission`, `give`, `take`, `set`. Событие `GroupChangeEvent` приходит при любом изменении, и когда время вышло. Сборка: `mvn package`, готовый файл `target/Yumi.jar`.

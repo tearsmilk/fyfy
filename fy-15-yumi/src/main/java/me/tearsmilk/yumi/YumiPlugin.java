@@ -313,7 +313,7 @@ public final class YumiPlugin extends JavaPlugin implements Listener {
                 File old = new File(getDataFolder(), "groups-before-update-" + System.currentTimeMillis() + ".yml");
                 java.nio.file.Files.write(old.toPath(), text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
                 groupFile.write(next);
-                getLogger().info("groups.yml is brought up to date (version " + GroupFile.VERSION + ", the group chaos unless you had it), your own lines are kept. The old file is " + old.getName());
+                getLogger().info("groups.yml is brought up to date (version " + GroupFile.VERSION + ", the groups chaos, wipe and qwerty unless you had them), your own lines are kept. The old file is " + old.getName());
             }
         } catch (IOException | InvalidConfigurationException e) {
             getLogger().warning("groups.yml could not be brought up to date, it is used as it is: " + e.getMessage());

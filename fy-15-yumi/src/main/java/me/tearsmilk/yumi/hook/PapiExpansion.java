@@ -56,6 +56,8 @@ public final class PapiExpansion extends PlaceholderExpansion {
                 return s.suffix(id);
             case "weight":
                 return String.valueOf(s.weight(s.primaryGroup(id)));
+            case "tab": // the place in the tab list, for plugins that sort it
+                return String.valueOf(s.tab(s.primaryGroup(id)));
             case "expiry":
                 return expiry(s.groups(id).get(s.primaryGroup(id)));
             default:

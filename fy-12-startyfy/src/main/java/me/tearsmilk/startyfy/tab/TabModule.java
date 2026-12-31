@@ -327,7 +327,7 @@ public final class TabModule extends Module implements Listener {
             return;
         }
         String prefix = names ? Messages.format(p, namePrefix == null ? "" : namePrefix, v) : "";
-        looks.put(p.getUniqueId(), new Look(p.getName(), team(p, place(r.source == Ranks.Source.YUMI ? Yumi.groups() : null, order, g.id)), prefix, names ? Messages.format(p, nameSuffix == null ? "" : nameSuffix, v) : "", color(prefix)));
+        looks.put(p.getUniqueId(), new Look(p.getName(), team(p, place(r.source == Ranks.Source.YUMI ? Yumi.tabOrder() : null, order, g.id)), prefix, names ? Messages.format(p, nameSuffix == null ? "" : nameSuffix, v) : "", color(prefix)));
         teach(p, t);
         board(p, t, v, frame);
     }
@@ -358,8 +358,8 @@ public final class TabModule extends Module implements Listener {
     }
 
     /**
-     * The place of a group in the list, from 0 at the top, 99 = after all. Groups of Yumi stand by their weight (it lists
-     * them the highest first), the others in the order of the settings.
+     * The place of a group in the list, from 0 at the top, 99 = after all. Groups of Yumi stand by their tab place (its
+     * weight unless its groups.yml says tab:), the others in the order of the settings.
      *
      * @param yumi all groups of Yumi, or null when the group is not one of Yumi
      */

@@ -22,6 +22,11 @@ public final class YumiApi {
 
         int weight(String group);
 
+        /** Where the group stands in the tab list; a source of an older jar has the weight there. */
+        default int tab(String group) {
+            return weight(group);
+        }
+
         String display(String group);
 
         String prefix(UUID player);
@@ -62,6 +67,21 @@ public final class YumiApi {
     /** The weight of {@link #primaryGroup}: the more, the higher. 0 = default. */
     public static int weight(UUID player) {
         return weight(primaryGroup(player));
+    }
+
+    /**
+     * Where he stands in the tab list: the tab place of {@link #primaryGroup}, the more, the higher. Most groups stand by
+     * their weight; a group may have a place of its own (tab: in groups.yml), so its prefix wins and it still sorts lower.
+     */
+    public static int tab(UUID player) {
+        Source s = source;
+        return s == null ? 0 : s.tab(s.primaryGroup(player));
+    }
+
+    /** The tab place of a group; 0 when there is no such group. */
+    public static int tab(String group) {
+        Source s = source;
+        return s == null ? 0 : s.tab(group);
     }
 
     /** 0 when there is no such group. */

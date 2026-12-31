@@ -315,6 +315,12 @@ public final class Service implements YumiApi.Source {
         return g == null ? 0 : g.weight;
     }
 
+    @Override
+    public int tab(String group) {
+        Group g = groups.get(group.toLowerCase(Locale.ROOT));
+        return g == null ? 0 : g.tab;
+    }
+
     private String text(String group, int which) {
         String[] t = looks.get(group.toLowerCase(Locale.ROOT));
         return t == null ? which == 0 ? group : "" : t[which];
