@@ -12,6 +12,7 @@ public final class YumiApi {
     public static volatile boolean ready = true;
     public static final Map<UUID, String> GROUP = new HashMap<>();
     public static final Map<UUID, String> PREFIX = new HashMap<>();
+    public static final Map<UUID, Map<String, Long>> OWNED = new HashMap<>();
 
     private YumiApi() {}
 
@@ -29,6 +30,10 @@ public final class YumiApi {
 
     public static int weight(String group) {
         return Math.max(0, 7 - allGroups().indexOf(group)) * 10;
+    }
+
+    public static Map<String, Long> groups(UUID player) {
+        return OWNED.getOrDefault(player, new HashMap<>());
     }
 
     public static List<String> allGroups() {

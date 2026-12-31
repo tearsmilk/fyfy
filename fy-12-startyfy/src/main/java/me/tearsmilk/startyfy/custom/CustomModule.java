@@ -1153,6 +1153,11 @@ public final class CustomModule extends Module implements Listener {
         }
 
         @Override
+        public boolean hasGroup(String group) {
+            return Yumi.has(p.getUniqueId(), group) || p.hasPermission("group." + group) && Yumi.group(p.getUniqueId()) == null;
+        }
+
+        @Override
         public double money() {
             Economy e = plugin.economy().resolve(null);
             double has = e == null ? 0 : e.balance(p);

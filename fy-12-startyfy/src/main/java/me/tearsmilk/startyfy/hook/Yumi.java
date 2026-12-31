@@ -35,6 +35,8 @@ public final class Yumi {
         final Method suffix;
         final Method weight;
         final Method all;
+        /** null on a Yumi older than groups(UUID). */
+        final Method owned;
         /** Null with a Yumi older than the tab places: then the weight is the place. */
         final Method tab;
 
@@ -48,6 +50,13 @@ public final class Yumi {
             suffix = c.getMethod("suffix", UUID.class);
             weight = c.getMethod("weight", String.class);
             all = c.getMethod("allGroups");
+            Method o = null;
+            try {
+                o = c.getMethod("groups", UUID.class);
+            } catch (NoSuchMethodException e) {
+                // an old Yumi: only the main group is known
+            }
+            owned = o;
             Method t;
             try {
                 t = c.getMethod("tab", String.class);
@@ -130,6 +139,35 @@ public final class Yumi {
             return g == null ? DEFAULT : g;
         } catch (ReflectiveOperationException | RuntimeException e) {
             return null;
+        }
+    }
+
+    /** Whether he has this group at all, timed or for ever, whatever group is shown for him. False while Yumi is not here. */
+    public static boolean has(UUID id, String group) {
+        return has(api(), id, group, System.currentTimeMillis());
+    }
+
+    static boolean has(Api a, UUID id, String group, long now) {
+        if (a == null || id == null || group == null) {
+            return false;
+        }
+        try {
+            if (a.owned == null) {
+                return group.equalsIgnoreCase((String) a.group.invoke(null, id));
+            }
+            @SuppressWarnings("unchecked")
+            java.util.Map<String, Long> all = (java.util.Map<String, Long>) a.owned.invoke(null, id);
+            if (all == null) {
+                return false;
+            }
+            for (java.util.Map.Entry<String, Long> e : all.entrySet()) {
+                if (e.getKey().equalsIgnoreCase(group) && (e.getValue() == null || e.getValue() == 0 || e.getValue() > now)) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
         }
     }
 

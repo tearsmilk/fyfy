@@ -10,7 +10,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * One condition of a menu item, written as a line: "permission: vip.kit", "group: vip", "money: 1000", "amethysts: 10",
+ * One condition of a menu item, written as a line: "permission: vip.kit", "group: vip", "has-group: vip" (any of his groups), "money: 1000", "amethysts: 10",
  * "credits: 5", "clan", "title", "next-page", "prev-page", "{balance} >= 500", "{world} == world_nether". "!" or "not "
  * in front turns it round. No Bukkit: what it asks goes through {@link Subject}.
  */
@@ -22,6 +22,9 @@ public final class Condition {
 
         /** In this group or a higher one. */
         boolean group(String group);
+
+        /** Has this group at all (Yumi), whatever group is shown. */
+        boolean hasGroup(String group);
 
         double money();
 
@@ -42,7 +45,7 @@ public final class Condition {
         int pages();
     }
 
-    enum Kind { PERMISSION, GROUP, MONEY, AMETHYSTS, CREDITS, CLAN, TITLE, NEXT_PAGE, PREV_PAGE, COMPARE }
+    enum Kind { PERMISSION, GROUP, HAS_GROUP, MONEY, AMETHYSTS, CREDITS, CLAN, TITLE, NEXT_PAGE, PREV_PAGE, COMPARE }
 
     private static final Pattern COMPARE = Pattern.compile("^(.+?)\\s*(>=|<=|==|!=|=|>|<)\\s*(.*)$");
     private static final Pattern COLOR = Pattern.compile("(?i)\u00a7[0-9a-fk-orx]");
@@ -96,6 +99,9 @@ public final class Condition {
             case "group":
             case "rank":
                 return new Condition(Kind.GROUP, not, need(value, line).toLowerCase(Locale.ROOT), null, null, 0);
+            case "has-group":
+            case "in-group":
+                return new Condition(Kind.HAS_GROUP, not, need(value, line).toLowerCase(Locale.ROOT), null, null, 0);
             case "money":
             case "balance":
                 return new Condition(Kind.MONEY, not, value, null, null, amount(value, line));
@@ -159,6 +165,8 @@ public final class Condition {
                 return s.permission(arg);
             case GROUP:
                 return s.group(arg);
+            case HAS_GROUP:
+                return s.hasGroup(arg);
             case MONEY:
                 return s.money() + 1e-9 >= number;
             case AMETHYSTS:

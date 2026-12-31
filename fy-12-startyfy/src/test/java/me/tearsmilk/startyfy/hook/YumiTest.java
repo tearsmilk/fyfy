@@ -4,10 +4,14 @@ import me.tearsmilk.yumi.api.YumiApi;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertFalse;
 
 public class YumiTest {
 
@@ -40,6 +44,16 @@ public class YumiTest {
             YumiApi.ready = true;
         }
         assertNull(Yumi.read(null, hype));
+        Map<String, Long> owned = new HashMap<>();
+        owned.put("qwerty", 0L);
+        owned.put("crystal", 5000L);
+        owned.put("aura", 1000L);
+        YumiApi.OWNED.put(hype, owned);
+        assertTrue("for ever", Yumi.has(a, hype, "qwerty", 2000));
+        assertTrue("timed, not over", Yumi.has(a, hype, "Crystal", 2000));
+        assertFalse("over", Yumi.has(a, hype, "aura", 2000));
+        assertFalse(Yumi.has(a, hype, "hype", 2000));
+        assertFalse(Yumi.has(null, hype, "qwerty", 2000));
     }
 
     /** qwerty has the most weight (its prefix wins), but its tab place puts it between demon and succub. */

@@ -100,6 +100,13 @@ public class CustomMenusTest {
             return Yumi.atLeast(order, group, g);
         }
 
+        Set<String> owned = new HashSet<>();
+
+        @Override
+        public boolean hasGroup(String g) {
+            return owned.contains(g);
+        }
+
         @Override
         public double money() {
             return money;
@@ -157,6 +164,11 @@ public class CustomMenusTest {
         assertTrue(test("group: group-b", f));
         assertFalse(test("group: admin", f));
         assertFalse(test("group: unknown", f));
+        f.owned.add("qwerty");
+        f.owned.add("chaos");
+        assertTrue(test("has-group: qwerty", f));
+        assertTrue("qwerty above does not block a lower group", test("!has-group: crystal", f) && test("!has-group: wipe", f));
+        assertFalse(test("!has-group: chaos", f));
         f.money = 99.99;
         assertFalse(test("money: 100", f));
         f.money = 100;
