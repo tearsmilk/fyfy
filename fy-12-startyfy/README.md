@@ -313,6 +313,7 @@ items:
     amount: 1
     custom-model-data: 1001
     item-model: "mypack:cake"    # 1.21.2+
+    trim: {pattern: wild, material: emerald}   # отделка брони (1.20+), можно строкой "wild emerald"
     glint: true                  # блеск
     hide-flags: true             # или [attributes, enchants]
     hide-tooltip: false          # 1.20.5+: без подсказки совсем

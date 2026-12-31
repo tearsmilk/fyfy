@@ -69,6 +69,9 @@ final class Look {
         if (it.itemModel != null) {
             me.tearsmilk.startyfy.util.Compat.itemModel(meta, it.itemModel);
         }
+        if (it.trimPattern != null) {
+            trim(meta, it.trimPattern, it.trimMaterial);
+        }
         if (it.glint != null) {
             glint(meta, it.glint);
         }
@@ -91,6 +94,44 @@ final class Look {
         }
         item.setItemMeta(meta);
         return item;
+    }
+
+    /** An armor trim by reflection: the classes came with 1.19.4, the plugin is built against 1.16.5. A wrong id or old server: none. */
+    private static void trim(ItemMeta meta, String pattern, String material) {
+        try {
+            Class<?> armor = Class.forName("org.bukkit.inventory.meta.ArmorMeta");
+            if (!armor.isInstance(meta)) {
+                return;
+            }
+            Class<?> materials = Class.forName("org.bukkit.inventory.meta.trim.TrimMaterial");
+            Class<?> patterns = Class.forName("org.bukkit.inventory.meta.trim.TrimPattern");
+            Class<?> trim = Class.forName("org.bukkit.inventory.meta.trim.ArmorTrim");
+            Object m = constant(materials, material);
+            Object p = constant(patterns, pattern);
+            if (m != null && p != null) {
+                armor.getMethod("setTrim", trim).invoke(meta, trim.getConstructor(materials, patterns).newInstance(m, p));
+            }
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
+            // no trims on this server
+        }
+    }
+
+    /** TrimMaterial.EMERALD and the like, else from the registry of the server (patterns of data packs). */
+    private static Object constant(Class<?> type, String id) {
+        try {
+            Object v = type.getField(id.toUpperCase(java.util.Locale.ROOT)).get(null);
+            if (type.isInstance(v)) {
+                return v;
+            }
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // not a field of the class
+        }
+        try {
+            Object registry = org.bukkit.Bukkit.class.getMethod("getRegistry", Class.class).invoke(null, type);
+            return registry == null ? null : registry.getClass().getMethod("get", org.bukkit.NamespacedKey.class).invoke(registry, org.bukkit.NamespacedKey.minecraft(id));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
     }
 
     private static ItemFlag flag(String name) {

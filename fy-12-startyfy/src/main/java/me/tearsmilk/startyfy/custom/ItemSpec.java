@@ -42,6 +42,9 @@ final class ItemSpec {
     final Map<String, List<Action>> clicks;
     /** The question of the window that asks first; null = no window. */
     final String confirm;
+    /** Armor trim (1.19.4+): pattern and material ids like "wild" and "emerald"; null = none. */
+    final String trimPattern;
+    final String trimMaterial;
 
     private ItemSpec(String key, ConfigurationSection s, int size, Consumer<String> bad, ItemSpec parent) {
         this.key = key;
@@ -107,6 +110,26 @@ final class ItemSpec {
         this.clicks = Collections.unmodifiableMap(c);
         Object ask = s.get("confirm");
         this.confirm = ask == null || Boolean.FALSE.equals(ask) || String.valueOf(ask).isEmpty() ? null : Boolean.TRUE.equals(ask) ? "" : String.valueOf(ask);
+        String pattern = null;
+        String material = null;
+        if (s.isConfigurationSection("trim")) {
+            pattern = s.getString("trim.pattern");
+            material = s.getString("trim.material");
+        } else if (s.isString("trim")) { // "wild emerald"
+            String[] w = s.getString("trim").trim().split("\\s+");
+            pattern = w[0];
+            material = w.length > 1 ? w[1] : null;
+        } else if (parent != null) {
+            pattern = parent.trimPattern;
+            material = parent.trimMaterial;
+        }
+        if (s.contains("trim") && (pattern == null || material == null || !pattern.matches("[A-Za-z_:]+") || !material.matches("[A-Za-z_:]+"))) {
+            here.accept("trim: {pattern: wild, material: emerald} - " + s.get("trim"));
+            pattern = null;
+            material = null;
+        }
+        this.trimPattern = pattern == null ? null : pattern.toLowerCase(Locale.ROOT).replace("minecraft:", "");
+        this.trimMaterial = material == null ? null : material.toLowerCase(Locale.ROOT).replace("minecraft:", "");
         ConfigurationSection other = s.getConfigurationSection("else-item");
         this.otherwise = other == null ? null : parent != null ? null : new ItemSpec(key + ".else-item", other, size, bad, this);
         if (other != null && parent != null) {

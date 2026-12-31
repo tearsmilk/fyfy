@@ -227,6 +227,7 @@ public class CustomMenusTest {
             + "    glint: true\n"
             + "    custom-model-data: 1001\n"
             + "    item-model: mypack:ruby\n"
+            + "    trim: {pattern: Wild, material: \"minecraft:emerald\"}\n"
             + "    hide-flags: [attributes, HIDE_ENCHANTS]\n"
             + "    name: \"&b{name}\"\n"
             + "    lore: [\"a\", \"b\"]\n"
@@ -275,6 +276,8 @@ public class CustomMenusTest {
         assertEquals(Boolean.TRUE, row.glint);
         assertEquals(Integer.valueOf(1001), row.model);
         assertEquals("mypack:ruby", row.itemModel);
+        assertEquals("wild", row.trimPattern);
+        assertEquals("emerald", row.trimMaterial);
         assertEquals(Arrays.asList("HIDE_ATTRIBUTES", "HIDE_ENCHANTS"), row.hideFlags);
         assertEquals("", row.confirm);
         assertEquals("[close]", row.actions("left").toString());
@@ -286,6 +289,7 @@ public class CustomMenusTest {
         assertEquals("BARRIER", locked.material);
         assertEquals("the else-item stands where its item stands", row.slots, locked.slots);
         assertEquals("&cno", locked.deny);
+        assertEquals("the else-item keeps the trim", "wild", locked.trimPattern);
         assertFalse(locked.clickable());
         ItemSpec head = m.items.get(1);
         assertEquals(2, head.page);
@@ -308,8 +312,13 @@ public class CustomMenusTest {
         assertTrue(h.commands.isEmpty());
         assertEquals(1, h.pages);
         assertTrue(bad.toString(), bad.isEmpty());
-        MenuSpec d = spec("d", "type: dispenser\n", bad);
+        MenuSpec d = spec("d", "type: dispenser\nitems:\n  t: {slot: 1, material: IRON_CHESTPLATE, trim: \"coast iron\"}\n", bad);
+        assertEquals("coast", d.items.get(0).trimPattern);
+        assertEquals("iron", d.items.get(0).trimMaterial);
         assertEquals(9, d.size);
+        spec("x", "rows: 9\ntrimtest: 1\nitems:\n  z: {slot: 1, material: STONE, trim: \"onlyone\"}\n", bad);
+        assertTrue(String.join("\n", bad).contains("trim: {pattern"));
+        bad.clear();
         spec("x", "rows: 9\ncommands: [\"two words\"]\nrefresh: 2\nfill: NOPE\nitems:\n  a: {material: STONE}\n  b: 5\n", bad);
         String all = String.join("\n", bad);
         assertTrue(all, all.contains("rows: 1 to 6"));
