@@ -275,8 +275,11 @@ final class ClaimMenus {
             if (n >= 21) {
                 break;
             }
+            if (k.hidden) {
+                continue;
+            }
             boolean sale = k.price > 0 && eco != null;
-            ItemStack item = i.text(Icons.look(k.look, k.block), p, "claim-shop", sale ? "sale" : "view", k.values(plugin));
+            ItemStack item = sale ? i.text(Icons.look(k.look, k.block), p, "claim-shop", "sale", k.values(plugin)) : claims.blocks.item(k, p);
             m.put(slot(n++), item, !sale ? null : (x, t) -> {
                 p.closeInventory();
                 if (p.getInventory().firstEmpty() < 0) {

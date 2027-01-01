@@ -1,0 +1,138 @@
+package me.tearsmilk.startyfy.claims;
+
+import me.tearsmilk.startyfy.util.SafeFile;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.logging.Logger;
+
+/**
+ * Brings modules/claims.yml of an older version to the six claim blocks: they are written into its list, the blocks the
+ * owner had stay (their claims keep working); the three old default blocks, if still unchanged, are no longer sold. Once.
+ * No Bukkit.
+ */
+final class TierUpgrade {
+
+    static final String MARK = "  tiers-version: 2";
+
+    /** The blocks as the bundled file has them (a test keeps both the same). */
+    static final String TIERS = ""
+            + "    # 1. Крошечный: крафт\n"
+            + "    tiny:\n"
+            + "      item: IRON_BLOCK\n"
+            + "      size: 5\n"
+            + "      height: 0\n"
+            + "      recipe: {shape: [\"III\", \"IBI\", \"III\"], keys: {I: IRON_INGOT, B: IRON_BLOCK}}\n"
+            + "    # 2. Маленький: крафт\n"
+            + "    little:\n"
+            + "      item: GOLD_BLOCK\n"
+            + "      size: 7\n"
+            + "      height: 0\n"
+            + "      recipe: {shape: [\"GGG\", \"GBG\", \"GGG\"], keys: {G: GOLD_INGOT, B: GOLD_BLOCK}}\n"
+            + "    # 3. Средний: крафт\n"
+            + "    medium:\n"
+            + "      item: DIAMOND_BLOCK\n"
+            + "      size: 11\n"
+            + "      height: 0\n"
+            + "      recipe: {shape: [\"DDD\", \"DBD\", \"DDD\"], keys: {D: DIAMOND, B: DIAMOND_BLOCK}}\n"
+            + "    # 4. Большой: изумрудная руда, добытая киркой с шёлковым касанием\n"
+            + "    large:\n"
+            + "      item: EMERALD_ORE\n"
+            + "      size: 21\n"
+            + "      height: 0\n"
+            + "      silk-touch: [EMERALD_ORE, DEEPSLATE_EMERALD_ORE]\n"
+            + "    # 5. Защищённый: только выдача (с ивентов). Прочность снимают лишь C4 и Разрывная волна\n"
+            + "    protected:\n"
+            + "      item: \"REINFORCED_DEEPSLATE|OBSIDIAN\"\n"
+            + "      size: 31\n"
+            + "      height: 0\n"
+            + "      durability: 2\n"
+            + "    # 6. Уникальный: только выдача (потом магазин)\n"
+            + "    unique:\n"
+            + "      item: \"MUD_BRICKS|BRICKS\"\n"
+            + "      size: 31\n"
+            + "      height: 0\n"
+            + "      durability: 4\n";
+
+    private static final String[][] OLD = {
+            {"    small: {item: \"COAL_BLOCK glow\", radius: 5, height: 10, price: 500}", "    small: {item: \"COAL_BLOCK glow\", radius: 5, height: 10, price: 0, hidden: true}"},
+            {"    middle: {item: \"IRON_BLOCK glow\", radius: 10, height: 20, price: 2000}", "    middle: {item: \"IRON_BLOCK glow\", radius: 10, height: 20, price: 0, hidden: true}"},
+            {"    big: {item: \"DIAMOND_BLOCK glow\", radius: 20, height: 0, price: 10000}", "    big: {item: \"DIAMOND_BLOCK glow\", radius: 20, height: 0, price: 0, hidden: true}"}};
+
+    private TierUpgrade() {}
+
+    /** The text with the six blocks, or the same object when it has them already. */
+    static String apply(String text) {
+        if (text.contains(MARK)) {
+            return text;
+        }
+        String nl = text.contains("\r\n") ? "\r\n" : "\n";
+        String[] lines = text.split("\r?\n", -1);
+        StringBuilder out = new StringBuilder();
+        boolean section = false;
+        boolean done = false;
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i];
+            for (String[] o : OLD) {
+                if (line.equals(o[0])) {
+                    line = o[1];
+                }
+            }
+            if (line.startsWith("private-blocks:")) {
+                section = true;
+                out.append("private-blocks:").append(nl).append(MARK).append(nl);
+                if (line.trim().endsWith("{}")) { // private-blocks: {}
+                    out.append("  list:").append(nl).append(TIERS.replace("\n", nl));
+                    done = true;
+                    section = false;
+                }
+                continue;
+            }
+            if (section && !done && line.matches("  list:\\s*(\\{\\s*})?\\s*")) {
+                out.append("  list:").append(nl).append(TIERS.replace("\n", nl));
+                done = true;
+                continue;
+            }
+            if (section && !done && !line.isEmpty() && !line.startsWith(" ") && !line.startsWith("#")) { // the section ends without a list
+                out.append("  list:").append(nl).append(TIERS.replace("\n", nl));
+                done = true;
+                section = false;
+            }
+            out.append(line);
+            if (i < lines.length - 1) {
+                out.append(nl);
+            }
+        }
+        if (!done) {
+            if (!section) {
+                out.append(out.length() > 0 && !out.toString().endsWith(nl) ? nl : "").append("private-blocks:").append(nl).append(MARK).append(nl);
+            } else if (!out.toString().endsWith(nl)) {
+                out.append(nl);
+            }
+            out.append("  list:").append(nl).append(TIERS.replace("\n", nl));
+        }
+        return out.toString();
+    }
+
+    /** @return whether the file was changed */
+    static boolean upgrade(File file, Logger logger) {
+        if (!file.isFile()) {
+            return false;
+        }
+        try {
+            String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+            String next = apply(text);
+            if (next == text) {
+                return false;
+            }
+            SafeFile.write(file, next);
+            logger.info("modules/claims.yml: the six claim blocks are added to private-blocks, your own blocks are kept");
+            return true;
+        } catch (IOException e) {
+            logger.warning("modules/claims.yml could not get the claim blocks: " + e.getMessage());
+            return false;
+        }
+    }
+}

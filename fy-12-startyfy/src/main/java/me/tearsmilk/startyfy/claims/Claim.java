@@ -23,6 +23,8 @@ public final class Claim {
     public final int[] block;
     /** Which of the private blocks it was, or null. */
     volatile String kind;
+    /** What the special explosives have taken from its block. */
+    volatile int wear;
     /** A claim with a higher number decides where claims overlap; with equal numbers the smaller claim. */
     public volatile int priority;
     /** x, y, z, yaw, pitch or null. */
@@ -44,6 +46,7 @@ public final class Claim {
         Claim c = new Claim(newName, world, newBox, made, block);
         c.priority = priority;
         c.kind = kind;
+        c.wear = wear;
         c.home = home != null && newBox.contains((int) Math.floor(home[0]), (int) Math.floor(home[1]), (int) Math.floor(home[2])) ? home : null;
         c.owners = owners;
         c.members = members;

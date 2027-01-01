@@ -46,13 +46,52 @@ flags:
 # Это владелец может менять сам. Остальное - с правом startyfy.claims.flag.НАЗВАНИЕ
 owners-may-change: [use, chests, animals, vehicles, entry, pearls, pickup, pvp, monsters, explosions, fire, mob-grief, leaves, greeting, farewell]
 
-# Блоки-приваты: поставил блок - земля вокруг защищена, сломал - защита снята.
-# radius: блоков в каждую сторону; height: вверх и вниз, 0 = на всю высоту мира.
-# price: цена в /rg blocks, 0 = не продаётся. Выдать: /rg give ИГРОК НАЗВАНИЕ [сколько]
+# Блоки-приваты: поставил блок - земля вокруг защищена, сломал - защита снята, блок вернулся хозяину.
+# size: сторона квадрата (нечётное число, блок посередине); height: вверх и вниз от блока, 0 = на всю высоту мира.
+# radius: вместо size - блоков в каждую сторону. recipe: крафт (3 строки по 3 буквы и что значит каждая буква).
+# silk-touch: какая руда, добытая с шёлковым касанием, становится этим блоком.
+# durability: прочность. Обычные взрывы, мобы, поршни и огонь блоки-приваты не трогают никогда,
+#   прочность снимают только особые взрывчатки (C4, Разрывная волна) через API плагина.
+# price: цена в /rg blocks, 0 = не продаётся. hidden: true = не показывать в /rg blocks. Выдать: /rg give ИГРОК НАЗВАНИЕ [сколько]
+# Названия, описания и голограммы: lang/ru_ru/claims.yml (gui.claims.block-НАЗВАНИЕ, claims.hologram.НАЗВАНИЕ)
 private-blocks:
-  # true = годится любой такой блок, а не только купленный или выданный.
+  tiers-version: 2
+  # true = годится любой такой блок, а не только выданный, скрафченный или добытый.
   plain-blocks-too: false
   list:
-    small: {item: "COAL_BLOCK glow", radius: 5, height: 10, price: 500}
-    middle: {item: "IRON_BLOCK glow", radius: 10, height: 20, price: 2000}
-    big: {item: "DIAMOND_BLOCK glow", radius: 20, height: 0, price: 10000}
+    # 1. Крошечный: крафт
+    tiny:
+      item: IRON_BLOCK
+      size: 5
+      height: 0
+      recipe: {shape: ["III", "IBI", "III"], keys: {I: IRON_INGOT, B: IRON_BLOCK}}
+    # 2. Маленький: крафт
+    little:
+      item: GOLD_BLOCK
+      size: 7
+      height: 0
+      recipe: {shape: ["GGG", "GBG", "GGG"], keys: {G: GOLD_INGOT, B: GOLD_BLOCK}}
+    # 3. Средний: крафт
+    medium:
+      item: DIAMOND_BLOCK
+      size: 11
+      height: 0
+      recipe: {shape: ["DDD", "DBD", "DDD"], keys: {D: DIAMOND, B: DIAMOND_BLOCK}}
+    # 4. Большой: изумрудная руда, добытая киркой с шёлковым касанием
+    large:
+      item: EMERALD_ORE
+      size: 21
+      height: 0
+      silk-touch: [EMERALD_ORE, DEEPSLATE_EMERALD_ORE]
+    # 5. Защищённый: только выдача (с ивентов). Прочность снимают лишь C4 и Разрывная волна
+    protected:
+      item: "REINFORCED_DEEPSLATE|OBSIDIAN"
+      size: 31
+      height: 0
+      durability: 2
+    # 6. Уникальный: только выдача (потом магазин)
+    unique:
+      item: "MUD_BRICKS|BRICKS"
+      size: 31
+      height: 0
+      durability: 4

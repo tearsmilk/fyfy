@@ -48,7 +48,7 @@ public final class Displays {
     }
 
     /** Calls a setter this API does not know yet; false when the server has none. */
-    static boolean set(Object on, String name, Object value) {
+    public static boolean set(Object on, String name, Object value) {
         for (Method m : on.getClass().getMethods()) {
             if (m.getName().equals(name) && m.getParameterCount() == 1 && fits(m.getParameterTypes()[0], value)) {
                 try {
@@ -87,7 +87,7 @@ public final class Displays {
     }
 
     /** @param at the lower edge of the text. @param everybody false = nobody sees it until {@link #show} */
-    static Entity text(Location at, String text, Look look, boolean everybody) {
+    public static Entity text(Location at, String text, Look look, boolean everybody) {
         Entity e = plain(at, "TEXT_DISPLAY", everybody);
         set(e, "setBillboard", look.turns ? "CENTER" : "FIXED");
         set(e, "setLineWidth", 4000);
@@ -138,7 +138,7 @@ public final class Displays {
     }
 
     /** A line of a server without display entities. @param name null = invisible */
-    static ArmorStand stand(Location at, String name) {
+    public static ArmorStand stand(Location at, String name) {
         ArmorStand s = (ArmorStand) at.getWorld().spawnEntity(at, EntityType.ARMOR_STAND);
         s.setVisible(false);
         s.setMarker(true);

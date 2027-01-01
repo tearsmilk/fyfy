@@ -74,6 +74,7 @@ public final class ClaimsModule extends Module implements Lands {
     volatile int count;
     volatile long volume;
     PrivateBlocks blocks;
+    private ClaimHolos holos;
 
     public ClaimsModule(StartyFyPlugin plugin) {
         super(plugin, "claims", "WorldGuard", "GriefPrevention", "Lands");
@@ -115,7 +116,11 @@ public final class ClaimsModule extends Module implements Lands {
         if (blocks == null) {
             blocks = new PrivateBlocks(plugin, this);
         }
-        blocks.reload(conf().getConfigurationSection("private-blocks"), problems);
+        org.bukkit.configuration.ConfigurationSection pb = conf().getConfigurationSection("private-blocks");
+        if (TierUpgrade.upgrade(new java.io.File(plugin.getDataFolder(), "modules/claims.yml"), plugin.getLogger())) {
+            pb = plugin.settings("modules/claims.yml").getConfigurationSection("private-blocks");
+        }
+        blocks.reload(pb, problems);
     }
 
     @Override
@@ -148,6 +153,9 @@ public final class ClaimsModule extends Module implements Lands {
         LateEvents.register(this::listenLate, this, plugin);
         new ClaimCommands(this, plugin, menus).register();
         every(20L, visits::showBorders);
+        holos = new ClaimHolos(this, plugin);
+        every(20L, holos::tick);
+        blocks.recipes();
         if (plugin.sched().isFolia()) {
             every(10L, visits::watch);
         }
@@ -175,6 +183,17 @@ public final class ClaimsModule extends Module implements Lands {
             public boolean touched(String world, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
                 return index.anyIn(world, new Box(minX, minY, minZ, maxX, maxY, maxZ));
             }
+
+            @Override
+            public int damage(org.bukkit.block.Block block, int amount) {
+                return blocks.damage(block, amount);
+            }
+
+            @Override
+            public int durability(org.bukkit.block.Block block) {
+                Claim c = blocks.of(block);
+                return c == null ? -1 : blocks.left(c);
+            }
         });
         plugin.placeholders().add("claim", this::placeholder);
     }
@@ -191,6 +210,13 @@ public final class ClaimsModule extends Module implements Lands {
     protected void disable() {
         plugin.lands(null);
         ClaimsApi.source(null);
+        if (holos != null) {
+            holos.clear();
+            holos = null;
+        }
+        if (blocks != null) {
+            blocks.unrecipe();
+        }
         if (file != null) {
             file.write();
         }
@@ -404,6 +430,11 @@ public final class ClaimsModule extends Module implements Lands {
 
     /** Whether he may have this place; tells him why not. @param self the claim that is made bigger, or null */
     boolean fits(Player p, org.bukkit.World world, Box box, Claim self) {
+        return fits(p, world, box, self, false);
+    }
+
+    /** @param fixed the size comes from a claim block: the limit of blocks per claim does not count */
+    boolean fits(Player p, org.bukkit.World world, Box box, Claim self, boolean fixed) {
         Messages m = plugin.messages();
         boolean admin = p.hasPermission(ADMIN);
         if (closedWorlds.contains(world.getName()) && !admin) {
@@ -415,7 +446,7 @@ public final class ClaimsModule extends Module implements Lands {
             return false;
         }
         long most = limit(p, "blocks", volume);
-        if (box.volume() > most) {
+        if (!fixed && box.volume() > most) {
             m.send(p, "claims.too-big", "count", m.number(box.volume()), "limit", m.number(most));
             return false;
         }
@@ -444,7 +475,7 @@ public final class ClaimsModule extends Module implements Lands {
                 m.send(p, "claims.too-many", "limit", String.valueOf(most));
                 return null;
             }
-            if (!fits(p, world, box, null)) {
+            if (!fits(p, world, box, null, block != null)) {
                 return null;
             }
             Claim c = new Claim(name, world.getName(), box, System.currentTimeMillis(), block);

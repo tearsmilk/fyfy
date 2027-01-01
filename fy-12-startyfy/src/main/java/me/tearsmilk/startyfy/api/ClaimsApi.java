@@ -24,6 +24,14 @@ public final class ClaimsApi {
         default boolean touched(String world, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
             return false;
         }
+
+        default int damage(org.bukkit.block.Block block, int amount) {
+            return -1;
+        }
+
+        default int durability(org.bukkit.block.Block block) {
+            return -1;
+        }
     }
 
     private static volatile Source source;
@@ -60,5 +68,23 @@ public final class ClaimsApi {
     public static boolean isClaimed(String world, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
         Source s = source;
         return s != null && world != null && s.touched(world, minX, minY, minZ, maxX, maxY, maxZ);
+    }
+
+    /**
+     * For special explosives (C4, a blast wave): takes durability from a strong claim block (the protected and the unique
+     * ones). Ordinary explosions, mobs, pistons and fire never touch claim blocks. At 0 the block and its claim are gone.
+     * Call it on the thread that owns the block.
+     *
+     * @return what the block still holds out, 0 = it broke now, -1 = no claim block with a durability here
+     */
+    public static int damageClaimBlock(org.bukkit.block.Block block, int amount) {
+        Source s = source;
+        return s == null || block == null ? -1 : s.damage(block, amount);
+    }
+
+    /** What a strong claim block still holds out, -1 = no claim block with a durability here. Any thread. */
+    public static int getClaimBlockDurability(org.bukkit.block.Block block) {
+        Source s = source;
+        return s == null || block == null ? -1 : s.durability(block);
     }
 }

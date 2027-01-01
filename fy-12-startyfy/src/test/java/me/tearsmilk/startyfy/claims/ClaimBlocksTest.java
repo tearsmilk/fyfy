@@ -1,0 +1,91 @@
+package me.tearsmilk.startyfy.claims;
+
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.Test;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Scanner;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+
+public class ClaimBlocksTest {
+
+    private static final String OLD_DEFAULTS = "enabled: true\n"
+            + "# Блоки-приваты: поставил блок - земля вокруг защищена, сломал - защита снята.\n"
+            + "private-blocks:\n"
+            + "  # true = годится любой такой блок, а не только купленный или выданный.\n"
+            + "  plain-blocks-too: false\n"
+            + "  list:\n"
+            + "    small: {item: \"COAL_BLOCK glow\", radius: 5, height: 10, price: 500}\n"
+            + "    middle: {item: \"IRON_BLOCK glow\", radius: 10, height: 20, price: 2000}\n"
+            + "    big: {item: \"DIAMOND_BLOCK glow\", radius: 20, height: 0, price: 10000}\n";
+
+    private static YamlConfiguration yaml(String text) throws Exception {
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString(text);
+        return y;
+    }
+
+    private static String bundled() {
+        InputStream in = ClaimBlocksTest.class.getResourceAsStream("/modules/claims.yml");
+        try (Scanner s = new Scanner(new InputStreamReader(in, StandardCharsets.UTF_8)).useDelimiter("\\A")) {
+            return s.next();
+        }
+    }
+
+    @Test
+    public void oldDefaultsGetTheSixBlocksAndStopSelling() throws Exception {
+        String next = TierUpgrade.apply(OLD_DEFAULTS);
+        YamlConfiguration y = yaml(next);
+        assertEquals(Arrays.asList("tiny", "little", "medium", "large", "protected", "unique", "small", "middle", "big").toString(),
+                y.getConfigurationSection("private-blocks.list").getKeys(false).toString());
+        assertEquals(0, y.getDouble("private-blocks.list.small.price"), 0);
+        assertTrue(y.getBoolean("private-blocks.list.big.hidden"));
+        assertEquals(5, y.getInt("private-blocks.list.small.radius"));
+        assertEquals(31, y.getInt("private-blocks.list.protected.size"));
+        assertEquals(4, y.getInt("private-blocks.list.unique.durability"));
+        assertEquals(Arrays.asList("EMERALD_ORE", "DEEPSLATE_EMERALD_ORE"), y.getStringList("private-blocks.list.large.silk-touch"));
+        assertEquals(Arrays.asList("III", "IBI", "III"), y.getStringList("private-blocks.list.tiny.recipe.shape"));
+        assertEquals("IRON_INGOT", y.getString("private-blocks.list.tiny.recipe.keys.I"));
+        assertTrue("comments stay", next.contains("# Блоки-приваты"));
+        assertSame("once", next, TierUpgrade.apply(next));
+    }
+
+    @Test
+    public void ownBlocksOfTheOwnerStay() throws Exception {
+        String own = OLD_DEFAULTS.replace("price: 500}", "price: 750}") + "\nlimit:\n  count: 5\n";
+        YamlConfiguration y = yaml(TierUpgrade.apply(own));
+        assertEquals(750, y.getDouble("private-blocks.list.small.price"), 0);
+        assertFalse(y.getBoolean("private-blocks.list.small.hidden"));
+        assertEquals(5, y.getInt("limit.count"));
+        assertEquals(21, y.getInt("private-blocks.list.large.size"));
+    }
+
+    @Test
+    public void filesWithoutAListOrSection() throws Exception {
+        assertEquals(7, yaml(TierUpgrade.apply("enabled: true\nprivate-blocks:\n  plain-blocks-too: true\nflags:\n  pvp: true\n")).getInt("private-blocks.list.little.size"));
+        YamlConfiguration a = yaml(TierUpgrade.apply("enabled: true\nprivate-blocks:\n  plain-blocks-too: true\nflags:\n  pvp: true\n"));
+        assertTrue(a.getBoolean("flags.pvp"));
+        assertTrue(a.getBoolean("private-blocks.plain-blocks-too"));
+        assertEquals(11, yaml(TierUpgrade.apply("enabled: true\n")).getInt("private-blocks.list.medium.size"));
+        assertEquals(11, yaml(TierUpgrade.apply("private-blocks: {}\n")).getInt("private-blocks.list.medium.size"));
+        assertEquals(11, yaml(TierUpgrade.apply("private-blocks:\n  list: {}\n")).getInt("private-blocks.list.medium.size"));
+        assertEquals(11, yaml(TierUpgrade.apply("a: 1\r\nprivate-blocks:\r\n  list:\r\n    x: {item: STONE, radius: 1}\r\n")).getInt("private-blocks.list.medium.size"));
+    }
+
+    @Test
+    public void theBundledFileHasTheSameBlocks() throws Exception {
+        String b = bundled();
+        assertTrue(b.contains(TierUpgrade.MARK));
+        assertTrue(b.contains(TierUpgrade.TIERS));
+        assertSame(b, TierUpgrade.apply(b));
+        YamlConfiguration y = yaml(b);
+        assertEquals(6, y.getConfigurationSection("private-blocks.list").getKeys(false).size());
+    }
+}

@@ -1,5 +1,14 @@
 # Texts of the claims
 claims:
+  block-destroyed: "&cThe claim block of &f{claim} &cwas destroyed by explosives, the claim is gone."
+  hologram:
+    tiny: ["<gradient:#9CF6FF:#3FC5E8>Tiny claim</gradient>", "&#E8ECF1Size: &#FFD54F{width}x{width}", "&#9AA4B2Owner: &#E8ECF1{owner}"]
+    little: ["<gradient:#6FE7FF:#1E9BD7>Small claim</gradient>", "&#E8ECF1Size: &#FFD54F{width}x{width}", "&#9AA4B2Owner: &#E8ECF1{owner}"]
+    medium: ["<gradient:#FFD180:#FF8F00>Medium claim</gradient>", "&#E8ECF1Size: &#FFD54F{width}x{width}", "&#9AA4B2Owner: &#E8ECF1{owner}"]
+    large: ["<gradient:#FFB74D:#F4511E>Large claim</gradient>", "&#E8ECF1Size: &#FFD54F{width}x{width}", "&#9AA4B2Owner: &#E8ECF1{owner}"]
+    protected: ["<gradient:#FF7AA2:#DC143C>Protected claim</gradient>", "&#E8ECF1Size: &#FFD54F{width}x{width}", "&#E8ECF1Durability [&#FFD54F{durability}&#E8ECF1/{max}]", "&#9AA4B2This claim block cannot be griefed", "&#9AA4B2or blown up by any dynamite,", "&#9AA4B2except «C4» and «Blast wave»", "&#9AA4B2Owner: &#E8ECF1{owner}"]
+    unique: ["<gradient:#D9B8F5:#8E5CC9>Unique claim</gradient>", "&#E8ECF1Size: &#FFD54F{width}x{width}", "&#E8ECF1Durability [&#FFD54F{durability}&#E8ECF1/{max}]", "&#9AA4B2This claim block cannot be griefed", "&#9AA4B2or blown up by any dynamite,", "&#9AA4B2except «C4» and «Blast wave»", "&#9AA4B2Will be sold in the server shop", "&#9AA4B2Owner: &#E8ECF1{owner}"]
+    default: ["&aClaim block", "&#E8ECF1Size: &#FFD54F{width}x{width}", "&#9AA4B2Owner: &#E8ECF1{owner}"]
   denied: "&cThis is the claim &f{claim}&c, owner: &f{owner}"
   denied-world: "&cYou cannot do that in this world."
   no-pvp: "&cNo fights here."
@@ -82,6 +91,12 @@ gui:
     wand: {name: "&eAxe for corners", lore: ["&f/rg wand"]}
     shop: {name: "&eClaim blocks", lore: ["&7Place one and the land is safe", "&f/rg blocks"]}
     private-block: {name: "&aClaim block", lore: ["&7Protects &f{width}x{width}&7, height: &f{height}", "&7Place it in the middle of your land.", "&7Break it to end the protection."]}
+    block-tiny: {name: "<gradient:#9CF6FF:#3FC5E8>Tiny claim</gradient>", lore: ["&#E8ECF1Size: &#FFD54F{width}x{width}", "&#E8ECF1Height: &#FFD54F{height}", "", "&#9AA4B2Craft: 8 iron ingots around an iron block", "&#9AA4B2Place it in the middle of your land.", "&#9AA4B2Break it to end the protection, the block comes back."]}
+    block-little: {name: "<gradient:#6FE7FF:#1E9BD7>Small claim</gradient>", lore: ["&#E8ECF1Size: &#FFD54F{width}x{width}", "&#E8ECF1Height: &#FFD54F{height}", "", "&#9AA4B2Craft: 8 gold ingots around a gold block", "&#9AA4B2Place it in the middle of your land.", "&#9AA4B2Break it to end the protection, the block comes back."]}
+    block-medium: {name: "<gradient:#FFD180:#FF8F00>Medium claim</gradient>", lore: ["&#E8ECF1Size: &#FFD54F{width}x{width}", "&#E8ECF1Height: &#FFD54F{height}", "", "&#9AA4B2Craft: 8 diamonds around a diamond block", "&#9AA4B2Place it in the middle of your land.", "&#9AA4B2Break it to end the protection, the block comes back."]}
+    block-large: {name: "<gradient:#FFB74D:#F4511E>Large claim</gradient>", lore: ["&#E8ECF1Size: &#FFD54F{width}x{width}", "&#E8ECF1Height: &#FFD54F{height}", "", "&#9AA4B2Emerald ore mined with a Silk Touch pickaxe", "&#9AA4B2Place it in the middle of your land.", "&#9AA4B2Break it to end the protection, the block comes back."]}
+    block-protected: {name: "<gradient:#FF7AA2:#DC143C>Protected claim</gradient>", lore: ["&#E8ECF1Size: &#FFD54F{width}x{width}", "&#E8ECF1Height: &#FFD54F{height}", "&#E8ECF1Durability [&#FFD54F{durability}&#E8ECF1/{max}]", "", "&#9AA4B2This claim block cannot be griefed", "&#9AA4B2or blown up by any dynamite,", "&#9AA4B2except «C4» and «Blast wave»", "", "&#9AA4B2Comes from events", "&#9AA4B2Place it in the middle of your land.", "&#9AA4B2Break it to end the protection, the block comes back."]}
+    block-unique: {name: "<gradient:#D9B8F5:#8E5CC9>Unique claim</gradient>", lore: ["&#E8ECF1Size: &#FFD54F{width}x{width}", "&#E8ECF1Height: &#FFD54F{height}", "&#E8ECF1Durability [&#FFD54F{durability}&#E8ECF1/{max}]", "", "&#9AA4B2This claim block cannot be griefed", "&#9AA4B2or blown up by any dynamite,", "&#9AA4B2except «C4» and «Blast wave»", "", "&#9AA4B2Will be sold in the server shop", "&#9AA4B2Place it in the middle of your land.", "&#9AA4B2Break it to end the protection, the block comes back."]}
   claim:
     title: "&#555555Claim {claim}"
     info: {name: "&a{claim}", lore: ["&7Owner: &f{owners}", "&7Members: &f{members}", "&7Size: &f{width}x{height}x{length}", "&7From &f{from} &7to &f{to}"]}

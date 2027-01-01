@@ -5,29 +5,46 @@ import me.tearsmilk.startyfy.axe.Box;
 import me.tearsmilk.startyfy.axe.ServerBlocks;
 import me.tearsmilk.startyfy.brand.Brand;
 import me.tearsmilk.startyfy.gui.Icons;
+import me.tearsmilk.startyfy.util.Compat;
+import me.tearsmilk.startyfy.util.Messages;
 import me.tearsmilk.startyfy.util.Problems;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockBurnEvent;
+import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.Recipe;
+import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Blocks that protect the land around them when they are placed. */
+/**
+ * Blocks that protect the land around them when they are placed. Each kind may be crafted, come from a natural ore mined
+ * with Silk Touch, be sold in /rg blocks or only be given; the strong ones have a durability that only {@link #damage}
+ * (the API for special explosives) takes away. Claim blocks are never moved, burnt, griefed or blown up.
+ */
 final class PrivateBlocks implements Listener {
 
     static final class Kind {
@@ -39,33 +56,65 @@ final class PrivateBlocks implements Listener {
         final int height;
         /** 0 = not for sale */
         final double price;
+        /** 0 = not worn by anything; else what the special explosives have to take away. */
+        final int durability;
+        /** Natural blocks that drop this kind when mined with Silk Touch. */
+        final List<Material> silk;
+        /** Three lines of a crafting grid and what each letter is; null = not crafted. */
+        final List<String> shape;
+        final Map<Character, Material> ingredients;
+        /** Not shown in /rg blocks (old kinds whose claims still stand). */
+        final boolean hidden;
 
         Kind(String id, Material block, String look, int radius, int height, double price) {
+            this(id, block, look, radius, height, price, 0, Collections.<Material>emptyList(), null, Collections.<Character, Material>emptyMap(), false);
+        }
+
+        Kind(String id, Material block, String look, int radius, int height, double price, int durability, List<Material> silk, List<String> shape,
+             Map<Character, Material> ingredients, boolean hidden) {
             this.id = id;
             this.block = block;
             this.look = look;
             this.radius = radius;
             this.height = height;
             this.price = price;
+            this.durability = durability;
+            this.silk = silk;
+            this.shape = shape;
+            this.ingredients = ingredients;
+            this.hidden = hidden;
+        }
+
+        int width() {
+            return radius * 2 + 1;
         }
 
         String[] values(StartyFyPlugin plugin) {
-            String w = String.valueOf(radius * 2 + 1);
+            return values(plugin, durability);
+        }
+
+        String[] values(StartyFyPlugin plugin, int left) {
+            String w = String.valueOf(width());
             return new String[] {"width", w, "height", height == 0 ? plugin.messages().raw("claims.whole-height", "") : String.valueOf(height * 2 + 1),
-                    "price", plugin.messages().number(price), "kind", id};
+                    "price", plugin.messages().number(price), "kind", id, "durability", String.valueOf(left), "max", String.valueOf(durability)};
         }
     }
 
     private final StartyFyPlugin plugin;
     private final ClaimsModule claims;
     private final NamespacedKey key;
+    private final NamespacedKey wornKey;
     private volatile Map<String, Kind> kinds = Collections.emptyMap();
     private volatile boolean plain;
+    private final List<NamespacedKey> recipes = new ArrayList<>();
+    /** The recipes are in the server: a new reading of the file puts them in again. */
+    private boolean live;
 
     PrivateBlocks(StartyFyPlugin plugin, ClaimsModule claims) {
         this.plugin = plugin;
         this.claims = claims;
         this.key = Brand.key("private-block");
+        this.wornKey = Brand.key("private-block-worn");
     }
 
     void reload(ConfigurationSection s, Problems problems) {
@@ -75,14 +124,94 @@ final class PrivateBlocks implements Listener {
             ConfigurationSection k = list.getConfigurationSection(id);
             String look = k == null ? null : k.getString("item");
             ItemStack item = look == null ? null : me.tearsmilk.startyfy.util.Items.parse(look);
+            String where = "private-blocks.list." + id;
             if (item == null || !item.getType().isBlock()) {
-                problems.add("modules/claims.yml", "private-blocks.list." + id + ": no such block " + look);
+                problems.add("modules/claims.yml", where + ": no such block " + look);
                 continue;
             }
-            out.put(id.toLowerCase(Locale.ROOT), new Kind(id.toLowerCase(Locale.ROOT), item.getType(), look, Math.max(0, k.getInt("radius")), Math.max(0, k.getInt("height")), Math.max(0, k.getDouble("price"))));
+            int radius = k.contains("size") ? Math.max(0, (k.getInt("size") - 1) / 2) : Math.max(0, k.getInt("radius"));
+            if (k.contains("size") && k.getInt("size") % 2 == 0) {
+                problems.add("modules/claims.yml", where + ".size: an odd number, the block stands in the middle - " + k.getInt("size"));
+            }
+            List<Material> silk = new ArrayList<>();
+            for (String m : k.getStringList("silk-touch")) {
+                Material mat = Compat.material(m);
+                if (mat != null) {
+                    silk.add(mat); // DEEPSLATE_EMERALD_ORE and the like are unknown before 1.17
+                }
+            }
+            List<String> shape = null;
+            Map<Character, Material> ingredients = new LinkedHashMap<>();
+            ConfigurationSection recipe = k.getConfigurationSection("recipe");
+            if (recipe != null) {
+                shape = recipe.getStringList("shape");
+                ConfigurationSection keys = recipe.getConfigurationSection("keys");
+                boolean good = shape.size() >= 1 && shape.size() <= 3 && keys != null;
+                for (String row : shape) {
+                    good &= row.length() >= 1 && row.length() <= 3;
+                }
+                for (String letter : keys == null ? Collections.<String>emptySet() : keys.getKeys(false)) {
+                    Material mat = Compat.material(keys.getString(letter));
+                    if (letter.length() != 1 || mat == null || !mat.isItem()) {
+                        good = false;
+                    } else {
+                        ingredients.put(letter.charAt(0), mat);
+                    }
+                }
+                for (String row : good ? shape : Collections.<String>emptyList()) {
+                    for (char c : row.toCharArray()) {
+                        good &= c == ' ' || ingredients.containsKey(c);
+                    }
+                }
+                if (!good) {
+                    problems.add("modules/claims.yml", where + ".recipe: shape of up to three rows of three letters, keys: a material for every letter");
+                    shape = null;
+                }
+            }
+            out.put(id.toLowerCase(Locale.ROOT), new Kind(id.toLowerCase(Locale.ROOT), item.getType(), look, radius, Math.max(0, k.getInt("height")),
+                    Math.max(0, k.getDouble("price")), Math.max(0, k.getInt("durability")), silk, shape, ingredients, k.getBoolean("hidden")));
         }
         kinds = out;
         plain = s != null && s.getBoolean("plain-blocks-too");
+        if (live) {
+            recipes();
+        }
+    }
+
+    /** The crafting recipes of the kinds, again after every reading of the file. Global thread. */
+    void recipes() {
+        unrecipe();
+        live = true;
+        for (Kind k : kinds.values()) {
+            if (k.shape == null) {
+                continue;
+            }
+            NamespacedKey name = Brand.key("claim-block-" + k.id);
+            try {
+                ShapedRecipe r = new ShapedRecipe(name, item(k, null));
+                r.shape(k.shape.toArray(new String[0]));
+                for (Map.Entry<Character, Material> e : k.ingredients.entrySet()) {
+                    r.setIngredient(e.getKey(), e.getValue());
+                }
+                if (Bukkit.addRecipe(r)) {
+                    recipes.add(name);
+                }
+            } catch (RuntimeException e) {
+                plugin.trouble("The recipe of the claim block " + k.id, e);
+            }
+        }
+    }
+
+    void unrecipe() {
+        for (NamespacedKey k : recipes) {
+            try {
+                Bukkit.removeRecipe(k);
+            } catch (RuntimeException | LinkageError e) {
+                // an old server keeps it until the restart
+            }
+        }
+        recipes.clear();
+        live = false;
     }
 
     Collection<Kind> kinds() {
@@ -90,13 +219,22 @@ final class PrivateBlocks implements Listener {
     }
 
     Kind kind(String id) {
-        return kinds.get(id.toLowerCase(Locale.ROOT));
+        return id == null ? null : kinds.get(id.toLowerCase(Locale.ROOT));
     }
 
     ItemStack item(Kind k, Player p) {
-        ItemStack i = plugin.icons().text(Icons.look(k.look, k.block), p, "claims", "private-block", k.values(plugin));
+        return item(k, p, 0);
+    }
+
+    /** @param worn what the special explosives have taken away already; it stays with the block */
+    ItemStack item(Kind k, Player p, int worn) {
+        String button = plugin.messages().raw("gui.claims.block-" + k.id + ".name", null) != null ? "block-" + k.id : "private-block";
+        ItemStack i = plugin.icons().text(Icons.look(k.look, k.block), p, "claims", button, k.values(plugin, Math.max(0, k.durability - worn)));
         ItemMeta m = i.getItemMeta();
         m.getPersistentDataContainer().set(key, PersistentDataType.STRING, k.id);
+        if (worn > 0) {
+            m.getPersistentDataContainer().set(wornKey, PersistentDataType.INTEGER, worn);
+        }
         i.setItemMeta(m);
         return i;
     }
@@ -107,12 +245,73 @@ final class PrivateBlocks implements Listener {
     }
 
     Claim of(Block b) {
-        for (Claim c : claims.index().allAt(b.getWorld().getName(), b.getX(), b.getY(), b.getZ())) {
-            if (c.block != null && c.block[0] == b.getX() && c.block[1] == b.getY() && c.block[2] == b.getZ()) {
+        return of(b.getWorld().getName(), b.getX(), b.getY(), b.getZ());
+    }
+
+    Claim of(String world, int x, int y, int z) {
+        for (Claim c : claims.index().allAt(world, x, y, z)) {
+            if (c.block != null && c.block[0] == x && c.block[1] == y && c.block[2] == z) {
                 return c;
             }
         }
         return null;
+    }
+
+    /** What the block of this claim still holds out, or -1 when it is not worn by anything. */
+    int left(Claim c) {
+        Kind k = kind(c.kind);
+        return k == null || k.durability <= 0 ? -1 : Math.max(0, k.durability - c.wear);
+    }
+
+    /** The lines above a claim block; empty = none. */
+    List<String> hologram(Claim c) {
+        Kind k = kind(c.kind);
+        if (k == null) {
+            return Collections.emptyList();
+        }
+        List<String> lines = plugin.messages().rawList("claims.hologram." + k.id);
+        if (lines.isEmpty()) {
+            lines = plugin.messages().rawList("claims.hologram.default");
+        }
+        String[] values = ClaimsModule.with(k.values(plugin, Math.max(0, k.durability - c.wear)), "owner", Messages.literal(claims.owners(c)));
+        List<String> out = new ArrayList<>();
+        for (String line : lines) {
+            out.add(Messages.format(null, line, values));
+        }
+        return out;
+    }
+
+    /**
+     * The special explosives: takes durability from a claim block, and at 0 the block and its claim are gone. On the thread of the block.
+     * @return what is left, 0 = it broke, -1 = no claim block with a durability here
+     */
+    int damage(Block b, int amount) {
+        Claim c = of(b);
+        Kind k = c == null ? null : kind(c.kind);
+        if (k == null || k.durability <= 0 || amount <= 0) {
+            return -1;
+        }
+        int left;
+        synchronized (claims) {
+            c.wear = Math.min(k.durability, c.wear + amount);
+            left = k.durability - c.wear;
+            claims.save();
+        }
+        if (left > 0) {
+            return left;
+        }
+        b.setType(Material.AIR);
+        if (claims.index().remove(c)) {
+            claims.save();
+        }
+        for (java.util.UUID owner : c.owners()) {
+            Player p = Bukkit.getPlayer(owner);
+            if (p != null) {
+                plugin.messages().send(p, "claims.block-destroyed", "claim", c.name);
+            }
+        }
+        plugin.getLogger().info("The claim block of " + c.name + " (" + k.id + ") was destroyed by explosives at " + b.getWorld().getName() + " " + b.getX() + " " + b.getY() + " " + b.getZ());
+        return 0;
     }
 
     private Kind placed(ItemStack hand) {
@@ -130,11 +329,23 @@ final class PrivateBlocks implements Listener {
         return null;
     }
 
+    private boolean ours(ItemStack i) {
+        return i != null && i.hasItemMeta() && i.getItemMeta().getPersistentDataContainer().has(key, PersistentDataType.STRING);
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
         Kind k = placed(event.getItemInHand());
         Player p = event.getPlayer();
-        if (k == null || !p.hasPermission("startyfy.claims.create")) {
+        if (k == null) {
+            if (ours(event.getItemInHand())) { // a kind the owner has taken out of the file: it stays an item
+                event.setCancelled(true);
+                plugin.messages().send(p, "claims.no-kind", "kind", Messages.literal(String.valueOf(event.getItemInHand().getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING))));
+            }
+            return;
+        }
+        if (!p.hasPermission("startyfy.claims.create")) {
+            event.setCancelled(true);
             return;
         }
         Block b = event.getBlockPlaced();
@@ -146,12 +357,19 @@ final class PrivateBlocks implements Listener {
         while (claims.index().byName(name + "-" + n) != null) {
             n++;
         }
-        if (claims.make(p, name + "-" + n, b.getWorld(), box, new int[] {b.getX(), b.getY(), b.getZ()}, k.id) == null) {
+        Claim c = claims.make(p, name + "-" + n, b.getWorld(), box, new int[] {b.getX(), b.getY(), b.getZ()}, k.id);
+        if (c == null) {
             event.setCancelled(true);
+            return;
+        }
+        Integer worn = event.getItemInHand().hasItemMeta() ? event.getItemInHand().getItemMeta().getPersistentDataContainer().get(wornKey, PersistentDataType.INTEGER) : null;
+        if (worn != null && worn > 0 && k.durability > 0) {
+            c.wear = Math.min(k.durability - 1, worn);
+            claims.save();
         }
     }
 
-    /** The claim goes with its block; only an owner or an admin may take it. */
+    /** The claim goes with its block; only an owner or an admin may take it, and the block comes back as it was. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         Claim c = of(event.getBlock());
@@ -167,8 +385,64 @@ final class PrivateBlocks implements Listener {
         Kind k = c.kind == null ? null : kinds.get(c.kind);
         claims.drop(p, c);
         event.setDropItems(false);
+        event.setExpToDrop(0);
         if (p.getGameMode() != GameMode.CREATIVE) {
-            event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(), k == null || plain && k.price == 0 ? new ItemStack(event.getBlock().getType()) : item(k, p));
+            event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(), k == null || plain && k.price == 0 && k.shape == null && k.silk.isEmpty() && k.durability == 0
+                    ? new ItemStack(event.getBlock().getType()) : item(k, p, c.wear));
+        }
+    }
+
+    /** A natural ore mined with Silk Touch becomes the claim block of its kind. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDrop(BlockDropItemEvent event) {
+        Player p = event.getPlayer();
+        ItemStack tool = p.getInventory().getItemInMainHand();
+        if (tool == null || !tool.containsEnchantment(Enchantment.SILK_TOUCH)) {
+            return;
+        }
+        for (Item drop : event.getItems()) {
+            ItemStack stack = drop.getItemStack();
+            if (ours(stack)) {
+                continue;
+            }
+            for (Kind k : kinds.values()) {
+                if (k.silk.contains(stack.getType()) && k.silk.contains(event.getBlockState().getType())) {
+                    ItemStack block = item(k, p);
+                    block.setAmount(stack.getAmount());
+                    drop.setItemStack(block);
+                    break;
+                }
+            }
+        }
+    }
+
+    /** Claim blocks are not ingredients: a claim block cannot be crafted into slabs or ingots. */
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onCraft(PrepareItemCraftEvent event) {
+        Recipe r = event.getRecipe();
+        if (r instanceof ShapedRecipe && recipes.contains(((ShapedRecipe) r).getKey())) {
+            return;
+        }
+        for (ItemStack i : event.getInventory().getMatrix()) {
+            if (ours(i)) {
+                event.getInventory().setResult(null);
+                return;
+            }
+        }
+    }
+
+    /** Withers, the dragon, endermen: no mob takes a claim block. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onChange(EntityChangeBlockEvent event) {
+        if (is(event.getBlock())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBurn(BlockBurnEvent event) {
+        if (is(event.getBlock())) {
+            event.setCancelled(true);
         }
     }
 }

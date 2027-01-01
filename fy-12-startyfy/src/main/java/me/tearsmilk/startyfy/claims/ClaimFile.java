@@ -60,6 +60,9 @@ final class ClaimFile {
             if (c.block != null) {
                 y.set(k + "kind", c.kind);
                 y.set(k + "block", c.block[0] + " " + c.block[1] + " " + c.block[2]);
+                if (c.wear > 0) {
+                    y.set(k + "wear", c.wear);
+                }
             }
             double[] h = c.home;
             if (h != null) {
@@ -109,6 +112,7 @@ final class ClaimFile {
                         block == null ? null : new int[] {(int) block[0], (int) block[1], (int) block[2]});
                 c.priority = s.getInt("priority");
                 c.kind = s.getString("kind");
+                c.wear = Math.max(0, s.getInt("wear"));
                 c.home = s.getString("home") == null ? null : numbers(s.getString("home"), 5);
                 people(s, c);
                 index.add(c);

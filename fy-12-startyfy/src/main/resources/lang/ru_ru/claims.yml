@@ -1,5 +1,14 @@
 # Тексты приватов
 claims:
+  block-destroyed: "&cБлок привата &f{claim} &cуничтожен взрывчаткой, защиты больше нет."
+  hologram:
+    tiny: ["<gradient:#9CF6FF:#3FC5E8>Крошечный приват</gradient>", "&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#9AA4B2Владелец: &#E8ECF1{owner}"]
+    little: ["<gradient:#6FE7FF:#1E9BD7>Маленький приват</gradient>", "&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#9AA4B2Владелец: &#E8ECF1{owner}"]
+    medium: ["<gradient:#FFD180:#FF8F00>Средний приват</gradient>", "&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#9AA4B2Владелец: &#E8ECF1{owner}"]
+    large: ["<gradient:#FFB74D:#F4511E>Большой приват</gradient>", "&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#9AA4B2Владелец: &#E8ECF1{owner}"]
+    protected: ["<gradient:#FF7AA2:#DC143C>Защищённый приват</gradient>", "&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Прочность [&#FFD54F{durability}&#E8ECF1/{max}]", "&#9AA4B2Этот блок привата невозможно загриферить,", "&#9AA4B2а также взорвать любым динамитом,", "&#9AA4B2за исключением «C4» и «Разрывной волны»", "&#9AA4B2Владелец: &#E8ECF1{owner}"]
+    unique: ["<gradient:#D9B8F5:#8E5CC9>Уникальный приват</gradient>", "&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Прочность [&#FFD54F{durability}&#E8ECF1/{max}]", "&#9AA4B2Этот блок привата невозможно загриферить,", "&#9AA4B2а также взорвать любым динамитом,", "&#9AA4B2за исключением «C4» и «Разрывной волны»", "&#9AA4B2Можно будет купить в магазине сервера", "&#9AA4B2Владелец: &#E8ECF1{owner}"]
+    default: ["&aБлок привата", "&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#9AA4B2Владелец: &#E8ECF1{owner}"]
   denied: "&cЭто приват &f{claim}&c, хозяин: &f{owner}"
   denied-world: "&cВ этом мире так делать нельзя."
   no-pvp: "&cЗдесь драться нельзя."
@@ -82,6 +91,12 @@ gui:
     wand: {name: "&eТопорик для углов", lore: ["&f/rg wand"]}
     shop: {name: "&eБлоки приватов", lore: ["&7Поставил - земля защищена", "&f/rg blocks"]}
     private-block: {name: "&aБлок привата", lore: ["&7Защитит &f{width}x{width}&7, высота: &f{height}", "&7Поставь посередине своей земли.", "&7Сломаешь - защита снимется."]}
+    block-tiny: {name: "<gradient:#9CF6FF:#3FC5E8>Крошечный приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Высота: &#FFD54F{height}", "", "&#9AA4B2Крафт: 8 железных слитков вокруг железного блока", "&#9AA4B2Поставь посередине своей земли.", "&#9AA4B2Сломаешь - защита снимется, блок вернётся."]}
+    block-little: {name: "<gradient:#6FE7FF:#1E9BD7>Маленький приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Высота: &#FFD54F{height}", "", "&#9AA4B2Крафт: 8 золотых слитков вокруг золотого блока", "&#9AA4B2Поставь посередине своей земли.", "&#9AA4B2Сломаешь - защита снимется, блок вернётся."]}
+    block-medium: {name: "<gradient:#FFD180:#FF8F00>Средний приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Высота: &#FFD54F{height}", "", "&#9AA4B2Крафт: 8 алмазов вокруг алмазного блока", "&#9AA4B2Поставь посередине своей земли.", "&#9AA4B2Сломаешь - защита снимется, блок вернётся."]}
+    block-large: {name: "<gradient:#FFB74D:#F4511E>Большой приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Высота: &#FFD54F{height}", "", "&#9AA4B2Изумрудная руда, добытая киркой с шёлковым касанием", "&#9AA4B2Поставь посередине своей земли.", "&#9AA4B2Сломаешь - защита снимется, блок вернётся."]}
+    block-protected: {name: "<gradient:#FF7AA2:#DC143C>Защищённый приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Высота: &#FFD54F{height}", "&#E8ECF1Прочность [&#FFD54F{durability}&#E8ECF1/{max}]", "", "&#9AA4B2Этот блок привата невозможно загриферить,", "&#9AA4B2а также взорвать любым динамитом,", "&#9AA4B2за исключением «C4» и «Разрывной волны»", "", "&#9AA4B2Можно получить на ивентах", "&#9AA4B2Поставь посередине своей земли.", "&#9AA4B2Сломаешь - защита снимется, блок вернётся."]}
+    block-unique: {name: "<gradient:#D9B8F5:#8E5CC9>Уникальный приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Высота: &#FFD54F{height}", "&#E8ECF1Прочность [&#FFD54F{durability}&#E8ECF1/{max}]", "", "&#9AA4B2Этот блок привата невозможно загриферить,", "&#9AA4B2а также взорвать любым динамитом,", "&#9AA4B2за исключением «C4» и «Разрывной волны»", "", "&#9AA4B2Можно будет купить в магазине сервера", "&#9AA4B2Поставь посередине своей земли.", "&#9AA4B2Сломаешь - защита снимется, блок вернётся."]}
   claim:
     title: "&#555555Приват {claim}"
     info: {name: "&a{claim}", lore: ["&7Хозяин: &f{owners}", "&7Свои: &f{members}", "&7Размер: &f{width}x{height}x{length}", "&7От &f{from} &7до &f{to}"]}
