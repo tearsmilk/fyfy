@@ -1,0 +1,275 @@
+# Тексты EnchantFy на русском. Строку "" плагин не отправляет.
+texts-version: 1
+# Цвета с именами лежат в config.yml (style.palette): {#book} {#book-end} {#bar} {#accent} {#silver} {#silver-end} {#soft} {#dark} {#text} {#good} {#bad} {#window}.
+# Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
+prefix: "<gradient:{#book}:{#book-end}>Чары</gradient> {#dark}» "
+
+# Книга. {enchant} - имя чар, {level} - уровень, {raise} {keep} {lower} - шансы в процентах.
+book:
+  name: "<gradient:{#book}:{#book-end}>Нестабильная книга</gradient>"
+  # вторая строка книги
+  enchant: "<gradient:{#silver}:{#silver-end}>{enchant} {level}</gradient>"
+  chances:
+    - ""
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Шанс увеличить уровень —</gradient> {#accent}{raise}%"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Шанс не изменить уровень —</gradient> {#accent}{keep}%"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Шанс уменьшить уровень —</gradient> {#accent}{lower}%"
+  # уровень уже самый высокий: вместо шансов
+  top:
+    - ""
+    - "{#bar}┃ {#accent}Максимальный уровень"
+  # Починка: слияние всегда успешно
+  sure:
+    - ""
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Слияние всегда успешно</gradient>"
+  # полная Починка
+  ready:
+    - ""
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Готова, вешается на предмет</gradient>"
+  footer:
+    - ""
+    - "{#bar}► <gradient:{#silver}:{#silver-end}>Подробности —</gradient> {#bad}/enchant"
+  # Что видно в наковальне, пока две книги не слиты: уровень станет известен, когда книгу заберут.
+  preview-enchant: "<gradient:{#silver}:{#silver-end}>{enchant}</gradient> {#accent}?"
+  preview:
+    - ""
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Заберите книгу, чтобы узнать уровень</gradient>"
+
+# Своя строка чар на предмете, как у чар игры.
+item-line: "{#soft}{enchant} {level}"
+
+# Имена и описания чар. level: как показывать уровень, иначе римская цифра.
+enchants:
+  looting:
+    name: "Добыча"
+    description:
+      - "Больше добычи с мобов. До X уровня."
+  fortune:
+    name: "Удача"
+    description:
+      - "Больше руды и кристаллов с блоков. До X уровня."
+  efficiency:
+    name: "Эффективность"
+    description:
+      - "Быстрее копает. До X уровня."
+  sweeping_edge:
+    name: "Разящий клинок"
+    description:
+      - "Сильнее удар по всем вокруг. До X уровня."
+  drill:
+    name: "Бур"
+    description:
+      - "Копает сразу 3x3, 5x5 или 7x7."
+      - "Кирки и лопаты."
+  magnet:
+    name: "Магнит"
+    description:
+      - "Добыча сама летит к вам."
+      - "Уровень II тянет дальше."
+  autosmelt:
+    name: "Автоплавка"
+    description:
+      - "Руда сразу выпадает слитками."
+      - "I - один слиток, II - два."
+  farmer:
+    name: "Фармер"
+    description:
+      - "Больше опыта с мобов. Только мечи."
+  mending:
+    name: "Починка"
+    description:
+      - "Чинит предмет опытом. Только из книг:"
+      - "1/4 + 1/4 = 2/4, 2/4 + 2/4 = полная."
+    level:
+      1: "1/4"
+      2: "2/4"
+      4: ""
+
+# Наковальня.
+anvil:
+  raised: "{#good}Удача! {#text}{enchant} {#soft}стала {#accent}{level}{#good}."
+  kept: "{#soft}Уровень не изменился: {#text}{enchant} {#accent}{level}{#soft}."
+  lowered: "{#bad}Не повезло: {#text}{enchant} {#soft}теперь {#accent}{level}{#soft}."
+  applied: "{#good}Чары наложены: {#text}{enchant} {#accent}{level}{#good}."
+  no-xp: "{#bad}Нужно {#accent}{cost} {#bad}ур. опыта."
+  no-room: "{#bad}В инвентаре нет места."
+
+# Команды.
+command:
+  help:
+    - "{#bar}┃ {#text}/enchant {#soft}- что такое нестабильные книги"
+  admin-help:
+    - "{#bar}┃ {#text}/enchant admin {#soft}- все книги"
+    - "{#bar}┃ {#text}/enchant give <ник> <чары> <уровень> [кол-во] {#soft}- выдать книгу"
+    - "{#bar}┃ {#text}/enchant reload {#soft}- перечитать файлы"
+  no-permission: "{#bad}Нет прав."
+  players-only: "{#bad}Только для игроков."
+  no-player: "{#bad}Игрок {#text}{player} {#bad}не в сети."
+  no-enchant: "{#bad}Нет таких чар: {#text}{enchant}{#bad}. Есть: {#text}{list}"
+  no-level: "{#bad}У чар {#text}{enchant} {#bad}уровни: {#text}{list}"
+  gave: "{#good}Выдано {#text}{player}{#good}: {#text}{enchant} {#accent}{level} {#soft}x{amount}"
+  got: "{#good}Вы получили книгу: {#text}{enchant} {#accent}{level}"
+  reloaded: "{#good}Файлы перечитаны."
+  reload-errors: "{#bad}В файлах ошибки, подробности в консоли. Работают прежние настройки."
+  soon: "{#soft}Это меню ещё не готово."
+
+# Меню /enchant и /enchant admin. Заголовки окон - простым тёмно-серым {#window}.
+gui:
+  # полная Починка вместо уровня
+  full: "полная"
+  # Куда вешаются чары. Своё для чар: goes.ID, иначе собирается из items в config.yml по словам items.*
+  goes:
+    game: "как в игре"
+    looting: "мечи"
+    fortune: "кирки, лопаты, топоры, мотыги"
+    efficiency: "инструменты"
+    sweeping_edge: "мечи"
+    mending: "всё, что ломается"
+  items:
+    separator: ", "
+    any: "что угодно"
+    pickaxe: "кирки"
+    shovel: "лопаты"
+    axe: "топоры"
+    hoe: "мотыги"
+    sword: "мечи"
+    bow: "луки"
+    helmet: "шлемы"
+    chestplate: "нагрудники"
+    leggings: "поножи"
+    boots: "ботинки"
+  info:
+    title: "{#window}Чары и книги"
+    # {raise} {keep} {lower} - шансы слияния
+    chances: "{#good}▲ {raise}% {#accent}● {keep}% {#bad}▼ {lower}%"
+    sure: "{#good}всегда успешно"
+    kinds:
+      vanilla: "{#soft}Чары игры выше обычного предела"
+      custom: "{#soft}Особые чары сервера"
+      mending: "{#soft}Только из книг"
+    about:
+      name: "{book}"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Особые книги чар, не обычные</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>книги игры. Их сливают между собой,</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>а потом вешают на предмет.</gradient>"
+        - ""
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Две одинаковые книги дают одну:</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>уровень растёт, остаётся или падает</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>по шансам, что написаны на книге</gradient>"
+        - ""
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Чар:</gradient> {#accent}{count}"
+        - "{#soft}Ниже - каждые чары подробно"
+    fusion:
+      name: "<gradient:{#book}:{#book-end}>Слияние книг</gradient>"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Положите в наковальню две книги</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>с теми же чарами и уровнем:</gradient>"
+        - ""
+        - "{#bar}┃ {#good}▲ <gradient:{#silver}:{#silver-end}>уровень выше —</gradient> {#accent}{raise}%"
+        - "{#bar}┃ {#accent}● <gradient:{#silver}:{#silver-end}>не меняется —</gradient> {#accent}{keep}%"
+        - "{#bar}┃ {#bad}▼ <gradient:{#silver}:{#silver-end}>уровень ниже —</gradient> {#accent}{lower}%"
+        - ""
+        - "<gradient:{#silver}:{#silver-end}>Обе книги тратятся, выходит одна.</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>С первого уровня ниже не падает.</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>Цена слияния:</gradient> {#accent}{fuse} <gradient:{#silver}:{#silver-end}>ур. опыта</gradient>"
+        - ""
+        - "<gradient:{#silver}:{#silver-end}>Книга + предмет в наковальне</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>= чары на предмете.</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>Цена:</gradient> {#accent}{apply} <gradient:{#silver}:{#silver-end}>ур. опыта</gradient>"
+    mending:
+      name: "<gradient:{#book}:{#book-end}>{name}</gradient>"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>В игре её не получить: ни стол,</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>ни жители, ни сундуки её не дают.</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>Только из книг {name}:</gradient>"
+        - ""
+        - "{#bar}┃ {#accent}1/4 <gradient:{#silver}:{#silver-end}>+</gradient> {#accent}1/4 <gradient:{#silver}:{#silver-end}>=</gradient> {#accent}2/4"
+        - "{#bar}┃ {#accent}2/4 <gradient:{#silver}:{#silver-end}>+</gradient> {#accent}2/4 <gradient:{#silver}:{#silver-end}>=</gradient> {#accent}полная"
+        - ""
+        - "<gradient:{#silver}:{#silver-end}>Слияние:</gradient> {chances}"
+        - "<gradient:{#silver}:{#silver-end}>Полная книга вешается на предмет</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>как обычная Починка игры.</gradient>"
+    enchant:
+      name: "<gradient:{#book}:{#book-end}>{enchant}</gradient>"
+      # как показана каждая строка описания чар
+      description-line: "<gradient:{#silver}:{#silver-end}>{line}</gradient>"
+      range: "{from} <gradient:{#silver}:{#silver-end}>—</gradient> {#accent}{to}"
+      step: " <gradient:{#silver}:{#silver-end}>→</gradient> {#accent}"
+      lore:
+        - "{kind}"
+        - "{description}"
+        - ""
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Уровни:</gradient> {#accent}{levels}"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Наибольший:</gradient> {#accent}{max}"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Куда:</gradient> {#accent}{goes}"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Слияние:</gradient> {chances}"
+    rules:
+      name: "<gradient:{#book}:{#book-end}>Правила</gradient>"
+      lore:
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Разные чары не сливаются</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Сливаются только книги</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>одного уровня</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Обычные книги игры не подходят</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Нельзя с Проклятием утраты</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Уровень ниже, чем уже есть</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>на предмете, не вешается</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Починка вешается только полной</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Чары только на свои предметы</gradient>"
+    help:
+      name: "<gradient:{#book}:{#book-end}>Как пользоваться</gradient>"
+      lore:
+        - "{#accent}1. <gradient:{#silver}:{#silver-end}>Соберите две одинаковые книги</gradient>"
+        - "{#accent}2. <gradient:{#silver}:{#silver-end}>Слейте их в наковальне</gradient>"
+        - "{#accent}3. <gradient:{#silver}:{#silver-end}>Положите предмет и книгу</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>   в наковальню и заберите</gradient>"
+        - ""
+        - "{#bar}► <gradient:{#silver}:{#silver-end}>Нажмите - памятка в чат</gradient>"
+      # что приходит в чат по нажатию
+      chat:
+        - "{#bar}┃ <gradient:{#book}:{#book-end}>Как пользоваться книгами</gradient>"
+        - "{#bar}┃ {#accent}1. <gradient:{#silver}:{#silver-end}>Две книги с теми же чарами и уровнем - в наковальню.</gradient>"
+        - "{#bar}┃ {#accent}2. <gradient:{#silver}:{#silver-end}>Заберите результат: уровень вырос, остался или упал.</gradient>"
+        - "{#bar}┃ {#accent}3. <gradient:{#silver}:{#silver-end}>Предмет слева, книга справа - чары на предмете.</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Меню с правилами и шансами:</gradient> {#bad}/enchant"
+    close:
+      name: "{#bad}Закрыть"
+      lore: []
+    admin:
+      name: "{#accent}Все книги"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Меню администратора</gradient>"
+        - ""
+        - "{#bar}► <gradient:{#silver}:{#silver-end}>Нажмите, чтобы открыть</gradient>"
+  admin:
+    title: "{#window}Все книги ({page}/{pages})"
+    # строки под каждой книгой меню; {stack} - сколько книг за Shift
+    take:
+      - ""
+      - "{#bar}► <gradient:{#silver}:{#silver-end}>Нажмите - взять</gradient> {#accent}1"
+      - "{#bar}► <gradient:{#silver}:{#silver-end}>Shift + нажатие - взять</gradient> {#accent}{stack}"
+    previous:
+      name: "{#bar}◄ Предыдущая страница"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Страница</gradient> {#accent}{page} <gradient:{#silver}:{#silver-end}>из</gradient> {#accent}{pages}"
+    next:
+      name: "{#good}Следующая страница ►"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Страница</gradient> {#accent}{page} <gradient:{#silver}:{#silver-end}>из</gradient> {#accent}{pages}"
+    category:
+      name: "{name}"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Книг:</gradient> {#accent}{count}"
+    chosen: "<gradient:{#accent}:{#accent}>✓ {name}</gradient>"
+    other: "<gradient:{#silver}:{#silver-end}>• {name}</gradient>"
+    categories:
+      all: "Все"
+      vanilla: "Чары игры"
+      custom: "Особые чары"
+      mending: "Починка"
+    info:
+      name: "{#text}Что такое эти книги"
+      lore:
+        - "{#bar}► <gradient:{#silver}:{#silver-end}>Открыть /enchant</gradient>"
+    took: "{#good}Взято: {#text}{enchant} {#accent}{level} {#soft}x{amount}"
+    full: "{#bad}В инвентаре нет места."

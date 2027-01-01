@@ -1,0 +1,11 @@
+me/tearsmilk/enchantfy/gui/MenusTest.class
+me/tearsmilk/enchantfy/effects/EffectsTest.class
+me/tearsmilk/enchantfy/command/LevelWordTest.class
+me/tearsmilk/enchantfy/util/UpgradeTest.class
+me/tearsmilk/enchantfy/loot/LootBooksTest.class
+me/tearsmilk/enchantfy/util/ColorsTest.class
+me/tearsmilk/enchantfy/util/MessagesTest.class
+me/tearsmilk/enchantfy/enchant/FusionTest.class
+me/tearsmilk/enchantfy/TextsTest.class
+me/tearsmilk/enchantfy/util/PaletteTest.class
+me/tearsmilk/enchantfy/enchant/RegistryTest.class
