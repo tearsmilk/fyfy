@@ -23,7 +23,7 @@ import java.util.Locale;
 final class PsCommand {
 
     /** Words of /ps, in the order of the help screen (texts: claims.ps.help.WORD). */
-    static final List<String> HELP = Arrays.asList("info", "list", "add", "remove", "addowner", "removeowner", "flag", "home", "sethome", "show", "unhide", "upgrade");
+    static final List<String> HELP = Arrays.asList("info", "list", "add", "remove", "addowner", "removeowner", "upgrade", "unhide", "flag", "home", "sethome", "show");
     private static final int CHAT = 320;
 
     private final ClaimsModule claims;
@@ -64,11 +64,7 @@ final class PsCommand {
         Player p = (Player) s;
         switch (word) {
             case "info":
-                if (rest.length > 0) {
-                    rg.run(s, a);
-                } else {
-                    rg.with(p, null, false, c -> claims.visits.info(p, c));
-                }
+                rg.with(p, rest.length > 0 ? rest[0] : null, false, c -> info(p, c));
                 return;
             case "list": list(p); return;
             case "add": case "remove":
@@ -79,8 +75,11 @@ final class PsCommand {
                 need(rest);
                 rg.with(p, rest.length > 1 ? rest[1] : null, true, c -> rg.change(p, c, rest[0], true, word.equals("addowner")));
                 return;
-            case "unhide": case "upgrade":
-                tell(p, "claims.ps.soon", "command", word);
+            case "upgrade":
+                rg.with(p, null, true, c -> claims.strength.open(p, c));
+                return;
+            case "unhide":
+                rg.with(p, null, true, c -> repairMenu(p, c));
                 return;
             default:
                 rg.run(s, a);
@@ -91,6 +90,110 @@ final class PsCommand {
         if (a.length < 1) {
             throw new me.tearsmilk.startyfy.command.Commands.Usage();
         }
+    }
+
+    /** The claim where he stands, in the look of the owner's reference: a header in the middle, labels and values. */
+    void info(CommandSender to, Claim c) {
+        Messages m = plugin.messages();
+        String header = Messages.format(null, m.raw("claims.ps.info-header", "Информация о привате"));
+        to.sendMessage(widths == null ? header : widths.centre(header, CHAT));
+        String[] values = claims.values(c);
+        for (int i = 0; i + 1 < values.length; i += 2) {
+            if (values[i].equals("members") && c.members().isEmpty()) {
+                values[i + 1] = m.raw("claims.ps.none", "(нет)");
+            }
+        }
+        for (String line : m.rawList("claims.ps.info")) {
+            to.sendMessage(Messages.format(null, line, values));
+        }
+    }
+
+    // ---------------------------------------------------------------- mending a claim block: /ps unhide
+
+    /** A small window: the block, what it needs, and the button that uses one block of the same tier from the inventory. */
+    void repairMenu(Player p, Claim c) {
+        PrivateBlocks.Kind k = c.block == null ? null : claims.blocks.kind(c.kind);
+        if (k == null || k.durability <= 0 || !claims.repairTiers.contains(k.id)) {
+            tell(p, "claims.repair-not-here");
+            return;
+        }
+        if (c.wear <= 0) {
+            tell(p, "claims.repair-full", "left", String.valueOf(claims.blocks.shownLeft(c)), "max", String.valueOf(claims.blocks.max(c)));
+            return;
+        }
+        me.tearsmilk.startyfy.gui.Menu menu = plugin.icons().menu(p, "claim-repair", 3, "claim", c.name);
+        String[] values = ClaimsModule.with(claims.values(c), "tier", claims.blockName(c), "have", String.valueOf(count(p, k.id)));
+        menu.put(11, plugin.icons().text(me.tearsmilk.startyfy.gui.Icons.look(k.look, k.block), p, "claim-repair", "block", values), null);
+        menu.put(13, plugin.icons().text(me.tearsmilk.startyfy.gui.Icons.look(k.look, k.block), p, "claim-repair", "need", values), null);
+        menu.put(15, plugin.icons().button(p, "claim-repair", "mend", org.bukkit.Material.ANVIL, values), (pl, type) -> {
+            repair(pl, c);
+            Claim again = claims.index().byName(c.name);
+            if (again == c && c.wear > 0) {
+                repairMenu(pl, c);
+            } else {
+                pl.closeInventory();
+            }
+        });
+        plugin.menus().open(p, menu);
+    }
+
+    private int count(Player p, String tier) {
+        int n = 0;
+        for (org.bukkit.inventory.ItemStack i : p.getInventory().getStorageContents()) {
+            if (tier.equals(claims.blocks.kindOf(i))) {
+                n += i.getAmount();
+            }
+        }
+        return n;
+    }
+
+    /**
+     * +1 durability for one real claim block of the same tier. The mending is on the disk before the block leaves the
+     * inventory, so a crash can only leave him the block, never take it for nothing. On the thread of the player.
+     */
+    void repair(Player p, Claim c) {
+        PrivateBlocks.Kind k = c.block == null ? null : claims.blocks.kind(c.kind);
+        if (claims.index().byName(c.name) != c || k == null || !claims.repairTiers.contains(k.id) || !rg.manages(p, c)) {
+            tell(p, "claims.repair-not-here");
+            return;
+        }
+        org.bukkit.inventory.ItemStack[] all = p.getInventory().getStorageContents();
+        int slot = -1;
+        for (int i = 0; i < all.length; i++) {
+            if (k.id.equals(claims.blocks.kindOf(all[i]))) {
+                slot = i;
+                break;
+            }
+        }
+        if (slot < 0) {
+            tell(p, "claims.repair-no-block", "tier", claims.blockName(c));
+            return;
+        }
+        org.bukkit.inventory.ItemStack used = all[slot].clone();
+        synchronized (claims) {
+            if (c.wear <= 0) {
+                tell(p, "claims.repair-full", "left", String.valueOf(claims.blocks.max(c)), "max", String.valueOf(claims.blocks.max(c)));
+                return;
+            }
+            c.wear--;
+        }
+        claims.writeNow();
+        org.bukkit.inventory.ItemStack now = p.getInventory().getItem(slot);
+        if (now == null || !now.isSimilar(used) || now.getAmount() != used.getAmount()) { // it went somewhere in the meantime
+            synchronized (claims) {
+                c.wear++;
+            }
+            claims.save();
+            tell(p, "claims.repair-no-block", "tier", claims.blockName(c));
+            return;
+        }
+        if (now.getAmount() <= 1) {
+            p.getInventory().setItem(slot, null);
+        } else {
+            now.setAmount(now.getAmount() - 1);
+            p.getInventory().setItem(slot, now);
+        }
+        tell(p, "claims.repaired", "claim", c.name, "left", String.valueOf(claims.blocks.shownLeft(c)), "max", String.valueOf(claims.blocks.max(c)));
     }
 
     /** The header in the middle, then a line per command: hover explains it, a click writes it into the chat. */

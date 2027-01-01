@@ -74,7 +74,11 @@ public final class ClaimsModule extends Module implements Lands {
     volatile int count;
     volatile long volume;
     PrivateBlocks blocks;
+    ClaimBoosts boosts;
+    ClaimStrength strength;
     private ClaimHolos holos;
+    /** Tiers whose durability /ps unhide mends with a block of the same tier. */
+    volatile java.util.Set<String> repairTiers = java.util.Collections.emptySet();
 
     public ClaimsModule(StartyFyPlugin plugin) {
         super(plugin, "claims", "WorldGuard", "GriefPrevention", "Lands");
@@ -121,6 +125,16 @@ public final class ClaimsModule extends Module implements Lands {
             pb = plugin.settings("modules/claims.yml").getConfigurationSection("private-blocks");
         }
         blocks.reload(pb, problems);
+        if (boosts == null) {
+            boosts = new ClaimBoosts(this, plugin);
+        }
+        boosts.reload(plugin.settings("modules/claims.yml").getConfigurationSection("upgrades"), problems);
+        if (strength == null) {
+            strength = new ClaimStrength(this, plugin);
+        }
+        strength.reload(plugin.settings("modules/claims.yml").getConfigurationSection("strength"), problems);
+        repairTiers = new java.util.HashSet<>();
+        plugin.settings("modules/claims.yml").getStringList("repair.tiers").forEach(x -> repairTiers.add(x.toLowerCase(java.util.Locale.ROOT)));
     }
 
     @Override
@@ -139,6 +153,7 @@ public final class ClaimsModule extends Module implements Lands {
         listen(players);
         listen(new GuardWorld(this, plugin));
         listen(blocks);
+        listen(boosts);
         listen(visits);
         Listener end = new Listener() {};
         listen(end);
@@ -155,6 +170,7 @@ public final class ClaimsModule extends Module implements Lands {
         every(20L, visits::showBorders);
         holos = new ClaimHolos(this, plugin);
         every(20L, holos::tick);
+        every(20L, boosts::tick);
         blocks.recipes();
         if (plugin.sched().isFolia()) {
             every(10L, visits::watch);
@@ -187,6 +203,11 @@ public final class ClaimsModule extends Module implements Lands {
             @Override
             public int damage(org.bukkit.block.Block block, int amount) {
                 return blocks.damage(block, amount);
+            }
+
+            @Override
+            public boolean hiddenFromBaseSearch(Location at) {
+                return blocks.hiddenFromBaseSearch(ClaimsModule.this.at(at));
             }
 
             @Override
@@ -387,7 +408,10 @@ public final class ClaimsModule extends Module implements Lands {
                 "from", c.box.x1 + " " + c.box.y1 + " " + c.box.z1, "to", c.box.x2 + " " + c.box.y2 + " " + c.box.z2, "priority", String.valueOf(c.priority),
                 "flags", flags.isEmpty() ? plugin.messages().raw("claims.nobody", "-") : String.join(", ", flags),
                 "block", blockName(c), "durability", blocks.left(c) < 0 ? plugin.messages().raw("claims.nobody", "-")
-                        : blocks.left(c) + "/" + blocks.kind(c.kind).durability);
+                        : blocks.left(c) + "/" + blocks.max(c),
+                "left", String.valueOf(blocks.shownLeft(c)), "max", String.valueOf(blocks.shownMax(c)), "upgrades", boosts == null ? "-" : boosts.running(c),
+                "x1", String.valueOf(c.box.x1), "y1", String.valueOf(c.box.y1), "z1", String.valueOf(c.box.z1),
+                "x2", String.valueOf(c.box.x2), "y2", String.valueOf(c.box.y2), "z2", String.valueOf(c.box.z2));
     }
 
     /** The name of the claim block that holds it, "-" for a claim of the axe. */
@@ -501,7 +525,7 @@ public final class ClaimsModule extends Module implements Lands {
             remember(p.getUniqueId(), p.getName());
             index.add(c);
             save();
-            m.send(p, "claims.made", with(selections.size(box), "claim", name));
+            m.send(p, block != null ? "claims.block-placed" : "claims.made", with(selections.size(box), "claim", name));
             visits.show(p, c);
             return c;
         }
@@ -513,7 +537,20 @@ public final class ClaimsModule extends Module implements Lands {
         return out;
     }
 
-    void drop(Player p, Claim c) {
+    boolean manages(Player p, Claim c) {
+        return c.owns(p.getUniqueId()) || p.hasPermission(ADMIN);
+    }
+
+        /** The claims on the disk before returning: a purchase must be there before it is paid. */
+    void writeNow() {
+        try {
+            file.writeNow();
+        } catch (java.io.IOException e) {
+            plugin.trouble("data/claims.yml was not written", e);
+        }
+    }
+
+        void drop(Player p, Claim c) {
         if (index.remove(c)) {
             save();
             plugin.messages().send(p, "claims.removed", "claim", c.name);

@@ -43,18 +43,57 @@ final class TierUpgrade {
             + "      size: 21\n"
             + "      height: 0\n"
             + "      silk-touch: [EMERALD_ORE, DEEPSLATE_EMERALD_ORE]\n"
-            + "    # 5. Защищённый: только выдача (с ивентов). Прочность снимают лишь C4 и Разрывная волна\n"
+            + "    # 5. Защищённый: крафт из 9 незеритовых слитков вместо обычного незеритового блока (replaces-vanilla: [] - вернуть его)\n"
             + "    protected:\n"
-            + "      item: \"REINFORCED_DEEPSLATE|OBSIDIAN\"\n"
+            + "      item: NETHERITE_BLOCK\n"
+            + "      recipe: {shape: [\"NNN\", \"NNN\", \"NNN\"], keys: {N: NETHERITE_INGOT}}\n"
+            + "      replaces-vanilla: [netherite_block]\n"
             + "      size: 31\n"
             + "      height: 0\n"
-            + "      durability: 2\n"
-            + "    # 6. Уникальный: только выдача (потом магазин)\n"
+            + "      durability: 1\n"
+            + "    # 6. Уникальный: пока скрыт, игрокам не выдаётся (потом магазин). Прочность чинит /ps unhide\n"
             + "    unique:\n"
-            + "      item: \"MUD_BRICKS|BRICKS\"\n"
+            + "      item: ANCIENT_DEBRIS  # пока скрыт\n"
+            + "      hidden: true\n"
+            + "      no-base-search: true\n"
             + "      size: 31\n"
             + "      height: 0\n"
             + "      durability: 4\n";
+
+    /** Sections of newer versions, added once at the end of an older file (a test keeps the bundled file the same). */
+    static final String EXTRA = ""
+            + "# Магазин улучшений: ПКМ по блоку привата (хозяин или свой). ЛКМ - купить за уровни опыта, ПКМ - за аметисты.\n"
+            + "# Покупка на minutes минут, повторная прибавляет время. tiers: для каких блоков. for: members (свои) или strangers (чужие).\n"
+            + "# effect + level: эффект тем, кто в привате; damage-percent: урон своих больше; xp-percent: опыта своим больше; notice: хозяевам пишет, кто вошёл.\n"
+            + "# Названия и описания: gui.claim-upgrades в lang/.../claims.yml\n"
+            + "upgrades:\n"
+            + "  minutes: 60\n"
+            + "  # На сколько тиков ставится эффект; обновляется каждую секунду, после выхода из привата снимается.\n"
+            + "  pulse-ticks: 140\n"
+            + "  list:\n"
+            + "    damage: {item: IRON_SWORD, slot: 1, levels: 50, amethysts: 25, tiers: [tiny, little, medium, large, protected, unique], damage-percent: 10}\n"
+            + "    invisibility: {item: POTION, slot: 3, levels: 100, amethysts: 169, tiers: [medium, large, protected, unique], effect: invisibility, level: 1, for: members}\n"
+            + "    experience: {item: EXPERIENCE_BOTTLE, slot: 5, levels: 100, amethysts: 169, tiers: [large, protected, unique], xp-percent: 10}\n"
+            + "    haste: {item: GOLDEN_PICKAXE, slot: 7, levels: 100, amethysts: 169, tiers: [large, protected, unique], effect: haste, level: 2, for: members}\n"
+            + "    slowness: {item: COBWEB, slot: 11, levels: 100, amethysts: 169, tiers: [protected, unique], effect: slowness, level: 1, for: strangers}\n"
+            + "    resistance: {item: \"TURTLE_SCUTE|SCUTE\", slot: 13, levels: 75, amethysts: 99, tiers: [protected, unique], effect: resistance, level: 1, for: members}\n"
+            + "    health: {item: RED_DYE, slot: 15, levels: 100, amethysts: 169, tiers: [protected, unique], effect: health_boost, level: 1, for: members}\n"
+            + "    wither: {item: WITHER_ROSE, slot: 21, levels: 150, amethysts: 299, tiers: [unique], effect: wither, level: 1, for: strangers}\n"
+            + "    notice: {item: BELL, slot: 23, levels: 150, amethysts: 299, tiers: [unique], notice: true}\n"
+            + "\n"
+            + "# Прочность региона (/ps upgrade): больше прочности за незеритовые слитки. costs: слитков от прочности блока до этой,\n"
+            + "# с большей прочности платится разница (3 -> 5 = 39 - 18 = 21). Наибольшая прочность - последняя в таблице.\n"
+            + "strength:\n"
+            + "  tiers: [protected, unique]\n"
+            + "  item: NETHERITE_INGOT\n"
+            + "  costs:\n"
+            + "    protected: {2: 9, 3: 18, 4: 27, 5: 39, 6: 54}\n"
+            + "    unique: {5: 12, 6: 27, 7: 45, 8: 66, 9: 90}\n"
+            + "\n"
+            + "# /ps unhide: починка прочности блоком того же вида (+1 за блок, не выше наибольшей).\n"
+            + "repair:\n"
+            + "  tiers: [unique]\n"
+            ;
 
     private static final String[][] OLD = {
             {"    small: {item: \"COAL_BLOCK glow\", radius: 5, height: 10, price: 500}", "    small: {item: \"COAL_BLOCK glow\", radius: 5, height: 10, price: 0, hidden: true}"},
@@ -63,8 +102,17 @@ final class TierUpgrade {
 
     private TierUpgrade() {}
 
-    /** The text with the six blocks, or the same object when it has them already. */
+    /** The text with the six blocks and the newer sections, or the same object when it has them already. */
     static String apply(String text) {
+        String out = tiers(text);
+        if (!out.matches("(?s)(.*\\n)?upgrades:.*")) {
+            String nl = out.contains("\r\n") ? "\r\n" : "\n";
+            out = out + (out.isEmpty() || out.endsWith("\n") ? "" : nl) + nl + EXTRA.replace("\n", nl);
+        }
+        return out.equals(text) ? text : out;
+    }
+
+    private static String tiers(String text) {
         if (text.contains(MARK)) {
             return text;
         }

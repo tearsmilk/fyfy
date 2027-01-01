@@ -1,7 +1,29 @@
 # Тексты приватов
 claims:
+  tax-none: "&aНет"
+  tax-due: "&cЕсть"
+  block-placed: "&#DC143C► &#E8ECF1Блок привата установлен."
+  entered: "&#DC143C► &#E8ECF1Вы вторглись на территорию игрока &#FFD54F{owner}"
+  left: "&#DC143C► &#E8ECF1Вы покинули территорию игрока &#FFD54F{owner}"
+  upgrade-bought: "&#E8ECF1Улучшение {upgrade} &#E8ECF1в привате &#FFD54F{claim}&#E8ECF1 действует ещё &#FFD54F{time}"
+  upgrade-no-levels: "&cНужно &f{levels} &cуровней опыта."
+  upgrade-no-amethysts: "&cНужно &f{amethysts} ✦&c."
+  upgrade-tier: "&cУлучшение {upgrade} &cнедоступно для этого блока привата."
+  upgrade-notice: "&#DC143C► &#E8ECF1В твой приват &#FFD54F{claim} &#E8ECF1зашёл &#FFD54F{player}"
+  upgrade-hours: " ч."
+  upgrade-minutes: " мин."
+  repair-not-here: "&cЗдесь нечего чинить: починка только для блоков с прочностью, которые это умеют."
+  repair-full: "&7Прочность и так полная: &f{left}/{max}"
+  repair-no-block: "&cНужен блок &f{tier}&c в инвентаре."
+  repaired: "&aПрочность &f{claim}&a: &f{left}/{max}"
+  strength-not-here: "&cПрочность улучшается только у защищённого и уникального привата. Встань в нём."
+  strength-no-ingots: "&cНужно &f{cost}&c незеритовых слитков, у тебя &f{have}&c."
+  strength-done: "&aПрочность &f{claim}&a теперь &f{max}&a. Потрачено слитков: &f{cost}"
   no-block: "нет (приват топориком)"
   ps:
+    info-header: "<gradient:#FFD54F:#FF8F00>═════ Информация о привате ═════</gradient>"
+    none: "(нет)"
+    info: ["<gradient:#FFD54F:#FF8F00>Регион: </gradient>&#7FE3F0{claim}&#9AA4B2, <gradient:#FFD54F:#FF8F00>Приоритет: </gradient>&#7FE3F0{priority}", "<gradient:#FFD54F:#FF8F00>Владельцы: </gradient>&#E8ECF1{owners}", "<gradient:#FFD54F:#FF8F00>Участники: </gradient>&#E8ECF1{members}", "<gradient:#FFD54F:#FF8F00>Размер: </gradient>&#7FE3F0({x1},{y1},{z1}) -> ({x2},{y2},{z2})", "<gradient:#FFD54F:#FF8F00>Блок: </gradient>&#E8ECF1{block}", "<gradient:#FFD54F:#FF8F00>Прочность: </gradient>&#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{max}&#E8ECF1 ]", "<gradient:#FFD54F:#FF8F00>Улучшения: </gradient>&#E8ECF1{upgrades}"]
     header: "<gradient:#FFD54F:#FF8F00>──── Приваты ────</gradient>"
     hint: "&#9AA4B2Наведи на команду для получения дополнительной информации"
     footer: ""
@@ -24,17 +46,17 @@ claims:
       home: {usage: "home [приват]", hover: ["&#E8ECF1Телепорт на точку своего привата"]}
       sethome: {usage: "sethome", hover: ["&#E8ECF1Поставить точку телепорта привата", "&#E8ECF1там, где стоишь"]}
       show: {usage: "show", hover: ["&#E8ECF1Показать границы привата на 15 секунд"]}
-      unhide: {usage: "unhide", hover: ["&#E8ECF1Скоро"]}
-      upgrade: {usage: "upgrade", hover: ["&#E8ECF1Скоро"]}
+      unhide: {usage: "unhide", hover: ["&#E8ECF1Починить прочность уникального привата:", "&#E8ECF1один блок того же вида = +1 прочность"]}
+      upgrade: {usage: "upgrade", hover: ["&#E8ECF1Прочность региона: больше прочности", "&#E8ECF1защищённому и уникальному привату", "&#E8ECF1за незеритовые слитки"]}
   block-destroyed: "&cБлок привата &f{claim} &cуничтожен взрывчаткой, защиты больше нет."
   hologram:
-    tiny: ["<gradient:#9CF6FF:#3FC5E8>Крошечный приват</gradient>", "&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#9AA4B2Владелец: &#E8ECF1{owner}"]
-    little: ["<gradient:#6FE7FF:#1E9BD7>Маленький приват</gradient>", "&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#9AA4B2Владелец: &#E8ECF1{owner}"]
-    medium: ["<gradient:#FFD180:#FF8F00>Средний приват</gradient>", "&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#9AA4B2Владелец: &#E8ECF1{owner}"]
-    large: ["<gradient:#FFB74D:#F4511E>Большой приват</gradient>", "&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#9AA4B2Владелец: &#E8ECF1{owner}"]
-    protected: ["<gradient:#FF7AA2:#DC143C>Защищённый приват</gradient>", "&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Прочность [&#FFD54F{durability}&#E8ECF1/{max}]", "&#9AA4B2Этот блок привата невозможно загриферить,", "&#9AA4B2а также взорвать любым динамитом,", "&#9AA4B2за исключением «C4» и «Разрывной волны»", "&#9AA4B2Владелец: &#E8ECF1{owner}"]
-    unique: ["<gradient:#D9B8F5:#8E5CC9>Уникальный приват</gradient>", "&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Прочность [&#FFD54F{durability}&#E8ECF1/{max}]", "&#9AA4B2Этот блок привата невозможно загриферить,", "&#9AA4B2а также взорвать любым динамитом,", "&#9AA4B2за исключением «C4» и «Разрывной волны»", "&#9AA4B2Можно будет купить в магазине сервера", "&#9AA4B2Владелец: &#E8ECF1{owner}"]
-    default: ["&aБлок привата", "&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#9AA4B2Владелец: &#E8ECF1{owner}"]
+    tiny: ["<gradient:#9CF6FF:#3FC5E8>Крошечный приват</gradient>", "&#9AA4B2Владелец: &#FFD54F{owner}", "&#9AA4B2Прочность: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    little: ["<gradient:#6FE7FF:#1E9BD7>Маленький приват</gradient>", "&#9AA4B2Владелец: &#FFD54F{owner}", "&#9AA4B2Прочность: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    medium: ["<gradient:#FFD180:#FF8F00>Средний приват</gradient>", "&#9AA4B2Владелец: &#FFD54F{owner}", "&#9AA4B2Прочность: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    large: ["<gradient:#FFB74D:#F4511E>Большой приват</gradient>", "&#9AA4B2Владелец: &#FFD54F{owner}", "&#9AA4B2Прочность: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    protected: ["<gradient:#FF7AA2:#DC143C>Защищённый приват</gradient>", "&#9AA4B2Владелец: &#FFD54F{owner}", "&#9AA4B2Прочность: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    unique: ["<gradient:#D9B8F5:#8E5CC9>Уникальный приват</gradient>", "&#9AA4B2Владелец: &#FFD54F{owner}", "&#9AA4B2Прочность: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    default: ["&aБлок привата", "&#9AA4B2Владелец: &#FFD54F{owner}", "&#9AA4B2Прочность: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
   denied: "&cЭто приват &f{claim}&c, хозяин: &f{owner}"
   denied-world: "&cВ этом мире так делать нельзя."
   no-pvp: "&cЗдесь драться нельзя."
@@ -111,6 +133,35 @@ usage:
   ps: "{label} [info|list|add|remove|addowner|removeowner|flag|home|sethome|show] ..."
   rg: "{label} [claim|info|list|show|add|kick|owner|flag|home|sethome|rename|resize|remove|blocks] ..."
 gui:
+  claim-upgrades:
+    title: "&#555555Магазин улучшений"
+    feature: "<gradient:#FFD54F:#FF8F00>Особенность:</gradient>"
+    for: "<gradient:#FFD54F:#FF8F00>Доступен для:</gradient>"
+    tiers: " {tiers}"
+    running: "&#FFD54F⌛ Действует ещё: &#E8ECF1{time}"
+    not-here: "&c✖ Недоступно для блока {tier}"
+    buy-levels: "&#FFD54F► &#E8ECF1Купить на {time} за &#FFD54F{levels}&#E8ECF1 ур. опыта &#9AA4B2(ЛКМ)"
+    buy-amethysts: "&#FFD54F► &#E8ECF1Купить на {time} за &#B57EDC{amethysts} ✦ &#9AA4B2(ПКМ)"
+    damage: {name: "<gradient:#FF8A8A:#C40000>Повышенный урон</gradient>", about: [" &#E8ECF1Участники региона наносят", " &#E8ECF1на 10% больше урона внутри него"]}
+    invisibility: {name: "<gradient:#E8ECF1:#9AA4B2>Невидимость</gradient>", about: [" &#E8ECF1Участники региона невидимы", " &#E8ECF1внутри него"]}
+    experience: {name: "<gradient:#C6FF8A:#3BB54A>Повышенный опыт</gradient>", about: [" &#E8ECF1Участникам региона падает", " &#E8ECF1на 10% больше опыта"]}
+    haste: {name: "<gradient:#FFE082:#FFB300>Спешка</gradient>", about: [" &#E8ECF1Участники региона копают", " &#E8ECF1быстрее: Спешка II"]}
+    slowness: {name: "<gradient:#B0BEC5:#546E7A>Замедление</gradient>", about: [" &#E8ECF1Чужие в регионе", " &#E8ECF1замедлены: Замедление I"]}
+    resistance: {name: "<gradient:#C9F6FF:#3AA8FF>Сопротивление</gradient>", about: [" &#E8ECF1Участники региона получают", " &#E8ECF1меньше урона: Сопротивление I"]}
+    health: {name: "<gradient:#FF9EB5:#FF2D55>Прилив здоровья</gradient>", about: [" &#E8ECF1Участникам региона", " &#E8ECF1два сердца сверху"]}
+    wither: {name: "<gradient:#8D8D8D:#2B2B2B>Иссушение</gradient>", about: [" &#E8ECF1Чужие в регионе", " &#E8ECF1получают Иссушение I"]}
+    notice: {name: "<gradient:#FFD54F:#FF8F00>Оповещение</gradient>", about: [" &#E8ECF1Хозяевам приходит сообщение,", " &#E8ECF1когда в регион заходит чужой"]}
+  claim-repair:
+    title: "&#555555Починка привата"
+    block: {name: "{tier}", lore: ["&#9AA4B2• &#E8ECF1Прочность: &#FFD54F{left}&#E8ECF1 / &#FFD54F{max}"]}
+    need: {name: "&#E8ECF1Нужен блок: {tier}", lore: ["&#9AA4B2Один такой блок из инвентаря", "&#9AA4B2даёт +1 прочности", "", "&#9AA4B2У тебя: &#FFD54F{have}"]}
+    mend: {name: "&aПочинить +1", lore: ["&#FFD54F► &#E8ECF1Нажмите, чтобы потратить один блок"]}
+  claim-strength:
+    title: "&#555555Прочность региона"
+    info: {name: "<gradient:#FFD54F:#FF8F00>Информация о регионе:</gradient>", lore: ["&#9AA4B2• &#E8ECF1Регион: &#7FE3F0{x} {y} {z}", "&#9AA4B2• &#E8ECF1Прочность: &#FFD54F{left}", "&#9AA4B2• &#E8ECF1Участников: &#FFD54F{members}", "&#9AA4B2• &#E8ECF1Налог: {tax}"]}
+    buy: {name: "<gradient:#FFD54F:#FF8F00>Улучшить до {level} прочности</gradient>", lore: ["", "&#9AA4B2• &#E8ECF1Прочность: &m{max}&r&#E8ECF1 -> &#FFD54F{level}", "&#9AA4B2• &#E8ECF1Налог: {tax}", "", "&#FFD54F► &#E8ECF1Нажмите, чтобы улучшить за &#FFD54F{cost}&#E8ECF1 незеритовых слитков"]}
+    done: {name: "&aПрочность {level}: есть", lore: ["&#9AA4B2Уже улучшено"]}
+    closed: {name: "&#9AA4B2Прочность {level}", lore: ["&c✖ Недоступно"]}
   claims:
     title: "&#555555Мои приваты"
     help: {name: "&aПриваты: {count} из {limit}", lore: ["&7Ты сейчас здесь: &f{claim}", "", "&71. &f/rg wand &7и отметь два угла", "&72. &f/rg claim название"]}
@@ -123,8 +174,8 @@ gui:
     block-little: {name: "<gradient:#6FE7FF:#1E9BD7>Маленький приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Высота: &#FFD54F{height}", "", "&#9AA4B2Крафт: 8 золотых слитков вокруг золотого блока", "&#9AA4B2Поставь посередине своей земли.", "&#9AA4B2Сломаешь - защита снимется, блок вернётся."]}
     block-medium: {name: "<gradient:#FFD180:#FF8F00>Средний приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Высота: &#FFD54F{height}", "", "&#9AA4B2Крафт: 8 алмазов вокруг алмазного блока", "&#9AA4B2Поставь посередине своей земли.", "&#9AA4B2Сломаешь - защита снимется, блок вернётся."]}
     block-large: {name: "<gradient:#FFB74D:#F4511E>Большой приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Высота: &#FFD54F{height}", "", "&#9AA4B2Изумрудная руда, добытая киркой с шёлковым касанием", "&#9AA4B2Поставь посередине своей земли.", "&#9AA4B2Сломаешь - защита снимется, блок вернётся."]}
-    block-protected: {name: "<gradient:#FF7AA2:#DC143C>Защищённый приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Высота: &#FFD54F{height}", "&#E8ECF1Прочность [&#FFD54F{durability}&#E8ECF1/{max}]", "", "&#9AA4B2Этот блок привата невозможно загриферить,", "&#9AA4B2а также взорвать любым динамитом,", "&#9AA4B2за исключением «C4» и «Разрывной волны»", "", "&#9AA4B2Можно получить на ивентах", "&#9AA4B2Поставь посередине своей земли.", "&#9AA4B2Сломаешь - защита снимется, блок вернётся."]}
-    block-unique: {name: "<gradient:#D9B8F5:#8E5CC9>Уникальный приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Высота: &#FFD54F{height}", "&#E8ECF1Прочность [&#FFD54F{durability}&#E8ECF1/{max}]", "", "&#9AA4B2Этот блок привата невозможно загриферить,", "&#9AA4B2а также взорвать любым динамитом,", "&#9AA4B2за исключением «C4» и «Разрывной волны»", "", "&#9AA4B2Можно будет купить в магазине сервера", "&#9AA4B2Поставь посередине своей земли.", "&#9AA4B2Сломаешь - защита снимется, блок вернётся."]}
+    block-protected: {name: "<gradient:#FF7AA2:#DC143C>Защищённый приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Прочность: &#FFD54F{durability}&#E8ECF1 / &#FFD54F{max}", "", "<gradient:#FF7AA2:#DC143C>Особенности:</gradient>", "&#FF7AA2• &#E8ECF1невозможно загриферить и взорвать,", "&#FF7AA2• &#E8ECF1кроме «C4» и «Разрывной волны»", "&#FF7AA2• &#E8ECF1начальный уровень прочности: 1", "&#FF7AA2• &#E8ECF1можно улучшать прочность региона (/ps upgrade)", "", "&#9AA4B2Крафт: 9 незеритовых слитков", "&#9AA4B2Поставь посередине своей земли."]}
+    block-unique: {name: "<gradient:#D9B8F5:#8E5CC9>Уникальный приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Прочность: &#FFD54F{durability}&#E8ECF1 / &#FFD54F{max}", "", "<gradient:#D9B8F5:#8E5CC9>Особенности:</gradient>", "&#D9B8F5• &#E8ECF1имеет свойства незеритового региона", "&#D9B8F5• &#E8ECF1нельзя найти через /rtp base", "&#D9B8F5• &#E8ECF1начальный уровень прочности: 4", "&#D9B8F5• &#E8ECF1можно улучшать прочность региона (/ps upgrade)", "", "&#9AA4B2Можно будет купить в магазине сервера", "&#9AA4B2Поставь посередине своей земли."]}
   claim:
     title: "&#555555Приват {claim}"
     info: {name: "&a{claim}", lore: ["&7Хозяин: &f{owners}", "&7Свои: &f{members}", "&7Размер: &f{width}x{height}x{length}", "&7От &f{from} &7до &f{to}"]}

@@ -65,6 +65,10 @@ final class PrivateBlocks implements Listener {
         final Map<Character, Material> ingredients;
         /** Not shown in /rg blocks (old kinds whose claims still stand). */
         final boolean hidden;
+        /** Recipes of the game that this one replaces, for example netherite_block. */
+        List<String> replaces = Collections.emptyList();
+        /** Such claims are never shown by a search for bases (/rtp base). */
+        boolean noBaseSearch;
 
         Kind(String id, Material block, String look, int radius, int height, double price) {
             this(id, block, look, radius, height, price, 0, Collections.<Material>emptyList(), null, Collections.<Character, Material>emptyMap(), false);
@@ -94,9 +98,13 @@ final class PrivateBlocks implements Listener {
         }
 
         String[] values(StartyFyPlugin plugin, int left) {
+            return values(plugin, left, durability);
+        }
+
+        String[] values(StartyFyPlugin plugin, int left, int max) {
             String w = String.valueOf(width());
             return new String[] {"width", w, "height", height == 0 ? plugin.messages().raw("claims.whole-height", "") : String.valueOf(height * 2 + 1),
-                    "price", plugin.messages().number(price), "kind", id, "durability", String.valueOf(left), "max", String.valueOf(durability)};
+                    "price", plugin.messages().number(price), "kind", id, "durability", String.valueOf(left), "max", String.valueOf(max)};
         }
     }
 
@@ -104,9 +112,12 @@ final class PrivateBlocks implements Listener {
     private final ClaimsModule claims;
     private final NamespacedKey key;
     private final NamespacedKey wornKey;
+    private final NamespacedKey bonusKey;
     private volatile Map<String, Kind> kinds = Collections.emptyMap();
     private volatile boolean plain;
     private final List<NamespacedKey> recipes = new ArrayList<>();
+    /** Recipes of the game taken out for a claim block; they come back when the module stops. */
+    private final List<Recipe> vanilla = new ArrayList<>();
     /** The recipes are in the server: a new reading of the file puts them in again. */
     private boolean live;
 
@@ -115,6 +126,7 @@ final class PrivateBlocks implements Listener {
         this.claims = claims;
         this.key = Brand.key("private-block");
         this.wornKey = Brand.key("private-block-worn");
+        this.bonusKey = Brand.key("private-block-bonus");
     }
 
     void reload(ConfigurationSection s, Problems problems) {
@@ -168,8 +180,11 @@ final class PrivateBlocks implements Listener {
                     shape = null;
                 }
             }
-            out.put(id.toLowerCase(Locale.ROOT), new Kind(id.toLowerCase(Locale.ROOT), item.getType(), look, radius, Math.max(0, k.getInt("height")),
-                    Math.max(0, k.getDouble("price")), Math.max(0, k.getInt("durability")), silk, shape, ingredients, k.getBoolean("hidden")));
+            Kind made = new Kind(id.toLowerCase(Locale.ROOT), item.getType(), look, radius, Math.max(0, k.getInt("height")),
+                    Math.max(0, k.getDouble("price")), Math.max(0, k.getInt("durability")), silk, shape, ingredients, k.getBoolean("hidden"));
+            made.replaces = k.getStringList("replaces-vanilla");
+            made.noBaseSearch = k.getBoolean("no-base-search");
+            out.put(made.id, made);
         }
         kinds = out;
         plain = s != null && s.getBoolean("plain-blocks-too");
@@ -185,6 +200,17 @@ final class PrivateBlocks implements Listener {
         for (Kind k : kinds.values()) {
             if (k.shape == null) {
                 continue;
+            }
+            for (String v : k.replaces) {
+                NamespacedKey game = NamespacedKey.minecraft(v.toLowerCase(Locale.ROOT).replace("minecraft:", ""));
+                try {
+                    Recipe old = Bukkit.getRecipe(game);
+                    if (old != null && Bukkit.removeRecipe(game)) {
+                        vanilla.add(old);
+                    }
+                } catch (RuntimeException | LinkageError e) {
+                    plugin.getLogger().warning("The recipe " + game + " could not be replaced by the claim block " + k.id + ": " + e);
+                }
             }
             NamespacedKey name = Brand.key("claim-block-" + k.id);
             try {
@@ -211,6 +237,14 @@ final class PrivateBlocks implements Listener {
             }
         }
         recipes.clear();
+        for (Recipe r : vanilla) {
+            try {
+                Bukkit.addRecipe(r);
+            } catch (RuntimeException | LinkageError e) {
+                // back with the next restart
+            }
+        }
+        vanilla.clear();
         live = false;
     }
 
@@ -228,12 +262,20 @@ final class PrivateBlocks implements Listener {
 
     /** @param worn what the special explosives have taken away already; it stays with the block */
     ItemStack item(Kind k, Player p, int worn) {
+        return item(k, p, worn, 0);
+    }
+
+    /** @param bonus durability bought on top; it stays with the block too */
+    ItemStack item(Kind k, Player p, int worn, int bonus) {
         String button = plugin.messages().raw("gui.claims.block-" + k.id + ".name", null) != null ? "block-" + k.id : "private-block";
-        ItemStack i = plugin.icons().text(Icons.look(k.look, k.block), p, "claims", button, k.values(plugin, Math.max(0, k.durability - worn)));
+        ItemStack i = plugin.icons().text(Icons.look(k.look, k.block), p, "claims", button, k.values(plugin, Math.max(0, k.durability + bonus - worn), k.durability + bonus));
         ItemMeta m = i.getItemMeta();
         m.getPersistentDataContainer().set(key, PersistentDataType.STRING, k.id);
         if (worn > 0) {
             m.getPersistentDataContainer().set(wornKey, PersistentDataType.INTEGER, worn);
+        }
+        if (bonus > 0) {
+            m.getPersistentDataContainer().set(bonusKey, PersistentDataType.INTEGER, bonus);
         }
         i.setItemMeta(m);
         return i;
@@ -260,10 +302,38 @@ final class PrivateBlocks implements Listener {
     /** What the block of this claim still holds out, or -1 when it is not worn by anything. */
     int left(Claim c) {
         Kind k = kind(c.kind);
-        return k == null || k.durability <= 0 ? -1 : Math.max(0, k.durability - c.wear);
+        return k == null || k.durability <= 0 ? -1 : Math.max(0, max(c) - c.wear);
     }
 
-    /** The lines above a claim block; empty = none. */
+    /** The durability of its block and what was bought on top. */
+    int max(Claim c) {
+        Kind k = kind(c.kind);
+        return k == null ? 0 : k.durability + (k.durability > 0 ? c.bonus : 0);
+    }
+
+    /** Durability as the hologram and /ps info show it: blocks without one count as 1 of 1. */
+    int shownMax(Claim c) {
+        Kind k = kind(c.kind);
+        return k == null ? 1 : Math.max(1, max(c));
+    }
+
+    int shownLeft(Claim c) {
+        Kind k = kind(c.kind);
+        return k == null || k.durability <= 0 ? 1 : Math.max(0, max(c) - c.wear);
+    }
+
+    /** Whether a search for bases (/rtp base) must not find this claim. */
+    boolean hiddenFromBaseSearch(Claim c) {
+        Kind k = c == null || c.block == null ? null : kind(c.kind);
+        return k != null && k.noBaseSearch;
+    }
+
+    /** The tier of a real claim block item, or null. */
+    String kindOf(ItemStack i) {
+        return i == null || !i.hasItemMeta() ? null : i.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+    }
+
+        /** The lines above a claim block; empty = none. */
     List<String> hologram(Claim c) {
         Kind k = kind(c.kind);
         if (k == null) {
@@ -273,7 +343,8 @@ final class PrivateBlocks implements Listener {
         if (lines.isEmpty()) {
             lines = plugin.messages().rawList("claims.hologram.default");
         }
-        String[] values = ClaimsModule.with(k.values(plugin, Math.max(0, k.durability - c.wear)), "owner", Messages.literal(claims.owners(c)));
+        String[] values = ClaimsModule.with(k.values(plugin, Math.max(0, max(c) - c.wear), max(c)), "owner", Messages.literal(claims.owners(c)),
+                "left", String.valueOf(shownLeft(c)), "shown-max", String.valueOf(shownMax(c)));
         List<String> out = new ArrayList<>();
         for (String line : lines) {
             out.add(Messages.format(null, line, values));
@@ -293,8 +364,8 @@ final class PrivateBlocks implements Listener {
         }
         int left;
         synchronized (claims) {
-            c.wear = Math.min(k.durability, c.wear + amount);
-            left = k.durability - c.wear;
+            c.wear = Math.min(max(c), c.wear + amount);
+            left = max(c) - c.wear;
             claims.save();
         }
         if (left > 0) {
@@ -362,9 +433,12 @@ final class PrivateBlocks implements Listener {
             event.setCancelled(true);
             return;
         }
-        Integer worn = event.getItemInHand().hasItemMeta() ? event.getItemInHand().getItemMeta().getPersistentDataContainer().get(wornKey, PersistentDataType.INTEGER) : null;
-        if (worn != null && worn > 0 && k.durability > 0) {
-            c.wear = Math.min(k.durability - 1, worn);
+        ItemMeta hand = event.getItemInHand().getItemMeta();
+        Integer worn = hand == null ? null : hand.getPersistentDataContainer().get(wornKey, PersistentDataType.INTEGER);
+        Integer bonus = hand == null ? null : hand.getPersistentDataContainer().get(bonusKey, PersistentDataType.INTEGER);
+        if (k.durability > 0 && (worn != null && worn > 0 || bonus != null && bonus > 0)) {
+            c.bonus = bonus == null ? 0 : Math.max(0, bonus);
+            c.wear = worn == null ? 0 : Math.min(max(c) - 1, Math.max(0, worn));
             claims.save();
         }
     }
@@ -388,7 +462,7 @@ final class PrivateBlocks implements Listener {
         event.setExpToDrop(0);
         if (p.getGameMode() != GameMode.CREATIVE) {
             event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(), k == null || plain && k.price == 0 && k.shape == null && k.silk.isEmpty() && k.durability == 0
-                    ? new ItemStack(event.getBlock().getType()) : item(k, p, c.wear));
+                    ? new ItemStack(event.getBlock().getType()) : item(k, p, c.wear, c.bonus));
         }
     }
 

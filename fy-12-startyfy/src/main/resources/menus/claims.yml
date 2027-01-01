@@ -34,3 +34,14 @@ claim-flags:
 claim-shop:
   frame: LIME_STAINED_GLASS_PANE
   corner: GREEN_STAINED_GLASS_PANE
+claim-upgrades:
+  frame: none
+  corner: none
+claim-repair:
+  frame: none
+  corner: none
+  mend: ANVIL
+claim-strength:
+  frame: none
+  corner: none
+  glass: LIGHT_BLUE_STAINED_GLASS_PANE

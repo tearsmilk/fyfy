@@ -183,6 +183,7 @@ final class Visits implements Listener {
         in.remove(event.getPlayer().getUniqueId());
         last.remove(event.getPlayer().getUniqueId());
         borders.remove(event.getPlayer().getUniqueId());
+        spoke.remove(event.getPlayer().getUniqueId());
         claims.forget(event.getPlayer());
     }
 
@@ -196,11 +197,42 @@ final class Visits implements Listener {
         }
         if (old != null) {
             say(p, old, Flag.FAREWELL);
+            territory(p, old, "claims.left");
         }
         if (now != null) {
             say(p, now, Flag.GREETING);
+            territory(p, now, "claims.entered");
+            if (claims.boosts != null) {
+                claims.boosts.entered(p, now);
+            }
+            plugin.sched().entity(p, () -> {
+                if (claims.boosts != null) {
+                    claims.boosts.apply(p);
+                }
+            });
+        } else if (claims.boosts != null) {
+            plugin.sched().entity(p, () -> claims.boosts.apply(p));
         }
         Bukkit.getPluginManager().callEvent(new ClaimEnterEvent(p, ClaimsModule.info(old), ClaimsModule.info(now)));
+    }
+
+    /** When each word about somebody's land was last said to a player: along a border it is said once in a while, not at every step. */
+    private final Map<UUID, Map<String, Long>> spoke = new ConcurrentHashMap<>();
+    private static final long QUIET = 5000;
+
+    /** "You entered / left the land of ..." for land that is not his own. */
+    private void territory(Player p, Claim c, String key) {
+        if (c.owners().isEmpty() || c.has(p.getUniqueId()) || ClaimsModule.GLOBAL.equals(c.name)) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        Map<String, Long> his = spoke.computeIfAbsent(p.getUniqueId(), k -> new ConcurrentHashMap<>());
+        Long before = his.get(key + "|" + c.name);
+        if (before != null && now - before < QUIET) {
+            return;
+        }
+        his.put(key + "|" + c.name, now);
+        plugin.messages().send(p, key, "owner", Messages.literal(claims.owners(c)), "claim", c.name);
     }
 
     /** What an owner has typed is shown as typed: no colours of the admin, no placeholders. */

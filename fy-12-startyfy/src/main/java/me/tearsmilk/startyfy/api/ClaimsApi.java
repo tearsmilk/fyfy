@@ -32,6 +32,10 @@ public final class ClaimsApi {
         default int durability(org.bukkit.block.Block block) {
             return -1;
         }
+
+        default boolean hiddenFromBaseSearch(Location at) {
+            return false;
+        }
     }
 
     private static volatile Source source;
@@ -86,5 +90,11 @@ public final class ClaimsApi {
     public static int getClaimBlockDurability(org.bukkit.block.Block block) {
         Source s = source;
         return s == null || block == null ? -1 : s.durability(block);
+    }
+
+    /** Whether a search for bases (/rtp base and the like) must leave out the claim here: the unique claim blocks ask for it. Any thread. */
+    public static boolean isHiddenFromBaseSearch(Location at) {
+        Source s = source;
+        return s != null && at != null && s.hiddenFromBaseSearch(at);
     }
 }

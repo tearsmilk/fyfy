@@ -102,4 +102,61 @@ public class ClaimBlocksTest {
             assertTrue(lang, y.getStringList("claims.info").toString().contains("{durability}"));
         }
     }
+
+    @Test
+    public void upgradesLastLongerWhenBoughtAgain() {
+        java.util.Map<String, Long> none = java.util.Collections.emptyMap();
+        java.util.Map<String, Long> one = ClaimBoosts.longer(none, "haste", 1000, 3600_000);
+        assertEquals(Long.valueOf(3601_000), one.get("haste"));
+        java.util.Map<String, Long> two = ClaimBoosts.longer(one, "haste", 2000, 3600_000);
+        assertEquals("time stacks", Long.valueOf(7201_000), two.get("haste"));
+        java.util.Map<String, Long> late = ClaimBoosts.longer(two, "haste", 9_000_000, 3600_000);
+        assertEquals("over: from now", Long.valueOf(12_600_000), late.get("haste"));
+        java.util.Map<String, Long> other = ClaimBoosts.longer(java.util.Collections.singletonMap("old", 5L), "wither", 10, 100);
+        assertFalse("ended ones are dropped", other.containsKey("old"));
+    }
+
+    @Test
+    public void strengthCountsFromTheLevelTheClaimHas() {
+        java.util.TreeMap<Integer, Integer> table = new java.util.TreeMap<>();
+        table.put(2, 9);
+        table.put(3, 18);
+        table.put(4, 27);
+        table.put(5, 39);
+        table.put(6, 54);
+        assertEquals(9, ClaimStrength.price(table, 1, 2, 6));
+        assertEquals(54, ClaimStrength.price(table, 1, 6, 6));
+        assertEquals(21, ClaimStrength.price(table, 3, 5, 6));
+        assertEquals(12, ClaimStrength.price(table, 4, 5, 6));
+        assertEquals(-1, ClaimStrength.price(table, 3, 3, 6));
+        assertEquals(-1, ClaimStrength.price(table, 3, 2, 6));
+        assertEquals(-1, ClaimStrength.price(table, 1, 6, 5));
+        assertEquals(-1, ClaimStrength.price(table, 1, 7, 9));
+        java.util.TreeMap<Integer, Integer> unique = new java.util.TreeMap<>();
+        unique.put(5, 12);
+        unique.put(6, 27);
+        unique.put(7, 45);
+        unique.put(8, 66);
+        unique.put(9, 90);
+        assertEquals("from the base 4", 12, ClaimStrength.price(unique, 4, 5, 9));
+        assertEquals(90, ClaimStrength.price(unique, 4, 9, 9));
+        assertEquals(39, ClaimStrength.price(unique, 6, 8, 9));
+    }
+
+    @Test
+    public void olderFilesGetTheShopSections() throws Exception {
+        YamlConfiguration y = yaml(TierUpgrade.apply(OLD_DEFAULTS));
+        assertEquals(9, y.getConfigurationSection("upgrades.list").getKeys(false).size());
+        assertEquals(169, y.getInt("upgrades.list.invisibility.amethysts"));
+        assertEquals(Arrays.asList("unique"), y.getStringList("upgrades.list.notice.tiers"));
+        assertEquals(39, y.getInt("strength.costs.protected.5"));
+        assertEquals(Arrays.asList("unique"), y.getStringList("repair.tiers"));
+        assertEquals(12, y.getInt("strength.costs.unique.5"));
+        assertEquals(90, y.getInt("strength.costs.unique.9"));
+        assertEquals("ANCIENT_DEBRIS", y.getString("private-blocks.list.unique.item"));
+        assertEquals("NETHERITE_BLOCK", y.getString("private-blocks.list.protected.item"));
+        assertTrue(y.getBoolean("private-blocks.list.unique.hidden"));
+        String once = TierUpgrade.apply(OLD_DEFAULTS);
+        assertSame(once, TierUpgrade.apply(once));
+    }
 }

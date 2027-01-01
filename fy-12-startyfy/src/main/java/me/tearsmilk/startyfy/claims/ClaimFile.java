@@ -63,6 +63,15 @@ final class ClaimFile {
                 if (c.wear > 0) {
                     y.set(k + "wear", c.wear);
                 }
+                if (c.bonus > 0) {
+                    y.set(k + "bonus", c.bonus);
+                }
+                long now = System.currentTimeMillis();
+                for (java.util.Map.Entry<String, Long> b : c.boosts.entrySet()) {
+                    if (b.getValue() > now) {
+                        y.set(k + "boosts." + b.getKey(), b.getValue());
+                    }
+                }
             }
             double[] h = c.home;
             if (h != null) {
@@ -113,6 +122,15 @@ final class ClaimFile {
                 c.priority = s.getInt("priority");
                 c.kind = s.getString("kind");
                 c.wear = Math.max(0, s.getInt("wear"));
+                c.bonus = Math.max(0, s.getInt("bonus"));
+                org.bukkit.configuration.ConfigurationSection bs = s.getConfigurationSection("boosts");
+                if (bs != null) {
+                    java.util.Map<String, Long> boosts = new java.util.LinkedHashMap<>();
+                    for (String id : bs.getKeys(false)) {
+                        boosts.put(id, bs.getLong(id));
+                    }
+                    c.boosts = java.util.Collections.unmodifiableMap(boosts);
+                }
                 c.home = s.getString("home") == null ? null : numbers(s.getString("home"), 5);
                 people(s, c);
                 index.add(c);

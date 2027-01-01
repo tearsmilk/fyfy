@@ -83,15 +83,51 @@ private-blocks:
       size: 21
       height: 0
       silk-touch: [EMERALD_ORE, DEEPSLATE_EMERALD_ORE]
-    # 5. Защищённый: только выдача (с ивентов). Прочность снимают лишь C4 и Разрывная волна
+    # 5. Защищённый: крафт из 9 незеритовых слитков вместо обычного незеритового блока (replaces-vanilla: [] - вернуть его)
     protected:
-      item: "REINFORCED_DEEPSLATE|OBSIDIAN"
+      item: NETHERITE_BLOCK
+      recipe: {shape: ["NNN", "NNN", "NNN"], keys: {N: NETHERITE_INGOT}}
+      replaces-vanilla: [netherite_block]
       size: 31
       height: 0
-      durability: 2
-    # 6. Уникальный: только выдача (потом магазин)
+      durability: 1
+    # 6. Уникальный: пока скрыт, игрокам не выдаётся (потом магазин). Прочность чинит /ps unhide
     unique:
-      item: "MUD_BRICKS|BRICKS"
+      item: ANCIENT_DEBRIS  # пока скрыт
+      hidden: true
+      no-base-search: true
       size: 31
       height: 0
       durability: 4
+
+# Магазин улучшений: ПКМ по блоку привата (хозяин или свой). ЛКМ - купить за уровни опыта, ПКМ - за аметисты.
+# Покупка на minutes минут, повторная прибавляет время. tiers: для каких блоков. for: members (свои) или strangers (чужие).
+# effect + level: эффект тем, кто в привате; damage-percent: урон своих больше; xp-percent: опыта своим больше; notice: хозяевам пишет, кто вошёл.
+# Названия и описания: gui.claim-upgrades в lang/.../claims.yml
+upgrades:
+  minutes: 60
+  # На сколько тиков ставится эффект; обновляется каждую секунду, после выхода из привата снимается.
+  pulse-ticks: 140
+  list:
+    damage: {item: IRON_SWORD, slot: 1, levels: 50, amethysts: 25, tiers: [tiny, little, medium, large, protected, unique], damage-percent: 10}
+    invisibility: {item: POTION, slot: 3, levels: 100, amethysts: 169, tiers: [medium, large, protected, unique], effect: invisibility, level: 1, for: members}
+    experience: {item: EXPERIENCE_BOTTLE, slot: 5, levels: 100, amethysts: 169, tiers: [large, protected, unique], xp-percent: 10}
+    haste: {item: GOLDEN_PICKAXE, slot: 7, levels: 100, amethysts: 169, tiers: [large, protected, unique], effect: haste, level: 2, for: members}
+    slowness: {item: COBWEB, slot: 11, levels: 100, amethysts: 169, tiers: [protected, unique], effect: slowness, level: 1, for: strangers}
+    resistance: {item: "TURTLE_SCUTE|SCUTE", slot: 13, levels: 75, amethysts: 99, tiers: [protected, unique], effect: resistance, level: 1, for: members}
+    health: {item: RED_DYE, slot: 15, levels: 100, amethysts: 169, tiers: [protected, unique], effect: health_boost, level: 1, for: members}
+    wither: {item: WITHER_ROSE, slot: 21, levels: 150, amethysts: 299, tiers: [unique], effect: wither, level: 1, for: strangers}
+    notice: {item: BELL, slot: 23, levels: 150, amethysts: 299, tiers: [unique], notice: true}
+
+# Прочность региона (/ps upgrade): больше прочности за незеритовые слитки. costs: слитков от прочности блока до этой,
+# с большей прочности платится разница (3 -> 5 = 39 - 18 = 21). Наибольшая прочность - последняя в таблице.
+strength:
+  tiers: [protected, unique]
+  item: NETHERITE_INGOT
+  costs:
+    protected: {2: 9, 3: 18, 4: 27, 5: 39, 6: 54}
+    unique: {5: 12, 6: 27, 7: 45, 8: 66, 9: 90}
+
+# /ps unhide: починка прочности блоком того же вида (+1 за блок, не выше наибольшей).
+repair:
+  tiers: [unique]
