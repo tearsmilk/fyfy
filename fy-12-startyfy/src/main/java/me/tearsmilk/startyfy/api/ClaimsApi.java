@@ -79,7 +79,7 @@ public final class ClaimsApi {
      * ones). Ordinary explosions, mobs, pistons and fire never touch claim blocks. At 0 the block and its claim are gone.
      * Call it on the thread that owns the block.
      *
-     * @return what the block still holds out, 0 = it broke now, -1 = no claim block with a durability here
+     * @return what the block still holds out, 0 = it broke now (the claim is gone, the block dropped as a claim item), -1 = no claim block with a durability here
      */
     public static int damageClaimBlock(org.bukkit.block.Block block, int amount) {
         Source s = source;

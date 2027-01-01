@@ -56,7 +56,7 @@ claims:
       merge: {usage: "merge", hover: ["&#E8ECF1Объединить приват, где стоишь, со всеми", "&#E8ECF1соседними того же вида и хозяина:", "&#E8ECF1общее название, люди и улучшения,", "&#E8ECF1каждый блок держит свой квадрат"]}
       unmerge: {usage: "unmerge", hover: ["&#E8ECF1Вывести приват, где стоишь, из группы"]}
       upgrade: {usage: "upgrade", hover: ["&#E8ECF1Прочность региона: больше прочности", "&#E8ECF1защищённому и уникальному привату", "&#E8ECF1за незеритовые слитки"]}
-  block-destroyed: "&cБлок привата &f{claim} &cуничтожен взрывчаткой, защиты больше нет."
+  block-destroyed: "&cБлок привата &f{claim} &cвыбит взрывчаткой и выпал на землю, защиты больше нет."
   hologram:
     tiny: ["<gradient:#9CF6FF:#3FC5E8>Крошечный приват</gradient>", "&#9AA4B2Владелец: &#FFD54F{owner}", "&#9AA4B2Прочность: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
     little: ["<gradient:#6FE7FF:#1E9BD7>Маленький приват</gradient>", "&#9AA4B2Владелец: &#FFD54F{owner}", "&#9AA4B2Прочность: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]

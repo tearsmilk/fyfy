@@ -56,7 +56,7 @@ claims:
       merge: {usage: "merge", hover: ["&#E8ECF1Merge the claim you stand in with every", "&#E8ECF1touching claim of the same kind and owner:", "&#E8ECF1one name, people and upgrades,", "&#E8ECF1every block keeps its own square"]}
       unmerge: {usage: "unmerge", hover: ["&#E8ECF1Take the claim you stand in out of its group"]}
       upgrade: {usage: "upgrade", hover: ["&#E8ECF1More durability for protected", "&#E8ECF1and unique claims,", "&#E8ECF1for netherite ingots"]}
-  block-destroyed: "&cThe claim block of &f{claim} &cwas destroyed by explosives, the claim is gone."
+  block-destroyed: "&cThe claim block of &f{claim} &cwas knocked out by explosives and dropped, the claim is gone."
   hologram:
     tiny: ["<gradient:#9CF6FF:#3FC5E8>Tiny claim</gradient>", "&#9AA4B2Owner: &#FFD54F{owner}", "&#9AA4B2Durability: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
     little: ["<gradient:#6FE7FF:#1E9BD7>Small claim</gradient>", "&#9AA4B2Owner: &#FFD54F{owner}", "&#9AA4B2Durability: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]

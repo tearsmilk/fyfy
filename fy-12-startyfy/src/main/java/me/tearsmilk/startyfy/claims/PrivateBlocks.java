@@ -397,17 +397,20 @@ final class PrivateBlocks implements Listener {
         if (left > 0) {
             return left;
         }
-        b.setType(Material.AIR);
-        if (claims.index().remove(c)) {
-            claims.save();
+        if (!claims.index().remove(c)) {
+            return 0; // another hit took it in this moment: it dropped there, once
         }
+        claims.save();
+        b.setType(Material.AIR);
+        // the claim is gone, the block falls to the ground for anyone to pick up: full durability, bought durability kept
+        b.getWorld().dropItemNaturally(b.getLocation().add(0.5, 0.5, 0.5), item(k, null, 0, c.bonus, c.name));
         for (java.util.UUID owner : c.owners()) {
             Player p = Bukkit.getPlayer(owner);
             if (p != null) {
                 plugin.messages().send(p, "claims.block-destroyed", "claim", c.name);
             }
         }
-        plugin.getLogger().info("The claim block of " + c.name + " (" + k.id + ") was destroyed by explosives at " + b.getWorld().getName() + " " + b.getX() + " " + b.getY() + " " + b.getZ());
+        plugin.getLogger().info("The claim block of " + c.name + " (" + k.id + ") was destroyed by explosives and dropped at " + b.getWorld().getName() + " " + b.getX() + " " + b.getY() + " " + b.getZ());
         return 0;
     }
 
@@ -468,7 +471,7 @@ final class PrivateBlocks implements Listener {
             n++;
         }
         String was = event.getItemInHand().hasItemMeta() ? event.getItemInHand().getItemMeta().getPersistentDataContainer().get(nameKey, PersistentDataType.STRING) : null;
-        String use = was != null && ClaimsModule.NAME.matcher(was).matches() && claims.index().byName(was) == null ? was : name + "-" + n;
+        String use = was != null && was.startsWith(name + "-") && ClaimsModule.NAME.matcher(was).matches() && claims.index().byName(was) == null ? was : name + "-" + n; // his own old name only
         Claim c = claims.make(p, use, b.getWorld(), box, new int[] {b.getX(), b.getY(), b.getZ()}, k.id);
         if (c == null) {
             event.setCancelled(true); // the server puts the block back into his hand
