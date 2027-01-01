@@ -1,5 +1,31 @@
 # Тексты приватов
 claims:
+  no-block: "нет (приват топориком)"
+  ps:
+    header: "<gradient:#FFD54F:#FF8F00>──── Приваты ────</gradient>"
+    hint: "&#9AA4B2Наведи на команду для получения дополнительной информации"
+    footer: ""
+    soon: "&7Команда &f/ps {command} &7скоро появится."
+    list-title: "&7Твои приваты (&f{count}&7):"
+    list-line: "&#DC143C• &#E8ECF1{claim} &#9AA4B2— {world} &#FFD54F{x} {y} {z} &#9AA4B2({role}, {block}&#9AA4B2)"
+    list-home: "&aНажми, чтобы телепортироваться в {claim}"
+    list-no-home: "&7Точка телепорта не поставлена.
+&7Встань в привате и напиши &f/ps sethome"
+    list-none: "&7У тебя пока нет приватов. Поставь блок привата или &f/ps wand"
+    line: "&#7FE3F0{command}"
+    help:
+      info: {usage: "info", hover: ["&#E8ECF1Сведения о привате, в котором стоишь:", "&#E8ECF1хозяева, свои, размер, блок и его прочность"]}
+      list: {usage: "list", hover: ["&#E8ECF1Все твои приваты и где они.", "&#E8ECF1Нажми на строку, чтобы телепортироваться,", "&#E8ECF1если у привата поставлена точка"]}
+      add: {usage: "add <ник>", hover: ["&#E8ECF1Добавить игрока в свои:", "&#E8ECF1он сможет строить и открывать сундуки"]}
+      remove: {usage: "remove <ник>", hover: ["&#E8ECF1Убрать игрока из своих"]}
+      addowner: {usage: "addowner <ник>", hover: ["&#E8ECF1Сделать игрока совладельцем:", "&#E8ECF1он сможет всё, что и ты"]}
+      removeowner: {usage: "removeowner <ник>", hover: ["&#E8ECF1Забрать у игрока права совладельца"]}
+      flag: {usage: "flag <флаг> <allow|deny>", hover: ["&#E8ECF1Правила привата: pvp, взрывы, огонь,", "&#E8ECF1вход, сундуки для чужих и другие"]}
+      home: {usage: "home [приват]", hover: ["&#E8ECF1Телепорт на точку своего привата"]}
+      sethome: {usage: "sethome", hover: ["&#E8ECF1Поставить точку телепорта привата", "&#E8ECF1там, где стоишь"]}
+      show: {usage: "show", hover: ["&#E8ECF1Показать границы привата на 15 секунд"]}
+      unhide: {usage: "unhide", hover: ["&#E8ECF1Скоро"]}
+      upgrade: {usage: "upgrade", hover: ["&#E8ECF1Скоро"]}
   block-destroyed: "&cБлок привата &f{claim} &cуничтожен взрывчаткой, защиты больше нет."
   hologram:
     tiny: ["<gradient:#9CF6FF:#3FC5E8>Крошечный приват</gradient>", "&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#9AA4B2Владелец: &#E8ECF1{owner}"]
@@ -76,11 +102,13 @@ claims:
     - "&7Хозяин: &f{owners}"
     - "&7Свои: &f{members}"
     - "&7Место: &f{world}&7, от &f{from} &7до &f{to}"
-    - "&7Размер: &f{width}x{height}x{length}"
+    - "&7Размер: &f{width}x{height}x{length}&7, блок: &f{block}&7, прочность: &f{durability}"
     - "&7Изменённые правила: &f{flags}"
 help:
+  ps: "приваты: коротко, с подсказками"
   rg: "приваты: меню, создание, друзья, правила"
 usage:
+  ps: "{label} [info|list|add|remove|addowner|removeowner|flag|home|sethome|show] ..."
   rg: "{label} [claim|info|list|show|add|kick|owner|flag|home|sethome|rename|resize|remove|blocks] ..."
 gui:
   claims:

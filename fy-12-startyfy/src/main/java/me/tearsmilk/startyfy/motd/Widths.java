@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** How wide a text is on the screen of a player without a resource pack. */
-final class Widths {
+public final class Widths {
 
     private static final char S = '\u00a7';
     private static final int SPACE = 4;
@@ -20,7 +20,7 @@ final class Widths {
     private final Map<Character, Integer> widths = new HashMap<>();
 
     /** @param file font-widths.txt: "width letters", closed here */
-    Widths(InputStream file) throws IOException {
+    public Widths(InputStream file) throws IOException {
         try (BufferedReader in = new BufferedReader(new InputStreamReader(file, StandardCharsets.UTF_8))) {
             for (String line = in.readLine(); line != null; line = in.readLine()) {
                 int gap = line.indexOf(' ');
@@ -43,7 +43,7 @@ final class Widths {
     }
 
     /** @param legacy with section signs, one line */
-    int of(String legacy) {
+    public int of(String legacy) {
         int sum = 0;
         boolean bold = false;
         for (int i = 0; i < legacy.length(); i++) {
@@ -63,7 +63,7 @@ final class Widths {
     }
 
     /** With spaces before it, so that it stands in the middle. A line that is too long stays as it is. */
-    String centre(String legacy, int line) {
+    public String centre(String legacy, int line) {
         int spaces = Math.max(0, Math.round((line - of(legacy)) / 2f / SPACE));
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < spaces; i++) {

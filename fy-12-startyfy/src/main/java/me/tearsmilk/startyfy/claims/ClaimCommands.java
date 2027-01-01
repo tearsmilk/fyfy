@@ -42,13 +42,14 @@ final class ClaimCommands {
 
     void register() {
         claims.cmd("rg", "region", "claims").everyone().run(this::run).complete(this::words);
+        new PsCommand(claims, plugin, this).register();
     }
 
     private void tell(CommandSender to, String key, String... values) {
         plugin.messages().send(to, key, values);
     }
 
-    private void run(CommandSender s, String[] a) {
+    void run(CommandSender s, String[] a) {
         String word = a.length == 0 ? "menu" : a[0].toLowerCase(Locale.ROOT);
         String[] rest = a.length == 0 ? a : Arrays.copyOfRange(a, 1, a.length);
         if (word.equals("give")) {
@@ -137,7 +138,7 @@ final class ClaimCommands {
     }
 
     /** @param name null = where he stands. @param change only for owners and admins */
-    private void with(Player p, String name, boolean change, Consumer<Claim> code) {
+    void with(Player p, String name, boolean change, Consumer<Claim> code) {
         Claim c = name == null ? claims.at(p.getLocation()) : claims.index().byName(name);
         if (c == null) {
             tell(p, name == null ? "claims.nobody-here" : "claims.unknown", "claim", name == null ? "" : Messages.literal(name));
@@ -415,7 +416,7 @@ final class ClaimCommands {
 
     // ---------------------------------------------------------------- words while typing
 
-    private Collection<String> words(CommandSender s, String[] a) {
+    Collection<String> words(CommandSender s, String[] a) {
         if (a.length == 1) {
             List<String> out = new ArrayList<>(WORDS);
             if (s.hasPermission(ClaimsModule.ADMIN)) {

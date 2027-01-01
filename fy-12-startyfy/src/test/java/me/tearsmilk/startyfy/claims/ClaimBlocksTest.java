@@ -88,4 +88,18 @@ public class ClaimBlocksTest {
         YamlConfiguration y = yaml(b);
         assertEquals(6, y.getConfigurationSection("private-blocks.list").getKeys(false).size());
     }
+
+    @Test
+    public void everyLineOfThePsHelpHasItsTexts() throws Exception {
+        for (String lang : new String[] {"ru_ru", "en_en"}) {
+            InputStream in = ClaimBlocksTest.class.getResourceAsStream("/lang/" + lang + "/claims.yml");
+            YamlConfiguration y = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+            for (String w : PsCommand.HELP) {
+                assertTrue(lang + " " + w, y.getString("claims.ps.help." + w + ".usage", "").startsWith(w));
+                assertFalse(lang + " " + w, y.getStringList("claims.ps.help." + w + ".hover").isEmpty());
+            }
+            assertTrue(lang, y.getString("claims.ps.header").contains("────"));
+            assertTrue(lang, y.getStringList("claims.info").toString().contains("{durability}"));
+        }
+    }
 }

@@ -385,7 +385,19 @@ public final class ClaimsModule extends Module implements Lands {
         });
         return with(selections.size(c.box), "claim", c.name, "owners", Messages.literal(owners(c)), "members", Messages.literal(people(c.members())), "world", c.world,
                 "from", c.box.x1 + " " + c.box.y1 + " " + c.box.z1, "to", c.box.x2 + " " + c.box.y2 + " " + c.box.z2, "priority", String.valueOf(c.priority),
-                "flags", flags.isEmpty() ? plugin.messages().raw("claims.nobody", "-") : String.join(", ", flags));
+                "flags", flags.isEmpty() ? plugin.messages().raw("claims.nobody", "-") : String.join(", ", flags),
+                "block", blockName(c), "durability", blocks.left(c) < 0 ? plugin.messages().raw("claims.nobody", "-")
+                        : blocks.left(c) + "/" + blocks.kind(c.kind).durability);
+    }
+
+    /** The name of the claim block that holds it, "-" for a claim of the axe. */
+    String blockName(Claim c) {
+        PrivateBlocks.Kind k = c.block == null ? null : blocks.kind(c.kind);
+        if (k == null) {
+            return plugin.messages().raw(c.block == null ? "claims.no-block" : "claims.nobody", "-");
+        }
+        String own = plugin.messages().raw("gui.claims.block-" + k.id + ".name", null);
+        return own != null ? Messages.format(null, own) : k.id;
     }
 
     void remember(UUID id, String name) {

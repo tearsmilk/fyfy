@@ -1,5 +1,31 @@
 # Texts of the claims
 claims:
+  no-block: "none (made with the axe)"
+  ps:
+    header: "<gradient:#FFD54F:#FF8F00>──── Claims ────</gradient>"
+    hint: "&#9AA4B2Hover a command for more information"
+    footer: ""
+    soon: "&7The command &f/ps {command} &7is coming soon."
+    list-title: "&7Your claims (&f{count}&7):"
+    list-line: "&#DC143C• &#E8ECF1{claim} &#9AA4B2— {world} &#FFD54F{x} {y} {z} &#9AA4B2({role}, {block}&#9AA4B2)"
+    list-home: "&aClick to teleport to {claim}"
+    list-no-home: "&7No teleport point set.
+&7Stand in the claim and type &f/ps sethome"
+    list-none: "&7You have no claims yet. Place a claim block or use &f/ps wand"
+    line: "&#7FE3F0{command}"
+    help:
+      info: {usage: "info", hover: ["&#E8ECF1About the claim you stand in:", "&#E8ECF1owners, members, size, block and its durability"]}
+      list: {usage: "list", hover: ["&#E8ECF1All your claims and where they are.", "&#E8ECF1Click a line to teleport there,", "&#E8ECF1if the claim has a point"]}
+      add: {usage: "add <name>", hover: ["&#E8ECF1Make a player a member:", "&#E8ECF1he may build and open chests"]}
+      remove: {usage: "remove <name>", hover: ["&#E8ECF1Take a player out of the members"]}
+      addowner: {usage: "addowner <name>", hover: ["&#E8ECF1Make a player a co-owner:", "&#E8ECF1he may do everything you may"]}
+      removeowner: {usage: "removeowner <name>", hover: ["&#E8ECF1Take the co-owner rights away"]}
+      flag: {usage: "flag <flag> <allow|deny>", hover: ["&#E8ECF1Rules of the claim: pvp, explosions, fire,", "&#E8ECF1entry, chests for strangers and more"]}
+      home: {usage: "home [claim]", hover: ["&#E8ECF1Teleport to the point of your claim"]}
+      sethome: {usage: "sethome", hover: ["&#E8ECF1Set the teleport point of the claim", "&#E8ECF1where you stand"]}
+      show: {usage: "show", hover: ["&#E8ECF1Show the borders of the claim for 15 seconds"]}
+      unhide: {usage: "unhide", hover: ["&#E8ECF1Coming soon"]}
+      upgrade: {usage: "upgrade", hover: ["&#E8ECF1Coming soon"]}
   block-destroyed: "&cThe claim block of &f{claim} &cwas destroyed by explosives, the claim is gone."
   hologram:
     tiny: ["<gradient:#9CF6FF:#3FC5E8>Tiny claim</gradient>", "&#E8ECF1Size: &#FFD54F{width}x{width}", "&#9AA4B2Owner: &#E8ECF1{owner}"]
@@ -76,11 +102,13 @@ claims:
     - "&7Owner: &f{owners}"
     - "&7Members: &f{members}"
     - "&7Place: &f{world}&7, from &f{from} &7to &f{to}"
-    - "&7Size: &f{width}x{height}x{length}"
+    - "&7Size: &f{width}x{height}x{length}&7, block: &f{block}&7, durability: &f{durability}"
     - "&7Changed rules: &f{flags}"
 help:
+  ps: "claims: the short way, with hints"
   rg: "claims: menu, making, friends, rules"
 usage:
+  ps: "{label} [info|list|add|remove|addowner|removeowner|flag|home|sethome|show] ..."
   rg: "{label} [claim|info|list|show|add|kick|owner|flag|home|sethome|rename|resize|remove|blocks] ..."
 gui:
   claims:
