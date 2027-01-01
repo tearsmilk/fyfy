@@ -32,6 +32,9 @@ final class ClaimHolos {
     private final ClaimsModule claims;
     private final StartyFyPlugin plugin;
     private final Map<String, Shown> shown = new ConcurrentHashMap<>();
+    /** The background of the texts: almost clear by default; null = the one of the game. */
+    private volatile org.bukkit.Color background = argb(0x20000000);
+    private volatile String backgroundLine = "#20000000";
     /** The module stopped: a drawing still on its way takes its entities away again. */
     private volatile boolean closed;
 
@@ -40,7 +43,53 @@ final class ClaimHolos {
         this.plugin = plugin;
     }
 
-    private static boolean alive(Entity[] all) {
+    /** "#AARRGGBB", "#RRGGBB" (opaque) or "default" (the background of the game). A text that changed redraws the texts. */
+    void background(String line) {
+        String l = line == null ? "#20000000" : line.trim();
+        if (l.equals(backgroundLine)) {
+            return;
+        }
+        backgroundLine = l;
+        org.bukkit.Color c = null;
+        if (!l.equalsIgnoreCase("default")) {
+            try {
+                String hex = l.startsWith("#") ? l.substring(1) : l;
+                long v = Long.parseLong(hex, 16);
+                c = argb((int) (hex.length() <= 6 ? 0xFF000000L | v : v));
+            } catch (NumberFormatException e) {
+                c = argb(0x20000000);
+            }
+        }
+        background = c;
+        for (Shown s : shown.values()) {
+            s.text = null; // drawn again with the new look at the next tick
+            Entity[] old = s.entities;
+            if (old != null && old.length == 1 && s.at != null) {
+                org.bukkit.Color now = c;
+                plugin.sched().regionLater(s.at, () -> {
+                    if (old[0].isValid()) {
+                        if (now == null) {
+                            Displays.set(old[0], "setDefaultBackground", true);
+                        } else {
+                            Displays.set(old[0], "setDefaultBackground", false);
+                            Displays.set(old[0], "setBackgroundColor", now);
+                        }
+                    }
+                }, 1L);
+            }
+        }
+    }
+
+    /** A colour with transparency: Color.fromARGB came with 1.19.4, display texts too. */
+    static org.bukkit.Color argb(int argb) {
+        try {
+            return (org.bukkit.Color) org.bukkit.Color.class.getMethod("fromARGB", int.class).invoke(null, argb);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null; // an old server: the background of the game
+        }
+    }
+
+        private static boolean alive(Entity[] all) {
         if (all == null || all.length == 0) {
             return false;
         }
@@ -121,6 +170,7 @@ final class ClaimHolos {
             } else {
                 remove(old);
                 Displays.Look look = new Displays.Look();
+                look.background = background; // the shadow stays for reading
                 s.entities = new Entity[] {Displays.text(at, text, look, true)};
             }
         } else { // one invisible stand per line

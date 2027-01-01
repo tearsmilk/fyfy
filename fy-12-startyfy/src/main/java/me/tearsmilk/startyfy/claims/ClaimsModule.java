@@ -138,6 +138,9 @@ public final class ClaimsModule extends Module implements Lands {
             boosts = new ClaimBoosts(this, plugin);
         }
         boosts.reload(plugin.settings("modules/claims.yml").getConfigurationSection("upgrades"), problems);
+        if (holos != null) {
+            holos.background(conf().getString("hologram.background", "#20000000"));
+        }
         if (strength == null) {
             strength = new ClaimStrength(this, plugin);
         }
@@ -181,6 +184,7 @@ public final class ClaimsModule extends Module implements Lands {
         new ClaimCommands(this, plugin, menus).register();
         every(20L, visits::showBorders);
         holos = new ClaimHolos(this, plugin);
+        holos.background(conf().getString("hologram.background", "#20000000"));
         every(20L, holos::tick);
         every(20L, boosts::tick);
         blocks.recipes();

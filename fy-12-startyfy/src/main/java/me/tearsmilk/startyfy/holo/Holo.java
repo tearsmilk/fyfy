@@ -135,7 +135,7 @@ public final class Holo {
                     }
                     break;
                 case "background":
-                    n.background = v.equals("none") ? Color.fromRGB(0) : v.equals("default") ? null : Color.fromRGB(Integer.parseInt(v.replace("#", ""), 16));
+                    n.background = v.equals("none") ? Displays.clear() : v.equals("default") ? null : Color.fromRGB(Integer.parseInt(v.replace("#", ""), 16));
                     break;
                 case "shadow": n.shadow = yes(v); break;
                 case "see-through": n.seeThrough = yes(v); break;

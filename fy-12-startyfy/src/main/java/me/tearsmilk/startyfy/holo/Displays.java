@@ -29,7 +29,7 @@ public final class Displays {
     public static final class Look {
         public double scale = 1;
         /** null = the grey box of the game, alpha 0 = none */
-        public Color background = Color.fromRGB(0);
+        public Color background = clear();
         public boolean shadow = true;
         public boolean seeThrough;
         /** The text always turns to the player; else it stands like a sign. */
@@ -38,7 +38,19 @@ public final class Displays {
 
     private Displays() {}
 
-    private static boolean has(Class<?> type, String name, Class<?>... args) {
+    /**
+     * No background at all. Color.fromRGB(0) is opaque black since colours have an alpha (1.19.4+), which made "none" a
+     * black box; the transparent one is made by reflection where it exists.
+     */
+    public static Color clear() {
+        try {
+            return (Color) Color.class.getMethod("fromARGB", int.class).invoke(null, 0);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return Color.fromRGB(0);
+        }
+    }
+
+        private static boolean has(Class<?> type, String name, Class<?>... args) {
         try {
             type.getMethod(name, args);
             return true;

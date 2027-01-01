@@ -439,6 +439,17 @@ final class PrivateBlocks implements Listener {
         Kind k = placed(event.getItemInHand());
         Player p = event.getPlayer();
         if (k == null) {
+            ItemStack now = converted(event.getItemInHand());
+            if (now != null) { // an old claim block: it becomes the new one in his hand, he places that
+                event.setCancelled(true);
+                if (event.getHand() == org.bukkit.inventory.EquipmentSlot.OFF_HAND) {
+                    p.getInventory().setItemInOffHand(now);
+                } else {
+                    p.getInventory().setItemInMainHand(now);
+                }
+                plugin.messages().send(p, "claims.block-converted");
+                return;
+            }
             if (ours(event.getItemInHand())) { // a kind the owner has taken out of the file: it stays an item
                 event.setCancelled(true);
                 plugin.messages().send(p, "claims.no-kind", "kind", Messages.literal(String.valueOf(kindOf(event.getItemInHand()))));
@@ -555,11 +566,87 @@ final class PrivateBlocks implements Listener {
         event.setExpToDrop(0);
         if (p.getGameMode() != GameMode.CREATIVE) {
             b.getWorld().dropItemNaturally(b.getLocation(), k == null || plain && k.price == 0 && k.shape == null && k.silk.isEmpty() && k.durability == 0
-                    ? new ItemStack(b.getType()) : item(k, p, c.wear, c.bonus, c.name));
+                    ? instead(b.getType(), 1) : item(k, p, c.wear, c.bonus, c.name));
         }
     }
 
-    /** A natural ore mined with Silk Touch becomes the claim block of its kind. */
+    // ---------------------------------------------------------------- the three first claim blocks, taken out
+
+    /** Kinds of the first version that are gone; their items become the new block of the same material, or a plain block. */
+    static final List<String> GONE = java.util.Arrays.asList("small", "middle", "big");
+
+    /** What a block of this material is now: the claim block of that material (iron: the tiny one), else the plain block. */
+    ItemStack instead(Material m, int amount) {
+        for (Kind k : kinds.values()) {
+            if (k.block == m && !k.hidden && k.durability == 0) {
+                ItemStack i = item(k, null);
+                i.setAmount(amount);
+                return i;
+            }
+        }
+        return new ItemStack(m, amount);
+    }
+
+    /** The item that an old claim block item is now, or null when it is not one. */
+    ItemStack converted(ItemStack i) {
+        String id = kindOf(i);
+        if (id == null || !GONE.contains(id) || kinds.containsKey(id)) {
+            return null;
+        }
+        return instead(i.getType(), i.getAmount());
+    }
+
+    /** Every old claim block item in these contents becomes the new one, the same number. @return how many stacks changed */
+    int convert(org.bukkit.inventory.Inventory inv) {
+        int n = 0;
+        ItemStack[] all = inv.getContents();
+        for (int s = 0; s < all.length; s++) {
+            ItemStack now = converted(all[s]);
+            if (now != null) {
+                inv.setItem(s, now);
+                n++;
+            }
+        }
+        return n;
+    }
+
+    private void convert(Player p) {
+        convert(p.getInventory());
+        convert(p.getEnderChest());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onJoin(org.bukkit.event.player.PlayerJoinEvent event) {
+        Player p = event.getPlayer();
+        plugin.sched().entityLater(p, () -> convert(p), 5L);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onOpen(org.bukkit.event.inventory.InventoryOpenEvent event) {
+        convert(event.getInventory());
+        if (event.getPlayer() instanceof Player) {
+            convert(((Player) event.getPlayer()).getInventory());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onHeld(org.bukkit.event.player.PlayerItemHeldEvent event) {
+        Player p = event.getPlayer();
+        ItemStack now = converted(p.getInventory().getItem(event.getNewSlot()));
+        if (now != null) {
+            p.getInventory().setItem(event.getNewSlot(), now);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPickup(org.bukkit.event.entity.EntityPickupItemEvent event) {
+        ItemStack now = converted(event.getItem().getItemStack());
+        if (now != null) {
+            event.getItem().setItemStack(now);
+        }
+    }
+
+        /** A natural ore mined with Silk Touch becomes the claim block of its kind. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDrop(BlockDropItemEvent event) {
         Player p = event.getPlayer();

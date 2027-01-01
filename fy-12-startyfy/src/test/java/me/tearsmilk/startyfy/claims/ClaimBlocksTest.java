@@ -43,11 +43,9 @@ public class ClaimBlocksTest {
     public void oldDefaultsGetTheSixBlocksAndStopSelling() throws Exception {
         String next = TierUpgrade.apply(OLD_DEFAULTS);
         YamlConfiguration y = yaml(next);
-        assertEquals(Arrays.asList("tiny", "little", "medium", "large", "protected", "unique", "small", "middle", "big").toString(),
+        assertEquals("the three old blocks are gone", Arrays.asList("tiny", "little", "medium", "large", "protected", "unique").toString(),
                 y.getConfigurationSection("private-blocks.list").getKeys(false).toString());
-        assertEquals(0, y.getDouble("private-blocks.list.small.price"), 0);
-        assertTrue(y.getBoolean("private-blocks.list.big.hidden"));
-        assertEquals(5, y.getInt("private-blocks.list.small.radius"));
+        assertEquals(Arrays.asList("small", "middle", "big"), TierUpgrade.oldKinds(OLD_DEFAULTS));
         assertEquals(31, y.getInt("private-blocks.list.protected.size"));
         assertEquals(4, y.getInt("private-blocks.list.unique.durability"));
         assertEquals(Arrays.asList("EMERALD_ORE", "DEEPSLATE_EMERALD_ORE"), y.getStringList("private-blocks.list.large.silk-touch"));
@@ -59,10 +57,10 @@ public class ClaimBlocksTest {
 
     @Test
     public void ownBlocksOfTheOwnerStay() throws Exception {
-        String own = OLD_DEFAULTS.replace("price: 500}", "price: 750}") + "\nlimit:\n  count: 5\n";
+        String own = OLD_DEFAULTS.replace("price: 500}", "price: 750}").replace("  list:\n", "  list:\n    mine: {item: STONE, radius: 3}\n") + "\nlimit:\n  count: 5\n";
         YamlConfiguration y = yaml(TierUpgrade.apply(own));
-        assertEquals(750, y.getDouble("private-blocks.list.small.price"), 0);
-        assertFalse(y.getBoolean("private-blocks.list.small.hidden"));
+        assertFalse("an old key goes even when edited", y.contains("private-blocks.list.small"));
+        assertEquals("his own block stays", 3, y.getInt("private-blocks.list.mine.radius"));
         assertEquals(5, y.getInt("limit.count"));
         assertEquals(21, y.getInt("private-blocks.list.large.size"));
     }
@@ -84,6 +82,7 @@ public class ClaimBlocksTest {
         String b = bundled();
         assertTrue(b.contains(TierUpgrade.MARK));
         assertTrue(b.contains(TierUpgrade.TIERS));
+        assertTrue(b.contains(TierUpgrade.HOLOGRAM));
         assertSame(b, TierUpgrade.apply(b));
         YamlConfiguration y = yaml(b);
         assertEquals(6, y.getConfigurationSection("private-blocks.list").getKeys(false).size());
@@ -151,6 +150,7 @@ public class ClaimBlocksTest {
         assertEquals(Arrays.asList("unique"), y.getStringList("upgrades.list.notice.tiers"));
         assertEquals(39, y.getInt("strength.costs.protected.5"));
         assertEquals(Arrays.asList("unique"), y.getStringList("repair.tiers"));
+        assertEquals("#20000000", y.getString("hologram.background"));
         assertEquals(12, y.getInt("strength.costs.unique.5"));
         assertEquals(90, y.getInt("strength.costs.unique.9"));
         assertEquals("ANCIENT_DEBRIS", y.getString("private-blocks.list.unique.item"));

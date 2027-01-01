@@ -7,6 +7,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.logging.Logger;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Brings modules/claims.yml of an older version to the six claim blocks: they are written into its list, the blocks the
@@ -62,7 +64,14 @@ final class TierUpgrade {
             + "      height: 0\n"
             + "      durability: 4\n";
 
-    /** Sections of newer versions, added once at the end of an older file (a test keeps the bundled file the same). */
+    /** The background of the claim block texts, added once to files that lack it (the bundled file has the same). */
+    static final String HOLOGRAM = ""
+            + "# Голограмма над блоком привата. background: фон текста \"#AARRGGBB\" (AA - прозрачность: 00 - нет фона, FF - сплошной),\n"
+            + "# \"#20000000\" - почти прозрачный, default - как у игры. Тень у текста остаётся.\n"
+            + "hologram:\n"
+            + "  background: \"#20000000\"\n";
+
+        /** Sections of newer versions, added once at the end of an older file (a test keeps the bundled file the same). */
     static final String EXTRA = ""
             + "# Магазин улучшений: ПКМ по блоку привата (хозяин или свой). ЛКМ - купить за уровни опыта, ПКМ - за аметисты.\n"
             + "# Покупка на minutes минут, повторная прибавляет время. tiers: для каких блоков. for: members (свои) или strangers (чужие).\n"
@@ -105,8 +114,28 @@ final class TierUpgrade {
     private TierUpgrade() {}
 
     /** The text with the six blocks and the newer sections, or the same object when it has them already. */
+    /** The three first claim blocks (coal, iron, diamond) are gone: their lines leave the list, whatever they say. */
+    static final java.util.regex.Pattern OLD_KIND = java.util.regex.Pattern.compile("(?m)^    (small|middle|big): \\{.*}[ \\t]*(#.*)?\\r?\\n?");
+
+    /** Which of the three old blocks the file still has. */
+    static List<String> oldKinds(String text) {
+        List<String> out = new ArrayList<>();
+        java.util.regex.Matcher m = OLD_KIND.matcher(text);
+        while (m.find()) {
+            out.add(m.group(1));
+        }
+        return out;
+    }
+
     static String apply(String text) {
-        String out = tiers(lower(text));
+        String out = tiers(lower(OLD_KIND.matcher(text).replaceAll("")));
+        if (out.equals(text)) {
+            return text;
+        }
+        if (!out.matches("(?s)(.*\\n)?hologram:.*")) { // the look of the texts over the blocks
+            String nl = out.contains("\r\n") ? "\r\n" : "\n";
+            out = out + (out.isEmpty() || out.endsWith("\n") ? "" : nl) + nl + HOLOGRAM.replace("\n", nl);
+        }
         if (!out.matches("(?s)(.*\\n)?upgrades:.*")) {
             String nl = out.contains("\r\n") ? "\r\n" : "\n";
             out = out + (out.isEmpty() || out.endsWith("\n") ? "" : nl) + nl + EXTRA.replace("\n", nl);
@@ -214,6 +243,10 @@ final class TierUpgrade {
                 return Done.NOTHING;
             }
             SafeFile.write(file, next);
+            List<String> gone = oldKinds(text);
+            if (!gone.isEmpty()) {
+                logger.info("modules/claims.yml: the old claim blocks " + gone + " are taken out; their claims stay, their items become the new blocks");
+            }
             logger.info("modules/claims.yml: the claim blocks and the shop sections are brought up to date, your own settings are kept");
             return lowered(text, next) ? Done.LOWERED : Done.CHANGED;
         } catch (IOException e) {

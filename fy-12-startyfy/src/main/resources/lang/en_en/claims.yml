@@ -1,5 +1,6 @@
 # Texts of the claims
 claims:
+  block-converted: "&7This old claim block is a new one now. Place it again."
   merged: "&aMerged into &f{group}&a: &f{claims}&a. Blocks in the group: &f{count}"
   merge-none: "&7No claim of the same kind and owner touches this one."
   merge-no-block: "&cOnly claims of claim blocks can be merged."
