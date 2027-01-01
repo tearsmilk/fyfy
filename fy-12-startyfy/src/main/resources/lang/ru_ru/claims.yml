@@ -1,5 +1,11 @@
 # Тексты приватов
 claims:
+  merged: "&aОбъединено в &f{group}&a: &f{claims}&a. Блоков в группе: &f{count}"
+  merge-none: "&7Рядом нет приватов того же вида и того же хозяина, которые касаются границей."
+  merge-no-block: "&cОбъединяются только приваты из блоков."
+  unmerged: "&7Приват &f{claim} &7вышел из группы &f{group}&7."
+  unmerge-none: "&7Приват &f{claim} &7ни с кем не объединён."
+  item-claim: "&#9AA4B2Приват: &#E8ECF1{claim}"
   tax-none: "&aНет"
   tax-due: "&cЕсть"
   block-placed: "&#DC143C► &#E8ECF1Блок привата установлен."
@@ -23,7 +29,7 @@ claims:
   ps:
     info-header: "<gradient:#FFD54F:#FF8F00>═════ Информация о привате ═════</gradient>"
     none: "(нет)"
-    info: ["<gradient:#FFD54F:#FF8F00>Регион: </gradient>&#7FE3F0{claim}&#9AA4B2, <gradient:#FFD54F:#FF8F00>Приоритет: </gradient>&#7FE3F0{priority}", "<gradient:#FFD54F:#FF8F00>Владельцы: </gradient>&#E8ECF1{owners}", "<gradient:#FFD54F:#FF8F00>Участники: </gradient>&#E8ECF1{members}", "<gradient:#FFD54F:#FF8F00>Размер: </gradient>&#7FE3F0({x1},{y1},{z1}) -> ({x2},{y2},{z2})", "<gradient:#FFD54F:#FF8F00>Блок: </gradient>&#E8ECF1{block}", "<gradient:#FFD54F:#FF8F00>Прочность: </gradient>&#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{max}&#E8ECF1 ]", "<gradient:#FFD54F:#FF8F00>Улучшения: </gradient>&#E8ECF1{upgrades}"]
+    info: ["<gradient:#FFD54F:#FF8F00>Регион: </gradient>&#7FE3F0{claim}&#9AA4B2, <gradient:#FFD54F:#FF8F00>Приоритет: </gradient>&#7FE3F0{priority}", "<gradient:#FFD54F:#FF8F00>Владельцы: </gradient>&#E8ECF1{owners}", "<gradient:#FFD54F:#FF8F00>Участники: </gradient>&#E8ECF1{members}", "<gradient:#FFD54F:#FF8F00>Размер: </gradient>&#7FE3F0({x1},{y1},{z1}) -> ({x2},{y2},{z2})", "<gradient:#FFD54F:#FF8F00>Блок: </gradient>&#E8ECF1{block}", "<gradient:#FFD54F:#FF8F00>Прочность: </gradient>&#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{max}&#E8ECF1 ]", "<gradient:#FFD54F:#FF8F00>Улучшения: </gradient>&#E8ECF1{upgrades}", "<gradient:#FFD54F:#FF8F00>Группа: </gradient>&#E8ECF1{group}&#9AA4B2, <gradient:#FFD54F:#FF8F00>блоков: </gradient>&#FFD54F{blocks}&#9AA4B2, <gradient:#FFD54F:#FF8F00>площадь: </gradient>&#FFD54F{area}"]
     header: "<gradient:#FFD54F:#FF8F00>──── Приваты ────</gradient>"
     hint: "&#9AA4B2Наведи на команду для получения дополнительной информации"
     footer: ""
@@ -47,6 +53,8 @@ claims:
       sethome: {usage: "sethome", hover: ["&#E8ECF1Поставить точку телепорта привата", "&#E8ECF1там, где стоишь"]}
       show: {usage: "show", hover: ["&#E8ECF1Показать границы привата на 15 секунд"]}
       unhide: {usage: "unhide", hover: ["&#E8ECF1Починить прочность уникального привата:", "&#E8ECF1один блок того же вида = +1 прочность"]}
+      merge: {usage: "merge", hover: ["&#E8ECF1Объединить приват, где стоишь, со всеми", "&#E8ECF1соседними того же вида и хозяина:", "&#E8ECF1общее название, люди и улучшения,", "&#E8ECF1каждый блок держит свой квадрат"]}
+      unmerge: {usage: "unmerge", hover: ["&#E8ECF1Вывести приват, где стоишь, из группы"]}
       upgrade: {usage: "upgrade", hover: ["&#E8ECF1Прочность региона: больше прочности", "&#E8ECF1защищённому и уникальному привату", "&#E8ECF1за незеритовые слитки"]}
   block-destroyed: "&cБлок привата &f{claim} &cуничтожен взрывчаткой, защиты больше нет."
   hologram:

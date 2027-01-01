@@ -192,8 +192,8 @@ final class Visits implements Listener {
             return;
         }
         Claim old = now == null ? in.remove(p.getUniqueId()) : in.put(p.getUniqueId(), now);
-        if (old == now || old != null && now != null && old.name.equals(now.name)) {
-            return;
+        if (old == now || old != null && now != null && (old.name.equals(now.name) || ClaimsModule.sameGroup(old, now))) {
+            return; // a group of merged claims is one territory
         }
         if (old != null) {
             say(p, old, Flag.FAREWELL);

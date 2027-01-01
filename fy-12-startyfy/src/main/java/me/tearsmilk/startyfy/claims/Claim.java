@@ -29,6 +29,8 @@ public final class Claim {
     volatile int bonus;
     /** The material its block was placed as; null for claims placed before it was written down. */
     volatile String material;
+    /** Claims merged with /ps merge share this id (and their people, rules, home and upgrades); null = alone. */
+    volatile String group;
     /** Upgrades of the shop and when each ends, in milliseconds since 1970. A new map for every change. */
     volatile Map<String, Long> boosts = Collections.emptyMap();
     /** A claim with a higher number decides where claims overlap; with equal numbers the smaller claim. */
@@ -55,6 +57,7 @@ public final class Claim {
         c.wear = wear;
         c.bonus = bonus;
         c.material = material;
+        c.group = group;
         c.boosts = boosts;
         c.home = home != null && newBox.contains((int) Math.floor(home[0]), (int) Math.floor(home[1]), (int) Math.floor(home[2])) ? home : null;
         c.owners = owners;
@@ -63,7 +66,31 @@ public final class Claim {
         return c;
     }
 
-    public Set<UUID> owners() {
+    /** The same people, rules, home and upgrades as another claim of its group. */
+    void share(Claim from) {
+        owners = from.owners;
+        members = from.members;
+        flags = from.flags;
+        home = from.home;
+        boosts = from.boosts;
+        priority = from.priority;
+    }
+
+    /** Owners and members of another claim joined into these ones. */
+    void join(Claim other) {
+        Set<UUID> o = new LinkedHashSet<>(owners);
+        o.addAll(other.owners);
+        Set<UUID> m = new LinkedHashSet<>(members);
+        m.addAll(other.members);
+        m.removeAll(o);
+        owners = Collections.unmodifiableSet(o);
+        members = Collections.unmodifiableSet(m);
+        if (home == null) {
+            home = other.home;
+        }
+    }
+
+        public Set<UUID> owners() {
         return owners;
     }
 

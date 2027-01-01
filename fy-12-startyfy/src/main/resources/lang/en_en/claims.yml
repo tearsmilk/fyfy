@@ -1,5 +1,11 @@
 # Texts of the claims
 claims:
+  merged: "&aMerged into &f{group}&a: &f{claims}&a. Blocks in the group: &f{count}"
+  merge-none: "&7No claim of the same kind and owner touches this one."
+  merge-no-block: "&cOnly claims of claim blocks can be merged."
+  unmerged: "&7The claim &f{claim} &7left the group &f{group}&7."
+  unmerge-none: "&7The claim &f{claim} &7is not merged with anything."
+  item-claim: "&#9AA4B2Claim: &#E8ECF1{claim}"
   tax-none: "&aNone"
   tax-due: "&cDue"
   block-placed: "&#DC143C► &#E8ECF1Claim block placed."
@@ -23,7 +29,7 @@ claims:
   ps:
     info-header: "<gradient:#FFD54F:#FF8F00>═════ Claim information ═════</gradient>"
     none: "(none)"
-    info: ["<gradient:#FFD54F:#FF8F00>Claim: </gradient>&#7FE3F0{claim}&#9AA4B2, <gradient:#FFD54F:#FF8F00>Priority: </gradient>&#7FE3F0{priority}", "<gradient:#FFD54F:#FF8F00>Owners: </gradient>&#E8ECF1{owners}", "<gradient:#FFD54F:#FF8F00>Members: </gradient>&#E8ECF1{members}", "<gradient:#FFD54F:#FF8F00>Size: </gradient>&#7FE3F0({x1},{y1},{z1}) -> ({x2},{y2},{z2})", "<gradient:#FFD54F:#FF8F00>Block: </gradient>&#E8ECF1{block}", "<gradient:#FFD54F:#FF8F00>Durability: </gradient>&#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{max}&#E8ECF1 ]", "<gradient:#FFD54F:#FF8F00>Upgrades: </gradient>&#E8ECF1{upgrades}"]
+    info: ["<gradient:#FFD54F:#FF8F00>Claim: </gradient>&#7FE3F0{claim}&#9AA4B2, <gradient:#FFD54F:#FF8F00>Priority: </gradient>&#7FE3F0{priority}", "<gradient:#FFD54F:#FF8F00>Owners: </gradient>&#E8ECF1{owners}", "<gradient:#FFD54F:#FF8F00>Members: </gradient>&#E8ECF1{members}", "<gradient:#FFD54F:#FF8F00>Size: </gradient>&#7FE3F0({x1},{y1},{z1}) -> ({x2},{y2},{z2})", "<gradient:#FFD54F:#FF8F00>Block: </gradient>&#E8ECF1{block}", "<gradient:#FFD54F:#FF8F00>Durability: </gradient>&#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{max}&#E8ECF1 ]", "<gradient:#FFD54F:#FF8F00>Upgrades: </gradient>&#E8ECF1{upgrades}", "<gradient:#FFD54F:#FF8F00>Group: </gradient>&#E8ECF1{group}&#9AA4B2, <gradient:#FFD54F:#FF8F00>blocks: </gradient>&#FFD54F{blocks}&#9AA4B2, <gradient:#FFD54F:#FF8F00>area: </gradient>&#FFD54F{area}"]
     header: "<gradient:#FFD54F:#FF8F00>──── Claims ────</gradient>"
     hint: "&#9AA4B2Hover a command for more information"
     footer: ""
@@ -47,6 +53,8 @@ claims:
       sethome: {usage: "sethome", hover: ["&#E8ECF1Set the teleport point of the claim", "&#E8ECF1where you stand"]}
       show: {usage: "show", hover: ["&#E8ECF1Show the borders of the claim for 15 seconds"]}
       unhide: {usage: "unhide", hover: ["&#E8ECF1Mend the durability of a unique claim:", "&#E8ECF1one block of the same kind = +1"]}
+      merge: {usage: "merge", hover: ["&#E8ECF1Merge the claim you stand in with every", "&#E8ECF1touching claim of the same kind and owner:", "&#E8ECF1one name, people and upgrades,", "&#E8ECF1every block keeps its own square"]}
+      unmerge: {usage: "unmerge", hover: ["&#E8ECF1Take the claim you stand in out of its group"]}
       upgrade: {usage: "upgrade", hover: ["&#E8ECF1More durability for protected", "&#E8ECF1and unique claims,", "&#E8ECF1for netherite ingots"]}
   block-destroyed: "&cThe claim block of &f{claim} &cwas destroyed by explosives, the claim is gone."
   hologram:

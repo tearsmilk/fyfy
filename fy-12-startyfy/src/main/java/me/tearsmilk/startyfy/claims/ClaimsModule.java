@@ -423,7 +423,17 @@ public final class ClaimsModule extends Module implements Lands {
                         : blocks.left(c) + "/" + blocks.max(c),
                 "left", String.valueOf(blocks.shownLeft(c)), "max", String.valueOf(blocks.shownMax(c)), "upgrades", boosts == null ? "-" : boosts.running(c),
                 "x1", String.valueOf(c.box.x1), "y1", String.valueOf(c.box.y1), "z1", String.valueOf(c.box.z1),
-                "x2", String.valueOf(c.box.x2), "y2", String.valueOf(c.box.y2), "z2", String.valueOf(c.box.z2));
+                "x2", String.valueOf(c.box.x2), "y2", String.valueOf(c.box.y2), "z2", String.valueOf(c.box.z2),
+                "group", c.group == null ? plugin.messages().raw("claims.ps.none", "-") : c.group, "blocks", String.valueOf(group(c).size()), "area", String.valueOf(area(c)));
+    }
+
+    /** Blocks of land (width x length) the claim or its whole group holds. */
+    long area(Claim c) {
+        long sum = 0;
+        for (Claim o : group(c)) {
+            sum += (long) o.box.width() * o.box.length();
+        }
+        return sum;
     }
 
     /** The name of the claim block that holds it, "-" for a claim of the axe. */
@@ -564,6 +574,153 @@ public final class ClaimsModule extends Module implements Lands {
             writeNow();
             plugin.getLogger().info(n + " claims keep the durability their block had before it got weaker");
         }
+    }
+
+        // ---------------------------------------------------------------- groups (/ps merge)
+
+    /**
+     * Claims that /ps merge would add: claim blocks of the same tier that this owner owns, touching the group or each
+     * other side by side, with the whole groups they are in. No Bukkit.
+     */
+    static List<Claim> mergeable(ClaimIndex index, Claim c, UUID who) {
+        List<Claim> added = new ArrayList<>();
+        if (c.block == null) {
+            return added;
+        }
+        java.util.Set<Claim> seen = new java.util.LinkedHashSet<>(group(index, c));
+        java.util.Deque<Claim> todo = new java.util.ArrayDeque<>(seen);
+        while (!todo.isEmpty()) {
+            Claim x = todo.poll();
+            Box around = new Box(x.box.x1 - 1, x.box.y1, x.box.z1 - 1, x.box.x2 + 1, x.box.y2, x.box.z2 + 1);
+            for (Claim y : index.touching(x.world, around)) {
+                if (seen.contains(y) || y.block == null || !java.util.Objects.equals(y.kind, c.kind) || !y.owns(who) || !beside(x.box, y.box)) {
+                    continue;
+                }
+                for (Claim mate : group(index, y)) { // a group it is in comes along whole
+                    if (seen.add(mate)) {
+                        added.add(mate);
+                        todo.add(mate);
+                    }
+                }
+            }
+        }
+        return added;
+    }
+
+    static List<Claim> group(ClaimIndex index, Claim c) {
+        List<Claim> out = new ArrayList<>();
+        out.add(c);
+        String g = c.group;
+        if (g != null) {
+            for (Claim o : index.all()) {
+                if (o != c && g.equals(o.group)) {
+                    out.add(o);
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The claims of its group, itself first; only itself when it is alone. */
+    List<Claim> group(Claim c) {
+        return group(index, c);
+    }
+
+    static boolean sameGroup(Claim a, Claim b) {
+        return a != null && b != null && a.group != null && a.group.equals(b.group);
+    }
+
+    /** What was changed on one claim of a group goes to all of them: people, rules, home, upgrades. */
+    void syncGroup(Claim from) {
+        if (from.group == null) {
+            return;
+        }
+        synchronized (this) {
+            for (Claim o : group(from)) {
+                if (o != from) {
+                    o.share(from);
+                }
+            }
+        }
+        save();
+    }
+
+    /** Two squares side by side: they share a border over at least one block, without a gap and without overlapping. No Bukkit. */
+    static boolean beside(Box a, Box b) {
+        boolean xs = a.x1 <= b.x2 && b.x1 <= a.x2;
+        boolean zs = a.z1 <= b.z2 && b.z1 <= a.z2;
+        if (xs && zs) {
+            return false; // they overlap
+        }
+        return zs && (a.x2 + 1 == b.x1 || b.x2 + 1 == a.x1) || xs && (a.z2 + 1 == b.z1 || b.z2 + 1 == a.z1);
+    }
+
+    /**
+     * Merges the claim with every claim block of the same tier and the same owner that touches it, and with those touching
+     * them. People and owners are joined, rules and home come from this claim, upgrades keep the longest time of each.
+     * @return the claims that were added to the group now
+     */
+    List<Claim> merge(Player p, Claim c) {
+        List<Claim> added = new ArrayList<>();
+        synchronized (this) {
+            if (c.block == null || index.byName(c.name) != c) {
+                return added;
+            }
+            java.util.Set<Claim> seen = new java.util.LinkedHashSet<>(group(index, c));
+            added.addAll(mergeable(index, c, p.getUniqueId()));
+            seen.addAll(added);
+            if (added.isEmpty()) {
+                return added;
+            }
+            String id = c.group != null ? c.group : c.name;
+            for (boolean taken = true; taken; ) { // an id no claim outside of these has
+                taken = false;
+                for (Claim o : index.all()) {
+                    if (id.equals(o.group) && !seen.contains(o)) {
+                        taken = true;
+                        id = id + "+";
+                        break;
+                    }
+                }
+            }
+            java.util.Map<String, Long> boosts = new java.util.LinkedHashMap<>(c.boosts);
+            for (Claim o : seen) {
+                if (o != c) {
+                    c.join(o);
+                    o.boosts.forEach((k, v) -> boosts.merge(k, v, Math::max));
+                }
+            }
+            c.boosts = java.util.Collections.unmodifiableMap(boosts);
+            for (Claim o : seen) {
+                o.group = id;
+                if (o != c) {
+                    o.share(c);
+                }
+            }
+            c.group = id;
+        }
+        save();
+        return added;
+    }
+
+    /** The claim leaves its group; it keeps a copy of what the group had. @return false when it was in none */
+    boolean unmerge(Claim c) {
+        synchronized (this) {
+            if (c.group == null) {
+                return false;
+            }
+            List<Claim> rest = group(c);
+            rest.remove(c);
+            c.group = null;
+            if (rest.size() == 1) {
+                rest.get(0).group = null;
+            } else if (!rest.isEmpty() && c.name.equals(rest.get(0).group)) {
+                String next = rest.get(0).name; // the group was named after this one
+                rest.forEach(o -> o.group = next);
+            }
+        }
+        save();
+        return true;
     }
 
         boolean manages(Player p, Claim c) {

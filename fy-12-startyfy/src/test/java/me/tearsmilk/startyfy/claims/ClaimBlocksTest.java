@@ -203,4 +203,63 @@ public class ClaimBlocksTest {
         }
         assertEquals("on average 10% more", 330000, sum, 3000);
     }
+
+    private static Claim block(String name, int x, int z, int r, String kind, java.util.UUID owner) {
+        Claim c = new Claim(name, "world", new me.tearsmilk.startyfy.axe.Box(x - r, -64, z - r, x + r, 319, z + r), 1, new int[] {x, 0, z});
+        c.kind = kind;
+        c.owner(owner, true);
+        return c;
+    }
+
+    @Test
+    public void squaresSideBySide() {
+        me.tearsmilk.startyfy.axe.Box a = new me.tearsmilk.startyfy.axe.Box(0, 0, 0, 4, 10, 4);
+        assertTrue(ClaimsModule.beside(a, new me.tearsmilk.startyfy.axe.Box(5, 0, 0, 9, 10, 4)));
+        assertTrue("a shared border of one block is enough", ClaimsModule.beside(a, new me.tearsmilk.startyfy.axe.Box(5, 0, 4, 9, 10, 8)));
+        assertFalse("corners only", ClaimsModule.beside(a, new me.tearsmilk.startyfy.axe.Box(5, 0, 5, 9, 10, 9)));
+        assertFalse("a gap", ClaimsModule.beside(a, new me.tearsmilk.startyfy.axe.Box(6, 0, 0, 10, 10, 4)));
+        assertFalse("overlapping", ClaimsModule.beside(a, new me.tearsmilk.startyfy.axe.Box(4, 0, 0, 8, 10, 4)));
+        assertTrue(ClaimsModule.beside(a, new me.tearsmilk.startyfy.axe.Box(0, 0, -5, 4, 10, -1)));
+    }
+
+    @Test
+    public void mergeFindsTheChainOfTheSameTierAndOwner() {
+        java.util.UUID me = new java.util.UUID(1, 1);
+        java.util.UUID other = new java.util.UUID(2, 2);
+        ClaimIndex index = new ClaimIndex();
+        Claim a = block("a", 0, 0, 2, "tiny", me);
+        Claim b = block("b", 5, 0, 2, "tiny", me);
+        Claim c = block("c", 10, 0, 2, "tiny", me);
+        Claim far = block("far", 16, 0, 2, "tiny", me);
+        Claim kind = block("kind", 0, 5, 2, "little", me);
+        Claim theirs = block("theirs", -5, 0, 2, "tiny", other);
+        for (Claim x : new Claim[] {a, b, c, far, kind, theirs}) {
+            index.add(x);
+        }
+        java.util.List<Claim> found = ClaimsModule.mergeable(index, a, me);
+        assertEquals("b and c through b; not the far one, another tier or another owner", Arrays.asList(b, c), found);
+        c.group = "g";
+        far.group = "g";
+        assertEquals("a group comes along whole", Arrays.asList(b, c, far), ClaimsModule.mergeable(index, a, me));
+        assertTrue(ClaimsModule.mergeable(index, theirs, other).isEmpty());
+        assertTrue(ClaimsModule.sameGroup(c, far));
+        assertFalse(ClaimsModule.sameGroup(a, b));
+    }
+
+    @Test
+    public void aGroupSharesPeopleRulesAndUpgrades() {
+        java.util.UUID me = new java.util.UUID(1, 1);
+        java.util.UUID friend = new java.util.UUID(3, 3);
+        Claim a = block("a", 0, 0, 2, "tiny", me);
+        Claim b = block("b", 5, 0, 2, "tiny", me);
+        b.member(friend, true);
+        b.home = new double[] {1, 2, 3, 0, 0};
+        a.join(b);
+        assertTrue(a.members().contains(friend));
+        assertEquals(1, a.home[0], 0);
+        a.boosts = java.util.Collections.singletonMap("haste", 500L);
+        b.share(a);
+        assertEquals(a.boosts, b.boosts);
+        assertEquals(a.members(), b.members());
+    }
 }

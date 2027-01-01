@@ -90,6 +90,7 @@ final class ClaimCommands {
                 Location l = p.getLocation();
                 c.home = new double[] {l.getX(), l.getY(), l.getZ(), l.getYaw(), l.getPitch()};
                 claims.save();
+                claims.syncGroup(c);
                 tell(p, "claims.home-set", "claim", c.name);
             }); return;
             case "rename": need(rest, 1); with(p, word(rest, 1), true, c -> rename(p, c, rest[0])); return;
@@ -304,6 +305,7 @@ final class ClaimCommands {
             if (done) {
                 claims.remember(id, real);
                 claims.save();
+                claims.syncGroup(c);
             }
             tell(p, done ? "claims." + (owner ? "owner" : "member") + (add ? "-added" : "-removed") : add ? "claims.already" : "claims.not-in",
                     "player", Messages.literal(real), "claim", c.name);
@@ -360,6 +362,7 @@ final class ClaimCommands {
             return;
         }
         claims.save();
+        claims.syncGroup(c);
         String now = c.flag(f);
         tell(p, "claims.flag-set", "flag", f.id, "claim", c.name,
                 "value", f.text && now != null ? Messages.literal(now) : plugin.messages().raw("claims.value." + (now == null ? "reset" : now), v));

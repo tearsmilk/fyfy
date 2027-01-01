@@ -23,7 +23,7 @@ import java.util.Locale;
 final class PsCommand {
 
     /** Words of /ps, in the order of the help screen (texts: claims.ps.help.WORD). */
-    static final List<String> HELP = Arrays.asList("info", "list", "add", "remove", "addowner", "removeowner", "upgrade", "unhide", "flag", "home", "sethome", "show");
+    static final List<String> HELP = Arrays.asList("info", "list", "add", "remove", "addowner", "removeowner", "upgrade", "unhide", "merge", "unmerge", "flag", "home", "sethome", "show");
     private static final int CHAT = 320;
 
     private final ClaimsModule claims;
@@ -77,6 +77,28 @@ final class PsCommand {
                 return;
             case "upgrade":
                 rg.with(p, null, true, c -> claims.strength.open(p, c));
+                return;
+            case "merge":
+                rg.with(p, null, true, c -> {
+                    if (c.block == null) {
+                        tell(p, "claims.merge-no-block");
+                        return;
+                    }
+                    List<Claim> added = claims.merge(p, c);
+                    if (added.isEmpty()) {
+                        tell(p, "claims.merge-none");
+                    } else {
+                        List<String> names = new ArrayList<>();
+                        added.forEach(x -> names.add(x.name));
+                        tell(p, "claims.merged", "group", c.group, "claims", String.join(", ", names), "count", String.valueOf(claims.group(c).size()));
+                    }
+                });
+                return;
+            case "unmerge":
+                rg.with(p, null, true, c -> {
+                    String g = c.group;
+                    tell(p, claims.unmerge(c) ? "claims.unmerged" : "claims.unmerge-none", "claim", c.name, "group", g == null ? "" : g);
+                });
                 return;
             case "unhide":
                 rg.with(p, null, true, c -> repairMenu(p, c));

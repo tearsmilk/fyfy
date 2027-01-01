@@ -117,6 +117,8 @@ final class PrivateBlocks implements Listener {
     private final NamespacedKey bonusKey;
     /** The durability of its kind when the item was made; items without it were made before the protected block got weaker. */
     private final NamespacedKey baseKey;
+    /** The name of the claim the block held; placed again, it gets that name back when it is free. */
+    private final NamespacedKey nameKey;
     private volatile Map<String, Kind> kinds = Collections.emptyMap();
     private volatile boolean plain;
     private final List<NamespacedKey> recipes = new ArrayList<>();
@@ -132,6 +134,7 @@ final class PrivateBlocks implements Listener {
         this.wornKey = Brand.key("private-block-worn");
         this.bonusKey = Brand.key("private-block-bonus");
         this.baseKey = Brand.key("private-block-base");
+        this.nameKey = Brand.key("private-block-name");
     }
 
     void reload(ConfigurationSection s, Problems problems) {
@@ -273,6 +276,11 @@ final class PrivateBlocks implements Listener {
 
     /** @param bonus durability bought on top; it stays with the block too */
     ItemStack item(Kind k, Player p, int worn, int bonus) {
+        return item(k, p, worn, bonus, null);
+    }
+
+    /** @param claim the name of the claim the block held, or null; it is written under the description */
+    ItemStack item(Kind k, Player p, int worn, int bonus, String claim) {
         String button = plugin.messages().raw("gui.claims.block-" + k.id + ".name", null) != null ? "block-" + k.id : "private-block";
         ItemStack i = plugin.icons().text(Icons.look(k.look, k.block), p, "claims", button, k.values(plugin, Math.max(0, k.durability + bonus - worn), k.durability + bonus));
         ItemMeta m = i.getItemMeta();
@@ -285,6 +293,12 @@ final class PrivateBlocks implements Listener {
         }
         if (k.durability > 0) {
             m.getPersistentDataContainer().set(baseKey, PersistentDataType.INTEGER, k.durability);
+        }
+        if (claim != null) {
+            m.getPersistentDataContainer().set(nameKey, PersistentDataType.STRING, claim);
+            List<String> lore = m.hasLore() ? new ArrayList<>(m.getLore()) : new ArrayList<>();
+            lore.add(Messages.format(p, plugin.messages().raw("claims.item-claim", "&#9AA4B2Приват: &#E8ECF1{claim}"), "claim", claim));
+            m.setLore(lore);
         }
         i.setItemMeta(m);
         return i;
@@ -453,7 +467,9 @@ final class PrivateBlocks implements Listener {
         while (claims.index().byName(name + "-" + n) != null) {
             n++;
         }
-        Claim c = claims.make(p, name + "-" + n, b.getWorld(), box, new int[] {b.getX(), b.getY(), b.getZ()}, k.id);
+        String was = event.getItemInHand().hasItemMeta() ? event.getItemInHand().getItemMeta().getPersistentDataContainer().get(nameKey, PersistentDataType.STRING) : null;
+        String use = was != null && ClaimsModule.NAME.matcher(was).matches() && claims.index().byName(was) == null ? was : name + "-" + n;
+        Claim c = claims.make(p, use, b.getWorld(), box, new int[] {b.getX(), b.getY(), b.getZ()}, k.id);
         if (c == null) {
             event.setCancelled(true); // the server puts the block back into his hand
             return;
@@ -536,7 +552,7 @@ final class PrivateBlocks implements Listener {
         event.setExpToDrop(0);
         if (p.getGameMode() != GameMode.CREATIVE) {
             b.getWorld().dropItemNaturally(b.getLocation(), k == null || plain && k.price == 0 && k.shape == null && k.silk.isEmpty() && k.durability == 0
-                    ? new ItemStack(b.getType()) : item(k, p, c.wear, c.bonus));
+                    ? new ItemStack(b.getType()) : item(k, p, c.wear, c.bonus, c.name));
         }
     }
 

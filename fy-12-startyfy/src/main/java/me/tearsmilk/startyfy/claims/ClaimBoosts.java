@@ -169,17 +169,18 @@ final class ClaimBoosts implements Listener {
                     next.put(id, Math.max(now, until - length)); // another hour came on top: take only this one
                     c.boosts = Collections.unmodifiableMap(next);
                 }
-                return;
-            }
-            Map<String, Long> next = new LinkedHashMap<>(c.boosts);
-            long back = until - length;
-            if (back > now) {
-                next.put(id, back);
             } else {
-                next.remove(id);
+                Map<String, Long> next = new LinkedHashMap<>(c.boosts);
+                long back = until - length;
+                if (back > now) {
+                    next.put(id, back);
+                } else {
+                    next.remove(id);
+                }
+                c.boosts = Collections.unmodifiableMap(next);
             }
-            c.boosts = Collections.unmodifiableMap(next);
         }
+        claims.syncGroup(c);
     }
 
     /** Running upgrades of the claim: "name (time)" for each, or the word for none. */
@@ -323,6 +324,7 @@ final class ClaimBoosts implements Listener {
             plugin.messages().send(p, "claims.not-yours", "claim", c.name);
             return;
         }
+        claims.syncGroup(c);
         plugin.messages().send(p, "claims.upgrade-bought", "upgrade", name, "claim", c.name, "time", plugin.messages().time(left(c, b.id, System.currentTimeMillis()) / 1000));
         plugin.sched().entity(p, () -> apply(p));
     }
