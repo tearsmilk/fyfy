@@ -15,7 +15,9 @@ import java.util.logging.Logger;
  */
 final class TierUpgrade {
 
-    static final String MARK = "  tiers-version: 2";
+    static final String MARK = "  tiers-version: 3";
+    /** Files from the first version of the six blocks: the protected one was stronger then. */
+    static final String MARK2 = "  tiers-version: 2";
 
     /** The blocks as the bundled file has them (a test keeps both the same). */
     static final String TIERS = ""
@@ -104,7 +106,7 @@ final class TierUpgrade {
 
     /** The text with the six blocks and the newer sections, or the same object when it has them already. */
     static String apply(String text) {
-        String out = tiers(text);
+        String out = tiers(lower(text));
         if (!out.matches("(?s)(.*\\n)?upgrades:.*")) {
             String nl = out.contains("\r\n") ? "\r\n" : "\n";
             out = out + (out.isEmpty() || out.endsWith("\n") ? "" : nl) + nl + EXTRA.replace("\n", nl);
@@ -112,8 +114,42 @@ final class TierUpgrade {
         return out.equals(text) ? text : out;
     }
 
+    /**
+     * The protected block starts at durability 1 now, it was 2. A file of that time gets 1 and former-durability: 2, so that
+     * claims and items of that time keep what they had (see ClaimsModule). Once: the file is version 3 then.
+     */
+    static String lower(String text) {
+        if (!text.contains(MARK2)) {
+            return text;
+        }
+        String nl = text.contains("\r\n") ? "\r\n" : "\n";
+        String[] lines = text.split("\r?\n", -1);
+        StringBuilder out = new StringBuilder();
+        boolean prot = false;
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i];
+            if (line.equals(MARK2)) {
+                line = MARK;
+            } else if (line.startsWith("    ") && !line.startsWith("     ") && !line.trim().startsWith("#")) {
+                prot = line.trim().equals("protected:");
+            } else if (prot && line.equals("      durability: 2")) {
+                line = "      durability: 1" + nl + "      former-durability: 2";
+            }
+            out.append(line);
+            if (i < lines.length - 1) {
+                out.append(nl);
+            }
+        }
+        return out.toString();
+    }
+
+    /** Whether the protected block got weaker with this change: the claims of that time must keep their durability. */
+    static boolean lowered(String before, String after) {
+        return before.contains(MARK2) && !before.contains("former-durability: 2") && after.contains("      former-durability: 2");
+    }
+
     private static String tiers(String text) {
-        if (text.contains(MARK)) {
+        if (text.contains(MARK) || text.contains(MARK2)) {
             return text;
         }
         String nl = text.contains("\r\n") ? "\r\n" : "\n";
@@ -164,23 +200,25 @@ final class TierUpgrade {
         return out.toString();
     }
 
-    /** @return whether the file was changed */
-    static boolean upgrade(File file, Logger logger) {
+    /** What upgrade() did. */
+    enum Done { NOTHING, CHANGED, LOWERED }
+
+    static Done upgrade(File file, Logger logger) {
         if (!file.isFile()) {
-            return false;
+            return Done.NOTHING;
         }
         try {
             String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
             String next = apply(text);
             if (next == text) {
-                return false;
+                return Done.NOTHING;
             }
             SafeFile.write(file, next);
-            logger.info("modules/claims.yml: the six claim blocks are added to private-blocks, your own blocks are kept");
-            return true;
+            logger.info("modules/claims.yml: the claim blocks and the shop sections are brought up to date, your own settings are kept");
+            return lowered(text, next) ? Done.LOWERED : Done.CHANGED;
         } catch (IOException e) {
             logger.warning("modules/claims.yml could not get the claim blocks: " + e.getMessage());
-            return false;
+            return Done.NOTHING;
         }
     }
 }

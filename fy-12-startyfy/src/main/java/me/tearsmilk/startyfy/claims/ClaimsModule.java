@@ -76,6 +76,8 @@ public final class ClaimsModule extends Module implements Lands {
     PrivateBlocks blocks;
     ClaimBoosts boosts;
     ClaimStrength strength;
+    /** A claim block got weaker in the file just now: the claims placed before keep their durability (once, when the claims are read). */
+    private boolean keepFormer;
     private ClaimHolos holos;
     /** Tiers whose durability /ps unhide mends with a block of the same tier. */
     volatile java.util.Set<String> repairTiers = java.util.Collections.emptySet();
@@ -121,10 +123,17 @@ public final class ClaimsModule extends Module implements Lands {
             blocks = new PrivateBlocks(plugin, this);
         }
         org.bukkit.configuration.ConfigurationSection pb = conf().getConfigurationSection("private-blocks");
-        if (TierUpgrade.upgrade(new java.io.File(plugin.getDataFolder(), "modules/claims.yml"), plugin.getLogger())) {
+        TierUpgrade.Done done = TierUpgrade.upgrade(new java.io.File(plugin.getDataFolder(), "modules/claims.yml"), plugin.getLogger());
+        if (done != TierUpgrade.Done.NOTHING) {
             pb = plugin.settings("modules/claims.yml").getConfigurationSection("private-blocks");
         }
+        if (done == TierUpgrade.Done.LOWERED) {
+            keepFormer = true;
+        }
         blocks.reload(pb, problems);
+        if (keepFormer && on()) { // else when the claims are read
+            keepFormer();
+        }
         if (boosts == null) {
             boosts = new ClaimBoosts(this, plugin);
         }
@@ -145,6 +154,9 @@ public final class ClaimsModule extends Module implements Lands {
         index = new ClaimIndex();
         file = new DataFile(plugin, "claims", () -> ClaimFile.write(index, names));
         ClaimFile.read(file.read(), index, names, plugin.getLogger());
+        if (keepFormer) {
+            keepFormer();
+        }
         identity("claims", this::moveOwner);
         selections = Selections.hold(plugin, this);
         ClaimMenus menus = new ClaimMenus(this, plugin);
@@ -537,24 +549,47 @@ public final class ClaimsModule extends Module implements Lands {
         return out;
     }
 
-    boolean manages(Player p, Claim c) {
+    /** Claims of a kind that starts weaker now get the difference as bought durability. */
+    private void keepFormer() {
+        keepFormer = false;
+        int n = 0;
+        for (Claim c : index.all()) {
+            PrivateBlocks.Kind k = c.block == null ? null : blocks.kind(c.kind);
+            if (k != null && k.former > k.durability) {
+                c.bonus += k.former - k.durability;
+                n++;
+            }
+        }
+        if (n > 0) {
+            writeNow();
+            plugin.getLogger().info(n + " claims keep the durability their block had before it got weaker");
+        }
+    }
+
+        boolean manages(Player p, Claim c) {
         return c.owns(p.getUniqueId()) || p.hasPermission(ADMIN);
     }
 
         /** The claims on the disk before returning: a purchase must be there before it is paid. */
-    void writeNow() {
+    /** @return false when the disk did not take it: then nothing may be charged */
+    boolean writeNow() {
         try {
             file.writeNow();
-        } catch (java.io.IOException e) {
+            return true;
+        } catch (java.io.IOException | RuntimeException e) {
             plugin.trouble("data/claims.yml was not written", e);
+            return false;
         }
     }
 
-        void drop(Player p, Claim c) {
+        /** @return whether this call removed it */
+    boolean drop(Player p, Claim c) {
         if (index.remove(c)) {
             save();
             plugin.messages().send(p, "claims.removed", "claim", c.name);
+            return true;
         }
+        return false;
     }
 
     // ---------------------------------------------------------------- the file

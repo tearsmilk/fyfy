@@ -167,12 +167,20 @@ final class ClaimStrength {
             return;
         }
         synchronized (claims) {
-            if (claims.blocks.max(c) != before) {
-                return; // somebody else was faster
+            if (claims.blocks.max(c) != before || claims.index().byName(c.name) != c) {
+                return; // somebody else was faster, or the claim was replaced
             }
             c.bonus = level - k.durability;
         }
-        claims.writeNow(); // on the disk before the ingots go
+        if (!claims.writeNow()) { // on the disk before the ingots go
+            synchronized (claims) {
+                if (claims.blocks.max(c) == level) {
+                    c.bonus = before - k.durability;
+                }
+            }
+            plugin.messages().send(p, "command.error");
+            return;
+        }
         Map<Integer, ItemStack> missing = cost == 0 ? Collections.<Integer, ItemStack>emptyMap() : p.getInventory().removeItem(new ItemStack(pay, cost));
         if (!missing.isEmpty()) { // they went somewhere in the meantime: all back as it was
             int short_ = 0;
@@ -183,7 +191,9 @@ final class ClaimStrength {
                 p.getInventory().addItem(new ItemStack(pay, cost - short_));
             }
             synchronized (claims) {
-                c.bonus = before - k.durability;
+                if (claims.blocks.max(c) == level) {
+                    c.bonus = before - k.durability;
+                }
             }
             claims.save();
             plugin.messages().send(p, "claims.strength-no-ingots", "cost", String.valueOf(cost), "have", String.valueOf(count(p)));

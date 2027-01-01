@@ -157,7 +157,6 @@ lang/en_en/claims.yml	    - "&7Size: &f{width}x{height}x{length}"	    - "&7Size:
 # Claim blocks, owner update 2027-01-01: netherite protected block, unique hidden
 modules/claims.yml	    # 5. Защищённый: только выдача (с ивентов). Прочность снимают лишь C4 и Разрывная волна	    # 5. Защищённый: крафт из 9 незеритовых слитков вместо обычного незеритового блока (replaces-vanilla: [] - вернуть его)
 modules/claims.yml	      item: "REINFORCED_DEEPSLATE|OBSIDIAN"	      item: NETHERITE_BLOCK\n      recipe: {shape: ["NNN", "NNN", "NNN"], keys: {N: NETHERITE_INGOT}}\n      replaces-vanilla: [netherite_block]
-modules/claims.yml	      durability: 2	      durability: 1
 modules/claims.yml	    # 6. Уникальный: только выдача (потом магазин)	    # 6. Уникальный: пока скрыт, игрокам не выдаётся (потом магазин). Прочность чинит /ps unhide
 modules/claims.yml	      item: "MUD_BRICKS|BRICKS"	      item: ANCIENT_DEBRIS  # пока скрыт\n      hidden: true\n      no-base-search: true
 lang/ru_ru/claims.yml	    tiny: ["<gradient:#9CF6FF:#3FC5E8>Крошечный приват</gradient>", "&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#9AA4B2Владелец: &#E8ECF1{owner}"]	    tiny: ["<gradient:#9CF6FF:#3FC5E8>Крошечный приват</gradient>", "&#9AA4B2Владелец: &#FFD54F{owner}", "&#9AA4B2Прочность: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]

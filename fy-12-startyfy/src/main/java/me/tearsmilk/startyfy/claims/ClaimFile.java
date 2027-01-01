@@ -66,6 +66,9 @@ final class ClaimFile {
                 if (c.bonus > 0) {
                     y.set(k + "bonus", c.bonus);
                 }
+                if (c.material != null) {
+                    y.set(k + "material", c.material);
+                }
                 long now = System.currentTimeMillis();
                 for (java.util.Map.Entry<String, Long> b : c.boosts.entrySet()) {
                     if (b.getValue() > now) {
@@ -123,6 +126,7 @@ final class ClaimFile {
                 c.kind = s.getString("kind");
                 c.wear = Math.max(0, s.getInt("wear"));
                 c.bonus = Math.max(0, s.getInt("bonus"));
+                c.material = s.getString("material");
                 org.bukkit.configuration.ConfigurationSection bs = s.getConfigurationSection("boosts");
                 if (bs != null) {
                     java.util.Map<String, Long> boosts = new java.util.LinkedHashMap<>();

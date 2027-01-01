@@ -159,4 +159,48 @@ public class ClaimBlocksTest {
         String once = TierUpgrade.apply(OLD_DEFAULTS);
         assertSame(once, TierUpgrade.apply(once));
     }
+
+    /** The protected block of the first six-block version (durability 2), as the line upgrades leave it. */
+    private static final String V2 = "enabled: true\n"
+            + "private-blocks:\n"
+            + "  tiers-version: 2\n"
+            + "  plain-blocks-too: false\n"
+            + "  list:\n"
+            + "    protected:\n"
+            + "      item: NETHERITE_BLOCK\n"
+            + "      size: 31\n"
+            + "      height: 0\n"
+            + "      durability: 2\n"
+            + "    unique:\n"
+            + "      item: ANCIENT_DEBRIS\n"
+            + "      size: 31\n"
+            + "      durability: 2\n";
+
+    @Test
+    public void theProtectedBlockOfTheFirstVersionKeepsItsStrength() throws Exception {
+        String next = TierUpgrade.apply(V2);
+        YamlConfiguration y = yaml(next);
+        assertEquals(1, y.getInt("private-blocks.list.protected.durability"));
+        assertEquals(2, y.getInt("private-blocks.list.protected.former-durability"));
+        assertEquals("only the protected one", 2, y.getInt("private-blocks.list.unique.durability"));
+        assertFalse(y.contains("private-blocks.list.unique.former-durability"));
+        assertTrue(TierUpgrade.lowered(V2, next));
+        assertTrue(next.contains(TierUpgrade.MARK));
+        assertSame("once", next, TierUpgrade.apply(next));
+        assertFalse(TierUpgrade.lowered(next, TierUpgrade.apply(next)));
+        assertFalse("new files are never lowered", TierUpgrade.lowered(OLD_DEFAULTS, TierUpgrade.apply(OLD_DEFAULTS)));
+    }
+
+    @Test
+    public void moreExperienceAlsoForSmallDrops() {
+        assertEquals(3, ClaimBoosts.more(3, 0.1, 0.5));
+        assertEquals(4, ClaimBoosts.more(3, 0.1, 0.1));
+        assertEquals(0, ClaimBoosts.more(0, 0.1, 0.0));
+        java.util.Random r = new java.util.Random(7);
+        long sum = 0;
+        for (int i = 0; i < 100000; i++) {
+            sum += ClaimBoosts.more(3, 0.1, r.nextDouble());
+        }
+        assertEquals("on average 10% more", 330000, sum, 3000);
+    }
 }

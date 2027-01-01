@@ -55,7 +55,7 @@ owners-may-change: [use, chests, animals, vehicles, entry, pearls, pickup, pvp, 
 # price: цена в /rg blocks, 0 = не продаётся. hidden: true = не показывать в /rg blocks. Выдать: /rg give ИГРОК НАЗВАНИЕ [сколько]
 # Названия, описания и голограммы: lang/ru_ru/claims.yml (gui.claims.block-НАЗВАНИЕ, claims.hologram.НАЗВАНИЕ)
 private-blocks:
-  tiers-version: 2
+  tiers-version: 3
   # true = годится любой такой блок, а не только выданный, скрафченный или добытый.
   plain-blocks-too: false
   list:

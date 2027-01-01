@@ -140,7 +140,7 @@ final class PsCommand {
     private int count(Player p, String tier) {
         int n = 0;
         for (org.bukkit.inventory.ItemStack i : p.getInventory().getStorageContents()) {
-            if (tier.equals(claims.blocks.kindOf(i))) {
+            if (tier.equals(claims.blocks.kindOf(i)) && claims.blocks.plainItem(i)) {
                 n += i.getAmount();
             }
         }
@@ -160,7 +160,7 @@ final class PsCommand {
         org.bukkit.inventory.ItemStack[] all = p.getInventory().getStorageContents();
         int slot = -1;
         for (int i = 0; i < all.length; i++) {
-            if (k.id.equals(claims.blocks.kindOf(all[i]))) {
+            if (k.id.equals(claims.blocks.kindOf(all[i])) && claims.blocks.plainItem(all[i])) { // never one with bought durability
                 slot = i;
                 break;
             }
@@ -171,13 +171,22 @@ final class PsCommand {
         }
         org.bukkit.inventory.ItemStack used = all[slot].clone();
         synchronized (claims) {
+            if (claims.index().byName(c.name) != c) {
+                return;
+            }
             if (c.wear <= 0) {
                 tell(p, "claims.repair-full", "left", String.valueOf(claims.blocks.max(c)), "max", String.valueOf(claims.blocks.max(c)));
                 return;
             }
             c.wear--;
         }
-        claims.writeNow();
+        if (!claims.writeNow()) {
+            synchronized (claims) {
+                c.wear++;
+            }
+            tell(p, "command.error");
+            return;
+        }
         org.bukkit.inventory.ItemStack now = p.getInventory().getItem(slot);
         if (now == null || !now.isSimilar(used) || now.getAmount() != used.getAmount()) { // it went somewhere in the meantime
             synchronized (claims) {

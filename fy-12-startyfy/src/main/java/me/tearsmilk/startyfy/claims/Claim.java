@@ -27,6 +27,8 @@ public final class Claim {
     volatile int wear;
     /** Durability bought on top of the one of its block (/ps upgrade). */
     volatile int bonus;
+    /** The material its block was placed as; null for claims placed before it was written down. */
+    volatile String material;
     /** Upgrades of the shop and when each ends, in milliseconds since 1970. A new map for every change. */
     volatile Map<String, Long> boosts = Collections.emptyMap();
     /** A claim with a higher number decides where claims overlap; with equal numbers the smaller claim. */
@@ -52,6 +54,7 @@ public final class Claim {
         c.kind = kind;
         c.wear = wear;
         c.bonus = bonus;
+        c.material = material;
         c.boosts = boosts;
         c.home = home != null && newBox.contains((int) Math.floor(home[0]), (int) Math.floor(home[1]), (int) Math.floor(home[2])) ? home : null;
         c.owners = owners;

@@ -32,6 +32,8 @@ final class ClaimHolos {
     private final ClaimsModule claims;
     private final StartyFyPlugin plugin;
     private final Map<String, Shown> shown = new ConcurrentHashMap<>();
+    /** The module stopped: a drawing still on its way takes its entities away again. */
+    private volatile boolean closed;
 
     ClaimHolos(ClaimsModule claims, StartyFyPlugin plugin) {
         this.claims = claims;
@@ -52,6 +54,9 @@ final class ClaimHolos {
 
     /** Every second on the global thread. */
     void tick() {
+        if (closed) {
+            return;
+        }
         Set<String> here = new HashSet<>();
         for (Claim c : claims.index().all()) {
             if (c.block == null) {
@@ -83,7 +88,13 @@ final class ClaimHolos {
             s.at = at;
             plugin.sched().regionLater(at, () -> {
                 try {
+                    if (closed) {
+                        return;
+                    }
                     draw(s, at, lines, text);
+                    if (closed) {
+                        remove(s.entities);
+                    }
                 } catch (RuntimeException e) {
                     plugin.getLogger().fine("claim hologram at " + at + ": " + e);
                 } finally {
@@ -141,6 +152,7 @@ final class ClaimHolos {
 
     /** The module stops: the texts go at once where that is allowed. */
     void clear() {
+        closed = true;
         for (Shown s : shown.values()) {
             Entity[] all = s.entities;
             if (all == null || s.at == null) {

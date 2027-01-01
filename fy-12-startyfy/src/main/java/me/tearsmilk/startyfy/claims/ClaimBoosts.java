@@ -159,6 +159,29 @@ final class ClaimBoosts implements Listener {
         return Collections.unmodifiableMap(next);
     }
 
+    /** Takes back only this purchase: the hour it added, where nobody has changed the entry since. Other upgrades stay. */
+    private void undo(Claim c, String id, Long mine, long now) {
+        synchronized (claims) {
+            Long until = c.boosts.get(id);
+            if (until == null || mine == null || !until.equals(mine)) {
+                if (until != null) {
+                    Map<String, Long> next = new LinkedHashMap<>(c.boosts);
+                    next.put(id, Math.max(now, until - length)); // another hour came on top: take only this one
+                    c.boosts = Collections.unmodifiableMap(next);
+                }
+                return;
+            }
+            Map<String, Long> next = new LinkedHashMap<>(c.boosts);
+            long back = until - length;
+            if (back > now) {
+                next.put(id, back);
+            } else {
+                next.remove(id);
+            }
+            c.boosts = Collections.unmodifiableMap(next);
+        }
+    }
+
     /** Running upgrades of the claim: "name (time)" for each, or the word for none. */
     String running(Claim c) {
         long now = System.currentTimeMillis();
@@ -260,13 +283,22 @@ final class ClaimBoosts implements Listener {
             plugin.messages().send(p, levels ? "claims.upgrade-no-levels" : "claims.upgrade-no-amethysts", "levels", String.valueOf(b.levels), "amethysts", plugin.messages().number(b.amethysts));
             return;
         }
-        Map<String, Long> before;
         long now = System.currentTimeMillis();
+        Long mine;
         synchronized (claims) {
-            before = c.boosts;
-            c.boosts = longer(before, b.id, now, length);
+            if (claims.index().byName(c.name) != c || c.block == null) { // removed or replaced in this moment
+                plugin.messages().send(p, "claims.not-yours", "claim", c.name);
+                return;
+            }
+            c.boosts = longer(c.boosts, b.id, now, length);
+            mine = c.boosts.get(b.id);
         }
-        claims.writeNow(); // the upgrade is on the disk before the price goes
+        if (!claims.writeNow()) { // the upgrade must be on the disk before the price goes
+            undo(c, b.id, mine, now);
+            claims.save();
+            plugin.messages().send(p, "command.error");
+            return;
+        }
         boolean paid;
         if (levels) {
             paid = p.getLevel() >= b.levels;
@@ -277,11 +309,18 @@ final class ClaimBoosts implements Listener {
             paid = plugin.rubies().take(p.getUniqueId(), b.amethysts, "claim upgrade " + b.id + " for " + c.name);
         }
         if (!paid) {
-            synchronized (claims) {
-                c.boosts = before;
-            }
+            undo(c, b.id, mine, now);
             claims.save();
             plugin.messages().send(p, levels ? "claims.upgrade-no-levels" : "claims.upgrade-no-amethysts", "levels", String.valueOf(b.levels), "amethysts", plugin.messages().number(b.amethysts));
+            return;
+        }
+        if (claims.index().byName(c.name) != c) { // the claim went away while he paid: the price comes back
+            if (levels) {
+                p.setLevel(p.getLevel() + b.levels);
+            } else {
+                plugin.rubies().give(p.getUniqueId(), b.amethysts, "refund of claim upgrade " + b.id + " for " + c.name);
+            }
+            plugin.messages().send(p, "claims.not-yours", "claim", c.name);
             return;
         }
         plugin.messages().send(p, "claims.upgrade-bought", "upgrade", name, "claim", c.name, "time", plugin.messages().time(left(c, b.id, System.currentTimeMillis()) / 1000));
@@ -353,6 +392,8 @@ final class ClaimBoosts implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         Player p = event.getPlayer();
+        String tail = "|" + p.getUniqueId();
+        told.keySet().removeIf(k -> k.endsWith(tail));
         Map<PotionEffectType, Integer> had = given.remove(p.getUniqueId());
         if (had != null) {
             for (Map.Entry<PotionEffectType, Integer> e : had.entrySet()) {
@@ -395,7 +436,7 @@ final class ClaimBoosts implements Listener {
         Player p = event.getEntity().getKiller();
         double f = p == null || event.getDroppedExp() <= 0 ? 0 : factor(p, false);
         if (f > 0) {
-            event.setDroppedExp((int) Math.round(event.getDroppedExp() * (1 + f)));
+            event.setDroppedExp(more(event.getDroppedExp(), f));
         }
     }
 
@@ -403,9 +444,24 @@ final class ClaimBoosts implements Listener {
     public void onBreak(BlockBreakEvent event) {
         double f = event.getExpToDrop() <= 0 ? 0 : factor(event.getPlayer(), false);
         if (f > 0) {
-            event.setExpToDrop((int) Math.round(event.getExpToDrop() * (1 + f)));
+            event.setExpToDrop(more(event.getExpToDrop(), f));
         }
     }
+
+    /** exp * (1 + f), the fraction by chance: on average exactly f more, also for drops of 1 to 4. */
+    static int more(int exp, double f, double chance) {
+        double v = exp * (1 + f);
+        int out = (int) v;
+        return chance < v - out ? out + 1 : out;
+    }
+
+    private static int more(int exp, double f) {
+        return more(exp, f, java.util.concurrent.ThreadLocalRandom.current().nextDouble());
+    }
+
+    /** When each stranger was last announced to the owners of each claim. */
+    private final Map<String, Long> told = new ConcurrentHashMap<>();
+    private static final long NOTICE_QUIET = 60_000L;
 
     /** A stranger walked in: owners hear of it where the claim has the upgrade for it. */
     void entered(Player p, Claim c) {
@@ -415,6 +471,12 @@ final class ClaimBoosts implements Listener {
         long now = System.currentTimeMillis();
         for (Boost b : boosts.values()) {
             if (b.notice && left(c, b.id, now) > 0 && b.tiers.contains(c.kind)) {
+                String key = c.name + "|" + p.getUniqueId();
+                Long last = told.get(key);
+                if (last != null && now - last < NOTICE_QUIET) {
+                    return;
+                }
+                told.put(key, now);
                 for (UUID o : c.owners()) {
                     Player owner = Bukkit.getPlayer(o);
                     if (owner != null) {

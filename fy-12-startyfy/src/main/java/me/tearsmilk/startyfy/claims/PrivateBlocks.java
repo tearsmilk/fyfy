@@ -69,6 +69,8 @@ final class PrivateBlocks implements Listener {
         List<String> replaces = Collections.emptyList();
         /** Such claims are never shown by a search for bases (/rtp base). */
         boolean noBaseSearch;
+        /** What its durability was in an older version; claims and items of that time keep the difference. */
+        int former;
 
         Kind(String id, Material block, String look, int radius, int height, double price) {
             this(id, block, look, radius, height, price, 0, Collections.<Material>emptyList(), null, Collections.<Character, Material>emptyMap(), false);
@@ -113,6 +115,8 @@ final class PrivateBlocks implements Listener {
     private final NamespacedKey key;
     private final NamespacedKey wornKey;
     private final NamespacedKey bonusKey;
+    /** The durability of its kind when the item was made; items without it were made before the protected block got weaker. */
+    private final NamespacedKey baseKey;
     private volatile Map<String, Kind> kinds = Collections.emptyMap();
     private volatile boolean plain;
     private final List<NamespacedKey> recipes = new ArrayList<>();
@@ -127,6 +131,7 @@ final class PrivateBlocks implements Listener {
         this.key = Brand.key("private-block");
         this.wornKey = Brand.key("private-block-worn");
         this.bonusKey = Brand.key("private-block-bonus");
+        this.baseKey = Brand.key("private-block-base");
     }
 
     void reload(ConfigurationSection s, Problems problems) {
@@ -184,6 +189,7 @@ final class PrivateBlocks implements Listener {
                     Math.max(0, k.getDouble("price")), Math.max(0, k.getInt("durability")), silk, shape, ingredients, k.getBoolean("hidden"));
             made.replaces = k.getStringList("replaces-vanilla");
             made.noBaseSearch = k.getBoolean("no-base-search");
+            made.former = Math.max(0, k.getInt("former-durability"));
             out.put(made.id, made);
         }
         kinds = out;
@@ -277,6 +283,9 @@ final class PrivateBlocks implements Listener {
         if (bonus > 0) {
             m.getPersistentDataContainer().set(bonusKey, PersistentDataType.INTEGER, bonus);
         }
+        if (k.durability > 0) {
+            m.getPersistentDataContainer().set(baseKey, PersistentDataType.INTEGER, k.durability);
+        }
         i.setItemMeta(m);
         return i;
     }
@@ -364,6 +373,9 @@ final class PrivateBlocks implements Listener {
         }
         int left;
         synchronized (claims) {
+            if (claims.index().byName(c.name) != c) {
+                return -1; // replaced in this moment
+            }
             c.wear = Math.min(max(c), c.wear + amount);
             left = max(c) - c.wear;
             claims.save();
@@ -404,6 +416,7 @@ final class PrivateBlocks implements Listener {
         return i != null && i.hasItemMeta() && i.getItemMeta().getPersistentDataContainer().has(key, PersistentDataType.STRING);
     }
 
+    /** Refusals first, while other plugins may still decide. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
         Kind k = placed(event.getItemInHand());
@@ -411,14 +424,26 @@ final class PrivateBlocks implements Listener {
         if (k == null) {
             if (ours(event.getItemInHand())) { // a kind the owner has taken out of the file: it stays an item
                 event.setCancelled(true);
-                plugin.messages().send(p, "claims.no-kind", "kind", Messages.literal(String.valueOf(event.getItemInHand().getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING))));
+                plugin.messages().send(p, "claims.no-kind", "kind", Messages.literal(String.valueOf(kindOf(event.getItemInHand()))));
             }
             return;
         }
         if (!p.hasPermission("startyfy.claims.create")) {
             event.setCancelled(true);
+        }
+    }
+
+    /**
+     * The claim is made only when the block really stands: after every other plugin, and never where the server takes the
+     * block back (spawn protection and the like). When the claim cannot be made the placing is undone and the item stays.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPlaced(BlockPlaceEvent event) {
+        Kind k = placed(event.getItemInHand());
+        if (k == null || !event.canBuild()) {
             return;
         }
+        Player p = event.getPlayer();
         Block b = event.getBlockPlaced();
         int low = k.height == 0 ? ServerBlocks.minY(b.getWorld()) : Math.max(ServerBlocks.minY(b.getWorld()), b.getY() - k.height);
         int high = k.height == 0 ? b.getWorld().getMaxHeight() - 1 : Math.min(b.getWorld().getMaxHeight() - 1, b.getY() + k.height);
@@ -430,39 +455,88 @@ final class PrivateBlocks implements Listener {
         }
         Claim c = claims.make(p, name + "-" + n, b.getWorld(), box, new int[] {b.getX(), b.getY(), b.getZ()}, k.id);
         if (c == null) {
-            event.setCancelled(true);
+            event.setCancelled(true); // the server puts the block back into his hand
             return;
         }
+        c.material = b.getType().name();
         ItemMeta hand = event.getItemInHand().getItemMeta();
         Integer worn = hand == null ? null : hand.getPersistentDataContainer().get(wornKey, PersistentDataType.INTEGER);
         Integer bonus = hand == null ? null : hand.getPersistentDataContainer().get(bonusKey, PersistentDataType.INTEGER);
+        if (k.durability > 0 && hand != null && !hand.getPersistentDataContainer().has(baseKey, PersistentDataType.INTEGER) && k.former > k.durability) {
+            bonus = (bonus == null ? 0 : bonus) + k.former - k.durability; // made while the block was stronger
+        }
         if (k.durability > 0 && (worn != null && worn > 0 || bonus != null && bonus > 0)) {
             c.bonus = bonus == null ? 0 : Math.max(0, bonus);
             c.wear = worn == null ? 0 : Math.min(max(c) - 1, Math.max(0, worn));
-            claims.save();
         }
+        claims.save();
     }
 
-    /** The claim goes with its block; only an owner or an admin may take it, and the block comes back as it was. */
+    /** Looks a kind had in older versions: its claims placed then still stand on them. */
+    private static final Map<String, List<String>> FORMER = new java.util.HashMap<>();
+
+    static {
+        FORMER.put("protected", java.util.Arrays.asList("REINFORCED_DEEPSLATE", "OBSIDIAN"));
+        FORMER.put("unique", java.util.Arrays.asList("MUD_BRICKS", "BRICKS"));
+    }
+
+    /** Whether the block at the place of the claim is still its claim block, not something put there later. */
+    boolean stands(Claim c, Block b) {
+        Kind k = kind(c.kind);
+        if (c.material != null) {
+            return b.getType().name().equals(c.material);
+        }
+        if (k == null) {
+            return b.getType() != Material.AIR;
+        }
+        List<String> former = FORMER.get(k.id);
+        return b.getType() == k.block || former != null && former.contains(b.getType().name());
+    }
+
+    /** Only an owner or an admin may take the block; decided before other plugins. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         Claim c = of(event.getBlock());
-        if (c == null) {
+        if (c == null || !stands(c, event.getBlock())) {
             return;
         }
         Player p = event.getPlayer();
         if (!c.owns(p.getUniqueId()) && !p.hasPermission(ClaimsModule.ADMIN)) {
             event.setCancelled(true);
             claims.refusals.later(event, () -> plugin.messages().send(p, "claims.block-owner"));
+        }
+    }
+
+    /**
+     * The claim goes with its block, after every other plugin has let the block go. The block comes back as it was, once:
+     * only when this break really ended the claim. A block that is not the claim block (the claim outlived it) ends the
+     * claim and gives nothing.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBroken(BlockBreakEvent event) {
+        Block b = event.getBlock();
+        Claim c = of(b);
+        if (c == null) {
+            return;
+        }
+        Player p = event.getPlayer();
+        boolean real = stands(c, b);
+        if (!real) {
+            if (claims.index().remove(c)) {
+                claims.save();
+                plugin.getLogger().info("The claim " + c.name + " had lost its block at " + b.getWorld().getName() + " " + b.getX() + " " + b.getY() + " " + b.getZ() + ", it is removed");
+            }
             return;
         }
         Kind k = c.kind == null ? null : kinds.get(c.kind);
-        claims.drop(p, c);
+        if (!claims.drop(p, c)) {
+            return;
+        }
         event.setDropItems(false);
         event.setExpToDrop(0);
         if (p.getGameMode() != GameMode.CREATIVE) {
-            event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(), k == null || plain && k.price == 0 && k.shape == null && k.silk.isEmpty() && k.durability == 0
-                    ? new ItemStack(event.getBlock().getType()) : item(k, p, c.wear, c.bonus));
+            b.getWorld().dropItemNaturally(b.getLocation(), k == null || plain && k.price == 0 && k.shape == null && k.silk.isEmpty() && k.durability == 0
+                    ? new ItemStack(b.getType()) : item(k, p, c.wear, c.bonus));
         }
     }
 
@@ -497,15 +571,30 @@ final class PrivateBlocks implements Listener {
         if (r instanceof ShapedRecipe && recipes.contains(((ShapedRecipe) r).getKey())) {
             return;
         }
+        boolean back = r instanceof org.bukkit.Keyed && "minecraft".equals(((org.bukkit.Keyed) r).getKey().getNamespace());
         for (ItemStack i : event.getInventory().getMatrix()) {
-            if (ours(i)) {
+            if (ours(i) && !(back && reversible(i))) {
                 event.getInventory().setResult(null);
                 return;
             }
         }
     }
 
-    /** Withers, the dragon, endermen: no mob takes a claim block. */
+    /** A claim block made from a recipe of the game (9 netherite ingots), never placed, worn or upgraded: it may go back. */
+    private boolean reversible(ItemStack i) {
+        Kind k = kind(kindOf(i));
+        ItemMeta m = i.getItemMeta();
+        return k != null && !k.replaces.isEmpty() && m != null && !m.getPersistentDataContainer().has(wornKey, PersistentDataType.INTEGER)
+                && !m.getPersistentDataContainer().has(bonusKey, PersistentDataType.INTEGER);
+    }
+
+    /** No upgrades and no wear: the only claim blocks /ps unhide may use up. */
+    boolean plainItem(ItemStack i) {
+        ItemMeta m = i == null ? null : i.getItemMeta();
+        return m != null && !m.getPersistentDataContainer().has(wornKey, PersistentDataType.INTEGER) && !m.getPersistentDataContainer().has(bonusKey, PersistentDataType.INTEGER);
+    }
+
+        /** Withers, the dragon, endermen: no mob takes a claim block. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onChange(EntityChangeBlockEvent event) {
         if (is(event.getBlock())) {
