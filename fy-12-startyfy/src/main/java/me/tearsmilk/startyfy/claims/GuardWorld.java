@@ -175,7 +175,16 @@ final class GuardWorld implements Listener {
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onExplode(EntityExplodeEvent event) {
-        filter(event.blockList());
+        if (claims.raid(PrivateBlocks.source(event.getEntityType().name()))) {
+            raid(event.blockList());
+        } else {
+            filter(event.blockList());
+        }
+    }
+
+    /** A raid (TNT, a creeper): it breaks what is in claims, only claim blocks stay out of it (and a claim that forbids raids, where that is allowed). */
+    private void raid(List<Block> blocks) {
+        blocks.removeIf(b -> claims.blocks.is(b) || claims.raidBlocked(b));
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -189,6 +198,10 @@ final class GuardWorld implements Listener {
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onHanging(HangingBreakEvent event) {
+        if (event instanceof org.bukkit.event.hanging.HangingBreakByEntityEvent && ((org.bukkit.event.hanging.HangingBreakByEntityEvent) event).getRemover() != null
+                && claims.raid(PrivateBlocks.source(((org.bukkit.event.hanging.HangingBreakByEntityEvent) event).getRemover().getType().name()))) {
+            return; // frames and paintings go in a raid like the rest
+        }
         if (event.getCause() == HangingBreakEvent.RemoveCause.EXPLOSION && !claims.may(null, Flag.EXPLOSIONS, event.getEntity().getLocation())) {
             event.setCancelled(true);
         }

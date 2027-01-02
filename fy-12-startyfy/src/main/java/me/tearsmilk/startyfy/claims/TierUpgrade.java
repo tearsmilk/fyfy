@@ -17,7 +17,9 @@ import java.util.List;
  */
 final class TierUpgrade {
 
-    static final String MARK = "  tiers-version: 3";
+    static final String MARK = "  tiers-version: 4";
+    /** Files of the time when every claim block reached from the bottom of the world to the sky. */
+    static final String MARK3 = "  tiers-version: 3";
     /** Files from the first version of the six blocks: the protected one was stronger then. */
     static final String MARK2 = "  tiers-version: 2";
 
@@ -27,25 +29,25 @@ final class TierUpgrade {
             + "    tiny:\n"
             + "      item: IRON_BLOCK\n"
             + "      size: 5\n"
-            + "      height: 0\n"
+            + "      height: 2\n"
             + "      recipe: {shape: [\"III\", \"IBI\", \"III\"], keys: {I: IRON_INGOT, B: IRON_BLOCK}}\n"
             + "    # 2. Маленький: крафт\n"
             + "    little:\n"
             + "      item: GOLD_BLOCK\n"
             + "      size: 7\n"
-            + "      height: 0\n"
+            + "      height: 3\n"
             + "      recipe: {shape: [\"GGG\", \"GBG\", \"GGG\"], keys: {G: GOLD_INGOT, B: GOLD_BLOCK}}\n"
             + "    # 3. Средний: крафт\n"
             + "    medium:\n"
             + "      item: DIAMOND_BLOCK\n"
             + "      size: 11\n"
-            + "      height: 0\n"
+            + "      height: 5\n"
             + "      recipe: {shape: [\"DDD\", \"DBD\", \"DDD\"], keys: {D: DIAMOND, B: DIAMOND_BLOCK}}\n"
             + "    # 4. Большой: изумрудная руда, добытая киркой с шёлковым касанием\n"
             + "    large:\n"
             + "      item: EMERALD_ORE\n"
             + "      size: 21\n"
-            + "      height: 0\n"
+            + "      height: 10\n"
             + "      silk-touch: [EMERALD_ORE, DEEPSLATE_EMERALD_ORE]\n"
             + "    # 5. Защищённый: крафт из 9 незеритовых слитков вместо обычного незеритового блока (replaces-vanilla: [] - вернуть его)\n"
             + "    protected:\n"
@@ -53,7 +55,7 @@ final class TierUpgrade {
             + "      recipe: {shape: [\"NNN\", \"NNN\", \"NNN\"], keys: {N: NETHERITE_INGOT}}\n"
             + "      replaces-vanilla: [netherite_block]\n"
             + "      size: 31\n"
-            + "      height: 0\n"
+            + "      height: 15\n"
             + "      durability: 1\n"
             + "    # 6. Уникальный: пока скрыт, игрокам не выдаётся (потом магазин). Прочность чинит /ps unhide\n"
             + "    unique:\n"
@@ -61,7 +63,7 @@ final class TierUpgrade {
             + "      hidden: true\n"
             + "      no-base-search: true\n"
             + "      size: 31\n"
-            + "      height: 0\n"
+            + "      height: 15\n"
             + "      durability: 4\n";
 
     /** The background of the claim block texts, added once to files that lack it (the bundled file has the same). */
@@ -128,7 +130,7 @@ final class TierUpgrade {
     }
 
     static String apply(String text) {
-        String out = tiers(lower(OLD_KIND.matcher(text).replaceAll("")));
+        String out = tiers(cube(lower(OLD_KIND.matcher(text).replaceAll(""))));
         if (out.equals(text)) {
             return text;
         }
@@ -158,7 +160,7 @@ final class TierUpgrade {
         for (int i = 0; i < lines.length; i++) {
             String line = lines[i];
             if (line.equals(MARK2)) {
-                line = MARK;
+                line = MARK3;
             } else if (line.startsWith("    ") && !line.startsWith("     ") && !line.trim().startsWith("#")) {
                 prot = line.trim().equals("protected:");
             } else if (prot && line.equals("      durability: 2")) {
@@ -177,8 +179,46 @@ final class TierUpgrade {
         return before.contains(MARK2) && !before.contains("former-durability: 2") && after.contains("      former-durability: 2");
     }
 
+    /** The claim blocks are cubes now: the six blocks of the plugin with height 0 (whole world) get their cube. */
+    static final java.util.Map<String, Integer> CUBE = new java.util.LinkedHashMap<>();
+
+    static {
+        CUBE.put("tiny", 2);
+        CUBE.put("little", 3);
+        CUBE.put("medium", 5);
+        CUBE.put("large", 10);
+        CUBE.put("protected", 15);
+        CUBE.put("unique", 15);
+    }
+
+    static String cube(String text) {
+        if (!text.contains(MARK3)) {
+            return text;
+        }
+        String nl = text.contains("\r\n") ? "\r\n" : "\n";
+        String[] lines = text.split("\r?\n", -1);
+        StringBuilder out = new StringBuilder();
+        String tier = null;
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i];
+            if (line.equals(MARK3)) {
+                line = MARK;
+            } else if (line.startsWith("    ") && !line.startsWith("     ") && !line.trim().startsWith("#")) {
+                String key = line.trim();
+                tier = key.endsWith(":") ? key.substring(0, key.length() - 1) : null;
+            } else if (tier != null && CUBE.containsKey(tier) && line.equals("      height: 0")) {
+                line = "      height: " + CUBE.get(tier);
+            }
+            out.append(line);
+            if (i < lines.length - 1) {
+                out.append(nl);
+            }
+        }
+        return out.toString();
+    }
+
     private static String tiers(String text) {
-        if (text.contains(MARK) || text.contains(MARK2)) {
+        if (text.contains(MARK) || text.contains(MARK2) || text.contains(MARK3)) {
             return text;
         }
         String nl = text.contains("\r\n") ? "\r\n" : "\n";
@@ -243,6 +283,9 @@ final class TierUpgrade {
                 return Done.NOTHING;
             }
             SafeFile.write(file, next);
+            if (text.contains(MARK3) || text.contains(MARK2)) {
+                logger.info("modules/claims.yml: the claim blocks are cubes now (height 0 of the six blocks became their cube)");
+            }
             List<String> gone = oldKinds(text);
             if (!gone.isEmpty()) {
                 logger.info("modules/claims.yml: the old claim blocks " + gone + " are taken out; their claims stay, their items become the new blocks");

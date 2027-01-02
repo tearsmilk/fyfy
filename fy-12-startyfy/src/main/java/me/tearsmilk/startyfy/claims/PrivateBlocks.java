@@ -105,7 +105,8 @@ final class PrivateBlocks implements Listener {
 
         String[] values(StartyFyPlugin plugin, int left, int max) {
             String w = String.valueOf(width());
-            return new String[] {"width", w, "height", height == 0 ? plugin.messages().raw("claims.whole-height", "") : String.valueOf(height * 2 + 1),
+            return new String[] {"width", w, "height", height == 0 ? plugin.messages().raw("claims.whole-height", "") : plugin.messages().raw("claims.height-cube", "{size} ({half})")
+                    .replace("{size}", String.valueOf(height * 2 + 1)).replace("{half}", String.valueOf(height)),
                     "price", plugin.messages().number(price), "kind", id, "durability", String.valueOf(left), "max", String.valueOf(max)};
         }
     }
@@ -198,7 +199,7 @@ final class PrivateBlocks implements Listener {
         kinds = out;
         plain = s != null && s.getBoolean("plain-blocks-too");
         java.util.Set<String> by = new java.util.HashSet<>();
-        for (String x : s == null || !s.contains("blown-by") ? java.util.Arrays.asList("tnt", "tnt_minecart") : s.getStringList("blown-by")) {
+        for (String x : s == null || !s.contains("blown-by") ? java.util.Arrays.asList("tnt", "tnt_minecart", "creeper") : s.getStringList("blown-by")) {
             by.add(source(x.trim()));
         }
         blownBy = by;
@@ -433,7 +434,7 @@ final class PrivateBlocks implements Listener {
     // ---------------------------------------------------------------- TNT
 
     /** Explosions that knock out the claim blocks without durability (tiers 1-4): entity types, lower case. */
-    private volatile java.util.Set<String> blownBy = new java.util.HashSet<>(java.util.Arrays.asList("tnt", "tnt_minecart"));
+    private volatile java.util.Set<String> blownBy = new java.util.HashSet<>(java.util.Arrays.asList("tnt", "tnt_minecart", "creeper"));
     /** Claim blocks an explosion reached, kept from its first look until its end. */
     private final Map<org.bukkit.event.entity.EntityExplodeEvent, List<Block>> reached = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 

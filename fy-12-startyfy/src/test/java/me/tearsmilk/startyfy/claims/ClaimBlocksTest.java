@@ -220,6 +220,8 @@ public class ClaimBlocksTest {
         assertFalse("corners only", ClaimsModule.beside(a, new me.tearsmilk.startyfy.axe.Box(5, 0, 5, 9, 10, 9)));
         assertFalse("a gap", ClaimsModule.beside(a, new me.tearsmilk.startyfy.axe.Box(6, 0, 0, 10, 10, 4)));
         assertFalse("overlapping", ClaimsModule.beside(a, new me.tearsmilk.startyfy.axe.Box(4, 0, 0, 8, 10, 4)));
+        assertFalse("side by side but at another height", ClaimsModule.beside(a, new me.tearsmilk.startyfy.axe.Box(5, 11, 0, 9, 20, 4)));
+        assertTrue("one on top of the other", ClaimsModule.beside(a, new me.tearsmilk.startyfy.axe.Box(0, 11, 0, 4, 20, 4)));
         assertTrue(ClaimsModule.beside(a, new me.tearsmilk.startyfy.axe.Box(0, 0, -5, 4, 10, -1)));
     }
 
@@ -287,5 +289,22 @@ public class ClaimBlocksTest {
         me.tearsmilk.startyfy.axe.Box on = new me.tearsmilk.startyfy.axe.Box(98, -64, -2, 102, 319, 2);
         assertEquals(5, Overlap.away(on, a.box));
         assertNull("itself is never in the way", Overlap.inside(index, "world", a.box, a));
+    }
+
+    /** A file of version 3: the six blocks from the bottom of the world to the sky. */
+    @Test
+    public void claimBlocksBecomeCubes() throws Exception {
+        String v3 = "private-blocks:\n  tiers-version: 3\n  list:\n    tiny:\n      item: IRON_BLOCK\n      size: 5\n      height: 0\n"
+                + "    unique:\n      item: ANCIENT_DEBRIS\n      size: 31\n      height: 0\n    mine:\n      item: STONE\n      size: 3\n      height: 0\n"
+                + "    large:\n      item: EMERALD_ORE\n      size: 21\n      height: 4\n";
+        YamlConfiguration y = yaml(TierUpgrade.apply(v3));
+        assertEquals(2, y.getInt("private-blocks.list.tiny.height"));
+        assertEquals(15, y.getInt("private-blocks.list.unique.height"));
+        assertEquals("his own block keeps its height", 0, y.getInt("private-blocks.list.mine.height"));
+        assertEquals("a height he set stays", 4, y.getInt("private-blocks.list.large.height"));
+        assertTrue(TierUpgrade.apply(v3).contains(TierUpgrade.MARK));
+        YamlConfiguration v2 = yaml(TierUpgrade.apply(V2));
+        assertEquals("a file of version 2 goes through both steps", 15, v2.getInt("private-blocks.list.protected.height"));
+        assertEquals(1, v2.getInt("private-blocks.list.protected.durability"));
     }
 }

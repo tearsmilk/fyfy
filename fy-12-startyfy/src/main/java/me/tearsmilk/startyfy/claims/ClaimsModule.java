@@ -76,6 +76,9 @@ public final class ClaimsModule extends Module implements Lands {
     PrivateBlocks blocks;
     ClaimBoosts boosts;
     ClaimStrength strength;
+    /** Explosions that break what is in claims (raids); the flag explosions decides only for the others. */
+    private volatile java.util.Set<String> raid = java.util.Collections.emptySet();
+    private volatile boolean raidBlockable;
     /** A claim block got weaker in the file just now: the claims placed before keep their durability (once, when the claims are read). */
     private boolean keepFormer;
     private ClaimHolos holos;
@@ -117,6 +120,12 @@ public final class ClaimsModule extends Module implements Lands {
         flatUp = Math.max(0, conf().getInt("flat.up"));
         gap = Math.max(0, conf().getInt("gap"));
         least = Math.max(1, conf().getInt("smallest-side"));
+        java.util.Set<String> r = new java.util.HashSet<>();
+        for (String x : conf().contains("raid-explosions") ? conf().getStringList("raid-explosions") : java.util.Arrays.asList("tnt", "tnt_minecart", "creeper")) {
+            r.add(PrivateBlocks.source(x.trim()));
+        }
+        raid = r;
+        raidBlockable = conf().getBoolean("players-may-block-raid", false);
         count = Math.max(0, conf().getInt("limit.count"));
         volume = Math.max(1, conf().getLong("limit.blocks"));
         if (blocks == null) {
@@ -133,6 +142,9 @@ public final class ClaimsModule extends Module implements Lands {
         blocks.reload(pb, problems);
         if (keepFormer && on()) { // else when the claims are read
             keepFormer();
+        }
+        if (on() && index != null) {
+            cubes();
         }
         if (boosts == null) {
             boosts = new ClaimBoosts(this, plugin);
@@ -157,6 +169,7 @@ public final class ClaimsModule extends Module implements Lands {
         index = new ClaimIndex();
         file = new DataFile(plugin, "claims", () -> ClaimFile.write(index, names));
         ClaimFile.read(file.read(), index, names, plugin.getLogger());
+        cubes();
         if (keepFormer) {
             keepFormer();
         }
@@ -570,7 +583,37 @@ public final class ClaimsModule extends Module implements Lands {
         return out;
     }
 
-    /** Claims of a kind that starts weaker now get the difference as bought durability. */
+    /**
+     * Claim blocks are cubes now: a claim of a claim block that still reaches from the bottom of the world to the sky,
+     * while its tier has a height, becomes the cube around its block. Claims of the axe and of kinds without a height stay.
+     */
+    private void cubes() {
+        int n = 0;
+        synchronized (this) {
+            for (Claim c : new ArrayList<>(index.all())) {
+                PrivateBlocks.Kind k = c.block == null ? null : blocks.kind(c.kind);
+                org.bukkit.World w = k == null || k.height <= 0 ? null : Bukkit.getWorld(c.world);
+                if (w == null) {
+                    continue;
+                }
+                int min = me.tearsmilk.startyfy.axe.ServerBlocks.minY(w);
+                int max = w.getMaxHeight() - 1;
+                if (c.box.y1 > min || c.box.y2 < max) {
+                    continue;
+                }
+                Box cube = new Box(c.box.x1, Math.max(min, c.block[1] - k.height), c.box.z1, c.box.x2, Math.min(max, c.block[1] + k.height), c.box.z2);
+                if (index.replace(c, c.moved(c.name, cube))) {
+                    n++;
+                }
+            }
+        }
+        if (n > 0) {
+            save();
+            plugin.getLogger().info(n + " claims of claim blocks are cubes around their block now, as their tiers say");
+        }
+    }
+
+        /** Claims of a kind that starts weaker now get the difference as bought durability. */
     private void keepFormer() {
         keepFormer = false;
         int n = 0;
@@ -602,7 +645,7 @@ public final class ClaimsModule extends Module implements Lands {
         java.util.Deque<Claim> todo = new java.util.ArrayDeque<>(seen);
         while (!todo.isEmpty()) {
             Claim x = todo.poll();
-            Box around = new Box(x.box.x1 - 1, x.box.y1, x.box.z1 - 1, x.box.x2 + 1, x.box.y2, x.box.z2 + 1);
+            Box around = new Box(x.box.x1 - 1, x.box.y1 - 1, x.box.z1 - 1, x.box.x2 + 1, x.box.y2 + 1, x.box.z2 + 1);
             for (Claim y : index.touching(x.world, around)) {
                 if (seen.contains(y) || y.block == null || !java.util.Objects.equals(y.kind, c.kind) || !y.owns(who) || !beside(x.box, y.box)) {
                     continue;
@@ -659,11 +702,13 @@ public final class ClaimsModule extends Module implements Lands {
     /** Two squares side by side: they share a border over at least one block, without a gap and without overlapping. No Bukkit. */
     static boolean beside(Box a, Box b) {
         boolean xs = a.x1 <= b.x2 && b.x1 <= a.x2;
+        boolean ys = a.y1 <= b.y2 && b.y1 <= a.y2;
         boolean zs = a.z1 <= b.z2 && b.z1 <= a.z2;
-        if (xs && zs) {
+        if (xs && ys && zs) {
             return false; // they overlap
         }
-        return zs && (a.x2 + 1 == b.x1 || b.x2 + 1 == a.x1) || xs && (a.z2 + 1 == b.z1 || b.z2 + 1 == a.z1);
+        return ys && zs && (a.x2 + 1 == b.x1 || b.x2 + 1 == a.x1) || ys && xs && (a.z2 + 1 == b.z1 || b.z2 + 1 == a.z1)
+                || xs && zs && (a.y2 + 1 == b.y1 || b.y2 + 1 == a.y1); // one face on another, also above each other
     }
 
     /**
@@ -732,6 +777,19 @@ public final class ClaimsModule extends Module implements Lands {
         }
         save();
         return true;
+    }
+
+        boolean raid(String source) {
+        return raid.contains(source);
+    }
+
+    /** Where players may forbid raids: a claim whose owner has set explosions to deny. */
+    boolean raidBlocked(org.bukkit.block.Block b) {
+        if (!raidBlockable) {
+            return false;
+        }
+        Claim c = at(b);
+        return c != null && "deny".equals(c.flag(Flag.EXPLOSIONS));
     }
 
         boolean manages(Player p, Claim c) {

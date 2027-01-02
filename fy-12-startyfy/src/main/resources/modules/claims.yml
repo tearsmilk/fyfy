@@ -44,7 +44,12 @@ flags:
   leaves: true      # листва опадает
   hunger: true      # голод убывает
 # Это владелец может менять сам. Остальное - с правом startyfy.claims.flag.НАЗВАНИЕ
-owners-may-change: [use, chests, animals, vehicles, entry, pearls, pickup, pvp, monsters, explosions, fire, mob-grief, leaves, greeting, farewell]
+owners-may-change: [use, chests, animals, vehicles, entry, pearls, pickup, pvp, monsters, fire, mob-grief, leaves, greeting, farewell]
+# Рейды: взрывы этих видов ломают постройки, сундуки и бочки в приватах (вещи из них выпадают), флаг explosions на них не действует.
+# Остальные взрывы (кровать, якорь возрождения, визер, огненный шар, кристалл края) - по флагу explosions.
+raid-explosions: [tnt, tnt_minecart, creeper]
+# true = игрок может запретить рейд у себя: /rg flag explosions deny (и explosions в owners-may-change).
+players-may-block-raid: false
 
 # Блоки-приваты: поставил блок - земля вокруг защищена, сломал - защита снята, блок вернулся хозяину.
 # size: сторона квадрата (нечётное число, блок посередине); height: вверх и вниз от блока, 0 = на всю высоту мира.
@@ -55,36 +60,36 @@ owners-may-change: [use, chests, animals, vehicles, entry, pearls, pickup, pvp, 
 # price: цена в /rg blocks, 0 = не продаётся. hidden: true = не показывать в /rg blocks. Выдать: /rg give ИГРОК НАЗВАНИЕ [сколько]
 # Названия, описания и голограммы: lang/ru_ru/claims.yml (gui.claims.block-НАЗВАНИЕ, claims.hologram.НАЗВАНИЕ)
 private-blocks:
-  tiers-version: 3
+  tiers-version: 4
   # true = годится любой такой блок, а не только выданный, скрафченный или добытый.
   plain-blocks-too: false
   # Какие взрывы выбивают блоки привата без прочности (крошечный - большой): приват удаляется, блок выпадает.
-  # Защищённый и уникальный обычным взрывам не поддаются. Крипер, кровать, якорь, визер, огненный шар не выбивают никакие.
-  blown-by: [tnt, tnt_minecart]
+  # Защищённый и уникальный обычным взрывам не поддаются. Кровать, якорь, визер, огненный шар не выбивают никакие.
+  blown-by: [tnt, tnt_minecart, creeper]
   list:
     # 1. Крошечный: крафт
     tiny:
       item: IRON_BLOCK
       size: 5
-      height: 0
+      height: 2
       recipe: {shape: ["III", "IBI", "III"], keys: {I: IRON_INGOT, B: IRON_BLOCK}}
     # 2. Маленький: крафт
     little:
       item: GOLD_BLOCK
       size: 7
-      height: 0
+      height: 3
       recipe: {shape: ["GGG", "GBG", "GGG"], keys: {G: GOLD_INGOT, B: GOLD_BLOCK}}
     # 3. Средний: крафт
     medium:
       item: DIAMOND_BLOCK
       size: 11
-      height: 0
+      height: 5
       recipe: {shape: ["DDD", "DBD", "DDD"], keys: {D: DIAMOND, B: DIAMOND_BLOCK}}
     # 4. Большой: изумрудная руда, добытая киркой с шёлковым касанием
     large:
       item: EMERALD_ORE
       size: 21
-      height: 0
+      height: 10
       silk-touch: [EMERALD_ORE, DEEPSLATE_EMERALD_ORE]
     # 5. Защищённый: крафт из 9 незеритовых слитков вместо обычного незеритового блока (replaces-vanilla: [] - вернуть его)
     protected:
@@ -92,7 +97,7 @@ private-blocks:
       recipe: {shape: ["NNN", "NNN", "NNN"], keys: {N: NETHERITE_INGOT}}
       replaces-vanilla: [netherite_block]
       size: 31
-      height: 0
+      height: 15
       durability: 1
     # 6. Уникальный: пока скрыт, игрокам не выдаётся (потом магазин). Прочность чинит /ps unhide
     unique:
@@ -100,7 +105,7 @@ private-blocks:
       hidden: true
       no-base-search: true
       size: 31
-      height: 0
+      height: 15
       durability: 4
 
 # Голограмма над блоком привата. background: фон текста "#AARRGGBB" (AA - прозрачность: 00 - нет фона, FF - сплошной),
