@@ -512,6 +512,13 @@ public final class ClaimsModule extends Module implements Lands {
             m.send(p, "claims.too-big", "count", m.number(box.volume()), "limit", m.number(most));
             return false;
         }
+        if (fixed) { // claim blocks never overlap any claim, his own neither; side by side is fine (and can be merged)
+            Claim in = Overlap.inside(index, world.getName(), box, self);
+            if (in != null) {
+                m.send(p, "claims.block-overlaps", "claim", in.name, "owner", Messages.literal(owners(in)), "move", String.valueOf(Overlap.away(box, in.box)));
+                return false;
+            }
+        }
         Claim other = admin ? null : Overlap.blocker(index, world.getName(), box, p.getUniqueId(), self, gap);
         if (other != null) {
             m.send(p, gap > 0 && !other.box.touches(box) ? "claims.too-near" : "claims.overlaps", "claim", other.name, "owner", Messages.literal(owners(other)), "gap", String.valueOf(gap));

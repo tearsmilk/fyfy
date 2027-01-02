@@ -1,5 +1,6 @@
 # Texts of the claims
 claims:
+  block-overlaps: "&cThe claim &f{claim}&c (owner &f{owner}&c) is here: claims must not overlap. Move &f{move}&c block(s) away; right next to its border is fine."
   block-blown: "&cThe claim block of &f{claim} &cwas blown up by TNT and dropped, the claim is gone."
   block-converted: "&7This old claim block is a new one now. Place it again."
   merged: "&aMerged into &f{group}&a: &f{claims}&a. Blocks in the group: &f{count}"
@@ -147,7 +148,7 @@ gui:
     title: "&#555555Upgrade shop"
     feature: "<gradient:#FFD54F:#FF8F00>What it does:</gradient>"
     for: "<gradient:#FFD54F:#FF8F00>For:</gradient>"
-    tiers: " {tiers}"
+    tier-line: " &#9AA4B2- {tier}&#9AA4B2{end}"
     running: "&#FFD54F⌛ Runs for: &#E8ECF1{time}"
     not-here: "&c✖ Not for the block {tier}"
     buy-levels: "&#FFD54F► &#E8ECF1Buy for {time} for &#FFD54F{levels}&#E8ECF1 levels &#9AA4B2(left click)"

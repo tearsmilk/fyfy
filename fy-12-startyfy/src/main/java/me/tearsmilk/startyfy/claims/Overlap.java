@@ -24,4 +24,23 @@ final class Overlap {
         }
         return null;
     }
+
+    /** Any claim, his own too, whose land shares a block with this box (touching border to border is fine); null = none. */
+    static Claim inside(ClaimIndex index, String world, Box box, Claim self) {
+        for (Claim c : index.touching(world, box)) {
+            if (c != self && c.box != null) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    /** How many blocks the box has to move sideways (the shortest way) to stand next to the other one instead of in it. */
+    static int away(Box box, Box other) {
+        int east = other.x2 - box.x1 + 1;
+        int west = box.x2 - other.x1 + 1;
+        int south = other.z2 - box.z1 + 1;
+        int north = box.z2 - other.z1 + 1;
+        return Math.max(0, Math.min(Math.min(east, west), Math.min(south, north)));
+    }
 }

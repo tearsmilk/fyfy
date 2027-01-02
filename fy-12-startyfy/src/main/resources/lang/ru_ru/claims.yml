@@ -1,5 +1,6 @@
 # Тексты приватов
 claims:
+  block-overlaps: "&cЗдесь уже приват &f{claim}&c (хозяин &f{owner}&c): приваты не должны заходить друг на друга. Отойди на &f{move}&c блок(ов), можно вплотную к границе."
   block-blown: "&cБлок привата &f{claim} &cвзорван динамитом и выпал на землю, защиты больше нет."
   block-converted: "&7Этот старый блок привата стал новым. Поставь его ещё раз."
   merged: "&aОбъединено в &f{group}&a: &f{claims}&a. Блоков в группе: &f{count}"
@@ -147,7 +148,7 @@ gui:
     title: "&#555555Магазин улучшений"
     feature: "<gradient:#FFD54F:#FF8F00>Особенность:</gradient>"
     for: "<gradient:#FFD54F:#FF8F00>Доступен для:</gradient>"
-    tiers: " {tiers}"
+    tier-line: " &#9AA4B2- {tier}&#9AA4B2{end}"
     running: "&#FFD54F⌛ Действует ещё: &#E8ECF1{time}"
     not-here: "&c✖ Недоступно для блока {tier}"
     buy-levels: "&#FFD54F► &#E8ECF1Купить на {time} за &#FFD54F{levels}&#E8ECF1 ур. опыта &#9AA4B2(ЛКМ)"

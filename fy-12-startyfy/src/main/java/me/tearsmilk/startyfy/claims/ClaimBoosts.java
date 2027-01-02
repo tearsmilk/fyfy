@@ -231,7 +231,10 @@ final class ClaimBoosts implements Listener {
             lore.add(Messages.format(p, m.raw("gui.claim-upgrades.for", "Доступен для:")));
             List<String> names = new ArrayList<>();
             b.tiers.forEach(t -> names.add(tierName(t)));
-            lore.add(Messages.format(p, m.raw("gui.claim-upgrades.tiers", " {tiers}")).replace("{tiers}", String.join(Messages.format(null, "&#9AA4B2, "), names)));
+            for (int i = 0; i < names.size(); i++) { // one per line: a long line would make the tooltip as wide as the screen
+                lore.add(Messages.format(p, m.raw("gui.claim-upgrades.tier-line", " &#9AA4B2- {tier}&#9AA4B2{end}")
+                        .replace("{end}", i + 1 < names.size() ? ";" : ".")).replace("{tier}", names.get(i)));
+            }
             lore.add("");
             long left = left(c, b.id, now);
             if (left > 0) {

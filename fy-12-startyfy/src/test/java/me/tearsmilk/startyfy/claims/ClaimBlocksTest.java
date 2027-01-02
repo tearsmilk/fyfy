@@ -11,6 +11,7 @@ import java.util.Scanner;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -270,5 +271,21 @@ public class ClaimBlocksTest {
         assertEquals("tnt_minecart", PrivateBlocks.source("MINECART_TNT"));
         assertEquals("tnt_minecart", PrivateBlocks.source("TNT_MINECART"));
         assertEquals("creeper", PrivateBlocks.source("CREEPER"));
+    }
+
+    @Test
+    public void claimBlocksNeverOverlapButMayTouch() {
+        java.util.UUID me = new java.util.UUID(1, 1);
+        ClaimIndex index = new ClaimIndex();
+        Claim a = block("a", 100, 0, 2, "tiny", me);
+        index.add(a);
+        me.tearsmilk.startyfy.axe.Box four = new me.tearsmilk.startyfy.axe.Box(102, -64, -2, 106, 319, 2);
+        assertSame("his own claim is in the way too", a, Overlap.inside(index, "world", four, null));
+        assertEquals("one block further and they touch", 1, Overlap.away(four, a.box));
+        me.tearsmilk.startyfy.axe.Box five = new me.tearsmilk.startyfy.axe.Box(103, -64, -2, 107, 319, 2);
+        assertNull("side by side is fine", Overlap.inside(index, "world", five, null));
+        me.tearsmilk.startyfy.axe.Box on = new me.tearsmilk.startyfy.axe.Box(98, -64, -2, 102, 319, 2);
+        assertEquals(5, Overlap.away(on, a.box));
+        assertNull("itself is never in the way", Overlap.inside(index, "world", a.box, a));
     }
 }
