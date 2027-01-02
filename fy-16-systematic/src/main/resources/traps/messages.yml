@@ -1,5 +1,5 @@
 # Тексты трапок и ливалки. Строку "" плагин не отправляет.
-texts-version: 2
+texts-version: 3
 # Цвета с именами лежат в config.yml Systematic (style.palette): {#title} {#title-end} (серебро), {#accent} (числа), {#good} {#bad} {#dark} {#soft} {#text}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 # {seconds|секунда|секунды|секунд} - слово для числа.
@@ -11,35 +11,34 @@ types:
   trap1:
     name: "<gradient:#FFE082:#FFB300>Трапка</gradient>"
     lore:
-      - "&#8C8C8CТрапка — {width}x{length}"
       - ""
-      - "<gradient:#FFE082:#FFB300>Кастомная боевая трапка</gradient>"
-      - "<gradient:{#title}:{#title-end}>▪ Ставит вокруг коробку из плачущего обсидиана,</gradient>"
-      - "<gradient:{#title}:{#title-end}>   базальта, туфовых стен и глубинных ступенек</gradient>"
-      - "<gradient:{#title}:{#title-end}>▪ Проламывает преграды и откатывает местность через</gradient> {#accent}{duration} сек."
-      - "<gradient:{#title}:{#title-end}>▪ Внутри</gradient> {#bad}запрещено ставить и ломать блоки"
-      - "{#accent}▪ ПКМ: <gradient:{#title}:{#title-end}>активировать вокруг себя</gradient>"
+      - "&#8C8C8CОсобенности:"
+      - "{#text}▪ создаёт коробку &#FFD54F{width}x{length} {#text}в месте активации"
+      - "{#text}▪ держится &#FFD54F{duration} {duration|секунду|секунды|секунд}"
+      - "{#text}▪ внутри &#FFD54Fнельзя ставить и ломать блоки"
+      - "{#text}▪ перезарядка &#FFD54F{cooldown} {cooldown|секунда|секунды|секунд}"
   trap2:
     name: "<gradient:#FFE082:#FFB300>Трапка II</gradient>"
     lore:
-      - "&#8C8C8CТрапка — {width}x{length}"
       - ""
-      - "<gradient:#FFE082:#FFB300>Кастомная боевая трапка</gradient>"
-      - "<gradient:{#title}:{#title-end}>▪ Ставит вокруг коробку из серы, киновари</gradient>"
-      - "<gradient:{#title}:{#title-end}>   и укреплённого глубинного сланца</gradient>"
-      - "<gradient:{#title}:{#title-end}>▪ Проламывает преграды и откатывает местность через</gradient> {#accent}{duration} сек."
-      - "<gradient:{#title}:{#title-end}>▪ Внутри</gradient> {#bad}запрещено ставить и ломать блоки<gradient:{#title}:{#title-end}>, но можно ливнуть</gradient>"
-      - "{#accent}▪ ПКМ: <gradient:{#title}:{#title-end}>активировать вокруг себя</gradient>"
+      - "&#8C8C8CОсобенности:"
+      - "{#text}▪ создаёт коробку &#FFD54F{width}x{length} {#text}в месте активации"
+      - "{#text}▪ держится &#FFD54F{duration} {duration|секунду|секунды|секунд}"
+      - "{#text}▪ внутри &#FFD54Fнельзя ставить и ломать блоки"
+      - "{#text}▪ можно ливнуть с помощью &#FFD54FЛивалки"
+      - "{#text}▪ перезарядка &#FFD54F{cooldown} {cooldown|секунда|секунды|секунд}"
 
 # Ливалка. {chance} - шанс в процентах, {cooldown} - секунд между двумя.
 livalka:
   name: "<gradient:#FFE082:#FFB300>Ливалка</gradient>"
   lore:
-    - "&#8C8C8CЭкстренный выход из трапок и регионов"
     - ""
-    - "<gradient:{#title}:{#title-end}>▪</gradient> {#accent}ПКМ: <gradient:{#title}:{#title-end}>с шансом</gradient> {#accent}{chance}% <gradient:{#title}:{#title-end}>поднимает на поверхность</gradient>"
-    - "<gradient:{#title}:{#title-end}>▪ Работает только в регионе или в ловушке</gradient>"
-    - "<gradient:{#title}:{#title-end}>▪ Пропадает после использования</gradient>"
+    - "&#8C8C8CОсобенности:"
+    - "{#text}▪ с шансом &#FFD54F{chance}% {#text}поднимает на поверхность"
+    - "{#text}▪ работает только &#FFD54Fв ловушке {#text}или &#FFD54Fв чужом"
+    - "&#FFD54F   регионе"
+    - "{#text}▪ пропадает &#FFD54Fпосле использования"
+    - "{#text}▪ перезарядка &#FFD54F{cooldown} {cooldown|секунда|секунды|секунд}"
   # над панелью предметов
   done: "{#good}Ты на поверхности"
   unlucky: "{#bad}Не повезло, ливалка сгорела"

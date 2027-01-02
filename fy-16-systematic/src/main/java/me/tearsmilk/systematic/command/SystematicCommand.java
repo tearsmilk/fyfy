@@ -49,6 +49,8 @@ public final class SystematicCommand implements TabExecutor {
             pebbles(s, a);
         } else if (what.equals("money") && a.length == 3) {
             money(s, a);
+        } else if (what.equals("item") || what.equals("items")) {
+            item(s, a);
         } else {
             plugin.messages().sendList(s, "general.help");
         }
@@ -88,6 +90,34 @@ public final class SystematicCommand implements TabExecutor {
         }
     }
 
+    /** /systematic item give NAME ID [AMOUNT] | list: the combat items. */
+    private void item(CommandSender s, String[] a) {
+        me.tearsmilk.systematic.combat.CombatItems items = plugin.combat();
+        me.tearsmilk.systematic.util.Messages m = items.messages();
+        String ids = String.join(", ", items.all().stream().map(me.tearsmilk.systematic.combat.CombatItem::id).toList());
+        if (a.length >= 4 && a.length <= 5 && a[1].equalsIgnoreCase("give")) {
+            Player p = Bukkit.getPlayerExact(a[2]);
+            me.tearsmilk.systematic.combat.CombatItem item = items.get(a[3]);
+            int n = a.length == 5 ? (a[4].matches("\\d{1,4}") ? Integer.parseInt(a[4]) : 0) : 1;
+            if (p == null) {
+                m.send(s, "command.no-player", "player", a[2]);
+            } else if (item == null) {
+                m.send(s, "command.no-item", "item", a[3], "items", ids);
+            } else if (n < 1 || n > 2304) {
+                m.send(s, "command.bad-amount", "amount", a[4]);
+            } else {
+                for (int left = n; left > 0; left -= 64) {
+                    for (org.bukkit.inventory.ItemStack rest : p.getInventory().addItem(items.create(item, Math.min(64, left))).values()) {
+                        p.getWorld().dropItem(p.getLocation(), rest, i -> i.setOwner(p.getUniqueId()));
+                    }
+                }
+                m.send(s, "command.given", "amount", String.valueOf(n), "item", item.id(), "player", p.getName());
+            }
+            return;
+        }
+        m.sendList(s, "command.usage", "items", ids);
+    }
+
     /** Only for the money of this plugin itself. */
     private void money(CommandSender s, String[] a) {
         if (!(plugin.bank("") instanceof OwnBank own)) {
@@ -103,9 +133,11 @@ public final class SystematicCommand implements TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender s, Command command, String label, String[] a) {
         Stream<String> words = switch (a.length) {
-            case 1 -> Stream.of("pebbles", "money", "reload");
-            case 2 -> a[0].equalsIgnoreCase("pebbles") ? Stream.of("give", "take", "count") : a[0].equalsIgnoreCase("money") ? names() : Stream.empty();
-            case 3 -> a[0].equalsIgnoreCase("pebbles") ? names() : Stream.empty();
+            case 1 -> Stream.of("pebbles", "money", "item", "reload");
+            case 2 -> a[0].equalsIgnoreCase("pebbles") ? Stream.of("give", "take", "count") : a[0].equalsIgnoreCase("money") ? names()
+                    : a[0].equalsIgnoreCase("item") ? Stream.of("give") : Stream.empty();
+            case 3 -> a[0].equalsIgnoreCase("pebbles") || a[0].equalsIgnoreCase("item") ? names() : Stream.empty();
+            case 4 -> a[0].equalsIgnoreCase("item") ? plugin.combat().all().stream().map(me.tearsmilk.systematic.combat.CombatItem::id) : Stream.empty();
             default -> Stream.empty();
         };
         String typed = a[a.length - 1].toLowerCase(Locale.ROOT);
