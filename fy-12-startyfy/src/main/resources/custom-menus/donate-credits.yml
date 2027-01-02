@@ -1,0 +1,50 @@
+# Пример меню без своей команды: открывается из donate.yml (menu: donate-credits) или /menu donate-credits.
+# Покупка группы за кредиты (Systematic): сначала take-credits, потом награда. Не хватило кредитов - награды нет.
+# group: <группа> [время] выполняет group-command из modules/custom.yml (по умолчанию выдача группы Yumi).
+title: "Покупка за кредиты"
+rows: 3
+border: GRAY_STAINED_GLASS_PANE
+items:
+  balance:
+    slot: 4
+    material: SUNFLOWER
+    name: "&fТвои кредиты: &6{credits}"
+  group-a:
+    slot: 11
+    material: IRON_INGOT
+    name: "&fГруппа A на 30 дней"
+    lore:
+      - "&7Цена: &f100 &7кредитов"
+      - ""
+      - "&eЩелчок &7- купить"
+    click-if:
+      - "credits: 100"
+    deny-message: "&cНужно 100 кредитов, у тебя {credits}."
+    confirm: "Купить группу A за 100 кредитов?"
+    actions:
+      - "take-credits: 100"
+      - "group: group-a 30d"
+      - "message: &aГруппа A выдана на 30 дней."
+      - refresh
+  group-b:
+    slot: 15
+    material: GOLD_INGOT
+    name: "&6Группа B навсегда"
+    lore:
+      - "&7Цена: &f500 &7кредитов"
+      - ""
+      - "&eЩелчок &7- купить"
+    click-if:
+      - "{credits} >= 500"
+    deny-message: "&cНужно 500 кредитов, у тебя {credits}."
+    confirm: "Купить группу B за 500 кредитов?"
+    actions:
+      - "take-credits: 500"
+      - "group: group-b"
+      - "message: &aГруппа B выдана."
+      - refresh
+  back:
+    slot: 22
+    material: SPECTRAL_ARROW
+    name: "&eНазад"
+    actions: [back]

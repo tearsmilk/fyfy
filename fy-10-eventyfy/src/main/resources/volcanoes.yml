@@ -1,0 +1,404 @@
+# Виды вулканов. После правок: /volcano reload
+# name, lore  - имя и описание, можно на двух языках
+# icon        - предмет в меню
+# weight      - как часто выпадает среди случайных, 0 = только команда или семя
+# color, bar  - цвет дыма и полосы (PINK BLUE RED GREEN YELLOW PURPLE WHITE)
+# phases      - свои секунды частей, например phases: {eruption: 140}
+# mountain    - форма, размер и блоки горы
+#   Форма горы (shape): cone - конус | shield - низкий щит с озером | caldera - кольцо с озером и островом |
+#     twins - две вершины | needle - шпиль | rift - хребет с трещиной | columns - каменные столбы |
+#     terraces - ступени с водой | breach - конус без одной стены | crown - купол с зубцами
+#   radius 8-32, height 5-48 - размер в блоках; foot 0-12 - ширина обожжённой земли вокруг
+#   crater 0.1-0.5 - кратер, часть радиуса; roughness 0-2 - неровность склонов; veins 0-16 - число лавовых жил
+#   spikes, spike-height - скалы и иглы на склонах; low-until, high-from - где меняются пояса блоков (0-1 высоты)
+#   blocks: core внутри, low / mid / high пояса снизу вверх, rim край кратера, vein жилы, lake озеро, pool лужи
+#     на ступенях, foot земля вокруг, spike скалы, vein-cold и lake-cold - то же после остывания.
+#     "BASALT 3" = вес 3. "TUFF|ANDESITE" = первый блок, который есть на вашей версии. Только целые блоки.
+# eruption    - добыча и опасности:
+#   loot                - список из loot.yml
+#   pattern             - как летит: burst вразнобой, ring кольцом, spiral по кругу, jets струями, halves половинами
+#   waves               - сколько залпов
+#   amount, amount-per-player, amount-max - сколько кусков за всё извержение: amount + за каждого игрока, но не больше max
+#   last-loot           - сколько вылетит в самом конце
+#   height, trail       - на сколько блоков взлетает, какие частицы тянутся следом
+#   bombs: {amount (за залп), per-player, max, damage, radius, warning (сколько секунд виден круг), block, push, burn}
+#   streams: {amount, damage, burn, seconds} - потоки лавы. Они жгут игроков, но не остаются и ничего не поджигают
+#   ash: {clouds, radius, effects: ["blindness 1"]} - облака пепла, бродят вокруг горы
+#   heart: {chance, loot, rolls, item} - сердце в кратере: сколько призов взять из списка
+volcanoes:
+
+  stratus:
+    name: {ru_ru: "<gradient:#FF6A2B:#8C1C13>&lСтарый Стратус</gradient>", en_en: "<gradient:#FF6A2B:#8C1C13>&lOld Stratus</gradient>"}
+    lore: {ru_ru: ["&7классический конус с лавовыми жилами"], en_en: ["&7a classic cone with veins of lava"]}
+    icon: "MAGMA_BLOCK"
+    weight: 20
+    color: "#FF6A2B"
+    bar: RED
+    mountain:
+      shape: cone
+      radius: 22
+      height: 23
+      crater: 0.24
+      foot: 6
+      veins: 6
+      spikes: 6
+      spike-height: 2
+      blocks:
+        core: ["BLACKSTONE 2", "BASALT 2", "MAGMA_BLOCK 0.3"]
+        low: ["TUFF|ANDESITE 3", "COBBLESTONE", "BASALT 2", "COBBLED_DEEPSLATE|STONE"]
+        mid: ["BASALT 3", "BLACKSTONE 2", "TUFF|ANDESITE 1.5", "DEEPSLATE|POLISHED_BASALT"]
+        high: ["BLACKSTONE 3", "SMOOTH_BASALT|BASALT 2", "POLISHED_BLACKSTONE_BRICKS 0.2"]
+        rim: ["BLACKSTONE 3", "MAGMA_BLOCK 1.2", "NETHERRACK 0.6"]
+        vein: ["MAGMA_BLOCK"]
+        vein-cold: ["BASALT 2", "BLACKSTONE"]
+        lake: ["LAVA"]
+        lake-cold: ["OBSIDIAN 2", "BLACKSTONE", "MAGMA_BLOCK"]
+        foot: ["COARSE_DIRT 3", "TUFF|ANDESITE 1.5", "BASALT", "MAGMA_BLOCK 0.15"]
+        spike: ["BASALT 2", "BLACKSTONE"]
+    eruption:
+      loot: stratus
+      pattern: burst
+      waves: 5
+      amount: 26
+      amount-per-player: 4
+      bombs: {amount: 5, per-player: 1}
+      streams: {amount: 3}
+
+  shield:
+    name: {ru_ru: "<gradient:#FFB347:#7A3B2E>&lШирокий Щит</gradient>", en_en: "<gradient:#FFB347:#7A3B2E>&lBroad Shield</gradient>"}
+    lore: {ru_ru: ["&7низкая широкая гора, потоки во все стороны"], en_en: ["&7a low wide mountain, streams on all sides"]}
+    icon: "BASALT"
+    weight: 18
+    color: "#FFB347"
+    bar: YELLOW
+    mountain:
+      shape: shield
+      radius: 26
+      height: 10
+      crater: 0.34
+      foot: 6
+      veins: 9
+      spikes: 10
+      spike-height: 2
+      blocks:
+        core: ["NETHERRACK 2", "BASALT"]
+        low: ["ROOTED_DIRT|COARSE_DIRT 2", "GRANITE 2", "TERRACOTTA", "BASALT"]
+        mid: ["BROWN_TERRACOTTA 2", "GRANITE", "BASALT 2", "RED_TERRACOTTA"]
+        high: ["BASALT 2", "BLACK_TERRACOTTA 2", "NETHERRACK"]
+        rim: ["BASALT 2", "BLACK_TERRACOTTA", "MAGMA_BLOCK 1.5"]
+        vein: ["MAGMA_BLOCK 3", "SHROOMLIGHT 0.4"]
+        vein-cold: ["BLACK_TERRACOTTA 2", "BASALT"]
+        lake: ["LAVA"]
+        lake-cold: ["BLACK_TERRACOTTA 2", "MAGMA_BLOCK", "OBSIDIAN"]
+        foot: ["COARSE_DIRT 3", "GRANITE", "BROWN_TERRACOTTA"]
+        spike: ["GRANITE", "BASALT"]
+    eruption:
+      loot: shield
+      pattern: ring
+      waves: 6
+      amount: 34
+      amount-per-player: 4
+      height: 9
+      bombs: {amount: 3, per-player: 0.5}
+      streams: {amount: 6, seconds: 20}
+      ash: {clouds: 0}
+
+  caldera:
+    name: {ru_ru: "<gradient:#FF4E50:#2B2B2B>&lЧёрный Котёл</gradient>", en_en: "<gradient:#FF4E50:#2B2B2B>&lBlack Cauldron</gradient>"}
+    lore: {ru_ru: ["&7огромный кратер с лавовым озером"], en_en: ["&7a huge crater with a lake of lava"]}
+    icon: "BLACKSTONE"
+    weight: 14
+    color: "#FF4E50"
+    bar: RED
+    mountain:
+      shape: caldera
+      radius: 26
+      height: 17
+      foot: 5
+      veins: 7
+      spikes: 8
+      spike-height: 3
+      blocks:
+        core: ["DEEPSLATE|BLACKSTONE 2", "BASALT"]
+        low: ["COBBLED_DEEPSLATE|COBBLESTONE 2", "TUFF|ANDESITE 2", "GRAY_TERRACOTTA"]
+        mid: ["DEEPSLATE|BLACKSTONE 2", "TUFF|ANDESITE", "GRAY_CONCRETE"]
+        high: ["DEEPSLATE|BLACKSTONE 2", "BLACKSTONE", "GILDED_BLACKSTONE 0.25"]
+        rim: ["BLACKSTONE 2", "CRYING_OBSIDIAN 0.4", "MAGMA_BLOCK"]
+        vein: ["MAGMA_BLOCK 3", "GILDED_BLACKSTONE"]
+        vein-cold: ["DEEPSLATE|BLACKSTONE"]
+        lake: ["LAVA"]
+        lake-cold: ["OBSIDIAN 3", "CRYING_OBSIDIAN 0.5", "BLACKSTONE"]
+        foot: ["COARSE_DIRT 2", "COBBLED_DEEPSLATE|COBBLESTONE", "TUFF|ANDESITE"]
+        spike: ["OBSIDIAN", "BLACKSTONE"]
+    eruption:
+      loot: caldera
+      pattern: ring
+      waves: 4
+      amount: 28
+      amount-per-player: 5
+      bombs: {amount: 8, per-player: 1.5, radius: 3.5}
+      streams: {amount: 2}
+      ash: {clouds: 2, radius: 7}
+
+  twins:
+    name: {ru_ru: "<gradient:#F9D423:#E65C00>&lДва Брата</gradient>", en_en: "<gradient:#F9D423:#E65C00>&lTwo Brothers</gradient>"}
+    lore: {ru_ru: ["&7две вершины извергаются по очереди"], en_en: ["&7two peaks erupt in turns"]}
+    icon: "ORANGE_GLAZED_TERRACOTTA"
+    weight: 12
+    color: "#F9A023"
+    bar: YELLOW
+    mountain:
+      shape: twins
+      radius: 25
+      height: 22
+      crater: 0.24
+      foot: 5
+      veins: 8
+      blocks:
+        core: ["RED_SANDSTONE", "BASALT"]
+        low: ["ORANGE_TERRACOTTA 2", "RED_SANDSTONE 2", "COARSE_DIRT"]
+        mid: ["CINNABAR|RED_TERRACOTTA 2", "ORANGE_TERRACOTTA", "BROWN_TERRACOTTA"]
+        high: ["DRIPSTONE_BLOCK|BROWN_TERRACOTTA 2", "BLACK_TERRACOTTA", "BASALT"]
+        rim: ["BLACK_TERRACOTTA 2", "MAGMA_BLOCK 1.3", "BASALT"]
+        vein: ["MAGMA_BLOCK 3", "SHROOMLIGHT 0.3"]
+        vein-cold: ["BLACK_TERRACOTTA", "BASALT"]
+        lake: ["LAVA"]
+        lake-cold: ["BLACK_TERRACOTTA 2", "MAGMA_BLOCK", "OBSIDIAN"]
+        foot: ["COARSE_DIRT 2", "ORANGE_TERRACOTTA", "RED_SANDSTONE"]
+    eruption:
+      loot: twins
+      pattern: halves
+      waves: 6
+      amount: 28
+      amount-per-player: 4
+      bombs: {amount: 5, per-player: 1}
+      streams: {amount: 4}
+
+  needle:
+    name: {ru_ru: "<gradient:#C471ED:#4B2C63>&lИгла</gradient>", en_en: "<gradient:#C471ED:#4B2C63>&lThe Needle</gradient>"}
+    lore: {ru_ru: ["&7тонкий высокий шпиль, всё летит далеко"], en_en: ["&7a thin tall spire, things fly far"]}
+    icon: "OBSIDIAN"
+    weight: 10
+    color: "#C471ED"
+    bar: PURPLE
+    mountain:
+      shape: needle
+      radius: 18
+      height: 34
+      crater: 0.27
+      foot: 5
+      veins: 5
+      spikes: 14
+      spike-height: 6
+      blocks:
+        core: ["OBSIDIAN 2", "BLACKSTONE"]
+        low: ["BLACKSTONE 2", "DEEPSLATE|BASALT 2", "COBBLED_DEEPSLATE|COBBLESTONE"]
+        mid: ["OBSIDIAN 2", "BLACKSTONE 2", "BLACK_CONCRETE"]
+        high: ["OBSIDIAN 3", "CRYING_OBSIDIAN 0.7", "BLACK_CONCRETE"]
+        rim: ["CRYING_OBSIDIAN 2", "OBSIDIAN 2", "MAGMA_BLOCK"]
+        vein: ["MAGMA_BLOCK", "CRYING_OBSIDIAN"]
+        vein-cold: ["OBSIDIAN"]
+        lake: ["LAVA"]
+        lake-cold: ["CRYING_OBSIDIAN", "OBSIDIAN 2"]
+        foot: ["COARSE_DIRT 2", "BLACKSTONE 2", "BLACK_CONCRETE 0.5"]
+        spike: ["OBSIDIAN 3", "CRYING_OBSIDIAN 0.6"]
+    eruption:
+      loot: needle
+      pattern: spiral
+      waves: 4
+      amount: 24
+      amount-per-player: 4
+      height: 22
+      trail: witch
+      bombs: {amount: 6, per-player: 1, block: OBSIDIAN, damage: 10, radius: 2.5}
+      streams: {amount: 1}
+
+  rift:
+    name: {ru_ru: "<gradient:#FF5F6D:#6A1B1B>&lРазлом</gradient>", en_en: "<gradient:#FF5F6D:#6A1B1B>&lThe Rift</gradient>"}
+    lore: {ru_ru: ["&7длинная трещина с огненной стеной"], en_en: ["&7a long crack with a wall of fire"]}
+    icon: "NETHERRACK"
+    weight: 10
+    color: "#FF5F6D"
+    bar: RED
+    mountain:
+      shape: rift
+      radius: 28
+      height: 15
+      crater: 0.2
+      foot: 4
+      veins: 8
+      blocks:
+        core: ["NETHERRACK 2", "BLACKSTONE"]
+        low: ["CRIMSON_NYLIUM 2", "NETHERRACK 2", "BLACKSTONE"]
+        mid: ["NETHERRACK 2", "BLACKSTONE 2", "NETHER_WART_BLOCK 0.6"]
+        high: ["BLACKSTONE 2", "RED_NETHER_BRICKS", "NETHERRACK"]
+        rim: ["RED_NETHER_BRICKS", "MAGMA_BLOCK 2", "BLACKSTONE"]
+        vein: ["MAGMA_BLOCK 3", "SHROOMLIGHT 0.5"]
+        vein-cold: ["BLACKSTONE", "NETHERRACK"]
+        lake: ["LAVA"]
+        lake-cold: ["BLACKSTONE", "MAGMA_BLOCK", "OBSIDIAN"]
+        foot: ["NETHERRACK 2", "COARSE_DIRT 2", "CRIMSON_NYLIUM"]
+    eruption:
+      loot: rift
+      pattern: jets
+      waves: 6
+      amount: 26
+      amount-per-player: 4
+      height: 11
+      bombs: {amount: 7, per-player: 1, warning: 2}
+      streams: {amount: 5, seconds: 12}
+
+  causeway:
+    name: {ru_ru: "<gradient:#A8C0CF:#3F4C5A>&lКаменный Орган</gradient>", en_en: "<gradient:#A8C0CF:#3F4C5A>&lStone Organ</gradient>"}
+    lore: {ru_ru: ["&7шестигранные базальтовые колонны"], en_en: ["&7hexagonal columns of basalt"]}
+    icon: "POLISHED_BASALT"
+    weight: 9
+    color: "#A8C0CF"
+    bar: WHITE
+    mountain:
+      shape: columns
+      radius: 23
+      height: 18
+      crater: 0.25
+      foot: 4
+      veins: 5
+      roughness: 0.6
+      blocks:
+        core: ["BASALT"]
+        low: ["BASALT 3", "SMOOTH_BASALT|POLISHED_BASALT"]
+        mid: ["BASALT 3", "POLISHED_BASALT"]
+        high: ["POLISHED_BASALT 2", "BASALT 2", "SMOOTH_BASALT|BASALT"]
+        rim: ["POLISHED_BASALT 2", "MAGMA_BLOCK"]
+        vein: ["MAGMA_BLOCK"]
+        vein-cold: ["POLISHED_BASALT"]
+        lake: ["LAVA"]
+        lake-cold: ["BASALT", "MAGMA_BLOCK", "OBSIDIAN"]
+        foot: ["COARSE_DIRT 2", "BASALT 2", "MOSS_BLOCK|MOSSY_COBBLESTONE"]
+    eruption:
+      loot: causeway
+      pattern: burst
+      waves: 5
+      amount: 26
+      amount-per-player: 4
+      trail: cloud
+      bombs: {amount: 5, per-player: 1, block: BASALT, burn: 0, push: 1.2}
+      streams: {amount: 1}
+      ash: {clouds: 2, effects: ["slowness 2"]}
+
+  geyser:
+    name: {ru_ru: "<gradient:#E8F36B:#6FA33B>&lСерный Гейзер</gradient>", en_en: "<gradient:#E8F36B:#6FA33B>&lSulphur Geyser</gradient>"}
+    lore: {ru_ru: ["&7жёлтая сера и струи пара"], en_en: ["&7yellow sulphur and jets of steam"]}
+    icon: "YELLOW_CONCRETE_POWDER"
+    weight: 9
+    color: "#E8F36B"
+    bar: GREEN
+    mountain:
+      shape: terraces
+      radius: 24
+      height: 13
+      crater: 0.27
+      foot: 4
+      veins: 5
+      blocks:
+        core: ["QUARTZ_BRICKS 2", "SMOOTH_SANDSTONE"]
+        low: ["SMOOTH_SANDSTONE 2", "WHITE_TERRACOTTA 2", "ORANGE_TERRACOTTA 0.7"]
+        mid: ["CALCITE|SMOOTH_QUARTZ 3", "WHITE_TERRACOTTA 1.5", "SULFUR|YELLOW_TERRACOTTA 0.8"]
+        high: ["CALCITE|SMOOTH_QUARTZ 3", "SMOOTH_SANDSTONE"]
+        rim: ["SULFUR|YELLOW_TERRACOTTA 2", "ORANGE_TERRACOTTA", "HONEYCOMB_BLOCK 0.6"]
+        vein: ["MAGMA_BLOCK", "ORANGE_TERRACOTTA 2", "HONEYCOMB_BLOCK"]
+        vein-cold: ["ORANGE_TERRACOTTA", "SULFUR|YELLOW_TERRACOTTA"]
+        pool: ["WATER"]
+        lake: ["WATER"]
+        lake-cold: ["CALCITE|SMOOTH_QUARTZ 2", "LIGHT_BLUE_TERRACOTTA"]
+        foot: ["COARSE_DIRT", "SMOOTH_SANDSTONE 2", "WHITE_TERRACOTTA"]
+    eruption:
+      loot: geyser
+      pattern: jets
+      waves: 8
+      amount: 32
+      amount-per-player: 4
+      height: 24
+      trail: cloud
+      bombs: {amount: 3, per-player: 0.5, block: YELLOW_CONCRETE_POWDER, damage: 5, burn: 0, push: 1.6}
+      streams: {amount: 0}
+      ash: {clouds: 3, radius: 5, effects: ["nausea 1", "poison 1"]}
+
+  glacier:
+    name: {ru_ru: "<gradient:#A1F0FF:#3A7BD5>&lЛедяной Кратер</gradient>", en_en: "<gradient:#A1F0FF:#3A7BD5>&lIce Crater</gradient>"}
+    lore: {ru_ru: ["&7лава подо льдом, редкая добыча"], en_en: ["&7lava under ice, rare loot"]}
+    icon: "BLUE_ICE"
+    weight: 6
+    color: "#A1F0FF"
+    bar: BLUE
+    mountain:
+      shape: crown
+      radius: 22
+      height: 22
+      crater: 0.27
+      foot: 6
+      veins: 5
+      spikes: 14
+      spike-height: 9
+      blocks:
+        core: ["PACKED_ICE 2", "STONE"]
+        low: ["STONE", "ANDESITE", "SNOW_BLOCK 2", "PACKED_ICE"]
+        mid: ["SNOW_BLOCK 3", "PACKED_ICE 1.5", "DIORITE 0.6"]
+        high: ["SNOW_BLOCK 2", "PACKED_ICE 2", "BLUE_ICE"]
+        rim: ["BLUE_ICE 2", "PACKED_ICE", "MAGMA_BLOCK 0.7"]
+        vein: ["MAGMA_BLOCK", "BLUE_ICE"]
+        vein-cold: ["BLUE_ICE"]
+        lake: ["LAVA"]
+        lake-cold: ["BLUE_ICE 2", "PACKED_ICE", "OBSIDIAN"]
+        foot: ["SNOW_BLOCK 3", "STONE", "PACKED_ICE 0.6"]
+        spike: ["PACKED_ICE 2", "BLUE_ICE"]
+    eruption:
+      loot: glacier
+      pattern: burst
+      waves: 4
+      amount: 20
+      amount-per-player: 3
+      trail: snowflake
+      bombs: {amount: 6, per-player: 1, block: BLUE_ICE, burn: 0}
+      streams: {amount: 2}
+      ash: {clouds: 2, effects: ["slowness 2", "blindness 1"]}
+      heart: {rolls: 4}
+
+  soul:
+    name: {ru_ru: "<gradient:#5EF2E3:#134E5E>&lВулкан Душ</gradient>", en_en: "<gradient:#5EF2E3:#134E5E>&lSoul Volcano</gradient>"}
+    lore: {ru_ru: ["&7синее пламя, лучшая добыча"], en_en: ["&7blue flames, the best loot"]}
+    icon: "SOUL_LANTERN"
+    weight: 3
+    color: "#5EF2E3"
+    bar: BLUE
+    mountain:
+      shape: breach
+      radius: 23
+      height: 21
+      crater: 0.28
+      foot: 6
+      veins: 6
+      spikes: 9
+      spike-height: 5
+      blocks:
+        core: ["SOUL_SOIL 2", "BLACKSTONE"]
+        low: ["SOUL_SOIL 3", "WARPED_NYLIUM", "BLACKSTONE"]
+        mid: ["BLACKSTONE 2", "SOUL_SOIL 1.5", "WARPED_WART_BLOCK 0.7"]
+        high: ["BLACKSTONE 2", "CYAN_TERRACOTTA", "WARPED_HYPHAE 0.4"]
+        rim: ["WARPED_WART_BLOCK", "BLACKSTONE 2", "SEA_LANTERN 0.5"]
+        vein: ["MAGMA_BLOCK", "SEA_LANTERN 0.7", "WARPED_WART_BLOCK"]
+        vein-cold: ["WARPED_WART_BLOCK", "BLACKSTONE"]
+        lake: ["LAVA"]
+        lake-cold: ["CRYING_OBSIDIAN", "OBSIDIAN 2", "BLACKSTONE"]
+        foot: ["SOUL_SOIL 3", "WARPED_NYLIUM", "COARSE_DIRT"]
+        spike: ["BONE_BLOCK 2", "BLACKSTONE"]
+    eruption:
+      loot: soul
+      pattern: spiral
+      waves: 6
+      amount: 22
+      amount-per-player: 3
+      trail: soul_fire_flame
+      bombs: {amount: 8, per-player: 1.5, block: CRYING_OBSIDIAN, damage: 10, warning: 2}
+      streams: {amount: 4}
+      ash: {clouds: 3, effects: ["blindness 1", "weakness 1"]}
+      heart: {rolls: 5, item: "NETHER_STAR"}

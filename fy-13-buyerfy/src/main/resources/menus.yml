@@ -1,0 +1,83 @@
+# Предметы-кнопки. item: материал, nexo:id, oraxen:id или itemsadder:namespace:id.
+# slot - место в меню от 0 до 53, -1 - убрать кнопку.
+# Можно добавить custom-model-data: 1 и item-model: namespace:id (1.21.4+).
+# Тексты и заголовки меню лежат в messages_<язык>.yml (gui.*), туда же вставляются глифы фона: {glyph:имя}.
+# Предметы разделов меняются в items.yml (categories, icon).
+file-version: 3
+
+# Прятать у иконок меню строки, которые игра добавляет сама: содержимое мешочка с полоской, песню пластинки, эффекты зелья и т.п.
+hide-vanilla-tooltip: true
+
+# Рамка вокруг меню и её углы.
+filler: {enabled: true, item: GRAY_STAINED_GLASS_PANE}
+corner: {enabled: true, item: LIGHT_BLUE_STAINED_GLASS_PANE}
+
+# Первая страница скупщика: разделы, полезная информация и ежедневная сделка. 5 строк, места от 0 до 44.
+hub:
+  # Стёкла: filler - все свободные места, corner и accent - яркие места рамки (slots).
+  filler: {enabled: true, item: LIGHT_GRAY_STAINED_GLASS_PANE}
+  corner: {enabled: true, item: WHITE_STAINED_GLASS_PANE, slots: [0, 1, 7, 37, 43]}
+  accent: {enabled: true, item: RED_STAINED_GLASS_PANE, slots: [9, 17, 18, 26, 27, 35]}
+  info: {item: WRITABLE_BOOK, slot: 8}
+  trade: {item: RAW_GOLD, slot: 13}
+  stages: {item: TRIAL_SPAWNER, slot: 20}
+  daily: {item: GLOW_ITEM_FRAME, slot: 24}
+  offers: {item: COPPER_CHEST, slot: 31}
+  black: {item: BLACK_BUNDLE, slot: 36}
+  close: {item: ARROW, slot: 44}
+
+# Этапы и награды: 6 строк. Этапы стоят змейкой: 9-17, 26, 35-27, 36, 45-53.
+stages:
+  accent: {enabled: true, item: RED_STAINED_GLASS_PANE, slots: [1, 2, 6, 7]}
+  corner: {enabled: true, item: WHITE_STAINED_GLASS_PANE, slots: [3, 4, 5]}
+  dark: {enabled: true, item: GRAY_STAINED_GLASS_PANE, slots: [18, 19, 42, 43, 44]}
+  middle: {enabled: true, item: LIGHT_GRAY_STAINED_GLASS_PANE, slots: [20, 21, 22, 23, 39, 40, 41]}
+  light: {enabled: true, item: WHITE_STAINED_GLASS_PANE, slots: [24, 25, 37, 38]}
+  back: {item: ARROW, slot: 0}
+  info: {item: WRITABLE_BOOK, slot: 8}
+  # Вид этапов: награда забрана, можно забрать, активный, закрытый.
+  claimed: {item: GOLD_INGOT}
+  ready: {item: RAW_GOLD}
+  active: {item: RAW_GOLD}
+  locked: {item: RAW_GOLD}
+
+# Раздел, которого ещё нет.
+soon:
+  info: {item: CLOCK, slot: 13}
+  back: {item: ARROW, slot: 22}
+
+common:
+  previous: {item: ARROW}
+  next: {item: ARROW}
+  back: {item: ARROW}
+
+# Главная страница: выбор раздела.
+main:
+  # Места разделов по порядку. [] - плагин сам ставит их по центру, до 21 на странице.
+  tiles: []
+  back: {item: ARROW, slot: 45}
+  season: {item: SUNFLOWER, slot: 40}
+  me: {item: EMERALD, slot: 46}
+  top: {item: GOLD_INGOT, slot: 47}
+  hand: {item: HOPPER, slot: 48}
+  all: {item: CHEST, slot: 49}
+  search: {item: COMPASS, slot: 50}
+  clock: {item: CLOCK, slot: 51}
+  admin: {item: COMPARATOR, slot: 52}
+
+# Товары раздела и результат поиска.
+goods:
+  back: {item: ARROW, slot: 45}
+  search: {item: COMPASS, slot: 46}
+  hand: {item: HOPPER, slot: 47}
+  previous: {item: ARROW, slot: 48}
+  all: {item: CHEST, slot: 49}
+  next: {item: ARROW, slot: 50}
+  clock: {item: CLOCK, slot: 51}
+  me: {item: EMERALD, slot: 52}
+
+season:
+  info: {item: SUNFLOWER, slot: 4}
+  back: {item: ARROW, slot: 45}
+  all: {item: CHEST, slot: 49}
+  empty: {item: BARRIER, slot: 22}

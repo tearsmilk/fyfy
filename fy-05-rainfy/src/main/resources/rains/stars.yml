@@ -1,0 +1,79 @@
+# Звездопад: ясная ночь, падают звёзды с деньгами и опытом, изредка звезда желаний.
+name: "{lang:stars.name}"
+description: ["{lang:stars.description.line1}", "{lang:stars.description.line2}"]
+rarity: legendary
+weight: 10
+duration: 3m
+zones: []
+min-players: 1
+
+visual:
+  weather: clear
+  time: night
+  bossbar-color: YELLOW
+  bossbar-style: SOLID
+  particles: {type: end_rod, count: 6, radius: 10}
+
+drops:
+  rate: 0.8
+  radius: 10
+  height: 20
+  max-per-player: 10
+  max: 120
+  pickup-limit: 60
+  types:
+    star:
+      type: item
+      item: {item: NETHER_STAR, glint: true}
+      weight: 92
+      value: 100-250
+      name: "&#FFE985★ {value}"
+      glow: true
+      lifetime: 25s
+      score: 1
+    wish:
+      type: item
+      item: {item: END_CRYSTAL, glint: true}
+      weight: 8
+      value: 500-1000
+      name: "{lang:stars.wish}"
+      glow: true
+      lifetime: 30s
+      score: 5
+      on-land: ["sound block.beacon.power_select 0.8 1.6", "particles totem_of_undying 30 0.6 speed=0.2"]
+      on-pickup:
+        - pick: 1
+          do:
+            - {weight: 40, do: ["item DIAMOND 2-4"]}
+            - {weight: 25, do: ["item GOLDEN_APPLE 2"]}
+            - {weight: 20, do: ["item EXPERIENCE_BOTTLE 16"]}
+            - {weight: 10, do: ["item NETHERITE_SCRAP 1"]}
+            - {weight: 5, do: ["item TOTEM_OF_UNDYING 1"]}
+        - "title \"{lang:stars.wish}\" \"{lang:stars.granted}\""
+
+triggers:
+  on-player-wet:
+    every: 5s
+    do:
+      - "potion night_vision 1 15s particles=false"
+      - "potion luck 2 10s particles=false"
+  on-drop-spawn:
+    - "sound entity.firework_rocket.twinkle 0.4 1.5 | chance 30"
+  on-drop-pickup:
+    - "money {value}"
+    - "xp 10-20"
+    - "actionbar {lang:stars.pickup}"
+    - "sound entity.experience_orb.pickup 0.8 1.8"
+  on-top-player:
+    - at: 1
+      do: ["money 3000", "message {lang:stars.top}"]
+    - at: 2
+      do: ["money 2000", "message {lang:stars.top}"]
+    - at: 3
+      do: ["money 1000", "message {lang:stars.top}"]
+
+shop:
+  sell: true
+  price: 25000
+  currency: default
+  icon: NETHER_STAR

@@ -1,0 +1,131 @@
+# Тексты RelogFy. Цвета: &a, &#RRGGBB, <gradient:#a:#b>текст</gradient>, <rainbow>.
+# Глифы: {glyph:имя}. Работают плейсхолдеры PlaceholderAPI. Пустая строка "" отключает сообщение.
+prefix: "<gradient:#FF4B4B:#FF9A3D>&lRelogFy</gradient> &8» &r"
+
+tag:
+  start: "&cТы в бою с &f{opponent}&c! Не выходи ещё &f{time} &cс."
+  start-mob: "&cТы в бою! Не выходи ещё &f{time} &cс."
+  end: "&aБой окончен, можно выходить."
+  newbie-self: "&eТы под защитой новичка ещё &f{time} &eмин. Отказаться: &f/relog pvp"
+  newbie-other: "&eЭтот игрок под защитой новичка."
+
+causes:
+  MELEE: "удар"
+  PROJECTILE: "выстрел"
+  POTION: "зелье"
+  PET: "питомец"
+  TNT: "динамит"
+  CRYSTAL: "взрыв"
+  ROD: "удочка"
+  THORNS: "шипы"
+  MAGIC: "магия"
+  MOB: "моб"
+  COMMAND: "команда"
+  API: "плагин"
+
+# Подстановки показа: {opponent} {health} {max-health} {opponent-health} {opponent-max-health}
+# {time} {ping} {opponent-ping} {cause} {bar} {opponents} (сколько соперников)
+display:
+  no-opponent: "никто"
+  unknown: "?"
+  bar:
+    symbol-full: "|"
+    symbol-empty: "|"
+    color-full: "&#FF5A4B"
+    color-empty: "&8"
+  sidebar:
+    title: "<gradient:#FF4B4B:#FF9A3D>&lБОЙ</gradient>"
+    # До 15 строк.
+    lines:
+      - "&8&m                      "
+      - "&7Соперник: &f{opponent}"
+      - "&7Его здоровье: &c{opponent-health}&7/{opponent-max-health} ❤"
+      - "&7Его пинг: &e{opponent-ping} мс"
+      - ""
+      - "&7Твоё здоровье: &a{health}&7/{max-health} ❤"
+      - "&7Твой пинг: &e{ping} мс"
+      - ""
+      - "&7До конца: &#FF9A3D{time} с"
+      - "&8&m                      &r"
+  actionbar: "&cБой &8[{bar}&8] &f{time} с &8| &c{opponent} &f{opponent-health} ❤"
+  bossbar: "&cБой с &f{opponent} &8| &f{time} с"
+  title: "&#FF4B4B&lБОЙ"
+  subtitle: "&7Соперник: &f{opponent}"
+
+leave:
+  broadcast-kill: "&c{player} &7сбежал из боя с &f{opponent} &7и погиб."
+  broadcast-npc: "&c{player} &7вышел во время боя с &f{opponent}&7. Его тело останется на &f{time} с."
+  broadcast-grace: "&c{player} &7потерял связь в бою. Ждём &f{time} с."
+  broadcast-grace-over: "&c{player} &7не вернулся в бой с &f{opponent} &7и погибнет при входе."
+  broadcast-punish: "&c{player} &7сбежал из боя с &f{opponent}&7."
+  body-name: "&c{player} &7| &f{time} с"
+  body-killed: "&7Тело &c{player} &7убито. Убийца: &f{opponent}"
+  returned: "&eТы вернулся вовремя. Бой продолжается."
+  died-body: "&cПока тебя не было, твоё тело убили. Вещи остались там."
+  died-late: "&cТы не вернулся в бой вовремя и погиб."
+  punished-money: "&cШтраф за выход из боя: &f{money}"
+  opponent-money: "&aТы получил &f{money} &aза побег игрока &f{player}"
+
+denied:
+  command: "&cЭта команда недоступна в бою. Осталось &f{time} &cс."
+  teleport: "&cВ бою нельзя телепортироваться. Осталось &f{time} &cс."
+  world: "&cВ бою нельзя менять мир. Осталось &f{time} &cс."
+  elytra: "&cВ бою нельзя летать на элитрах."
+  riptide: "&cВ бою нельзя использовать тягун."
+  flight: "&cПолёт в бою выключен."
+  gamemode: "&cВ бою нельзя менять режим игры."
+  invisibility: "&cНевидимость в бою не действует."
+  container: "&cВ бою нельзя открывать хранилища."
+  region: "&cВ безопасную зону в бою нельзя. Осталось &f{time} &cс."
+  place: "&cВ бою нельзя ставить блоки."
+  break: "&cВ бою нельзя ломать блоки."
+  cooldown: "&cПерезарядка: ещё &f{time} &cс."
+  item: "&cЭтот предмет в бою запрещён."
+
+kill:
+  reward: "&aНаграда за убийство &f{player}&a: &f{money}"
+
+command:
+  no-permission: "&cНедостаточно прав."
+  no-player: "&cИгрок &f{player} &cне найден."
+  only-player: "&cУкажи ник игрока."
+  usage: "&cИспользование: &f{usage}"
+  usages:
+    top: "/relog top [kills, deaths, logs]"
+    tag: "/relog tag <игрок> [соперник] [секунды]"
+    untag: "/relog untag <игрок или all>"
+    eco: "/relog eco <give, take, set, balance> <игрок> [сумма]"
+  unknown: "&cНеизвестная команда. Список: &f/relog help"
+  reloaded: "&aФайлы перечитаны."
+  tagged: "&aИгрок &f{player} &aв бою на &f{time} &aс."
+  tag-refused: "&cИгрока &f{player} &cпометить нельзя: право обхода, мир или другой плагин."
+  untagged: "&aИгрок &f{player} &aбольше не в бою."
+  not-tagged: "&eИгрок &f{player} &eне в бою."
+  nobody-tagged: "&eСейчас никто не в бою."
+  pvp-given-up: "&aЗащита новичка снята. Удачи!"
+  pvp-none: "&eУ тебя нет защиты новичка."
+  eco-done: "&aБаланс &f{player}&a: &f{money}"
+  eco-failed: "&cНе получилось: проверь сумму."
+  eco-closed: "&cБаланс &f{player}&c закрыт: ошибка в balances.yml. Подробности в консоли."
+  info:
+    header: "&8&m        &r &f{player} &8&m        "
+    in-combat: "&7В бою: &cда&7, ещё &f{time} с&7, соперник &f{opponent}&7, причина: &f{cause}"
+    free: "&7В бою: &aнет"
+    newbie: "&7Защита новичка: ещё &f{time} мин."
+    stats: "&7Убийств: &a{kills} &8| &7Смертей: &c{deaths} &8| &7Побегов: &e{logs} &8| &7K/D: &f{kd}"
+  top:
+    kills: "&#FF9A3D&lТоп по убийствам"
+    deaths: "&#FF9A3D&lТоп по смертям в бою"
+    logs: "&#FF9A3D&lТоп беглецов"
+    line: "&7{place}. &f{player} &8- &e{value}"
+    empty: "&7Пока пусто."
+  help:
+    - "<gradient:#FF4B4B:#FF9A3D>&lRelogFy</gradient> &7fy-07"
+    - "&f/relog info [игрок] &8- &7бой и статистика"
+    - "&f/relog top [kills, deaths, logs] &8- &7таблицы"
+    - "&f/relog pvp &8- &7отказаться от защиты новичка"
+  help-admin:
+    - "&f/relog tag <игрок> [соперник] [секунды] &8- &7начать бой"
+    - "&f/relog untag <игрок или all> &8- &7закончить бой"
+    - "&f/relog eco <give, take, set, balance> <игрок> [сумма] &8- &7своя экономика"
+    - "&f/relog reload &8- &7перечитать файлы"

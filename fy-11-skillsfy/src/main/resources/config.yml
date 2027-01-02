@@ -1,0 +1,142 @@
+# SkillsFy, автор tearsmilk. После правок: /skillsfy reload
+# Навыки: skills.yml, перки: perks.yml, меню: menus.yml, тексты: messages_ru_ru.yml и messages_en_en.yml
+config-version: 1
+
+# ru_ru или en_en (или свой файл messages_ЯЗЫК.yml)
+language: ru_ru
+
+xp:
+  # Множитель всего опыта на сервере.
+  multiplier: 1.0
+  # Какую часть опыта дают блоки, которые перк сломал сверх первого (жила, дерево целиком).
+  extra-blocks: 0.5
+
+worlds:
+  # В этих мирах нет ни опыта, ни перков.
+  disabled: []
+  # Регионы WorldGuard, где нет ни опыта, ни перков: "spawn" или "мир:spawn"
+  disabled-regions: []
+  # Множитель опыта в мире: {world_nether: 1.2}
+  multiplier: {}
+
+# Защита от накрутки. Блоки, поставленные игроками, опыта не дают никогда (кроме выросших посевов).
+anti-farm:
+  # Сколько опыта в час можно получить в одном навыке до множителей. 0 = без предела.
+  # Для отдельного навыка: mining: 30000
+  per-hour:
+    default: 25000
+  # Какая часть опыта идёт сверх предела. 0 = ничего.
+  over-limit: 0.1
+  # Доля опыта за мобов, которые появились не сами. Причины: названия SpawnReason из Bukkit.
+  mobs:
+    SPAWNER: 0.2
+    TRIAL_SPAWNER: 0.5
+    SPAWNER_EGG: 0
+    DISPENSE_EGG: 0
+    EGG: 0.2
+    BREEDING: 0.6
+    BUILD_IRONGOLEM: 0.1
+    BUILD_SNOWMAN: 0
+    BUILD_WITHER: 1
+    CUSTOM: 1
+  # Убийства, падения и удары по игроку на одном месте. После стольких подряд в этом радиусе идёт только часть опыта.
+  # Счёт начинается заново, когда игрок отошёл или ничего не было столько минут. kills: 0 = выключено
+  same-place:
+    kills: 40
+    radius: 6
+    minutes: 5
+    factor: 0.2
+  # Рыбалка: столько уловов подряд, не двигая головой, и опыт прекращается. 0 = не проверять
+  fishing-same-look: 5
+  # Опыт за камень и обсидиан, которые получились из лавы и воды.
+  stone-generators: false
+
+pvp:
+  # Доля опыта за урон и убийства игроков. 0 = не давать
+  xp: 0.5
+  # Давать ли опыт, когда у обоих игроков один IP-адрес.
+  same-address: false
+  # Сколько урона по одному и тому же игроку засчитывается за час (1 сердце = 2).
+  damage-per-victim-hour: 200
+  # Сколько убийств одного и того же игрока засчитывается за час.
+  kills-per-victim-hour: 3
+
+data:
+  # Как часто сохранять изменённых игроков. При выходе и остановке всё сохраняется сразу.
+  save-seconds: 30
+
+tops:
+  refresh-seconds: 60
+
+economy:
+  # auto = vault, затем cmi, playerpoints, builtin (что найдётся первым). Или строго одна из них.
+  provider: auto
+  format:
+    vault: "{amount}$"
+    cmi: "{amount}$"
+    playerpoints: "{amount} поинтов"
+    builtin: "{amount}⛃"
+  # Своя валюта плагина: /skillsfy eco
+  builtin:
+    start-balance: 0
+
+bars:
+  # Где показывать полученный опыт: boss (полоса сверху), action (над быстрыми ячейками), none. Игрок может выбрать своё в настройках.
+  default: boss
+  # Сколько секунд полоса висит после последнего опыта. Всё, что получено за это время, складывается.
+  seconds: 4
+  # Деления полосы: SOLID, SEGMENTED_6, SEGMENTED_10, SEGMENTED_12, SEGMENTED_20
+  style: SEGMENTED_10
+  # Новый уровень: надпись на экране, строка в чат, звук ("" = без звука).
+  level-title: true
+  level-chat: true
+  level-sound: minecraft:entity.player.levelup
+
+perks:
+  # Сила боевых перков между игроками: урон, кровь, уклонение, защита. 0.5 = половина, 0 = только против мобов.
+  pvp: 0.5
+  # Больше стольких процентов урона защита от перков не снимет (падение не считается).
+  max-guard: 80
+  # Энергия для перков, которые включаются жестом.
+  energy:
+    max: 100
+    per-second: 2
+  # Эти предметы перки никогда не удваивают.
+  never-double: [NETHER_STAR, DRAGON_EGG, ELYTRA, TOTEM_OF_UNDYING, HEAVY_CORE, TRIDENT, SPAWNER, TRIAL_SPAWNER, VAULT, "*_HEAD", "*_SKULL", "*SHULKER_BOX"]
+
+# Сброс перков: очки возвращаются все.
+reset:
+  # Цена: 500 или "500 playerpoints". 0 = бесплатно.
+  price: 1000
+  # Сколько прибавляет к цене каждое потраченное очко.
+  per-point: 50
+
+boosters:
+  # Больше этого множитель не станет, даже если сложатся личный ускоритель, общий и право skillsfy.multiplier.
+  max-multiplier: 5
+  # Писать всем, когда включается и кончается общий ускоритель.
+  announce: true
+
+# Как выглядят предметы плагина. Подойдёт и nexo:айди, oraxen:айди, itemsadder:пак:айди
+items:
+  scroll: "PAPER glow"
+  booster: "EXPERIENCE_BOTTLE glow"
+  global-booster: "NETHER_STAR glow"
+  points: "ENCHANTED_BOOK"
+
+# Небольшая плата за опыт, который заработан игрой. Копится и выдаётся раз в несколько секунд.
+work:
+  enabled: false
+  currency: default
+  # Сколько денег за единицу опыта. Для отдельного навыка: mining: 0.02
+  per-xp:
+    default: 0.01
+  # Больше этого за час не заплатят. 0 = без предела.
+  max-per-hour: 1000
+  pay-every-seconds: 60
+
+commands:
+  # Другие имена для /skills, например [навыки, rpg]. Меняются после перезапуска.
+  aliases: [навыки]
+  # Если такая же команда есть у другого плагина, игроки всё равно попадут сюда.
+  force: true

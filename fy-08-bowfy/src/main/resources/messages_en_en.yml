@@ -1,0 +1,210 @@
+# BowFy texts. Colours: &a, &#RRGGBB, <gradient:#a:#b>text</gradient>, <rainbow>.
+# Glyphs: {glyph:name}. PlaceholderAPI works. An empty text "" switches a message off.
+prefix: "<gradient:#4DE1FF:#B45CFF>&lBowFy</gradient> &8» &r"
+
+item:
+  name: "{bow} &8[{mode}&8]"
+  no-mode: "&7no mode"
+  # The {wear} line is shown only for bows with durability or charges.
+  lore:
+    - "{rarity}"
+    - "&7{description}"
+    - ""
+    - "&7Mode: {mode} &8({mode_rarity}&8)"
+    - "&7 {mode_description}"
+    - "&7Modes unlocked: &f{count}"
+    - "&7Damage &f{damage}&7/{damage_max}  Speed &f{speed}&7/{speed_max}  Cooldown &f{cooldown}&7/{cooldown_max}"
+    - "{wear}"
+    - ""
+    - "&7Shift + right click or wheel: switch mode"
+    - "&7Shift + left click: all modes"
+  wear-durability: "&7Durability: &f{left}&7/{max}"
+  wear-charges: "&7Charges: &f{left}&7/{max}"
+
+stats:
+  damage: "Damage"
+  speed: "Projectile speed"
+  cooldown: "Cooldown"
+
+# Names of the items that modes use up.
+ammo-items:
+  GUNPOWDER: "gunpowder"
+  IRON_NUGGET: "iron nuggets"
+  STRING: "string"
+  ENDER_PEARL: "ender pearl"
+  ENDER_EYE: "eye of ender"
+
+use:
+  switched: "&7Mode: {mode} &8({rarity}&8)"
+  bar: "{mode} &8| {state}{wear}"
+  bar-ready: "&aready"
+  bar-wait: "&c{time} s"
+  bar-wear: " &8| &7{left}/{max}"
+  cooldown: "{mode} &cis on cooldown: {time} s"
+  no-mode: "&cThis bow has no usable mode."
+  locked: "&c{mode} &cis not unlocked on this bow."
+  worn: "&cThe bow is spent. Refill it: /bow upgrade"
+  forbidden: "&cThis bow does not shoot here."
+  no-ammo:
+    arrow: "{mode}&c: arrows needed: {amount}"
+    item: "{mode}&c: needs {item} x{amount}"
+    money: "{mode}&c: one shot costs {amount}"
+    free: ""
+
+gui:
+  mode-lore:
+    - "{rarity}"
+    - "&7{description}"
+    - ""
+    - "&7Cooldown: &f{cooldown} s"
+    - "&7Shot: &f{ammo}"
+  ammo:
+    arrow: "arrows x{amount}"
+    item: "{item} x{amount}"
+    money: "{amount}"
+    free: "free"
+  too-expensive: "&c{missing} more needed"
+  shop:
+    title: "<gradient:#1E6FD9:#7A2FD0>&lBows and modes</gradient> &7{page}/{pages}"
+    offer-lore:
+      - ""
+      - "&7Price: &#FFD447{price}"
+      - "{action}"
+    can-buy: "&a▶ Click to buy"
+    owned-lore: ["&aAlready on the bow you hold"]
+    locked-lore: ["&cThis bow does not take this mode"]
+    hold-lore: ["&7Price: &#FFD447{price}", "&eHold a bow to buy a mode"]
+    previous: {name: "&eBack", lore: []}
+    next: {name: "&eNext", lore: []}
+    bows: {name: "&bBows", lore: []}
+    modes: {name: "&dModes", lore: ["&7Unlocked on the bow you hold"]}
+    balance: {name: "&#FFD447Balance: &f{balance}", lore: []}
+    upgrades: {name: "&6Upgrades", lore: ["&7Damage, speed, cooldown"]}
+    wheel: {name: "&aWheel of modes", lore: ["&7Shift + left click with a bow"]}
+  upgrades:
+    title: "<gradient:#D9822B:#A03BD0>&lBow upgrades</gradient>"
+    scale-full: "&a■"
+    scale-empty: "&8■"
+    buy-lore: ["&7After buying: &f{next}%", "", "&7Price: &#FFD447{price}", "{action}"]
+    can-buy: "&a▶ Click to upgrade"
+    max-lore: ["", "&aMaximum level"]
+    damage: {name: "&cDamage {level}/{max}", lore: ["{scale}", "&7Now: &f+{now}%"]}
+    speed: {name: "&bProjectile speed {level}/{max}", lore: ["{scale}", "&7Now: &f+{now}%"]}
+    cooldown: {name: "&eCooldown {level}/{max}", lore: ["{scale}", "&7Now shorter by &f{now}%"]}
+    refill: {name: "&aRefill", lore: ["&7Left: &f{left}/{max}", "&7Price: &#FFD447{price}"]}
+    balance: {name: "&#FFD447Balance: &f{balance}", lore: []}
+    back: {name: "&eTo the shop", lore: []}
+  wheel:
+    title: "<gradient:#1E6FD9:#B45CFF>&lModes</gradient> &7{count}"
+    wait: "&cCooldown: {time} s"
+    current: "&aSelected"
+    select: "&eClick to select"
+    next: {name: "&eMore modes", lore: []}
+    shop: {name: "&dBuy modes", lore: []}
+
+shop:
+  usage: "&cUsage: /bow buy <bow|mode> <id>"
+  hold-bow: "&cHold a BowFy bow."
+  bought-bow: "&aBought {bow} &afor &#FFD447{price}"
+  bought-mode: "&a{mode} &aunlocked for &#FFD447{price}"
+  upgraded: "&a{stat}: level {level}, paid &#FFD447{price}"
+  refilled: "&aRefilled for &#FFD447{price}"
+  has-mode: "&e{mode} &eis already on this bow."
+  not-allowed: "&c{bow} &cdoes not take {mode}&c."
+  max-level: "&eAlready at the maximum level."
+  no-upgrade: "&cThis bow has no such upgrade."
+  no-refill: "&cThis bow does not need or cannot get a refill."
+  full: "&eThe bow is already full."
+  no-money: "&cNot enough money: {price} needed, you have {balance}."
+  no-space: "&cNo free inventory slot."
+  no-economy: "&cThe currency of this purchase is not available. Tell the staff."
+  failed: "&cPayment failed, nothing was taken."
+  not-sold: "&cThis is not for sale."
+  disabled: "&cThe shop is disabled."
+
+list:
+  bows: "&7Bows:"
+  modes: "&7Modes:"
+  line: " &8• &7{id} &8- {name} &8- {rarity} &8- &#FFD447{price}"
+
+give:
+  done: "&aGiven to {player}: {bow}"
+  changed: "&aDone: {bow} &aof {player} is changed."
+  no-bow: "&c{player} does not hold a BowFy bow."
+  nothing: "&eNothing changed: already unlocked, not taken by this bow, or above the maximum level."
+
+eco:
+  balance: "&7Balance of {player}: &#FFD447{balance}"
+  closed: "&cThe balance of &f{player}&c is closed: balances.yml has an error. See the console."
+  usage: "&cUsage: /bow eco <give|take|set|balance> <player> [amount] (built-in economy)"
+
+export:
+  done: "&aMenu written: &f{file}"
+  usage: "&cUsage: /bow export <deluxemenus|chestcommands>"
+
+general:
+  no-permission: "&cNo permission."
+  player-only: "&cPlayers only."
+  no-player: "&cPlayer not found."
+  no-bow: "&cNo such bow. List: /bow list"
+  no-mode: "&cNo such mode. List: /bow list"
+  no-stat: "&cNeeded: damage, speed or cooldown and a level from 0."
+  reloaded: "&aReloaded. Bows: {bows}, modes: {modes}"
+  error: "&cCould not write the file, see the console."
+
+help:
+  player:
+    - "&e/bow &8- &7shop"
+    - "&e/bow mode [id] &8- &7wheel of modes, or a mode directly"
+    - "&e/bow upgrade [damage|speed|cooldown] &8- &7upgrades of the held bow"
+    - "&e/bow refill &8- &7refill durability or charges"
+    - "&e/bow buy <bow|mode> <id> &8- &7buy"
+    - "&e/bow list &8- &7all bows and modes"
+    - "&e/bow balance &8- &7balance"
+  admin:
+    - "&6/bow give <player> <bow> [mode]"
+    - "&6/bow unlock <player> <mode|all> &8- &7unlock on the held bow"
+    - "&6/bow level <player> <damage|speed|cooldown> <level>"
+    - "&6/bow eco <give|take|set|balance> <player> [amount]"
+    - "&6/bow export <deluxemenus|chestcommands>"
+    - "&6/bow reload"
+
+# Names used instead of the ones in modes.yml, bows.yml and config.yml.
+# With English texts, change names here and not there.
+names:
+  rarities:
+    COMMON: "&#B8C0CCCommon"
+    RARE: "&#4DA3FFRare"
+    EPIC: "&#B45CFFEpic"
+    MYTHIC: "&#FF4D7DMythic"
+    LEGENDARY: "<gradient:#FFB300:#FF6A00>Legendary</gradient>"
+  modes:
+    arrow: {name: "&#DDE3EAArrow", description: ["Simple and reliable."]}
+    triple: {name: "&#9BE36DTriple shot", description: ["Three arrows in a flat fan."]}
+    poison: {name: "&#6FBF3APoison", description: ["Poisons for 6 seconds."]}
+    fire: {name: "&#FF8A1FFire", description: ["Sets the target on fire.", "Leaves heat on the ground: blocks do not burn."]}
+    shotgun: {name: "&#FFC857Shotgun", description: ["Nine pellets: terrible up close,", "almost useless far away."]}
+    freeze: {name: "&#7FE3FFFreeze", description: ["Holds the target for 3 seconds."]}
+    web: {name: "&#F2F2F2Web", description: ["Tangles the place it hits for 4 seconds.", "The world itself is not changed."]}
+    ricochet: {name: "&#5CE0A0Ricochet", description: ["Bounces off walls up to 5 times", "and looks for a target after a bounce."]}
+    heal: {name: "&#FF7FB0Healing arrow", description: ["Heals an ally for 6 health.", "Flies through enemies."]}
+    rocket: {name: "&#FF5A3CRocket", description: ["Explodes in a radius of 4 blocks.", "Blocks stay intact."]}
+    machinegun: {name: "&#C7CED6Machine gun", description: ["A burst of 12 bullets.", "Keep the target in your sights."]}
+    homing: {name: "&#C08BFFHoming", description: ["Turns to the nearest target by itself."]}
+    grapple: {name: "&#C9A26BGrappling hook", description: ["Pulls you to a wall", "and an enemy to you."]}
+    drill: {name: "&#D9A441Drill", description: ["Passes through 3 blocks and 3 targets.", "Breaks nothing."]}
+    sticky: {name: "&#E0483ESticky bomb", description: ["Sticks to a target or a wall", "and explodes after 2.5 seconds."]}
+    boomerang: {name: "&#E8C27ABoomerang", description: ["Cuts everyone on the way there", "and again on the way back."]}
+    blade: {name: "<gradient:#8AF3FF:#B08CFF>Phantom blade</gradient>", description: ["A flying sword pierces everyone in its way."]}
+    lightning: {name: "<gradient:#FFF36B:#6BC7FF>Lightning</gradient>", description: ["Strikes the point it hits", "and jumps to three neighbours."]}
+    teleport: {name: "<gradient:#3BE0B5:#7A5CFF>Teleport</gradient>", description: ["Takes you to where you hit."]}
+    vampire: {name: "<gradient:#FF3B5C:#8A0F2A>Vampire</gradient>", description: ["Half of the damage dealt", "comes back to you as health."]}
+    swap: {name: "<gradient:#FF9EDB:#8C7BFF>Swap</gradient>", description: ["You and the target change places."]}
+    blackhole: {name: "<gradient:#6A3BFF:#1B0B3A:#6A3BFF>Black hole</gradient>", description: ["Pulls enemies to one point for 4 seconds", "and crushes them at the end."]}
+    cluster: {name: "<gradient:#FFD23F:#FF3F3F>Cluster bomb</gradient>", description: ["Explodes and scatters", "eight small bombs."]}
+    rain: {name: "<gradient:#FFE29A:#FFFFFF>Rain of arrows</gradient>", description: ["Marks a place, and arrows", "pour down on it for 3 seconds."]}
+  bows:
+    hunter: {name: "&#B98B5EHunter's bow", description: ["The first bow with switchable arrows."]}
+    universal: {name: "<gradient:#4DE1FF:#B45CFF>Universal bow</gradient>", description: ["Takes any mode."]}
+    repeater: {name: "&#9AA7B5Repeater crossbow", description: ["Its cooldowns are a quarter shorter.", "Always shoots at full power."]}
+    staff: {name: "<gradient:#FFB300:#FF4D7D>Staff of storms</gradient>", description: ["Not a bow but a rod: shoots on a click.", "Needs no arrows to be drawn."]}

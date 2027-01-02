@@ -1,0 +1,129 @@
+# Texts of the multipliers. An empty text "" is not sent.
+texts-version: 3
+# Colours with names are in config.yml (style.palette).
+prefix: "<gradient:{#title}:{#title-end}>Multipliers</gradient> {#soft}» "
+
+# Words for 1, 2-4 and 5.
+stacks: "stack|stacks|stacks"
+pebbles: "Gizmo|Gizmos|Gizmos"
+pieces: "{count} pcs"
+units: "d|h|min|s"
+
+off: "{#bad}Multipliers are not sold now."
+bought: "{#good}Bought: {#text}{category} {#accent}level {level} (+{percent}%){#good}, enough for {#accent}{stacks}"
+few: "{#bad}You need {#accent}{price}{#bad}, you carry {#accent}{has}"
+busy: "{#bad}Use up your last random multiplier first."
+bought-already: "{#bad}You have bought this one already. {#soft}The next one comes in {#accent}{time}"
+changed: "{#main}The multiplier has just changed, look again."
+no-pebbles: "{#bad}Gizmos do not work now."
+failed: "{#bad}It did not work, you keep your Gizmos."
+given: "{#good}Given: {#text}{player}{#good}, {#text}{category} {#accent}level {level}{#good}, {#accent}{stacks}"
+not-here: "{#bad}{player} is not online."
+usage: "{#soft}Give a multiplier: {#text}/buyer multipliers give player category level stacks {#soft}Categories: {#text}{categories}"
+
+# Names of the categories.
+categories:
+  all: "Multiplier for all goods"
+  blocks: "Multiplier for blocks"
+  plants: "Multiplier for plants"
+  gems: "Multiplier for treasures"
+  hostile: "Multiplier for loot of hostile mobs"
+  peaceful: "Multiplier for loot of peaceful mobs"
+  new: "Multiplier for new items"
+  some: "Multiplier for some goods"
+  inedible: "Multiplier for inedible goods"
+
+menu:
+  title: "{#window}Trade multipliers"
+  # Parts of the descriptions.
+  none: "{#accent}▍ {#accent}{stacks}"
+  level: "{#accent}▍ {#accent}{stacks} {#text}level {level} (+{percent}%)"
+  line: "{#accent}▍ {#text}{category}, level {level}: {#accent}{stacks}"
+  nothing: "{#accent}▍ {#soft}none yet"
+  buy: "{#accent}► {#text}Left click: buy for {#bad}{price}"
+  busy: "{#bad}► Use up your last one first"
+  bought: "{#good}► You have bought it"
+  category:
+    name: "{#main}{category}"
+    lore:
+      - ""
+      - "{#accent}▍ {#text}You have:"
+      - "{mine}"
+      - ""
+      - "{#accent}► {#text}Click to see what"
+      - "   {#text}it is for"
+  info:
+    name: "{#accent}Trade multipliers"
+    lore:
+      - ""
+      - "{#accent}▍ {#text}A multiplier raises the price of goods:"
+      - "{#accent}▍ {#text}level I by {#accent}{one}%{#text}, II by {#accent}{two}%{#text}, III by {#accent}{three}%"
+      - "{#accent}▍ {#text}It is used up: one piece sold"
+      - "{#accent}▍ {#text}takes one piece of it."
+      - "{#accent}▍ "
+      - "{#accent}▍ {#text}More than one fits the goods?"
+      - "{#accent}▍ {#text}They {#accent}multiply {#text}each other."
+      - "{#accent}▍ "
+      - "{#accent}▍ {#text}Where from: {#accent}stages{#text}, the {#accent}daily"
+      - "{#accent}▍ {#accent}deal {#text}and the shop on this page."
+      - "{#accent}▍ "
+      - "{#accent}▍ {#text}Your multipliers:"
+      - "{mine}"
+  random:
+    name: "{#accent}Random multiplier"
+    lore:
+      - ""
+      - "{#accent}▍ {#text}A random category, a random level"
+      - "{#accent}▍ {#text}and a random number of stacks."
+      - "{#accent}▍ {#text}You cannot buy another one"
+      - "{#accent}▍ {#text}until it is used up."
+      - "{#accent}▍ {#text}Left of your last one: {#accent}{stacks}"
+      - ""
+      - "{buy}"
+  day:
+    name: "{#accent}Multiplier of the day {#text}- {category}"
+    lore:
+      - ""
+      - "{#accent}▍ {#text}You get:"
+      - "{#accent}▍ {#accent}{stacks} {#text}with a multiplier of {#accent}level {level}"
+      - "{#accent}▍ {#soft}The next one in {time}"
+      - ""
+      - "{#accent}► {#text}Right click: what it is for"
+      - "{buy}"
+  week:
+    name: "{#accent}Multiplier of the week {#text}- {category}"
+    lore:
+      - ""
+      - "{#accent}▍ {#text}You get:"
+      - "{#accent}▍ {#accent}{stacks} {#text}with a multiplier of {#accent}level {level}"
+      - "{#accent}▍ {#soft}The next one in {time}"
+      - ""
+      - "{#accent}► {#text}Right click: what it is for"
+      - "{buy}"
+  mega:
+    name: "<gradient:{#accent}:{#bad}>Mega multiplier</gradient>"
+    lore:
+      - ""
+      - "{#accent}▍ {#text}Your luck decides: a high level"
+      - "{#accent}▍ {#text}for a few stacks only, or a low"
+      - "{#accent}▍ {#text}one that lasts very long."
+      - ""
+      - "{buy}"
+  back:
+    name: "{#main}Back"
+    lore: []
+  goods:
+    title: "{#window}Goods"
+  previous:
+    name: "{#main}Page back"
+    lore:
+      - "{#soft}{page} / {pages}"
+  next:
+    name: "{#main}Next page"
+    lore:
+      - "{#soft}{page} / {pages}"
+  goods-back:
+    name: "{#main}Back"
+    lore:
+      - "{#soft}{category}"
+      - "{#soft}Goods: {#text}{count}"

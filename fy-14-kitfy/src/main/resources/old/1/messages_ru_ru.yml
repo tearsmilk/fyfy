@@ -1,0 +1,272 @@
+# Тексты KitFy на русском. Строку "" плагин не отправляет.
+texts-version: 1
+# Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
+# Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
+prefix: "<gradient:{#title}:{#title-end}>Киты</gradient> {#soft}» "
+
+general:
+  no-permission: "{#bad}Нет прав."
+  only-players: "{#bad}Это команда для игроков."
+  no-player: "{#bad}Такого игрока здесь не было."
+
+# Сокращения для времени: дни, часы, минуты, секунды.
+time:
+  units: "д ч мин с"
+  date: "dd.MM.yyyy HH:mm"
+
+kit:
+  claimed: "{#good}Кит {#text}{kit} {#good}твой."
+  claimed-paid: "{#good}Кит {#text}{kit} {#good}твой за {#accent}{price}"
+  received: "{#good}Тебе выдали кит {#text}{kit}"
+  loading: "{#main}Киты ещё загружаются, попробуй через пару секунд."
+  unknown: "{#bad}Такого кита нет. {#soft}Все киты: {#text}/kit"
+  none: "{#soft}Китов пока нет."
+  broken: "{#bad}В файле этого кита ошибка, скажи администратору."
+  not-now: "{#bad}Сейчас нельзя."
+  world: "{#bad}В этом мире киты не работают."
+  no-permission: "{#bad}Кит {#text}{kit} {#bad}тебе недоступен."
+  playtime: "{#main}Кит {#text}{kit} {#main}откроется, когда поиграешь ещё {#text}{playtime}"
+  cooldown: "{#main}Кит {#text}{kit} {#main}будет готов через {#text}{time}"
+  once: "{#bad}Кит {#text}{kit} {#bad}даётся один раз, ты его уже брал."
+  limit: "{#main}Ты взял кит {#text}{kit} {#main}сколько можно. Снова через {#text}{time}"
+  no-money: "{#bad}Не хватает денег: нужно {#accent}{price}{#bad}, у тебя {#accent}{balance}"
+  no-economy: "{#bad}Экономика сейчас не работает."
+  not-paid: "{#bad}Оплата не прошла."
+  unfinished: "{#main}Оплата проверяется, подожди минуту."
+  cancelled: "{#bad}Сейчас этот кит взять нельзя."
+  failed: "{#bad}Не получилось, попробуй ещё раз."
+  usage-preview: "{#soft}Посмотреть: {#text}/kit preview <кит>"
+
+box:
+  rest: "{#main}Не всё поместилось. Забрать остальное: {#text}/kit box {#dark}({count} шт.)"
+  waiting: "{#main}Тебя ждут предметы из китов: {#text}/kit box {#dark}({count} шт.)"
+  empty: "{#soft}Здесь ничего нет."
+  full: "{#bad}Освободи место в инвентаре. {#soft}Ждут: {#text}{count} шт."
+  taken: "{#good}Ты забрал всё."
+  some: "{#good}Забрал, что поместилось. {#soft}Осталось: {#text}{count} шт."
+
+bundle:
+  bought: "{#good}Мешочек {#text}{kit} {#good}твой. {#soft}Правый клик - открыть."
+  bought-paid: "{#good}Мешочек {#text}{kit} {#good}твой за {#accent}{price}{#good}. {#soft}Правый клик - открыть."
+  received: "{#good}Тебе выдали мешочек. {#soft}Правый клик - открыть."
+  opened: "{#good}Ты открыл мешочек {#text}{kit}"
+  opened-mystery: "{#good}В мешочке был кит {#text}{kit}"
+  not-sold: "{#soft}Мешочек с этим китом не продаётся."
+  unknown: "{#bad}Этот мешочек не с нашего сервера."
+  used: "{#bad}Этот мешочек уже открывали."
+  expired: "{#bad}Срок мешочка вышел."
+  not-yours: "{#bad}Это чужой мешочек."
+  # Сам предмет. Слова: {kit} {color} {badge} {count} {contents} {until} {owner}
+  name: "<gradient:{#title}:{#title-end}>&lМешочек</gradient> {color}{kit}"
+  lore:
+    - "{badge}"
+    - "{#dark}&m                              "
+    - "{#soft}Предметов внутри: {#text}{count}"
+    - "{contents}"
+    - "{owner}"
+    - "{until}"
+    - "{#dark}&m                              "
+    - "{#dark}▸ {#main}ПКМ {#dark}- {#soft}открыть"
+    - "{#dark}▸ {#main}Shift + ПКМ {#dark}- {#soft}что внутри"
+  mystery-name: "<gradient:{#title}:{#title-end}>&lМешочек</gradient> {color}{kit}"
+  mystery-lore:
+    - "{badge}"
+    - "{#dark}&m                              "
+    - "{#soft}Внутри случайный кит"
+    - "{owner}"
+    - "{until}"
+    - "{#dark}&m                              "
+    - "{#dark}▸ {#main}ПКМ {#dark}- {#soft}открыть"
+    - "{#dark}▸ {#main}Shift + ПКМ {#dark}- {#soft}шансы"
+  item-line: "{#dark}• {#text}{item} {#soft}×{amount}"
+  more-line: "{#dark}• {#soft}и ещё {count}"
+  until-line: "{#soft}Действует до {#text}{time}"
+  owner-line: "{#soft}Откроет только {#text}{player}"
+
+list:
+  title: "{#soft}Киты:"
+  ready: "{#dark}▸ {#text}{id} {#soft}{kit} {#dark}- {#good}можно взять"
+  wait: "{#dark}▸ {#text}{id} {#soft}{kit} {#dark}- {#main}через {time}"
+  once: "{#dark}▸ {#text}{id} {#soft}{kit} {#dark}- {#soft}уже взят"
+  locked: "{#dark}▸ {#text}{id} {#soft}{kit} {#dark}- {#bad}недоступен"
+
+help:
+  player:
+    - "{#text}/kit {#soft}- меню китов"
+    - "{#text}/kit <кит> {#soft}- взять кит"
+    - "{#text}/kit preview <кит> {#soft}- что внутри"
+    - "{#text}/kit box {#soft}- забрать то, что не поместилось"
+    - "{#text}/kit list {#soft}- все киты"
+  admin:
+    - "{#text}/kit create <имя> {#soft}- новый кит из твоего инвентаря"
+    - "{#text}/kit edit [кит] {#soft}- настройка в меню"
+    - "{#text}/kit set <кит> <настройка> <значение>"
+    - "{#text}/kit give <игрок> <кит> {#soft}- выдать без задержки"
+    - "{#text}/kit bundle <кит> [число] [игрок] {#soft}- мешочек"
+    - "{#text}/kit mystery <список> [число] [игрок] {#soft}- мешочек со случайным китом"
+    - "{#text}/kit reset <игрок> [кит] {#soft}- снять задержку"
+    - "{#text}/kit delete <кит> confirm {#soft}- удалить, копия останется в old"
+    - "{#text}/kit import [плагин] [dry, replace] {#soft}- киты другого плагина"
+    - "{#text}/kit eco <give, take, set, get> <игрок> [сумма], info [игрок], reload"
+
+ask:
+  name: "{#main}Напиши в чат имя кита латиницей, например {#text}hero{#main}. Всё, что у тебя с собой, станет предметами кита."
+  kit-name: "{#main}Напиши в чат название. Цвета можно: {#text}&#7CC7FFГерой"
+  cooldown: "{#main}Напиши в чат задержку: {#text}30m{#main}, {#text}16h{#main}, {#text}1d 4h {#main}или {#text}0"
+  price: "{#main}Напиши в чат цену, {#text}0 {#main}- бесплатно"
+  limit: "{#main}Напиши в чат, сколько раз за какое время: {#text}3/7d{#main}. {#text}0 {#main}- без лимита"
+  category: "{#main}Напиши в чат раздел из config.yml, например {#text}donate"
+  cancel: "{#soft}Передумал? Напиши {#text}отмена"
+  cancelled: "{#soft}Отменено."
+
+admin:
+  reloaded: "{#good}Файлы прочитаны."
+  not-saved: "{#bad}Не сохранилось, причина в консоли."
+  not-understood: "{#bad}Не понял значение, ничего не изменилось."
+  created: "{#good}Кит {#text}{kit} {#good}создан, предметов: {#text}{count}"
+  deleted: "{#good}Кит {#text}{kit} {#good}удалён, копия в папке old."
+  confirm: "{#main}Точно удалить? {#text}/kit delete {kit} confirm"
+  items-saved: "{#good}Предметы кита {#text}{kit} {#good}сохранены: {#text}{count}"
+  exists: "{#bad}Кит {#text}{kit} {#bad}уже есть. {#soft}Изменить: {#text}/kit edit {kit}"
+  bad-name: "{#bad}Имя кита: латинские буквы, цифры, _ + и -, до 32 знаков."
+  given: "{#good}Выдано: {#text}{kit} {#soft}→ {#text}{player}"
+  given-box: "{#good}{player} не в игре, {#text}{kit} {#good}ждёт его в ящике."
+  reset: "{#good}Задержки {#text}{player} {#good}сняты."
+  reset-one: "{#good}Задержка кита {#text}{kit} {#good}у {#text}{player} {#good}снята."
+  set: "{#good}{kit}: {#text}{setting} {#soft}= {#text}{value}"
+  unknown-setting: "{#bad}Нет настройки {#text}{setting}{#bad}. {#soft}Есть: {list}"
+  eco: "{#good}Баланс {#text}{player}{#good}: {#accent}{sum}"
+  eco-failed: "{#bad}Не получилось. Баланс {#text}{player}{#bad}: {#accent}{sum}"
+  usage-create: "{#soft}Новый кит: {#text}/kit create <имя>"
+  usage-delete: "{#soft}Удалить: {#text}/kit delete <кит>"
+  usage-give: "{#soft}Выдать: {#text}/kit give <игрок> <кит>"
+  usage-reset: "{#soft}Снять задержку: {#text}/kit reset <игрок> [кит]"
+  usage-bundle: "{#soft}Мешочек: {#text}/kit bundle <кит> [1-64] [игрок]"
+  usage-mystery: "{#soft}Мешочек со случайным китом: {#text}/kit mystery <список> [1-64] [игрок]"
+  usage-set: "{#soft}Настроить: {#text}/kit set <кит> <настройка> <значение>"
+  usage-eco: "{#soft}Своя экономика: {#text}/kit eco <give, take, set, get> <игрок> [сумма]"
+
+import:
+  none: "{#soft}В папке plugins нет китов, которые я умею читать."
+  list: "{#soft}Можно забрать киты из: {#text}{list}{#soft}. Сначала проверь: {#text}/kit import <плагин> dry"
+  usage: "{#soft}{#text}/kit import <плагин> [dry, replace]{#soft}. dry - только отчёт, replace - заменить и те киты, что уже есть"
+  started: "{#soft}Читаю киты из {#text}{source}{#soft}..."
+  unknown: "{#bad}Не вижу китов в plugins/{source}."
+  sum: "{#good}{line}"
+  line: "{#soft}{line}"
+  dry: "{#main}Это только проверка, ничего не записано. Весь отчёт в консоли."
+  done: "{#good}Готово. {#soft}Старые файлы не тронуты. Отчёт лежит в папке KitFy."
+
+placeholder:
+  ready: "готов"
+  once: "взят"
+  "yes": "да"
+  no-word: "нет"
+
+# Разделы меню.
+categories:
+  free: "Бесплатные"
+  donate: "Для привилегий"
+  event: "Праздничные"
+  other: "Остальные"
+
+gui:
+  # Общее для всех меню.
+  common:
+    previous: {name: "{#main}← Назад", lore: ["{#soft}Страница {#text}{page} {#soft}из {#text}{pages}"]}
+    next: {name: "{#main}Дальше →", lore: ["{#soft}Страница {#text}{page} {#soft}из {#text}{pages}"]}
+    back: {name: "{#main}← Назад"}
+    me:
+      name: "<gradient:{#title}:{#title-end}>&lТвой счёт</gradient>"
+      lore: ["{#soft}Баланс: {#accent}{balance}", "{#soft}Можно взять китов: {#text}{count}"]
+    box: {name: "{#accent}&lТебя ждут предметы", lore: ["{#soft}Не поместились в инвентарь: {#text}{count} шт.", "{#dark}▸ {#main}Нажми, чтобы забрать"]}
+    box-empty: {name: "<gradient:{#title}:{#title-end}>&lЯщик</gradient>", lore: ["{#soft}Сюда попадает то,", "{#soft}что не поместилось в инвентарь.", "{#soft}Сейчас пусто."]}
+    admin: {name: "<gradient:{#title}:{#title-end}>&lНастройка</gradient>", lore: ["{#soft}Киты, предметы, задержки"]}
+  # Главная страница: выбор раздела.
+  main:
+    title: "<gradient:{#deep}:{#dark}>&lКиты</gradient>"
+    category:
+      name: "<gradient:{#title}:{#title-end}>&l{name}</gradient>"
+      # Строка из одного {слова} пропадает, если сказать нечего.
+      lore:
+        - "{#dark}&m                              "
+        - "{#soft}Китов: {#text}{count}"
+        - "{ready}"
+        - "{#dark}&m                              "
+        - "{#dark}▸ {#main}Нажми, чтобы открыть"
+    ready-line: "{#good}Можно взять: {ready}"
+    empty: {name: "{#soft}Китов пока нет"}
+  # Киты одного раздела.
+  kits:
+    title: "<gradient:{#deep}:{#dark}>&l{category}</gradient>"
+    back: {name: "{#main}← К разделам"}
+    kit:
+      name: "<gradient:{#title}:{#title-end}>&l{name}</gradient>"
+      lore:
+        - "{description}"
+        - "{#dark}&m                              "
+        - "{state}"
+        - "{#soft}Предметов: {#text}{count}"
+        - "{price}"
+        - "{cooldown}"
+        - "{#dark}&m                              "
+        - "{#dark}▸ {#main}ЛКМ {#dark}- {#soft}взять"
+        - "{#dark}▸ {#main}ПКМ {#dark}- {#soft}что внутри"
+        - "{bundle}"
+    description-line: "{#soft}{line}"
+    ready: "{#good}Можно взять"
+    wait: "{#main}Готов через {#text}{time}"
+    once: "{#soft}Уже взят"
+    limit: "{#main}Лимит, снова через {#text}{time}"
+    locked: "{#bad}Нет доступа"
+    playtime: "{#main}Поиграй ещё {#text}{time}"
+    closed: "{#bad}Сейчас нельзя"
+    price-line: "{#soft}Цена: {#accent}{price}"
+    cooldown-line: "{#soft}Раз в {#text}{time}"
+    once-line: "{#soft}Даётся один раз"
+    bundle-line: "{#dark}▸ {#main}Shift + ЛКМ {#dark}- {#soft}купить мешочек за {#accent}{price}"
+  # Что внутри кита.
+  preview:
+    title: "<gradient:{#deep}:{#dark}>&l{name}</gradient>"
+    back: {name: "{#main}← К китам"}
+    claim: {name: "{#good}Взять кит"}
+  mystery:
+    title: "<gradient:{#deep}:{#dark}>&lЧто может выпасть</gradient>"
+    kit: {name: "<gradient:{#title}:{#title-end}>&l{name}</gradient>", lore: ["{#soft}Шанс: {#accent}{chance}%", "{#dark}▸ {#main}Нажми, чтобы посмотреть"]}
+  admin:
+    title: "<gradient:{#deep}:{#dark}>&lНастройка китов</gradient>"
+    state-on: "{#good}да"
+    state-off: "{#bad}нет"
+    one:
+      name: "{#text}{name}"
+      lore: ["{#soft}Имя файла: {#text}{id}", "{#soft}Раздел: {#text}{category}", "{#soft}Задержка: {#text}{cooldown}", "{#soft}Включён: {enabled}", "", "{#main}ЛКМ {#soft}настроить", "{#main}ПКМ {#soft}предметы"]
+    one-look:
+      name: "{#text}{name}"
+      lore: ["{#soft}Имя файла: {#text}{id}", "{#soft}Право: {#text}{permission}"]
+    create: {name: "{#good}Новый кит", lore: ["{#soft}Из всего, что у тебя с собой.", "{#soft}Предметы останутся у тебя."]}
+    reload: {name: "{#main}Прочитать файлы заново"}
+    items: {name: "{#main}Предметы", lore: ["{#soft}Сейчас: {#text}{count}"]}
+    name: {name: "{#main}Название", lore: ["{#text}{name}"]}
+    cooldown: {name: "{#main}Задержка", lore: ["{#text}{cooldown}"]}
+    price: {name: "{#main}Цена", lore: ["{#accent}{price}"]}
+    limit: {name: "{#main}Лимит", lore: ["{#text}{limit}"]}
+    category: {name: "{#main}Раздел", lore: ["{#text}{category}"]}
+    icon: {name: "{#main}Предмет в меню", lore: ["{#soft}Возьми предмет в руку и нажми.", "{#soft}Пустая рука - первый предмет кита."]}
+    enabled: {name: "{#main}Включён", lore: ["{enabled}"]}
+    once: {name: "{#main}Один раз навсегда", lore: ["{once}"]}
+    first: {name: "{#main}При первом входе", lore: ["{first}"]}
+    permission: {name: "{#main}Нужно право", lore: ["{#text}{permission}"]}
+    sell: {name: "{#main}Мешочек продаётся в меню", lore: ["{sell}"]}
+    bundle-price: {name: "{#main}Цена мешочка", lore: ["{#accent}{bundle-price}"]}
+    bundle: {name: "{#main}Взять мешочек себе"}
+    preview: {name: "{#main}Как видит игрок"}
+    delete: {name: "{#bad}Удалить кит", lore: ["{#soft}Копия останется в папке old.", "{#main}Shift + клик"]}
+    free: {name: "{#soft}Пустое место"}
+    free-armour: {name: "{#soft}Место для брони"}
+    free-hand: {name: "{#soft}Вторая рука"}
+    unknown: {name: "{#bad}Этого предмета нет в этой версии игры", lore: ["{#soft}В файле он останется, если его не убрать."]}
+    discard: {name: "{#main}← Назад без сохранения"}
+    carried: {name: "{#main}Взять всё из моего инвентаря", lore: ["{#soft}Предметы кита заменятся копиями твоих."]}
+    save: {name: "{#good}Сохранить", lore: ["{#soft}Предметов: {#text}{count}", "", "{#soft}Нажми на свой предмет - добавить копию.", "{#soft}ЛКМ по двум местам - поменять местами.", "{#soft}ПКМ - убрать."]}
+  admin-edit: {title: "<gradient:{#deep}:{#dark}>&lКит {kit}</gradient>"}
+  admin-items: {title: "<gradient:{#deep}:{#dark}>&lПредметы {kit}</gradient>"}

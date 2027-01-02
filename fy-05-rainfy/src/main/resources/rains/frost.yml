@@ -1,0 +1,62 @@
+# Ледяной дождь: снежки и лёд замораживают на месте. Факел в руке или кожаная броня греют.
+name: "{lang:frost.name}"
+description: ["{lang:frost.description.line1}", "{lang:frost.description.line2}"]
+rarity: epic
+weight: 10
+duration: 2m
+zones: []
+min-players: 1
+
+visual:
+  weather: rain
+  time: none
+  bossbar-color: WHITE
+  bossbar-style: SEGMENTED_6
+  particles: {type: snowflake, count: 14, radius: 9}
+
+protection:
+  helmet: false
+  items: [umbrella]
+  wear: 1
+
+drops:
+  rate: 3
+  radius: 8
+  height: 14
+  max-per-player: 16
+  max: 150
+  types:
+    snowball:
+      type: projectile
+      projectile: SNOWBALL
+      weight: 80
+      damage: 0.5
+      aim: 12
+      fall-speed: 0.9
+      on-hit: ["freeze 2s | if !holding TORCH | if armor < 2 leather", "sound block.glass.break 0.7 1.5"]
+    ice:
+      type: block
+      block: PACKED_ICE
+      weight: 20
+      damage: 3
+      aim: 8
+      fall-speed: 0.5
+      on-hit: ["freeze 3s", "sound block.glass.break 1 0.8"]
+      on-land: ["sound block.glass.break 0.5 1", "particles snowflake 12 0.4"]
+
+triggers:
+  on-player-wet:
+    - every: 2s
+      do:
+        - "potion slowness 1 3s particles=false | if !holding TORCH | if armor < 2 leather"
+    - every: 10s
+      do:
+        - "actionbar {lang:frost.cold} | if !holding TORCH | if armor < 2 leather"
+  on-drop-hit-player:
+    - "actionbar {lang:frost.frozen} | if frozen"
+
+shop:
+  sell: true
+  price: 5000
+  currency: default
+  icon: PACKED_ICE

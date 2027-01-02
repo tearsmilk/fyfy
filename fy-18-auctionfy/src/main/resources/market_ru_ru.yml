@@ -1,0 +1,75 @@
+# Тексты Торгов: лоты с ценой, покупка целиком и поштучно, /ah sell.
+texts-version: 3
+
+market:
+  # Под предметом в списке аукциона. Строка, в которой только {unit} или {hints}, пропадает, когда сказать нечего.
+  lore:
+    - ""
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Продавец:</gradient> {#text}{seller}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Истекает через:</gradient> {#text}{left}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Цена:</gradient> {#accent}{price}"
+    - "{unit}"
+    - ""
+    - "{hints}"
+  # Только когда в лоте больше одной штуки.
+  unit: "{#bar}┃ <gradient:{#silver}:{#silver-end}>Цена за 1 ед.:</gradient> {#accent}{unit-price}"
+  hint-whole: "{#text}► Нажмите ЛКМ, чтобы купить полностью"
+  hint-pieces: "{#text}► Нажмите ПКМ, чтобы купить поштучно"
+  hint-only-whole: "<gradient:{#silver}:{#silver-end}>● Данный товар можно купить только</gradient>\n<gradient:{#silver}:{#silver-end}>  полностью.</gradient>"
+  hint-own: "<gradient:{#silver}:{#silver-end}>● Это ваш товар.</gradient>"
+  # Под предметом в окне покупки целиком: без времени.
+  confirm-lore:
+    - ""
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Продавец:</gradient> {#text}{seller}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Цена:</gradient> {#accent}{price}"
+    - "{unit}"
+  # Под предметом в окне покупки поштучно; {n} - сколько, {sum} - сколько это стоит.
+  pieces-lore:
+    - ""
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Продавец:</gradient> {#text}{seller}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Количество:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>из</gradient> {#accent}{max}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Цена за 1 ед.:</gradient> {#accent}{unit-price}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Итого:</gradient> {#accent}{sum}"
+    - ""
+    - "{#text}► Нажмите, чтобы купить {n} {n|штуку|штуки|штук}"
+  # Сколько осталось: 11ч. 59мин. 36сек.
+  time:
+    hours: "{n}ч. "
+    minutes: "{n}мин. "
+    seconds: "{n}сек."
+  total-too-high: "{#bad}Рыночная цена {price} {#bad}за штуку - это вместе больше {max}{#bad}. {#soft}Выстави меньше штук."
+  # Цена пишется за всё в руке; меньше 1 монеты за штуку можно только целиком (full).
+  too-cheap: "{#bad}За {n} шт. цена должна быть хотя бы {least}{#bad}: не меньше 1 монеты за штуку. {#soft}Или продай всё целиком: {#text}/ah sell <цена> full"
+  auto-denied: "{#bad}Продажа по рыночной цене доступна только с привилегией."
+  auto-none: "{#bad}Такой предмет сейчас никто не продаёт. {#soft}Назови цену сам: {#text}/ah sell <цена за всё>"
+  auto-price: "{#soft}Рыночная цена за 1 ед.: {#accent}{price}{#soft}, за всё: {#accent}{total}"
+
+gui:
+  market-buy:
+    title: "{#window}Покупка предмета"
+    buy:
+      name: "{#good}► Купить"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Всего:</gradient> {#accent}{amount} <gradient:{#silver}:{#silver-end}>шт.</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>Цена:</gradient> {#accent}{price}"
+    cancel:
+      name: "{#bad}► Отменить покупку"
+      lore: []
+  market-pieces:
+    title: "{#window}Покупка предмета"
+    minus-10:
+      name: "{#bad}-10"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Сейчас:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>из</gradient> {#accent}{max}"
+    minus-1:
+      name: "{#bad}-1"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Сейчас:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>из</gradient> {#accent}{max}"
+    plus-1:
+      name: "{#good}+1"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Сейчас:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>из</gradient> {#accent}{max}"
+    plus-10:
+      name: "{#good}+10"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Сейчас:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>из</gradient> {#accent}{max}"

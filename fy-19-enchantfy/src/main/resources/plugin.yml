@@ -1,0 +1,25 @@
+name: EnchantFy
+version: '${project.version}'
+main: me.tearsmilk.enchantfy.EnchantFyPlugin
+api-version: '26.3'
+author: tearsmilk
+description: Cursed enchanted books with chances, own enchantments and Mending only from books.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [PlaceholderAPI, Nexo, Oraxen, ItemsAdder]
+
+commands:
+  enchant:
+    description: Cursed books.
+    usage: /enchant
+    aliases: [ench]
+    permission: enchantfy.use
+
+permissions:
+  enchantfy.use:
+    description: /enchant and the anvil with cursed books.
+    default: true
+  enchantfy.admin:
+    description: /enchant admin, give, reload.
+    default: op
+    children:
+      enchantfy.use: true

@@ -1,0 +1,82 @@
+# Предметы-кнопки. item: head (голова игрока или лидера), материал, nexo:id, oraxen:id или itemsadder:namespace:id.
+# slot - место в меню от 0 до 53, -1 - убрать кнопку. Можно добавить custom-model-data: 1 и item-model: namespace:id.
+# Тексты и заголовки меню лежат в messages_<язык>.yml (gui.*).
+file-version: 2
+
+# Рамка: углы, верх с низом и бока.
+corner: {enabled: true, item: WHITE_STAINED_GLASS_PANE}
+filler: {enabled: true, item: LIGHT_GRAY_STAINED_GLASS_PANE}
+side: {enabled: true, item: GRAY_STAINED_GLASS_PANE}
+
+common:
+  back: {item: ARROW}
+  close: {item: ARROW}
+
+# Нет клана. 5 строк.
+start:
+  create: {item: TARGET, slot: 21}
+  list: {item: PAPER, slot: 23}
+  close: {item: ARROW, slot: 44}
+
+# Все кланы. 6 строк.
+list:
+  clan: {item: head, slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]}
+  nobody: {item: BARRIER, slot: 22}
+  previous: {item: SPECTRAL_ARROW, slot: 48}
+  next: {item: SPECTRAL_ARROW, slot: 50}
+  back: {item: ARROW, slot: 52}
+
+# Главное меню клана. 6 строк.
+main:
+  upgrade: {item: END_CRYSTAL, slot: 4}
+  armor: {item: LEATHER_CHESTPLATE, slot: 20}
+  clan: {item: head, slot: 22}
+  spots: {item: WHITE_BED, slot: 24}
+  treasury: {item: GOLD_INGOT, slot: 39}
+  list: {item: PAPER, slot: 41}
+  help: {item: BOOK, slot: 46}
+  close: {item: ARROW, slot: 52}
+
+# Улучшение. 5 строк.
+upgrade:
+  level: {item: DIAMOND, slot: 21}
+  highest: {item: DIAMOND_BLOCK, slot: 21}
+  point: {item: EMERALD, slot: 23}
+  back: {item: ARROW, slot: 43}
+
+# Цвет брони. 6 строк, 21 цвет.
+armor:
+  color: {slots: [1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25]}
+  mode: {item: HOPPER, slot: 46}
+  back: {item: ARROW, slot: 52}
+
+# Участники. 6 строк. Места заполняются по порядку.
+members:
+  clan: {item: head, slot: 4}
+  # Вторая строка: просто стекло.
+  line: {item: GRAY_STAINED_GLASS_PANE, slots: [10, 11, 12, 13, 14, 15, 16]}
+  member: {item: head, slots: [19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]}
+  empty: {item: LIGHT_GRAY_STAINED_GLASS_PANE}
+  locked: {item: RED_STAINED_GLASS_PANE}
+  back: {item: ARROW, slot: 52}
+
+# Казна. 6 строк. sums - сколько монет на каждой кнопке.
+treasury:
+  sums: [1000, 10000, 100000, 1000000]
+  has: {item: GOLD_INGOT, slot: 13}
+  invest: {items: [GREEN_CONCRETE, GREEN_WOOL, LIME_WOOL, LIME_CONCRETE], slots: [27, 28, 29, 30]}
+  withdraw: {items: [PINK_CONCRETE, RED_WOOL, RED_CONCRETE, RED_TERRACOTTA], slots: [32, 33, 34, 35]}
+  back: {item: ARROW, slot: 52}
+
+# Клановые точки. 5 строк.
+spots:
+  set: {item: BLUE_BED, slots: [20, 22, 24]}
+  free: {item: RED_BED}
+  locked: {item: RED_BED}
+  back: {item: ARROW, slot: 43}
+
+# "Точно?" 3 строки.
+confirm:
+  agree: {item: LIME_CONCRETE, slot: 11}
+  what: {item: head, slot: 13}
+  refuse: {item: RED_CONCRETE, slot: 15}

@@ -1,0 +1,11 @@
+rarity: rare
+kind: lumber
+# Стволы: высота от-до, шаг сетки (одно дерево на клетку) и шанс дерева в клетке.
+height: 5-8
+spacing: 3
+density: 75
+# Доли блоков в процентах. "a|b" - если блока a нет в этой версии игры, берётся b.
+blocks:
+  spruce_log: 45
+  dark_oak_log: 40
+  stripped_dark_oak_log: 15

@@ -1,0 +1,264 @@
+# Тексты AuctionFy на русском. Строку "" плагин не отправляет.
+texts-version: 2
+# Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end} {#silver} {#silver-end} {#accent-light} {#bar} {#window}.
+# Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
+# {n|предмет|предмета|предметов} - слово к числу n. {item} - название предмета, игра переводит его сама.
+# {list} в начале строки - без приставки.
+prefix: "<gradient:{#title}:{#title-end}>Аукцион</gradient> {#dark}» "
+
+time:
+  days: "{n} дн"
+  hours: "{n} ч"
+  minutes: "{n} мин"
+  seconds: "{n} с"
+
+# Ответы на действия игрока.
+say:
+  down: "{#bad}Аукцион сейчас недоступен. {#soft}Попробуйте чуть позже, вещи и монеты не пропадут."
+  busy: "{#bad}Подождите, прошлое действие ещё не закончилось."
+  put: "{#good}Выставлено: {#text}{item} {#accent}x{n} {#good}за {#accent}{price}{#good}. {#soft}Осталось {time}."
+  limit: "{#bad}Больше {n} {n|товара|товаров|товаров} сразу выставить нельзя."
+  withdrawn: "{#good}Снято с продажи: {#text}{item} {#accent}x{n}"
+  has-bids: "{#bad}На этот лот уже есть ставка, снять его нельзя."
+  taken: "{#good}Предмет у вас."
+  came: "{#good}Купленный предмет пришёл в инвентарь."
+  in-box: "{#soft}Предмет ждёт вас: {#text}/ah {#soft}- Просроченные товары."
+  waits-in-box: "{#soft}В инвентаре нет места, предмет ждёт вас: {#text}/ah {#soft}- Просроченные товары."
+  unreadable: "{#bad}Этот предмет с другого сервера, здесь его не прочитать. {#soft}Он останется целым."
+  no-room: "{#bad}В инвентаре нет места."
+  gone: "{#bad}Этого товара уже нет."
+  changed: "{#bad}Цена или ставка только что изменилась, посмотрите ещё раз."
+  own: "{#bad}Это ваш собственный товар."
+  only-whole: "{#bad}Этот товар продаётся только целиком."
+  too-much: "{#bad}Это больше самой большой ставки."
+  not-enough: "{#bad}Не хватает монет."
+  no-bank: "{#bad}Деньги сейчас недоступны. {#soft}Попробуйте чуть позже."
+  failed: "{#bad}Не получилось. {#soft}Ничего не изменилось."
+  pebbles-off: "{#bad}Штуковины сейчас продать нельзя."
+  bought: "{#good}Куплено: {#text}{item} {#accent}x{n} {#good}за {#accent}{sum}{#good}. {#soft}Продавец: {#text}{player}"
+  bid: "{list}{#good}► Вы поставили ставку."
+
+# Почему нельзя выставить.
+sell:
+  nothing: "{#bad}Возьмите предмет в руку."
+  forbidden: "{#bad}Этот предмет продавать нельзя."
+  dead-title: "{#bad}Эта бирка уже использована, продать её нельзя."
+  split: "{#bad}Разделите бирки: выставить можно только одну."
+  too-big: "{#bad}Внутри слишком много всего, такой предмет не продать."
+  price: "{#bad}Цена может быть от 1 до {max}{#bad}."
+  start: "{#bad}Начальная цена может быть от 1 до {max}{#bad}."
+  step: "{#bad}Шаг ставки может быть от 1 до {max}{#bad}."
+  time: "{#bad}Время может быть от {min} до {max}{#bad}."
+  pebble-bids: "{#bad}Штуковины нельзя выставить на ставки."
+
+# Новости: сразу, если игрок здесь, и пачкой при входе.
+news:
+  away:
+    - ""
+    - "{#accent}Пока вас не было, у вас купили следующие предметы:"
+    - ""
+  away-other:
+    - ""
+    - "{#accent}Пока вас не было:"
+    - ""
+  sold: "{list}{#text}► {#dark}[{date}] {#text}{player} {#soft}купил у вас {#text}{item} {#accent}x{n} {#soft}за {#accent}{sum}"
+  more: "{list}{#soft}  и ещё {n}. {#soft}Все продажи: {#text}/ah hist"
+  outbid: "{list}{#text}► {#dark}[{date}] {#text}{player} {#bad}перебил вашу ставку{#soft}: {#text}{item} {#accent}x{n}{#soft}. Вернулось {#accent}{sum}"
+  won: "{list}{#text}► {#dark}[{date}] {#good}Ваша ставка победила: {#text}{item} {#accent}x{n} {#soft}за {#accent}{sum}"
+  expired: "{list}{#text}► {#dark}[{date}] {#soft}Не купили: {#text}{item} {#accent}x{n}{#soft}. Забрать: {#text}/ah {#soft}- Просроченные товары"
+
+sorts:
+  cheap: "Сначала дешёвые"
+  dear: "Сначала дорогие"
+  cheap-unit: "Дешёвые за штуку"
+  dear-unit: "Дорогие за штуку"
+  new: "Сначала новые"
+  old: "Сначала старые"
+
+categories:
+  all: "Всё подряд"
+  tools: "Инструменты"
+  weapons: "Оружие"
+  blocks: "Блоки"
+  decor: "Декоративные блоки"
+  redstone: "Механизмы"
+  alchemy: "Алхимия"
+  food: "Еда"
+  potions: "Зелья"
+  enchants: "Зачарование"
+  armor: "Броня"
+  unique: "Уникальные предметы"
+  experience: "Хранитель опыта"
+  talismans: "Сферы и талисманы"
+  gems: "Драгоценности"
+  plants: "Растительность"
+  other: "Разное"
+  loot: "Лут с мобов"
+  titles: "Титулы"
+
+gui:
+  # Строки, которые вставляются в описания.
+  lines:
+    chosen: "<gradient:{#accent}:{#accent-light}>✓ {name}</gradient>"
+    other: "<gradient:{#silver}:{#silver-end}>• {name}</gradient>"
+  common:
+    back:
+      name: "{#main}Назад"
+      lore: []
+    previous:
+      name: "{#main}◄ Предыдущая страница"
+      lore: []
+    next:
+      name: "{#good}Следующая страница ►"
+      lore: []
+  main:
+    title: "{#window}Аукцион ({page}/{pages})"
+    own:
+      name: "<gradient:{#title}:{#title-end}>Товары на продаже</gradient>"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Что вы сейчас продаёте</gradient>"
+        - ""
+        - "<gradient:{#silver}:{#silver-end}>На продаже:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>из</gradient> {#accent}{max}"
+        - ""
+        - "{#text}► Нажмите, чтобы открыть"
+    box:
+      name: "<gradient:{#title}:{#title-end}>Просроченные товары</gradient>"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Что никто не купил и что</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>не поместилось в инвентарь</gradient>"
+        - ""
+        - "<gradient:{#silver}:{#silver-end}>Предметов:</gradient> {#accent}{n}"
+        - ""
+        - "{#text}► Нажмите, чтобы открыть"
+    refresh:
+      name: "{#good}⇅ Обновить аукцион"
+      lore: []
+    to-bids:
+      name: "{#silver-end}<st>                                            </st>"
+      lore:
+        - "                <gradient:{#accent}:{#accent-light}><b>Аукцион</b></gradient>"
+        - "<gradient:{#silver}:{#silver-end}>Вы выставляете свои вещи, а</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>другие игроки режима покупают</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>их у вас.</gradient>"
+        - "{#silver-end}<st>                                            </st>"
+        - ""
+        - "{#text}► Нажмите, чтобы выбрать режим: Ставки"
+    to-market:
+      name: "{#silver-end}<st>                                            </st>"
+      lore:
+        - "                 <gradient:{#accent}:{#accent-light}><b>Ставки</b></gradient>"
+        - "<gradient:{#silver}:{#silver-end}>Вы выставляете вещи на ставки,</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>а забирает их тот, кто</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>поставит больше всех.</gradient>"
+        - "{#silver-end}<st>                                            </st>"
+        - ""
+        - "{#text}► Нажмите, чтобы выбрать режим: Торги"
+    help:
+      name: "<gradient:{#accent}:{#accent-light}>Помощь по системе аукциона:</gradient>"
+      lore:
+        - ""
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Чтобы выставить предметы на торги,</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>нужно просто написать команду:</gradient>"
+        - "{#bar}┃ {#accent}/ah sell <цена за 1 шт.>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Если вы хотите выставить предметы</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>без поштучной возможности покупки:</gradient>"
+        - "{#bar}┃ {#accent}/ah sell <цена за всё> full"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Чтобы найти нужный предмет:</gradient>"
+        - "{#bar}┃ {#accent}/ah search <название>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Чтобы посмотреть товары игрока:</gradient>"
+        - "{#bar}┃ {#accent}/ah player <никнейм>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Что у вас купили:</gradient>"
+        - "{#bar}┃ {#accent}/ah hist"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Включить или выключить звуки:</gradient>"
+        - "{#bar}┃ {#accent}/ah sound"
+    help-bids:
+      name: "<gradient:{#accent}:{#accent-light}>Помощь по системе аукциона:</gradient>"
+      lore:
+        - ""
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Чтобы выставить предмет на ставки,</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>нужно просто написать команду:</gradient>"
+        - "{#bar}┃ {#accent}/ah sell <нач. цена> <шаг>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Если вы хотите выставить предмет</gradient>"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>на определённое время (1-12 ч):</gradient>"
+        - "{#bar}┃ {#accent}/ah sell <нач. цена> <шаг> <время>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Чтобы найти нужный предмет:</gradient>"
+        - "{#bar}┃ {#accent}/ah search <название>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Чтобы посмотреть товары игрока:</gradient>"
+        - "{#bar}┃ {#accent}/ah player <никнейм>"
+        - "{#bar}┃"
+        - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Включить или выключить звуки:</gradient>"
+        - "{#bar}┃ {#accent}/ah sound"
+    sort:
+      name: "<gradient:{#title}:{#title-end}>Сортировка</gradient>"
+      lore:
+        - ""
+        - "{list}"
+        - ""
+        - "{#text}► Нажмите, чтобы сменить"
+    category:
+      name: "<gradient:{#title}:{#title-end}>Категории предметов</gradient>"
+      lore:
+        - ""
+        - "{list}"
+        - ""
+        - "{#text}► ЛКМ - следующая"
+        - "{#text}► ПКМ - предыдущая"
+  main-bids:
+    title: "{#window}Аукцион: ставки ({page}/{pages})"
+  own:
+    title: "{#window}Товары на продаже ({page}/{pages})"
+    # Под предметом: лот с ценой, лот со ставками без ставок и со ставкой.
+    lot:
+      - ""
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Цена:</gradient> {#accent}{price}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Истекает через:</gradient> {#accent}{left}"
+      - ""
+      - "{#bad}► Нажмите, чтобы снять"
+    bids:
+      - ""
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Начальная цена:</gradient> {#accent}{price}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Истекает через:</gradient> {#accent}{left}"
+      - ""
+      - "{#bad}► Нажмите, чтобы снять"
+    bids-taken:
+      - ""
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Ставка:</gradient> {#accent}{price}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Поставил:</gradient> {#text}{player}"
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Истекает через:</gradient> {#accent}{left}"
+      - ""
+      - "<gradient:{#silver}:{#silver-end}>Снять уже нельзя</gradient>"
+    book:
+      name: "<gradient:{#title}:{#title-end}>Как снять с продажи?</gradient>"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Нажмите на предмет, и он</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>вернётся в инвентарь</gradient>"
+  box:
+    title: "{#window}Просроченные товары ({page}/{pages})"
+    expired:
+      - ""
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Пропадёт через:</gradient> {#accent}{left}"
+      - ""
+      - "{#text}► Нажмите, чтобы забрать"
+    expired-stays:
+      - ""
+      - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Не пропадёт</gradient>"
+      - ""
+      - "{#text}► Нажмите, чтобы забрать"
+    paid:
+      - ""
+      - "{#bar}┃ {#good}Куплено, не пропадёт"
+      - ""
+      - "{#text}► Нажмите, чтобы забрать"
+    book:
+      name: "<gradient:{#title}:{#title-end}>Как забрать предмет?</gradient>"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Нажмите на предмет, и он</gradient>"
+        - "<gradient:{#silver}:{#silver-end}>вернётся в инвентарь</gradient>"

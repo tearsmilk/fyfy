@@ -1,0 +1,135 @@
+# ============================================================================
+#  Systematic (fy-16) - трапки и ливалка. Автор tearsmilk, лицензия MIT
+#  https://github.com/tearsmilk/fyfy
+# ============================================================================
+#   traps/config.yml      эти настройки
+#   traps/messages.yml    тексты: имена и строки трапок и ливалки, сообщения
+#   traps/*.schem         формы трапок (схематики WorldEdit)
+#   traps/journal.yml     трапки, что стоят сейчас (плагин пишет сам, не трогать)
+#   traps/snapshots/      что стояло на месте трапок, с вещами в сундуках (плагин пишет сам, не трогать)
+#
+# После правок: /trap reload (или /systematic reload).
+
+file-version: 2
+
+# Виды трапок. Имя вида (trap1, trap2...) - для /trap give и для текстов в traps/messages.yml (types.<вид>).
+# Новый вид: скопируй блок, дай новое имя, свою схематику, свой предмет и свой рецепт.
+# Трапка узнаётся по невидимой метке, а не по имени или предмету: обычный слиток трапкой не станет,
+# а трапка не годится как слиток (верстак, наковальня, маяк, жители, пиглины).
+types:
+  trap1:
+    # предмет; блеск зачарования; своя модель из ресурспака ("myserver:trap"), пусто = обычный вид
+    material: IRON_INGOT
+    glow: true
+    model: ""
+    # Форма: имя файла в этой папке (traps), схематика WorldEdit (.schem) или структура игры (.nbt).
+    # Блоки ставятся со всеми свойствами (ступеньки, стены, заборы), без поворота.
+    # Пусто или файла нет = коробка из block размером width x height.
+    shape: trap_one.schem
+    # Где встаёт игрок. center: в середину по ширине и длине, на слой выше самого нижнего (пол под ногами).
+    # offset: туда, где стоял тот, кто копировал схематику WorldEdit (записано в .schem).
+    anchor: center
+    width: 7
+    height: 7
+    block: OBSIDIAN
+    # true: трапка проламывает всё, что стоит на месте коробки (землю, камень, снег, воду, сундуки), внутри пусто.
+    #       Когда она исчезает, всё возвращается блок в блок, сундуки - с теми же вещами.
+    # false: ставит блоки только на место воздуха и растений, остальное остаётся как есть.
+    carve: true
+    # Сколько секунд стоит и сколько секунд ждать до следующей.
+    duration: 15
+    cooldown: 60
+    # Можно ли уйти из неё ливалкой.
+    escapable: false
+    # Крафт на верстаке. shape - до трёх строк, буква = предмет из ingredients, пробел = пустая клетка.
+    # Узкий рецепт (столбик) можно класть в любой столбец верстака.
+    recipe:
+      enabled: true
+      shape:
+        - "I"
+        - "I"
+        - "I"
+      ingredients:
+        I: IRON_INGOT
+      amount: 1
+  trap2:
+    material: GOLD_INGOT
+    glow: true
+    model: ""
+    shape: trap_two.schem
+    anchor: center
+    width: 7
+    height: 7
+    block: OBSIDIAN
+    carve: true
+    duration: 15
+    cooldown: 60
+    escapable: true
+    recipe:
+      enabled: true
+      shape:
+        - "G"
+        - "G"
+        - "G"
+      ingredients:
+        G: GOLD_INGOT
+      amount: 1
+
+trap:
+  # true: одна перезарядка на все виды (поставил trap1 - trap2 тоже ждёт). false: у каждого вида своя.
+  shared-cooldown: true
+  # Блоки, которые трапка никогда не трогает (и с carve): они остаются на месте.
+  never-replace: [BEDROCK, BARRIER, END_PORTAL_FRAME, END_PORTAL, NETHER_PORTAL, END_GATEWAY, COMMAND_BLOCK, CHAIN_COMMAND_BLOCK, REPEATING_COMMAND_BLOCK, STRUCTURE_BLOCK, JIGSAW, LIGHT]
+  # Только без carve: блоки, что уже стоят на месте стен, пола и потолка, на время ловушки тоже нельзя сломать, сдвинуть и открыть.
+  lock-existing: true
+  # Кто внутри (и сам, кто поставил), не уйдёт эндер-жемчугом и плодом коруса. Выйти из комнаты иначе тоже нельзя:
+  # ни в дыру потолка, ни зарядом ветра, ни элитрами. Ставить и ломать блоки внутри нельзя.
+  block-pearls: true
+  block-chorus: true
+
+where:
+  # В этих мирах трапки не работают.
+  disabled-worlds: []
+  # Спавн: трапка не ставится ближе этого числа блоков к точке спавна мира (по кругу, без высоты). 0 = можно и на спавне.
+  spawn-radius: 64
+  # Свои места без трапок: имя: "мир x1 y1 z1 x2 y2 z2" (два угла коробки). Например
+  #   arena: "world -50 0 -50 50 320 50"
+  areas: {}
+  # true: трапку нельзя поставить, если она заденет хоть один блок чужого привата StartyFy (где игроку нельзя строить).
+  blocked-in-claims-of-others: true
+
+# Ливалка: экстренный выход из трапок (где escapable: true) и из чужих приватов StartyFy.
+livalka:
+  material: FIREWORK_ROCKET
+  glow: false
+  model: ""
+  # Шанс в процентах, что поднимет на поверхность. Не повезло - ливалка всё равно пропадает.
+  chance: 50
+  # Секунд между двумя ливалками.
+  cooldown: 10
+  # Крафт без формы: эти предметы в любых клетках верстака. Трапки вместо слитков не подходят.
+  recipe:
+    enabled: true
+    ingredients: [IRON_INGOT, IRON_INGOT, GOLD_INGOT]
+    amount: 1
+
+# Звук - имя звука игры (block.respawn_anchor.charge), пусто = без звука. Частицы - имя частицы, пусто или count 0 = без частиц.
+effects:
+  create:
+    sound: block.respawn_anchor.charge
+    volume: 0.7
+    pitch: 0.8
+    particle: REVERSE_PORTAL
+    count: 80
+  remove:
+    sound: block.beacon.deactivate
+    volume: 0.6
+    pitch: 1.2
+    particle: CLOUD
+    count: 40
+  escape:
+    sound: entity.firework_rocket.launch
+    volume: 0.8
+    pitch: 1.0
+    particle: FIREWORK
+    count: 30

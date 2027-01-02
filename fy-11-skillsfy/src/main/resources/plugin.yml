@@ -1,0 +1,41 @@
+name: SkillsFy
+version: '${project.version}'
+main: me.tearsmilk.skillsfy.SkillsFyPlugin
+api-version: '1.16'
+folia-supported: true
+author: tearsmilk
+description: Skills that grow by playing, with trees of perks, boosters and rewards.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, WorldGuard, Multiverse-Core]
+
+commands:
+  skills:
+    description: Own skills and perks.
+    aliases: [skill]
+    usage: /skills help
+  skillsfy:
+    description: Administration of SkillsFy.
+    usage: /skillsfy help
+
+permissions:
+  skillsfy.*:
+    description: Everything.
+    default: op
+    children:
+      skillsfy.admin: true
+  skillsfy.admin:
+    description: Change skills of players, boosters, items, reload.
+    default: op
+    children:
+      skillsfy.use: true
+      skillsfy.reset: true
+      skillsfy.shop: true
+  skillsfy.use:
+    description: Earn XP, have perks, open the menus.
+    default: true
+  skillsfy.reset:
+    description: Turn perks back into points.
+    default: true
+  skillsfy.shop:
+    description: Buy in the shop.
+    default: true

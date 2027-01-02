@@ -1,0 +1,235 @@
+# Тексты приватов
+claims:
+  item-sneak: "&#9AA4B2Shift + поставить — обычный блок"
+  sneak-upgraded: "&cУ этого блока купленная прочность или он повреждён: обычным блоком его не поставить, прочность пропала бы."
+  sneak-hidden: "&cУникальный приват нельзя поставить обычным блоком."
+  height-cube: "{size} ({half} вверх и вниз)"
+  block-overlaps: "&cЗдесь уже приват &f{claim}&c (хозяин &f{owner}&c): приваты не должны заходить друг на друга. Отойди на &f{move}&c блок(ов), можно вплотную к границе."
+  block-blown: "&cБлок привата &f{claim} &cвзорван динамитом и выпал на землю, защиты больше нет."
+  block-converted: "&7Этот старый блок привата стал новым. Поставь его ещё раз."
+  merged: "&aОбъединено в &f{group}&a: &f{claims}&a. Блоков в группе: &f{count}"
+  merge-none: "&7Рядом нет приватов того же вида и того же хозяина, которые касаются границей."
+  merge-no-block: "&cОбъединяются только приваты из блоков."
+  unmerged: "&7Приват &f{claim} &7вышел из группы &f{group}&7."
+  unmerge-none: "&7Приват &f{claim} &7ни с кем не объединён."
+  item-claim: "&#9AA4B2Приват: &#E8ECF1{claim}"
+  tax-none: "&aНет"
+  tax-due: "&cЕсть"
+  block-placed: "&#DC143C► &#E8ECF1Блок привата установлен."
+  entered: "&#DC143C► &#E8ECF1Вы вторглись на территорию игрока &#FFD54F{owner}"
+  left: "&#DC143C► &#E8ECF1Вы покинули территорию игрока &#FFD54F{owner}"
+  upgrade-bought: "&#E8ECF1Улучшение {upgrade} &#E8ECF1в привате &#FFD54F{claim}&#E8ECF1 действует ещё &#FFD54F{time}"
+  upgrade-no-levels: "&cНужно &f{levels} &cуровней опыта."
+  upgrade-no-amethysts: "&cНужно &f{amethysts} ✦&c."
+  upgrade-tier: "&cУлучшение {upgrade} &cнедоступно для этого блока привата."
+  upgrade-notice: "&#DC143C► &#E8ECF1В твой приват &#FFD54F{claim} &#E8ECF1зашёл &#FFD54F{player}"
+  upgrade-hours: " ч."
+  upgrade-minutes: " мин."
+  repair-not-here: "&cЗдесь нечего чинить: починка только для блоков с прочностью, которые это умеют."
+  repair-full: "&7Прочность и так полная: &f{left}/{max}"
+  repair-no-block: "&cНужен блок &f{tier}&c в инвентаре."
+  repaired: "&aПрочность &f{claim}&a: &f{left}/{max}"
+  strength-not-here: "&cПрочность улучшается только у защищённого и уникального привата. Встань в нём."
+  strength-no-ingots: "&cНужно &f{cost}&c незеритовых слитков, у тебя &f{have}&c."
+  strength-done: "&aПрочность &f{claim}&a теперь &f{max}&a. Потрачено слитков: &f{cost}"
+  no-block: "нет (приват топориком)"
+  ps:
+    info-header: "<gradient:#FFD54F:#FF8F00>═════ Информация о привате ═════</gradient>"
+    none: "(нет)"
+    info: ["<gradient:#FFD54F:#FF8F00>Регион: </gradient>&#7FE3F0{claim}&#9AA4B2, <gradient:#FFD54F:#FF8F00>Приоритет: </gradient>&#7FE3F0{priority}", "<gradient:#FFD54F:#FF8F00>Владельцы: </gradient>&#E8ECF1{owners}", "<gradient:#FFD54F:#FF8F00>Участники: </gradient>&#E8ECF1{members}", "<gradient:#FFD54F:#FF8F00>Размер: </gradient>&#7FE3F0({x1},{y1},{z1}) -> ({x2},{y2},{z2})", "<gradient:#FFD54F:#FF8F00>Блок: </gradient>&#E8ECF1{block}", "<gradient:#FFD54F:#FF8F00>Прочность: </gradient>&#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{max}&#E8ECF1 ]", "<gradient:#FFD54F:#FF8F00>Улучшения: </gradient>&#E8ECF1{upgrades}", "<gradient:#FFD54F:#FF8F00>Группа: </gradient>&#E8ECF1{group}&#9AA4B2, <gradient:#FFD54F:#FF8F00>блоков: </gradient>&#FFD54F{blocks}&#9AA4B2, <gradient:#FFD54F:#FF8F00>площадь: </gradient>&#FFD54F{area}"]
+    header: "<gradient:#FFD54F:#FF8F00>──── Приваты ────</gradient>"
+    hint: "&#9AA4B2Наведи на команду для получения дополнительной информации"
+    footer: ""
+    soon: "&7Команда &f/ps {command} &7скоро появится."
+    list-title: "&7Твои приваты (&f{count}&7):"
+    list-line: "&#DC143C• &#E8ECF1{claim} &#9AA4B2— {world} &#FFD54F{x} {y} {z} &#9AA4B2({role}, {block}&#9AA4B2)"
+    list-home: "&aНажми, чтобы телепортироваться в {claim}"
+    list-no-home: "&7Точка телепорта не поставлена.
+&7Встань в привате и напиши &f/ps sethome"
+    list-none: "&7У тебя пока нет приватов. Поставь блок привата или &f/ps wand"
+    line: "&#7FE3F0{command}"
+    help:
+      info: {usage: "info", hover: ["&#E8ECF1Сведения о привате, в котором стоишь:", "&#E8ECF1хозяева, свои, размер, блок и его прочность"]}
+      list: {usage: "list", hover: ["&#E8ECF1Все твои приваты и где они.", "&#E8ECF1Нажми на строку, чтобы телепортироваться,", "&#E8ECF1если у привата поставлена точка"]}
+      add: {usage: "add <ник>", hover: ["&#E8ECF1Добавить игрока в свои:", "&#E8ECF1он сможет строить и открывать сундуки"]}
+      remove: {usage: "remove <ник>", hover: ["&#E8ECF1Убрать игрока из своих"]}
+      addowner: {usage: "addowner <ник>", hover: ["&#E8ECF1Сделать игрока совладельцем:", "&#E8ECF1он сможет всё, что и ты"]}
+      removeowner: {usage: "removeowner <ник>", hover: ["&#E8ECF1Забрать у игрока права совладельца"]}
+      flag: {usage: "flag <флаг> <allow|deny>", hover: ["&#E8ECF1Правила привата: pvp, взрывы, огонь,", "&#E8ECF1вход, сундуки для чужих и другие"]}
+      home: {usage: "home [приват]", hover: ["&#E8ECF1Телепорт на точку своего привата"]}
+      sethome: {usage: "sethome", hover: ["&#E8ECF1Поставить точку телепорта привата", "&#E8ECF1там, где стоишь"]}
+      show: {usage: "show", hover: ["&#E8ECF1Показать границы привата на 15 секунд"]}
+      unhide: {usage: "unhide", hover: ["&#E8ECF1Починить прочность уникального привата:", "&#E8ECF1один блок того же вида = +1 прочность"]}
+      merge: {usage: "merge", hover: ["&#E8ECF1Объединить приват, где стоишь, со всеми", "&#E8ECF1соседними того же вида и хозяина:", "&#E8ECF1общее название, люди и улучшения,", "&#E8ECF1каждый блок держит свой квадрат"]}
+      unmerge: {usage: "unmerge", hover: ["&#E8ECF1Вывести приват, где стоишь, из группы"]}
+      upgrade: {usage: "upgrade", hover: ["&#E8ECF1Прочность региона: больше прочности", "&#E8ECF1защищённому и уникальному привату", "&#E8ECF1за незеритовые слитки"]}
+  block-destroyed: "&cБлок привата &f{claim} &cвыбит взрывчаткой и выпал на землю, защиты больше нет."
+  hologram:
+    tiny: ["<gradient:#9CF6FF:#3FC5E8>Крошечный приват</gradient>", "&#9AA4B2Владелец: &#FFD54F{owner}", "&#9AA4B2Прочность: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    little: ["<gradient:#6FE7FF:#1E9BD7>Маленький приват</gradient>", "&#9AA4B2Владелец: &#FFD54F{owner}", "&#9AA4B2Прочность: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    medium: ["<gradient:#FFD180:#FF8F00>Средний приват</gradient>", "&#9AA4B2Владелец: &#FFD54F{owner}", "&#9AA4B2Прочность: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    large: ["<gradient:#FFB74D:#F4511E>Большой приват</gradient>", "&#9AA4B2Владелец: &#FFD54F{owner}", "&#9AA4B2Прочность: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    protected: ["<gradient:#FF7AA2:#DC143C>Защищённый приват</gradient>", "&#9AA4B2Владелец: &#FFD54F{owner}", "&#9AA4B2Прочность: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    unique: ["<gradient:#D9B8F5:#8E5CC9>Уникальный приват</gradient>", "&#9AA4B2Владелец: &#FFD54F{owner}", "&#9AA4B2Прочность: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    default: ["&aБлок привата", "&#9AA4B2Владелец: &#FFD54F{owner}", "&#9AA4B2Прочность: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+  denied: "&cЭто приват &f{claim}&c, хозяин: &f{owner}"
+  denied-world: "&cВ этом мире так делать нельзя."
+  no-pvp: "&cЗдесь драться нельзя."
+  greeting: "&a{text}"
+  farewell: "&7{text}"
+  wand: "&aТопорик у тебя. &7Левый щелчок по блоку &f- первый угол&7, правый &f- второй&7. Потом: &f/rg claim название"
+  no-selection: "&cСначала отметь два угла: &f/rg wand"
+  made: "&aПриват &f{claim} &aготов: {width}x{height}x{length}. &7Добавить друга: &f/rg add ник"
+  removed: "&7Привата &f{claim} &7больше нет."
+  resized: "&aПриват &f{claim} &aтеперь {width}x{height}x{length}."
+  renamed: "&aПриват &f{old} &aтеперь называется &f{claim}&a."
+  bad-name: "&cНазвание: до 32 букв, цифр, - и _. &7Названия флагов тоже не подходят."
+  name-taken: "&cНазвание &f{claim} &cуже занято."
+  too-many: "&cБольше приватов нельзя, твой предел: &f{limit}"
+  too-big: "&cСлишком много блоков: &f{count}&c. Можно до &f{limit}&c."
+  too-small: "&cКаждая сторона должна быть хотя бы &f{side}&c."
+  overlaps: "&cЗдесь уже есть приват &f{claim}&c, хозяин: &f{owner}"
+  too-near: "&cСлишком близко к привату &f{claim}&c. Нужно отступить на &f{gap}&c."
+  closed-world: "&cВ этом мире приватить нельзя."
+  other-world: "&cЭтот приват в другом мире."
+  block-size: "&cРазмер этого привата зависит от его блока."
+  block-owner: "&cЭтот блок держит приват. Снять его может только хозяин."
+  break-block: "&7Чтобы снять защиту, сломай блок привата: &f{x} {y} {z}"
+  nobody-here: "&7Здесь ничей приват."
+  unknown: "&cНет привата &f{claim}&c."
+  not-yours: "&cПриват &f{claim} &cне твой."
+  console: "&cИз консоли работают: &frg info НАЗВАНИЕ &cи &frg give ИГРОК БЛОК"
+  shown: "&7Границы &f{claim} &7видны 15 секунд."
+  list: "&7Приваты, где есть &f{player}&7: &f{names}"
+  home-set: "&aДом привата &f{claim} &aздесь. &7Вернуться: &f/rg home {claim}"
+  no-home: "&cУ привата &f{claim} &cнет дома. &7Встань внутри и напиши: &f/rg sethome"
+  priority: "&7Приоритет &f{claim}&7: &f{value}"
+  bypass-on: "&eЧужие приваты тебя не останавливают."
+  bypass-off: "&7Теперь чужие приваты действуют и на тебя."
+  no-player: "&cИгрок &f{player} &cни разу не заходил на сервер."
+  member-added: "&a{player} &aтеперь может строить в &f{claim}&a."
+  member-removed: "&7{player} &7больше не в привате &f{claim}&7."
+  owner-added: "&a{player} &aтеперь тоже хозяин &f{claim}&a."
+  owner-removed: "&7{player} &7больше не хозяин &f{claim}&7."
+  already: "&7{player} &7уже там."
+  not-in: "&7{player} &7и так не в этом привате."
+  last-owner: "&cТы последний хозяин. &7Убрать приват: &f/rg remove"
+  no-flag: "&cНет флага &f{flag}&c. &7Есть: &f{flags}"
+  flag-value: "&cЗначение: &fallow &c(можно), &fdeny &c(нельзя) или &freset &c(как обычно)"
+  flag-set: "&7{claim}: &f{flag} &7= {value}"
+  no-kind: "&cНет такого блока привата: &f{kind}"
+  given: "&aВыдано &f{player}&a: {kind} x{count}"
+  no-room: "&cВ инвентаре нет места."
+  no-money: "&cНе хватает денег. Нужно &f{price}&c."
+  bought: "&aБлок привата у тебя. &7Поставь его посередине своей земли."
+  type-name: "&7Новое название привата?"
+  type-player: "&7Кого добавить? Напиши ник."
+  type-text: "&7Какой текст показывать?"
+  whole-height: "на всю высоту"
+  free-land: "ничья земля"
+  nobody: "нет"
+  role: {none: "", owner: "хозяин", member: "свой", stranger: "чужой"}
+  value: {allow: "&aможно", deny: "&cнельзя", reset: "&7как обычно", usual: " &7(как обычно)"}
+  flag-hint:
+    locked: []
+    text: ["", "&eЛевый щелчок &7- написать, &eправый &7- убрать"]
+    switch: ["", "&eЛевый щелчок &7- поменять, &eправый &7- как обычно"]
+  info-title: "&7Приват &f{claim}"
+  info:
+    - "&7Хозяин: &f{owners}"
+    - "&7Свои: &f{members}"
+    - "&7Место: &f{world}&7, от &f{from} &7до &f{to}"
+    - "&7Размер: &f{width}x{height}x{length}&7, блок: &f{block}&7, прочность: &f{durability}"
+    - "&7Изменённые правила: &f{flags}"
+help:
+  ps: "приваты: коротко, с подсказками"
+  rg: "приваты: меню, создание, друзья, правила"
+usage:
+  ps: "{label} [info|list|add|remove|addowner|removeowner|flag|home|sethome|show] ..."
+  rg: "{label} [claim|info|list|show|add|kick|owner|flag|home|sethome|rename|resize|remove|blocks] ..."
+gui:
+  claim-upgrades:
+    title: "&#555555Магазин улучшений"
+    feature: "<gradient:#FFD54F:#FF8F00>Особенность:</gradient>"
+    for: "<gradient:#FFD54F:#FF8F00>Доступен для:</gradient>"
+    tier-line: " &#9AA4B2- {tier}&#9AA4B2{end}"
+    running: "&#FFD54F⌛ Действует ещё: &#E8ECF1{time}"
+    not-here: "&c✖ Недоступно для блока {tier}"
+    buy-levels: "&#FFD54F► &#E8ECF1Купить на {time} за &#FFD54F{levels}&#E8ECF1 ур. опыта &#9AA4B2(ЛКМ)"
+    buy-amethysts: "&#FFD54F► &#E8ECF1Купить на {time} за &#B57EDC{amethysts} ✦ &#9AA4B2(ПКМ)"
+    damage: {name: "<gradient:#FF8A8A:#C40000>Повышенный урон</gradient>", about: [" &#E8ECF1Участники региона наносят", " &#E8ECF1на 10% больше урона внутри него"]}
+    invisibility: {name: "<gradient:#E8ECF1:#9AA4B2>Невидимость</gradient>", about: [" &#E8ECF1Участники региона невидимы", " &#E8ECF1внутри него"]}
+    experience: {name: "<gradient:#C6FF8A:#3BB54A>Повышенный опыт</gradient>", about: [" &#E8ECF1Участникам региона падает", " &#E8ECF1на 10% больше опыта"]}
+    haste: {name: "<gradient:#FFE082:#FFB300>Спешка</gradient>", about: [" &#E8ECF1Участники региона копают", " &#E8ECF1быстрее: Спешка II"]}
+    slowness: {name: "<gradient:#B0BEC5:#546E7A>Замедление</gradient>", about: [" &#E8ECF1Чужие в регионе", " &#E8ECF1замедлены: Замедление I"]}
+    resistance: {name: "<gradient:#C9F6FF:#3AA8FF>Сопротивление</gradient>", about: [" &#E8ECF1Участники региона получают", " &#E8ECF1меньше урона: Сопротивление I"]}
+    health: {name: "<gradient:#FF9EB5:#FF2D55>Прилив здоровья</gradient>", about: [" &#E8ECF1Участникам региона", " &#E8ECF1два сердца сверху"]}
+    wither: {name: "<gradient:#8D8D8D:#2B2B2B>Иссушение</gradient>", about: [" &#E8ECF1Чужие в регионе", " &#E8ECF1получают Иссушение I"]}
+    notice: {name: "<gradient:#FFD54F:#FF8F00>Оповещение</gradient>", about: [" &#E8ECF1Хозяевам приходит сообщение,", " &#E8ECF1когда в регион заходит чужой"]}
+  claim-repair:
+    title: "&#555555Починка привата"
+    block: {name: "{tier}", lore: ["&#9AA4B2• &#E8ECF1Прочность: &#FFD54F{left}&#E8ECF1 / &#FFD54F{max}"]}
+    need: {name: "&#E8ECF1Нужен блок: {tier}", lore: ["&#9AA4B2Один такой блок из инвентаря", "&#9AA4B2даёт +1 прочности", "", "&#9AA4B2У тебя: &#FFD54F{have}"]}
+    mend: {name: "&aПочинить +1", lore: ["&#FFD54F► &#E8ECF1Нажмите, чтобы потратить один блок"]}
+  claim-strength:
+    title: "&#555555Прочность региона"
+    info: {name: "<gradient:#FFD54F:#FF8F00>Информация о регионе:</gradient>", lore: ["&#9AA4B2• &#E8ECF1Регион: &#7FE3F0{x} {y} {z}", "&#9AA4B2• &#E8ECF1Прочность: &#FFD54F{left}", "&#9AA4B2• &#E8ECF1Участников: &#FFD54F{members}", "&#9AA4B2• &#E8ECF1Налог: {tax}"]}
+    buy: {name: "<gradient:#FFD54F:#FF8F00>Улучшить до {level} прочности</gradient>", lore: ["", "&#9AA4B2• &#E8ECF1Прочность: &m{max}&r&#E8ECF1 -> &#FFD54F{level}", "&#9AA4B2• &#E8ECF1Налог: {tax}", "", "&#FFD54F► &#E8ECF1Нажмите, чтобы улучшить за &#FFD54F{cost}&#E8ECF1 незеритовых слитков"]}
+    done: {name: "&aПрочность {level}: есть", lore: ["&#9AA4B2Уже улучшено"]}
+    closed: {name: "&#9AA4B2Прочность {level}", lore: ["&c✖ Недоступно"]}
+  claims:
+    title: "&#555555Мои приваты"
+    help: {name: "&aПриваты: {count} из {limit}", lore: ["&7Ты сейчас здесь: &f{claim}", "", "&71. &f/rg wand &7и отметь два угла", "&72. &f/rg claim название"]}
+    own: {name: "&a{claim}", lore: ["&7Размер: &f{width}x{height}x{length}", "&7Место: &f{world}&7, &f{from}", "&7Свои: &f{members}", "", "&eЩелчок &7- открыть"]}
+    guest: {name: "&b{claim}", lore: ["&7Хозяин: &f{owners}", "&7Место: &f{world}&7, &f{from}", "", "&eЩелчок &7- открыть"]}
+    wand: {name: "&eТопорик для углов", lore: ["&f/rg wand"]}
+    shop: {name: "&eБлоки приватов", lore: ["&7Поставил - земля защищена", "&f/rg blocks"]}
+    private-block: {name: "&aБлок привата", lore: ["&7Защитит &f{width}x{width}&7, высота: &f{height}", "&7Поставь посередине своей земли.", "&7Сломаешь - защита снимется."]}
+    block-tiny: {name: "<gradient:#9CF6FF:#3FC5E8>Крошечный приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Высота: &#FFD54F{height}", "", "&#9AA4B2Обычный железный блок: поставь - будет приват", "&#9AA4B2Поставь посередине своей земли.", "&#9AA4B2Сломаешь - защита снимется, блок вернётся."]}
+    block-little: {name: "<gradient:#6FE7FF:#1E9BD7>Маленький приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Высота: &#FFD54F{height}", "", "&#9AA4B2Обычный золотой блок: поставь - будет приват", "&#9AA4B2Поставь посередине своей земли.", "&#9AA4B2Сломаешь - защита снимется, блок вернётся."]}
+    block-medium: {name: "<gradient:#FFD180:#FF8F00>Средний приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Высота: &#FFD54F{height}", "", "&#9AA4B2Обычный алмазный блок: поставь - будет приват", "&#9AA4B2Поставь посередине своей земли.", "&#9AA4B2Сломаешь - защита снимется, блок вернётся."]}
+    block-large: {name: "<gradient:#FFB74D:#F4511E>Большой приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Высота: &#FFD54F{height}", "", "&#9AA4B2Изумрудная руда, добытая киркой с шёлковым касанием", "&#9AA4B2Поставь посередине своей земли.", "&#9AA4B2Сломаешь - защита снимется, блок вернётся."]}
+    block-protected: {name: "<gradient:#FF7AA2:#DC143C>Защищённый приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Высота: &#FFD54F{height}", "&#E8ECF1Прочность: &#FFD54F{durability}&#E8ECF1 / &#FFD54F{max}", "", "<gradient:#FF7AA2:#DC143C>Особенности:</gradient>", "&#FF7AA2• &#E8ECF1невозможно загриферить и взорвать,", "&#FF7AA2• &#E8ECF1кроме «C4» и «Разрывной волны»", "&#FF7AA2• &#E8ECF1начальный уровень прочности: 1", "&#FF7AA2• &#E8ECF1можно улучшать прочность региона (/ps upgrade)", "", "&#9AA4B2Обычный незеритовый блок: поставь - будет приват", "&#9AA4B2Поставь посередине своей земли."]}
+    block-unique: {name: "<gradient:#D9B8F5:#8E5CC9>Уникальный приват</gradient>", lore: ["&#E8ECF1Размер: &#FFD54F{width}x{width}", "&#E8ECF1Высота: &#FFD54F{height}", "&#E8ECF1Прочность: &#FFD54F{durability}&#E8ECF1 / &#FFD54F{max}", "", "<gradient:#D9B8F5:#8E5CC9>Особенности:</gradient>", "&#D9B8F5• &#E8ECF1имеет свойства незеритового региона", "&#D9B8F5• &#E8ECF1нельзя найти через /rtp base", "&#D9B8F5• &#E8ECF1начальный уровень прочности: 4", "&#D9B8F5• &#E8ECF1можно улучшать прочность региона (/ps upgrade)", "", "&#9AA4B2Можно будет купить в магазине сервера", "&#9AA4B2Поставь посередине своей земли."]}
+  claim:
+    title: "&#555555Приват {claim}"
+    info: {name: "&a{claim}", lore: ["&7Хозяин: &f{owners}", "&7Свои: &f{members}", "&7Размер: &f{width}x{height}x{length}", "&7От &f{from} &7до &f{to}"]}
+    people: {name: "&aЛюди", lore: ["&7Кто может здесь строить"]}
+    flags: {name: "&eПравила", lore: ["&7Что можно чужим,", "&7взрывы, огонь, драки"]}
+    border: {name: "&bПоказать границы", lore: ["&7Их увидишь только ты"]}
+    home: {name: "&aДомой", lore: ["&7Место ставится командой", "&f/rg sethome"]}
+    rename: {name: "&eПереименовать", lore: []}
+    remove: {name: "&cУбрать приват", lore: ["&7Постройки останутся,", "&7но защиты не будет"]}
+  claim-remove:
+    title: "&#555555Убрать {claim}?"
+    "yes": {name: "&aДа, убрать &f{claim}", lore: ["&7Защиты больше не будет"]}
+    "no": {name: "&cНет, оставить", lore: []}
+  claim-people:
+    title: "&#555555Люди: {claim}"
+    owner: {name: "&6{player}", lore: ["&7Хозяин"]}
+    member: {name: "&a{player}", lore: ["&7Может строить", "", "&eЩелчок &7- убрать"]}
+    member-view: {name: "&a{player}", lore: ["&7Может строить"]}
+    add: {name: "&aДобавить", lore: ["&7Напишешь ник в чат"]}
+  claim-flags:
+    title: "&#555555Правила: {claim}"
+    build: {name: "&fЧужие ломают и ставят", lore: ["{value}"]}
+    use: {name: "&fЧужие открывают двери, жмут кнопки", lore: ["{value}"]}
+    chests: {name: "&fЧужие открывают сундуки", lore: ["{value}"]}
+    animals: {name: "&fЧужие трогают животных", lore: ["{value}"]}
+    vehicles: {name: "&fЧужие берут лодки и вагонетки", lore: ["{value}"]}
+    entry: {name: "&fЧужие входят", lore: ["{value}"]}
+    pearls: {name: "&fЧужие бросают сюда жемчуг", lore: ["{value}"]}
+    pickup: {name: "&fЧужие подбирают предметы", lore: ["{value}"]}
+    pvp: {name: "&fДраки", lore: ["{value}"]}
+    monsters: {name: "&fПоявление монстров", lore: ["{value}"]}
+    explosions: {name: "&fВзрывы ломают", lore: ["{value}"]}
+    fire: {name: "&fОгонь распространяется", lore: ["{value}"]}
+    mob-grief: {name: "&fМобы портят блоки", lore: ["{value}"]}
+    leaves: {name: "&fЛиства опадает", lore: ["{value}"]}
+    hunger: {name: "&fГолод", lore: ["{value}"]}
+    greeting: {name: "&fПриветствие", lore: ["&7{value}"]}
+    farewell: {name: "&fПрощание", lore: ["&7{value}"]}
+  claim-shop:
+    title: "&#555555Блоки приватов"
+    sale: {name: "&aЗащита {width}x{width}", lore: ["&7Высота: &f{height}", "&7Цена: &6{price}", "", "&eЩелчок &7- купить"]}
+    view: {name: "&aЗащита {width}x{width}", lore: ["&7Высота: &f{height}", "&7Выдаёт администрация"]}

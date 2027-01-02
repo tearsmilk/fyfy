@@ -1,0 +1,146 @@
+# Приваты: защита построек. Игрокам: /rg. Для админов: права startyfy.claims.admin и startyfy.claims.bypass
+config-version: 1
+enabled: true
+# Если стоит WorldGuard, GriefPrevention или Lands, приваты не включаются. true = включить всё равно.
+force: false
+
+# Топорик для углов (/rg wand) и предмет, которым узнают, чья это земля.
+wand: WOODEN_AXE glow
+info-item: STICK
+
+# Сколько можно без особых прав.
+# Больше: startyfy.claims.count.10, startyfy.claims.blocks.500000, startyfy.claims.unlimited
+limit:
+  count: 3
+  # Блоков в одном привате: ширина x высота x длина.
+  blocks: 200000
+# Самая короткая сторона привата.
+smallest-side: 3
+# Оба угла отмечены на земле? Тогда приват сам вырастает: на столько блоков вниз и вверх. 0 и 0 = не растёт.
+flat: {down: 10, up: 30}
+# true = приват всегда от дна мира до неба (тогда поставь limit.blocks побольше).
+full-height: false
+# Сколько блоков должно быть между приватами разных игроков.
+gap: 0
+# В этих мирах приватить нельзя.
+no-claims-in: []
+
+# Что действует в приватах, пока владелец не поменял. true = можно.
+# Первые восемь - что можно чужим, остальные действуют на всех.
+flags:
+  build: false      # ломать и ставить
+  use: false        # двери, кнопки, верстаки, жители
+  chests: false     # сундуки, печи, воронки
+  animals: false    # бить, кормить и уводить животных
+  vehicles: false   # лодки и вагонетки
+  entry: true       # входить
+  pearls: true      # телепортироваться жемчугом
+  pickup: true      # подбирать предметы
+  pvp: true         # драться
+  monsters: true    # монстры появляются
+  explosions: false # взрывы ломают блоки
+  fire: false       # огонь горит и расходится
+  mob-grief: false  # мобы портят блоки
+  leaves: true      # листва опадает
+  hunger: true      # голод убывает
+# Это владелец может менять сам. Остальное - с правом startyfy.claims.flag.НАЗВАНИЕ
+owners-may-change: [use, chests, animals, vehicles, entry, pearls, pickup, pvp, monsters, fire, mob-grief, leaves, greeting, farewell]
+# Рейды: взрывы этих видов ломают постройки, сундуки и бочки в приватах (вещи из них выпадают), флаг explosions на них не действует.
+# Остальные взрывы (кровать, якорь возрождения, визер, огненный шар, кристалл края) - по флагу explosions.
+raid-explosions: [tnt, tnt_minecart, creeper]
+# true = игрок может запретить рейд у себя: /rg flag explosions deny (и explosions в owners-may-change).
+players-may-block-raid: false
+
+# Блоки-приваты: поставил блок - земля вокруг защищена, сломал - защита снята, блок вернулся хозяину.
+# size: сторона квадрата (нечётное число, блок посередине); height: вверх и вниз от блока, 0 = на всю высоту мира.
+# radius: вместо size - блоков в каждую сторону. recipe: крафт (3 строки по 3 буквы и что значит каждая буква).
+# silk-touch: какая руда, добытая с шёлковым касанием, становится этим блоком.
+# durability: прочность. Обычные взрывы, мобы, поршни и огонь блоки-приваты не трогают никогда,
+#   прочность снимают только особые взрывчатки (C4, Разрывная волна) через API плагина.
+# price: цена в /rg blocks, 0 = не продаётся. hidden: true = не показывать в /rg blocks. Выдать: /rg give ИГРОК НАЗВАНИЕ [сколько]
+# Названия, описания и голограммы: lang/ru_ru/claims.yml (gui.claims.block-НАЗВАНИЕ, claims.hologram.НАЗВАНИЕ)
+private-blocks:
+  tiers-version: 4
+  # true = обычные блоки из игры (железный, золотой, алмазный, изумрудная руда, незеритовый) тоже блоки привата: предметы становятся ими, поставленный блок ставит приват.
+  plain-blocks-too: true
+  # Какие взрывы выбивают блоки привата без прочности (крошечный - большой): приват удаляется, блок выпадает.
+  # Защищённый и уникальный обычным взрывам не поддаются. Кровать, якорь, визер, огненный шар не выбивают никакие.
+  blown-by: [tnt, tnt_minecart, creeper]
+  list:
+    # 1. Крошечный
+    tiny:
+      item: IRON_BLOCK
+      size: 5
+      height: 2
+      # обычный железный блок: станет приватом, когда его поставят
+    # 2. Маленький
+    little:
+      item: GOLD_BLOCK
+      size: 7
+      height: 3
+      # обычный золотой блок: станет приватом, когда его поставят
+    # 3. Средний
+    medium:
+      item: DIAMOND_BLOCK
+      size: 11
+      height: 5
+      # обычный алмазный блок: станет приватом, когда его поставят
+    # 4. Большой: изумрудная руда, добытая киркой с шёлковым касанием
+    large:
+      item: EMERALD_ORE
+      size: 21
+      height: 10
+      silk-touch: [EMERALD_ORE, DEEPSLATE_EMERALD_ORE]
+    # 5. Защищённый: обычный незеритовый блок, станет приватом, когда его поставят
+    protected:
+      item: NETHERITE_BLOCK
+      # обычный незеритовый блок из 9 слитков, приват - когда поставят
+      # крафт незеритового блока обычный
+      size: 31
+      height: 15
+      durability: 1
+    # 6. Уникальный: пока скрыт, игрокам не выдаётся (потом магазин). Прочность чинит /ps unhide
+    unique:
+      item: ANCIENT_DEBRIS  # пока скрыт
+      hidden: true
+      no-base-search: true
+      size: 31
+      height: 15
+      durability: 4
+
+# Голограмма над блоком привата. background: фон текста "#AARRGGBB" (AA - прозрачность: 00 - нет фона, FF - сплошной),
+# "#20000000" - почти прозрачный, default - как у игры. Тень у текста остаётся.
+hologram:
+  background: "#20000000"
+
+# Магазин улучшений: ПКМ по блоку привата (хозяин или свой). ЛКМ - купить за уровни опыта, ПКМ - за аметисты.
+# Покупка на minutes минут, повторная прибавляет время. tiers: для каких блоков. for: members (свои) или strangers (чужие).
+# effect + level: эффект тем, кто в привате; damage-percent: урон своих больше; xp-percent: опыта своим больше; notice: хозяевам пишет, кто вошёл.
+# Названия и описания: gui.claim-upgrades в lang/.../claims.yml
+upgrades:
+  minutes: 60
+  # На сколько тиков ставится эффект; обновляется каждую секунду, после выхода из привата снимается.
+  pulse-ticks: 140
+  list:
+    damage: {item: IRON_SWORD, slot: 1, levels: 50, amethysts: 25, tiers: [tiny, little, medium, large, protected, unique], damage-percent: 10}
+    invisibility: {item: POTION, slot: 3, levels: 100, amethysts: 169, tiers: [medium, large, protected, unique], effect: invisibility, level: 1, for: members}
+    experience: {item: EXPERIENCE_BOTTLE, slot: 5, levels: 100, amethysts: 169, tiers: [large, protected, unique], xp-percent: 10}
+    haste: {item: GOLDEN_PICKAXE, slot: 7, levels: 100, amethysts: 169, tiers: [large, protected, unique], effect: haste, level: 2, for: members}
+    slowness: {item: COBWEB, slot: 11, levels: 100, amethysts: 169, tiers: [protected, unique], effect: slowness, level: 1, for: strangers}
+    resistance: {item: "TURTLE_SCUTE|SCUTE", slot: 13, levels: 75, amethysts: 99, tiers: [protected, unique], effect: resistance, level: 1, for: members}
+    health: {item: RED_DYE, slot: 15, levels: 100, amethysts: 169, tiers: [protected, unique], effect: health_boost, level: 1, for: members}
+    wither: {item: WITHER_ROSE, slot: 21, levels: 150, amethysts: 299, tiers: [unique], effect: wither, level: 1, for: strangers}
+    notice: {item: BELL, slot: 23, levels: 150, amethysts: 299, tiers: [unique], notice: true}
+
+# Прочность региона (/ps upgrade): больше прочности за незеритовые слитки. costs: слитков от прочности блока до этой,
+# с большей прочности платится разница (3 -> 5 = 39 - 18 = 21). Наибольшая прочность - последняя в таблице.
+strength:
+  tiers: [protected, unique]
+  item: NETHERITE_INGOT
+  costs:
+    protected: {2: 9, 3: 18, 4: 27, 5: 39, 6: 54}
+    unique: {5: 12, 6: 27, 7: 45, 8: 66, 9: 90}
+
+# /ps unhide: починка прочности блоком того же вида (+1 за блок, не выше наибольшей).
+repair:
+  tiers: [unique]

@@ -1,0 +1,99 @@
+# Заманчивые предложения: ценные товары, которые меняются каждые несколько часов.
+# У каждого игрока свои товары и свои цены, но каждой редкости у всех поровну.
+# Тексты и названия лежат в offers_<язык>.yml. После правок: /buyer reload
+# Сменить товары прямо сейчас: /buyer offers refresh
+file-version: 1
+
+enabled: true
+
+# Через сколько часов меняются товары и начинаются заново лимиты.
+hours: 12
+
+# На сколько процентов цена игрока может быть выше или ниже цены из списка.
+spread: 15
+
+# Валюта, "" = обычные монеты.
+currency: ""
+
+# Редкости по порядку. Добавляй свои, имя им даётся в offers_<язык>.yml (tiers).
+#   limit   сколько штук одного товара игрок может продать до обновления
+#   bulk    сколько продаёт правый клик, 0 = правого клика нет
+#   count   сколько разных товаров этой редкости у каждого игрока
+#   price   цена никогда не выйдет за эти пределы
+#   goods   что может выпасть и сколько стоит одна штука
+tiers:
+  common:
+    color: "#C9D1DB"
+    limit: 64
+    bulk: 32
+    count: 7
+    price: 150-250
+    goods:
+      PHANTOM_MEMBRANE: 190
+      SHULKER_SHELL: 215
+      GHAST_TEAR: 210
+      DISC_FRAGMENT_5: 220
+      ECHO_SHARD: 225
+      EMERALD: 175
+      SLIME_BALL: 170
+      GLISTERING_MELON_SLICE: 185
+      PRISMARINE_CRYSTALS: 175
+      RABBIT_FOOT: 205
+      MAGMA_CREAM: 180
+      TURTLE_SCUTE: 215
+      HONEYCOMB: 170
+      BREEZE_ROD: 215
+      ARMADILLO_SCUTE: 185
+      FERMENTED_SPIDER_EYE: 175
+  rare:
+    color: "#FFD54F"
+    limit: 128
+    bulk: 32
+    count: 4
+    price: 280-400
+    goods:
+      AMETHYST_SHARD: 320
+      RAW_IRON: 310
+      RAW_GOLD: 335
+      GOLD_INGOT: 345
+      NAUTILUS_SHELL: 360
+      BLAZE_ROD: 340
+      ENDER_PEARL: 335
+      QUARTZ: 315
+      PRISMARINE_SHARD: 325
+      DIAMOND: 365
+  ultra:
+    color: "#DC143C"
+    limit: 1
+    bulk: 0
+    count: 1
+    price: 40000-55000
+    goods:
+      HEART_OF_THE_SEA: 47500
+      NETHER_STAR: 50000
+      TOTEM_OF_UNDYING: 46000
+      SNIFFER_EGG: 47000
+      ENCHANTED_GOLDEN_APPLE: 49000
+      HEAVY_CORE: 49500
+      TRIDENT: 47000
+  heads:
+    color: "#7DDA58"
+    limit: 2
+    bulk: 0
+    count: 2
+    price: 45000-60000
+    goods:
+      ZOMBIE_HEAD: 51000
+      CREEPER_HEAD: 53000
+      SKELETON_SKULL: 51500
+      PIGLIN_HEAD: 54000
+      WITHER_SKELETON_SKULL: 52500
+
+# Меню: 6 рядов, места от 0 до 53.
+menu:
+  # Сюда по порядку встают товары.
+  goods: [19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34]
+  frame: {item: WHITE_STAINED_GLASS_PANE, slots: [0, 1, 7, 45, 46, 52]}
+  side: {item: RED_STAINED_GLASS_PANE, slots: [9, 17, 18, 26, 27, 35, 36, 44]}
+  clock: {item: CLOCK, slot: 49}
+  back: {item: ARROW, slot: 53}

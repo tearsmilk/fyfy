@@ -1,0 +1,22 @@
+# Тексты статистики и топов. Пустая строка выключает сообщение.
+stats:
+  nobody: "&#F87171Игрока &#E2E8F0{player} &#F87171здесь ещё не было."
+  title: "&#38BDF8Статистика &#E2E8F0{player}&#38BDF8:"
+  line: " &#94A3B8{what}: &#E2E8F0{value}{place}"
+  place: " &#64748B(#{place})"
+  top: "&#38BDF8Топ: {what} &#64748B(страница {page} из {pages})"
+  top-line: " &#64748B{place}. &#E2E8F0{player} &#94A3B8- &#38BDF8{value}"
+  top-empty: " &#94A3B8Пока здесь никого нет."
+  top-you: "&#94A3B8Ты на &#E2E8F0{place} &#94A3B8месте: &#38BDF8{value}"
+  kind:
+    balance: "Монеты"
+    rubies: "Аметисты"
+    kills: "Убийства"
+    deaths: "Смерти"
+    playtime: "Наиграно"
+help:
+  stats: "твоя статистика или статистика игрока"
+  top: "топ по монетам, аметистам, убийствам, смертям, времени в игре"
+usage:
+  stats: "{label} [игрок]"
+  top: "{label} <balance|amethysts|kills|deaths|playtime> [страница]"

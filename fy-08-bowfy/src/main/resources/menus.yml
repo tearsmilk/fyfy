@@ -1,0 +1,43 @@
+# Внешний вид меню. Тексты: messages_<язык>.yml (gui.*), туда же вставляется глиф фона: {glyph:имя}.
+# item: материал, nexo:id, oraxen:id или itemsadder:namespace:id.
+# Можно добавить custom-model-data: 1 и item-model: namespace:id (1.21.4+), например nexo:empty
+# поверх нарисованного фона. slot: -1 убирает кнопку.
+filler: {enabled: true, item: BLACK_STAINED_GLASS_PANE}
+# Цветная рамка в меню, где стоит frame: true. С нарисованным фоном выключи и её, и filler.
+frame: {item: LIGHT_BLUE_STAINED_GLASS_PANE}
+corners: {item: PURPLE_STAINED_GLASS_PANE}
+sounds:
+  bought: entity.player.levelup
+  denied: entity.villager.no
+
+shop:
+  rows: 6
+  frame: true
+  center: true # товары по центру, если не заполняют все места
+  slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+  previous: {slot: 45, item: ARROW}
+  bows: {slot: 47, item: BOW}
+  modes: {slot: 48, item: SPECTRAL_ARROW}
+  balance: {slot: 49, item: PLAYER_HEAD}
+  upgrades: {slot: 50, item: ANVIL}
+  wheel: {slot: 51, item: COMPASS}
+  next: {slot: 53, item: ARROW}
+
+upgrades:
+  rows: 4
+  frame: true
+  bow-slot: 4
+  damage: {slot: 11, item: IRON_SWORD}
+  speed: {slot: 13, item: FEATHER}
+  cooldown: {slot: 15, item: CLOCK}
+  refill: {slot: 22, item: EXPERIENCE_BOTTLE}
+  back: {slot: 27, item: ARROW}
+  balance: {slot: 31, item: PLAYER_HEAD}
+
+# Колесо: режимы заполняют слоты по порядку. Первые 18 идут по кругу, остальные внутри.
+wheel:
+  rows: 6
+  slots: [4, 5, 6, 16, 26, 35, 43, 51, 50, 49, 48, 47, 37, 27, 18, 10, 2, 3, 13, 14, 24, 33, 40, 31, 29, 20, 12]
+  bow-slot: 22
+  next: {slot: 53, item: ARROW}
+  shop: {slot: 45, item: SPECTRAL_ARROW}

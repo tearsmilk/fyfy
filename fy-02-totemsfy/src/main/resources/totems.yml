@@ -1,0 +1,413 @@
+# ============================================================================
+#  TotemsFy (fy-02) - тотемы. Автор: tearsmilk
+# ============================================================================
+# Имя и описание тотема лежат в messages_<язык>.yml (totems.<id>). Их можно задать
+# и прямо здесь: name: "..." и description: ["..."] (так удобнее для своих тотемов).
+#
+# Поля тотема:
+#   enabled: true             выключить тотем, не удаляя его
+#   number: 1                 номер эффекта для core-шейдера (1-255)
+#   color: "#RRGGBB"          цвет частиц и экранного эффекта
+#   item: TOTEM_OF_UNDYING    любой материал или свой предмет:
+#                             nexo:id | oraxen:id | itemsadder:namespace:id
+#   custom-model-data: 7101   текстура из ресурспака (у своих предметов не трогается)
+#   item-model: ""            компонент item_model, 1.21.4+, например totemsfy:wave
+#   glint: false              блеск зачарования
+#   charges: 3                число зарядов
+#   cooldown: 0               перезарядка в секундах
+#   free-charge-chance: 0     шанс в %, что заряд не потратится
+#   vanilla-effects: true     оставить обычные эффекты тотема (реген, поглощение, огнестойкость)
+#   void-save: false          спасать из бездны
+#   particle / particle-count / sound / pitch
+#   shop: {enabled: true, price: 1000, currency: default}
+#         currency: default | vault | cmi | playerpoints | builtin
+#   screen-effect:            свой экранный эффект или core-шейдер для этого тотема
+#     glyph: "{glyph:my_id}"  глиф Nexo/Oraxen/ItemsAdder или любой символ
+#     color: "#FE0101"        цвет-метка, на которую реагирует твой шейдер
+#     font: ""                шрифт глифа, если не minecraft:default (нужен Paper)
+#     channel: title          title | subtitle | actionbar
+#     fade-in: 2, stay: 10, fade-out: 20   (в тиках)
+#
+# Способности (abilities) - список, выполняются по порядку, сочетай как угодно:
+#   себе:     heal {amount: max|N}, feed {amount, saturation}, extinguish,
+#             potion {effect, level, seconds}, invulnerable {seconds},
+#             thorns {seconds, percent}, vanish {seconds}, launch {power},
+#             repair {percent}, xp {amount}, money {amount, currency}
+#   врагам:   knockback {radius, power, lift}, pull {radius, power, lift},
+#             explosion {radius, damage, power}, damage {radius, damage},
+#             lightning {radius, damage, max-targets}, ignite {radius, seconds, damage},
+#             enemy_potion {effect, level, seconds, radius, damage},
+#             drain {radius, damage, heal-percent}, swap {radius, damage},
+#             arrows {count, speed, damage, fire}, summon {entity, count, seconds}
+#   движение: random_teleport {radius}, home, rewind {seconds}
+#   прочее:   command {command: "say {player}"}, message {text}, sound {sound, pitch},
+#             particles {particle, count, spread, color}, ring {radius, particle, color}
+# Радиус ограничен 24 блоками.
+
+totems:
+  spring:
+    number: 1
+    color: "#8CFFB0"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7101
+    charges: 3
+    particle: happy_villager
+    sound: block.beacon.activate
+    pitch: 1.4
+    shop: {price: 1500}
+    abilities:
+      - {type: heal, amount: max}
+      - {type: feed, amount: 20, saturation: 10}
+      - {type: potion, effect: regeneration, level: 2, seconds: 8}
+
+  wave:
+    number: 2
+    color: "#7DF9FF"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7102
+    charges: 3
+    particle: splash
+    sound: entity.dolphin.splash
+    pitch: 0.8
+    shop: {price: 1200}
+    abilities:
+      - {type: knockback, radius: 8, power: 2.2, lift: 0.6}
+      - {type: ring, radius: 8, color: "#7DF9FF"}
+
+  blessing:
+    number: 3
+    color: "#FFFFFF"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7103
+    charges: 3
+    particle: end_rod
+    sound: block.bell.use
+    pitch: 1.2
+    shop: {price: 2500}
+    abilities:
+      - {type: invulnerable, seconds: 5}
+      - {type: ring, radius: 3, color: "#FFF1B8"}
+
+  detonation:
+    number: 4
+    color: "#FF9A5A"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7104
+    charges: 3
+    particle: flame
+    sound: entity.tnt.primed
+    pitch: 1
+    shop: {price: 2200}
+    abilities:
+      - {type: explosion, radius: 6, damage: 14, power: 1.4}
+
+  power:
+    number: 5
+    color: "#FFE14D"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7105
+    charges: 3
+    particle: crit
+    sound: entity.player.levelup
+    pitch: 0.8
+    shop: {price: 1800}
+    abilities:
+      - {type: potion, effect: strength, level: 2, seconds: 15}
+      - {type: potion, effect: speed, level: 2, seconds: 15}
+      - {type: potion, effect: jump_boost, level: 2, seconds: 15}
+
+  storm:
+    number: 6
+    color: "#FFF58A"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7106
+    charges: 3
+    particle: electric_spark
+    sound: item.trident.thunder
+    pitch: 1
+    shop: {price: 2400}
+    abilities:
+      - {type: lightning, radius: 10, damage: 7, max-targets: 6}
+
+  frost:
+    number: 7
+    color: "#E8FBFF"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7107
+    charges: 3
+    particle: snowflake
+    sound: block.glass.break
+    pitch: 0.7
+    shop: {price: 1700}
+    abilities:
+      - {type: enemy_potion, effect: slowness, level: 6, seconds: 6, radius: 8, damage: 2}
+      - {type: enemy_potion, effect: mining_fatigue, level: 3, seconds: 6, radius: 8}
+      - {type: ring, radius: 8, color: "#CFF4FF"}
+
+  phoenix:
+    number: 8
+    color: "#FFD23F"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7108
+    charges: 3
+    particle: flame
+    sound: entity.blaze.shoot
+    pitch: 0.7
+    shop: {price: 2300}
+    abilities:
+      - {type: ignite, radius: 7, seconds: 8, damage: 4}
+      - {type: extinguish}
+      - {type: potion, effect: fire_resistance, seconds: 30}
+      - {type: potion, effect: regeneration, level: 2, seconds: 6}
+      - {type: ring, radius: 7, particle: flame}
+
+  singularity:
+    number: 9
+    color: "#D08BFF"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7109
+    charges: 2
+    particle: portal
+    sound: block.portal.trigger
+    pitch: 1.8
+    shop: {price: 2100}
+    abilities:
+      - {type: pull, radius: 12, power: 1.6, damage: 4}
+      - {type: enemy_potion, effect: blindness, level: 1, seconds: 4, radius: 12}
+
+  ender:
+    number: 10
+    color: "#7CFFCB"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7110
+    charges: 4
+    particle: portal
+    sound: entity.enderman.teleport
+    pitch: 1
+    shop: {price: 1600}
+    abilities:
+      - {type: random_teleport, radius: 20}
+      - {type: potion, effect: speed, level: 1, seconds: 5}
+
+  hearth:
+    number: 11
+    color: "#FFCF99"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7111
+    charges: 2
+    particle: flame
+    sound: block.campfire.crackle
+    pitch: 1
+    shop: {price: 3000}
+    abilities:
+      - {type: home}
+      - {type: heal, amount: 10}
+
+  wind:
+    number: 12
+    color: "#F2FFF9"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7112
+    charges: 4
+    particle: cloud
+    sound: entity.ender_dragon.flap
+    pitch: 1.3
+    shop: {price: 1300}
+    abilities:
+      - {type: launch, power: 2.0}
+      - {type: potion, effect: slow_falling, seconds: 8}
+      - {type: knockback, radius: 4, power: 0.9}
+
+  vampire:
+    number: 13
+    color: "#FF5C7A"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7113
+    charges: 3
+    particle: damage_indicator
+    sound: entity.wither.hurt
+    pitch: 1.5
+    shop: {price: 2600}
+    abilities:
+      - {type: drain, radius: 7, damage: 5, heal-percent: 100}
+
+  pack:
+    number: 14
+    color: "#E6E0D4"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7114
+    charges: 3
+    particle: heart
+    sound: entity.wolf.howl
+    pitch: 1
+    shop: {price: 1900}
+    abilities:
+      - {type: summon, entity: WOLF, count: 3, seconds: 25}
+
+  guardian:
+    number: 15
+    color: "#F4F1EA"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7115
+    charges: 2
+    particle: crit
+    sound: block.anvil.land
+    pitch: 0.6
+    shop: {price: 3200}
+    abilities:
+      - {type: summon, entity: IRON_GOLEM, count: 1, seconds: 20}
+
+  ghost:
+    number: 16
+    color: "#E9EEFF"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7116
+    charges: 3
+    particle: cloud
+    sound: entity.vex.ambient
+    pitch: 0.6
+    shop: {price: 2700}
+    abilities:
+      - {type: vanish, seconds: 6}
+      - {type: potion, effect: speed, level: 2, seconds: 6}
+
+  mirror:
+    number: 17
+    color: "#FFB3F5"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7117
+    charges: 3
+    particle: witch
+    sound: entity.illusioner.mirror_move
+    pitch: 1
+    shop: {price: 1800}
+    abilities:
+      - {type: swap, radius: 20, damage: 2}
+
+  retribution:
+    number: 18
+    color: "#B7FF6A"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7118
+    charges: 3
+    particle: enchanted_hit
+    sound: enchant.thorns.hit
+    pitch: 1
+    shop: {price: 2000}
+    abilities:
+      - {type: thorns, seconds: 10, percent: 60}
+      - {type: potion, effect: resistance, level: 1, seconds: 10}
+
+  smith:
+    number: 19
+    color: "#FFC78F"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7119
+    charges: 3
+    particle: lava
+    sound: block.anvil.use
+    pitch: 1
+    shop: {price: 2100}
+    abilities:
+      - {type: repair, percent: 50}
+      - {type: potion, effect: absorption, level: 3, seconds: 20}
+
+  gravity:
+    number: 20
+    color: "#C9B6FF"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7120
+    charges: 3
+    particle: end_rod
+    sound: entity.shulker.shoot
+    pitch: 0.7
+    shop: {price: 1900}
+    abilities:
+      - {type: enemy_potion, effect: levitation, level: 3, seconds: 4, radius: 8, damage: 2}
+      - {type: ring, radius: 8, color: "#C9B6FF"}
+
+  plague:
+    number: 21
+    color: "#C6F135"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7121
+    charges: 3
+    particle: witch
+    sound: entity.witch.throw
+    pitch: 0.6
+    shop: {price: 2000}
+    abilities:
+      - {type: enemy_potion, effect: poison, level: 2, seconds: 8, radius: 8, damage: 2}
+      - {type: enemy_potion, effect: wither, level: 1, seconds: 6, radius: 8}
+
+  time:
+    number: 22
+    color: "#FFEFA8"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7122
+    charges: 3
+    particle: enchant
+    sound: block.beacon.deactivate
+    pitch: 1.6
+    shop: {price: 2800}
+    abilities:
+      - {type: rewind, seconds: 8}
+      - {type: heal, amount: 12}
+
+  void:
+    number: 23
+    color: "#9A6BFF"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7123
+    charges: 2
+    void-save: true
+    particle: dragon_breath
+    sound: entity.ender_eye.death
+    pitch: 0.6
+    shop: {price: 3500}
+    abilities:
+      - {type: potion, effect: slow_falling, seconds: 10}
+      - {type: potion, effect: resistance, level: 2, seconds: 6}
+
+  luck:
+    number: 24
+    color: "#A8FF78"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7124
+    charges: 3
+    free-charge-chance: 40
+    particle: happy_villager
+    sound: entity.experience_orb.pickup
+    pitch: 0.7
+    shop: {price: 2900}
+    abilities:
+      - {type: xp, amount: 150}
+      - {type: potion, effect: luck, level: 2, seconds: 60}
+
+  archer:
+    number: 25
+    color: "#F7E7C1"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7125
+    charges: 3
+    particle: crit
+    sound: entity.arrow.shoot
+    pitch: 0.7
+    shop: {price: 1700}
+    abilities:
+      - {type: arrows, count: 20, speed: 1.8, damage: 3}
+
+  darkness:
+    number: 26
+    color: "#8E8CA3"
+    item: TOTEM_OF_UNDYING
+    custom-model-data: 7126
+    charges: 3
+    particle: large_smoke
+    sound: entity.wither.ambient
+    pitch: 1.4
+    shop: {price: 1600}
+    abilities:
+      - {type: enemy_potion, effect: blindness, level: 1, seconds: 7, radius: 10}
+      - {type: enemy_potion, effect: weakness, level: 1, seconds: 7, radius: 10}
+      - {type: potion, effect: speed, level: 2, seconds: 7}

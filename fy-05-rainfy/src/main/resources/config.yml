@@ -1,0 +1,111 @@
+# ============================================================================
+#  RainFy (fy-05) - автор tearsmilk, лицензия MIT
+#  https://github.com/tearsmilk/fyfy
+# ============================================================================
+# Сами дожди лежат в папке rains/, один файл - один дождь. Имя файла = id дождя.
+# Свой дождь: скопируй любой файл, поменяй что нужно, /rain reload.
+# Тексты в папке lang/, свои зоны в zones.yml (создаются командой /rain zone).
+#
+# Время везде: 30s, 5m, 1h, 10t (тики). Число без буквы = секунды.
+# Числа почти везде можно писать промежутком: 2-6.
+# Цвета: &a, &#RRGGBB, <red>, <bold>, <gradient:#FF0000:#00FF00>текст</gradient>,
+#   <rainbow>текст</rainbow>. Глифы: {glyph:имя} (Nexo / Oraxen / ItemsAdder).
+
+# Язык: файлы lang/messages_<язык>.yml и lang/rains_<язык>.yml. В комплекте ru_ru и en_en.
+language: ru_ru
+
+# Где идёт дождь, если место не указано ни в команде, ни в файле дождя:
+#   global            - все миры, кроме disabled-worlds
+#   world:world       - один мир
+#   region:spawn      - регион WorldGuard, можно несколько: region:spawn,market
+#   region:world/pvp  - регион в конкретном мире
+#   arena             - зона из zones.yml
+default-zone: global
+# Миры без дождей зоны global. Если мир или его регион указан прямо, дождь там пойдёт.
+disabled-worlds: []
+
+# Дожди, которые начинаются сами. Сначала выбирается редкость, потом дождь этой редкости.
+schedule:
+  enabled: true
+  # Можно промежуток: 40m-80m
+  every: 60m
+  # Если игроков меньше, дождь ждёт, пока их станет достаточно. Свой минимум дождя: min-players в его файле.
+  min-players: 2
+  # Только эти дожди. Пусто = все, у которых weight больше 0.
+  rains: []
+
+# Шансы редкостей. Считаются только те, для которых есть подходящий дождь.
+rarity-chances:
+  common: 50
+  rare: 27
+  epic: 14
+  mythic: 6
+  legendary: 3
+
+announce:
+  # Предупреждение перед дождём. 0 = без отсчёта.
+  countdown: 60s
+  # За сколько секунд напомнить.
+  remind: [30, 10, 5, 4, 3, 2, 1]
+  # Кому писать: all (всем) или zone (только тем, кто в зоне)
+  to: all
+  # Сколько лучших показать в конце. 0 = не показывать.
+  top: 3
+  # Ключ звука или "" - без звука.
+  sounds:
+    announce: "block.note_block.bell"
+    countdown: "block.note_block.hat"
+    start: "entity.player.levelup"
+    end: "block.beacon.deactivate"
+
+# Полоска сверху с названием и временем.
+bossbar: true
+
+# Очередь купленных дождей и добавленных командой /rain queue add.
+queue:
+  max: 10
+  # Пауза между дождями.
+  gap: 30s
+
+# Покупка дождей: меню /rain, команда /rain buy и меню других плагинов.
+# Цена, валюта и значок: раздел shop в файле дождя. Вид меню: shop.yml. Очередь: queue выше.
+shop:
+  enabled: true
+  # Места, из которых покупатель выбирает сам, записываются как default-zone. Первое - по умолчанию.
+  # Пусто = дождь идёт в default-zone. Если у дождя есть свои zones, он идёт только там.
+  # Пример: ["region:spawn", "arena", "world:world"]
+  zones: []
+  # Сколько своих заказов игрок может держать в очереди. 0 = сколько угодно.
+  max-per-player: 2
+  # Пауза между покупками одного игрока. Защищает и от двойного клика, поэтому меньше 1s не бывает.
+  cooldown: 3s
+
+limits:
+  # Сколько дождей может идти одновременно (в разных зонах).
+  max-active: 3
+  # Сколько всего падающих предметов, мобов и блоков может быть на сервере.
+  max-drops: 400
+  # Если TPS ниже, новые не появляются. 0 = не проверять.
+  pause-below-tps: 14
+  # Сколько игрок может находиться под дождём без последствий, когда только вошёл.
+  join-grace: 3s
+
+# Зонт: /rain umbrella [игрок]. Защищает от дождей, где в protection.items есть umbrella.
+# item: материал или nexo:id, oraxen:id, itemsadder:папка:id. Имя и описание можно задать здесь (name, lore),
+# иначе берутся из языкового файла.
+umbrella:
+  item: SHIELD
+  glint: true
+
+economy:
+  # auto = vault, затем cmi, playerpoints, builtin (что найдётся первым).
+  # Или строго одна: vault | cmi | playerpoints | builtin
+  # У дождя может быть своя: currency в его файле.
+  provider: auto
+  format:
+    vault: "{amount}$"
+    cmi: "{amount}$"
+    playerpoints: "{amount} поинтов"
+    builtin: "{amount}⛃"
+  builtin:
+    start-balance: 0

@@ -1,0 +1,253 @@
+# Texts of Systematic in English. An empty text "" is not sent.
+texts-version: 1
+# Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
+# Your own ones work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
+prefix: "<gradient:{#title}:{#title-end}>Pebbles</gradient> {#soft}» "
+
+# Short words for days, hours, minutes.
+time:
+  units: "d h min"
+
+general:
+  only-players: "{#bad}This command is for players."
+  no-player: "{#bad}{#text}{player} {#bad}has not been here yet."
+  not-here: "{#bad}{player} is not online."
+  reloaded: "{#good}The files were read again."
+  reloaded-errors: "{#bad}There is an error in the files, see the console. What is wrong works as before."
+  money: "{#good}Balance of {#text}{player}{#good}: {#accent}{price}"
+  other-money: "{#bad}Another plugin has the money."
+  help:
+    - "{#main}Systematic"
+    - "{#text}/systematic pebbles give <name> <number> {#soft}- give pebbles"
+    - "{#text}/systematic pebbles take <name> <number> {#soft}- take"
+    - "{#text}/systematic pebbles count <name> {#soft}- how many he carries"
+    - "{#text}/systematic money <name> <sum> {#soft}- the balance, when the money is ours"
+    - "{#text}/systematic reload {#soft}- read the files again"
+
+pebble:
+  # The item itself.
+  item:
+    name: "<gradient:#E8ECF1:#9AA4B2>Pebble</gradient>"
+    lore:
+      - "{#soft}A currency you can hold"
+      - ""
+      - "{#soft}Can only be kept in plain"
+      - "{#soft}chests and barrels"
+      - "{#dark}/kameshki"
+  # Above the hotbar while he carries some. "" = say nothing.
+  bar: "<gradient:#E8ECF1:#9AA4B2>Pebbles: {count}</gradient> {#dark}- &#DC143Cwill drop when you leave the server"
+  not-here: "{#bad}Pebbles cannot be put here"
+  returned: "{#main}Pebbles were in a wrong place. You have them again: {#accent}{count}"
+  given: "{#good}Pebbles given: {#text}{player}{#good}, {#accent}{count}"
+  sent: "{#good}Pebbles come when he joins: {#text}{player}{#good}, {#accent}{count}"
+  taken: "{#good}Pebbles taken: {#text}{player}{#good}, {#accent}{count}"
+  not-so-many: "{#bad}{#text}{player} {#bad}has not so many."
+  count: "{#text}{player}{#soft}: {#accent}{count}"
+  help:
+    - "{#text}/kameshki {#soft}- all about pebbles"
+    - "{#text}/kameshki orders {#soft}- the orders, sell your pebbles"
+    - "{#text}/kameshki order <number> <price for one> {#soft}- your own order"
+
+exchange:
+  closed: "{#bad}The orders are closed now."
+  failed: "{#bad}It did not work, nothing has changed. Tell an admin."
+  creative: "{#bad}The orders do not work in creative mode."
+  refused: "{#bad}You cannot sell now."
+  few: "{#bad}You have not so many pebbles. {#soft}You carry: {#accent}{count}"
+  gone: "{#soft}This order is gone or has changed."
+  cheap: "{#bad}Too cheap. {#soft}The lowest price for a pebble: {#accent}{min}"
+  dear: "{#bad}Too dear. {#soft}The highest price for a pebble: {#accent}{max}"
+  whole: "{#bad}The price has to be a whole number."
+  amount: "{#bad}One order has 1 to {count} pebbles."
+  most: "{#bad}Not more than {count} orders at once."
+  poor: "{#bad}You need {#accent}{price}{#bad}, you have {#accent}{balance}"
+  ordered: "{#good}Your order: {#accent}{count}{#good} for {#accent}{unit}{#good} each. Taken: {#accent}{price}"
+  cancelled: "{#good}The order is gone, you get back {#accent}{price}"
+  expired: "{#main}Your order has ended, you have your money again."
+  sold: "{#good}Pebbles sold: {#accent}{count}{#good}, you got {#accent}{price}"
+  bought: "{#good}Pebbles for your order have come: {#accent}{count}"
+  arrived: "{#good}You got pebbles: {#accent}{count}"
+  dropped: "{#bad}No room in your inventory, pebbles lie at your feet: {#accent}{count}"
+
+ask:
+  amount: "{#main}How many pebbles? {#soft}Write a number in the chat."
+  price: "{#main}How much for one pebble? {#soft}Write it in the chat, for example {#text}60000 {#soft}or {#text}60k"
+  number: "{#bad}This is not a number."
+  cancel: "{#soft}To cancel, write {#text}cancel"
+  cancelled: "{#soft}Cancelled."
+
+gui:
+  common:
+    back: {name: "{#main}Back"}
+    previous: {name: "{#main}Previous page"}
+    next: {name: "{#main}Next page"}
+  main:
+    title: "<gradient:{#deep}:{#dark}>Pebbles</gradient>"
+    what:
+      name: "<gradient:{#title}:{#title-end}>What pebbles are</gradient>"
+      lore:
+        - "{#soft}A currency that you can hold"
+        - "{#soft}in your hands. There is no"
+        - "{#soft}account: what you carry and what"
+        - "{#soft}lies in your chests is all you have."
+        - ""
+        - "{#soft}You can hand them on, lose them"
+        - "{#soft}and find them like any item."
+        - "{#soft}They cannot be placed."
+    find:
+      name: "<gradient:{#title}:{#title-end}>Where to find them</gradient>"
+      lore:
+        - "{#soft}In the chests of all structures:"
+        - "{#dark}- {#text}dungeons, mines, temples"
+        - "{#dark}- {#text}villages, ships, portals, treasures"
+        - "{#dark}- {#text}fortresses, bastions, mansions"
+        - "{#dark}- {#text}trial chambers and vaults"
+        - "{#dark}- {#text}ancient cities and end cities"
+        - ""
+        - "{#soft}The more dangerous, the more"
+        - "{#soft}pebbles. Or order them from players."
+    keep:
+      name: "{#good}Where they can be kept"
+      lore:
+        - "{#dark}- {#text}in your inventory"
+        - "{#dark}- {#text}chest and trapped chest"
+        - "{#dark}- {#text}copper chests"
+        - "{#dark}- {#text}barrel"
+        - ""
+        - "{#soft}Others can open a chest,"
+        - "{#soft}so hide it or protect it."
+    never:
+      name: "{#bad}Where they cannot be kept"
+      lore:
+        - "{#dark}- {#text}ender chest"
+        - "{#dark}- {#text}shulker boxes and bundles"
+        - "{#dark}- {#text}hoppers, dispensers, minecarts"
+        - "{#dark}- {#text}frames, shelves, stands, donkeys"
+        - "{#dark}- {#text}any storage and the auction"
+        - ""
+        - "{#soft}A hopper does not even pull them"
+        - "{#soft}out of a plain chest."
+    use:
+      name: "<gradient:{#title}:{#title-end}>What they are for</gradient>"
+      lore:
+        - "{#dark}- {#text}sell them to other players"
+        - "{#dark}- {#text}soon: the buyer"
+        - "{#dark}- {#text}soon: unique crafts"
+    leave:
+      name: "&#DC143CDo not leave with pebbles"
+      lore:
+        - "{#soft}When you leave the server, all pebbles"
+        - "{#soft}of your inventory drop on the ground,"
+        - "{#soft}and anybody can take them."
+        - ""
+        - "{#soft}Put them into a chest first"
+        - "{#soft}or sell them."
+    exchange:
+      name: "{#accent}Orders of the players"
+      lore:
+        - "{#soft}Who wants pebbles says"
+        - "{#soft}what he pays for one."
+        - "{#soft}You have some? Sell them at once."
+        - ""
+        - "{#soft}Best price: {#accent}{price}"
+        - "{#soft}Lowest allowed: {#accent}{min}"
+        - ""
+        - "{#main}Left click {#soft}- open"
+    stats:
+      name: "{#accent}Your pebbles"
+      lore:
+        - "{#soft}You carry: {#accent}{has}"
+        - "{#soft}Found: {#accent}{found}"
+        - "{#soft}Sold: {#accent}{sold} {#soft}for {#accent}{earned}"
+        - "{#soft}Bought: {#accent}{bought} {#soft}for {#accent}{spent}"
+  mine:
+    title: "<gradient:{#deep}:{#dark}>Your orders</gradient>"
+  market:
+    title: "<gradient:{#deep}:{#dark}>Who buys pebbles</gradient>"
+    info:
+      name: "{#text}Market"
+      lore:
+        - "{#soft}Best price: {#accent}{best}"
+        - "{#soft}Average of 24 hours: {#accent}{avg}"
+        - "{#soft}Sold in 24 hours: {#accent}{today}"
+        - "{#soft}You carry: {#accent}{has}"
+        - ""
+        - "{#soft}Last sales:"
+        - "{sales}"
+    sale: "{#dark}- {#text}{count} {#soft}for {#accent}{price} {#soft}each, {time} ago"
+    no-sales: "{#dark}- {#soft}none yet"
+    order:
+      name: "{#accent}{unit} {#soft}for one"
+      lore:
+        - "{#soft}Buyer: {#text}{player}"
+        - "{#soft}Still wanted: {#text}{count}"
+        - "{#soft}For all: {#accent}{price}"
+        - ""
+        - "{#main}Left click {#soft}- sell, also a part"
+    own:
+      name: "{#accent}{unit} {#soft}for one"
+      lore:
+        - "{#good}This is your order"
+        - "{#soft}Still to come: {#text}{count}"
+        - "{#soft}Money left: {#accent}{price}"
+        - "{#soft}Ends in: {#text}{time}"
+        - ""
+        - "{#main}Right click {#soft}- end it, the money comes back"
+    empty:
+      name: "{#soft}No orders yet"
+    create:
+      name: "{#text}Buy pebbles"
+      lore:
+        - "{#soft}Make an order: how many you want"
+        - "{#soft}and what you pay for one."
+        - "{#soft}Lowest price: {#accent}{min}"
+        - ""
+        - "{#main}Left click {#soft}- create"
+    mine:
+      name: "{#text}Your orders: {#accent}{count}"
+      lore: ["{#main}Left click {#soft}- show"]
+  number:
+    less: {name: "{#bad}{step}"}
+    more: {name: "{#good}{step}"}
+    amount:
+      name: "{#soft}Number: {#accent}{count}"
+      lore: ["{#main}Left click {#soft}- write in the chat"]
+    price:
+      name: "{#soft}Price for one: {#accent}{count}"
+      lore:
+        - "{#soft}Not less than {#accent}{min}"
+        - "{#soft}Not more than {#accent}{max}"
+        - "{#main}Left click {#soft}- write in the chat"
+  order:
+    title: "<gradient:{#deep}:{#dark}>New order</gradient>"
+    confirm:
+      name: "{#good}Order {#accent}{count} {#good}for {#accent}{price}"
+      lore:
+        - "{#soft}Price for one: {#accent}{unit}"
+        - "{#soft}Others pay up to: {#accent}{best}"
+        - "{#soft}Average of 24 hours: {#accent}{avg}"
+        - ""
+        - "{#soft}The money is taken now. End the"
+        - "{#soft}order and the rest comes back."
+        - "{#soft}Balance: {#accent}{balance}"
+        - ""
+        - "{#main}Left click {#soft}- make the order"
+    confirm-no:
+      name: "{#dark}Order {count}"
+      lore:
+        - "{#soft}You need: {#accent}{price}"
+        - "{#soft}You have: {#accent}{balance}"
+  sell:
+    title: "<gradient:{#deep}:{#dark}>Sell pebbles</gradient>"
+    confirm:
+      name: "{#good}Sell {#accent}{count} {#good}for {#accent}{price}"
+      lore:
+        - "{#soft}Buyer: {#text}{player}"
+        - "{#soft}Price for one: {#accent}{unit}"
+        - "{#soft}He still wants: {#text}{left}"
+        - "{#soft}You carry: {#text}{has}"
+        - ""
+        - "{#main}Left click {#soft}- sell"
+    confirm-no:
+      name: "{#dark}Sell"
+      lore: ["{#soft}You carry no pebbles. They have to", "{#soft}be in your inventory, not in a chest."]

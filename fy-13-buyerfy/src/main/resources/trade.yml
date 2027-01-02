@@ -1,0 +1,190 @@
+# Торговля: обычные товары (свои у каждого игрока) и особые товары, ячейки по этапам и платное обновление ассортимента.
+# Тексты: trade_<язык>.yml. После правок: /buyer reload
+file-version: 2
+
+enabled: true
+# Валюта продажи, "" = обычные монеты.
+currency: ""
+# На сколько процентов цена игрока может отличаться от цены из списка.
+spread: 15
+# За сколько штук показывать начальную цену.
+unit: 16
+
+# Обычные товары. Пул: все простые товары items.yml со своими ценами плюс goods ниже (цена за штуку, "мин-макс").
+#   hours        - через сколько часов новый набор и лимиты заново
+#   amount       - сколько штук одного товара игрок может продать до обновления (бонус этапов прибавляется)
+#   slots        - открытые ячейки
+#   locked-slots - ячейка: сколько этапов нужно выполнить, чтобы она открылась
+#   goods        - КЛЮЧ: "цена" или КЛЮЧ: {price: "мин-макс", amount: 8192, categories: [farm, fish]}
+ordinary:
+  hours: 6
+  amount: 16384
+  slots: [2, 3, 4, 5, 6]
+  locked-slots: {11: 5, 12: 10, 13: 15, 14: 20, 15: 25}
+  goods:
+    ARMOR_STAND: "5-7"
+    BAMBOO_BLOCK: "1-1.4"
+    BARREL: "4-6"
+    BEEHIVE: "10-14"
+    BEETROOT_SEEDS: "0.1-0.15"
+    BLUE_EGG: "0.5-0.8"
+    BONE_BLOCK: "3-4.5"
+    BOOKSHELF: "9-12"
+    BRAIN_CORAL: "2-3"
+    BREWING_STAND: "10-14"
+    BRICKS: "2-3"
+    BROWN_EGG: "0.5-0.8"
+    BUBBLE_CORAL: "2-3"
+    BUCKET: "10-14"
+    BUSH: "0.4-0.6"
+    CAMPFIRE: "3-4.5"
+    CHISELED_BOOKSHELF: "7-10"
+    CHORUS_FLOWER: "4-6"
+    COBWEB: "3-4.5"
+    COOKED_CHICKEN: "2-3"
+    COOKED_COD: "1.5-2.2"
+    COOKED_MUTTON: "2-3"
+    COOKED_PORKCHOP: "2.5-3.5"
+    COOKED_RABBIT: "2.5-3.5"
+    COOKED_SALMON: "2-3"
+    COPPER_CHEST: "10-14"
+    COPPER_LANTERN: "3-4.5"
+    COPPER_TORCH: "0.3-0.45"
+    CRIMSON_FUNGUS: "1.5-2.2"
+    CRIMSON_NYLIUM: "0.8-1.2"
+    DARK_PRISMARINE: "6-8"
+    DAYLIGHT_DETECTOR: "8-11"
+    DEAD_BUSH: "0.3-0.5"
+    DISPENSER: "6-8"
+    DRIED_KELP_BLOCK: "2-3"
+    DROPPER: "4-6"
+    END_ROD: "6-8"
+    FIRE_CHARGE: "3-4.5"
+    FLOWER_POT: "2-3"
+    GLASS_BOTTLE: "0.8-1.2"
+    GLOW_ITEM_FRAME: "6-8"
+    GRASS_BLOCK: "0.4-0.6"
+    HAY_BLOCK: "5-7"
+    HONEYCOMB_BLOCK: "6-9"
+    HOPPER: "18-24"
+    IRON_CHAIN: "4-6"
+    ITEM_FRAME: "4-6"
+    LARGE_AMETHYST_BUD: "4-6"
+    LEAD: "4-6"
+    LECTERN: "14-18"
+    MAGMA_BLOCK: "2-3"
+    MANGROVE_ROOTS: "1-1.5"
+    MEDIUM_AMETHYST_BUD: "3-4.5"
+    MELON_SEEDS: "0.2-0.3"
+    MYCELIUM: "1.5-2.2"
+    NETHER_BRICKS: "1.5-2.2"
+    NOTE_BLOCK: "6-8"
+    PACKED_ICE: "1.5-2.2"
+    PACKED_MUD: "0.5-0.8"
+    PALE_MOSS_BLOCK: "1.2-1.8"
+    PALE_OAK_LOG: "1.1-1.6"
+    PAPER: "0.5-0.8"
+    PINK_PETALS: "0.5-0.8"
+    PISTON: "6-8"
+    PODZOL: "0.8-1.2"
+    POISONOUS_POTATO: "0.3-0.5"
+    POWERED_RAIL: "8-11"
+    PUMPKIN_SEEDS: "0.2-0.3"
+    PURPUR_BLOCK: "2-3"
+    RAIL: "1.5-2.2"
+    REDSTONE_LAMP: "6-8"
+    REDSTONE_TORCH: "0.8-1.2"
+    RESIN_BLOCK: "8-11"
+    RESIN_BRICKS: "3-4.5"
+    RESIN_CLUMP: "1-1.5"
+    ROOTED_DIRT: "0.5-0.8"
+    SANDSTONE: "1.2-1.8"
+    SCAFFOLDING: "0.8-1.2"
+    SCULK: "2-3"
+    SCULK_VEIN: "0.8-1.2"
+    SEAGRASS: "0.3-0.5"
+    SEA_LANTERN: "8-11"
+    SLIME_BLOCK: "14-18"
+    SMALL_AMETHYST_BUD: "2-3"
+    SOUL_CAMPFIRE: "3-4.5"
+    SOUL_LANTERN: "3-4.5"
+    SOUL_SOIL: "0.5-0.8"
+    SOUL_TORCH: "0.3-0.45"
+    STICKY_PISTON: "9-12"
+    SUGAR: "0.3-0.5"
+    TARGET: "4-6"
+    TIPPED_ARROW-WEAKNESS: "3-4.5"
+    TNT: "6-8"
+    TORCH: "0.2-0.3"
+    TRIPWIRE_HOOK: "2-3"
+    TUBE_CORAL: "2-3"
+    TWISTING_VINES: "0.8-1.2"
+    WARPED_FUNGUS: "1.5-2.2"
+    WARPED_NYLIUM: "0.8-1.2"
+    WEEPING_VINES: "0.8-1.2"
+    WILDFLOWERS: "0.5-0.8"
+    WIND_CHARGE: "4-6"
+
+# Особые товары: реже обновляются, дороже, меньше лимит.
+special:
+  hours: 8
+  amount: 8192
+  slots: [30, 31, 32]
+  locked-slots: {29: 12, 33: 24}
+  goods:
+    BEACON: "900-1200"
+    BELL: "60-80"
+    CACTUS_FLOWER: "12-16"
+    CLOSED_EYEBLOSSOM: "18-24"
+    CONDUIT: "600-800"
+    CRAFTER: "25-35"
+    CRYING_OBSIDIAN: "8-12"
+    DRAGON_BREATH: "25-35"
+    DRIED_GHAST: "60-80"
+    EMERALD_BLOCK: "140-200"
+    ENCHANTING_TABLE: "150-200"
+    ENDER_CHEST: "25-35"
+    END_CRYSTAL: "120-160"
+    EXPERIENCE_BOTTLE: "8-12"
+    FIREFLY_BUSH: "15-20"
+    GILDED_BLACKSTONE: "15-20"
+    JUKEBOX: "40-55"
+    LIGHTNING_ROD: "10-14"
+    NAME_TAG: "25-35"
+    NETHERITE_SCRAP: "150-200"
+    OPEN_EYEBLOSSOM: "18-24"
+    PALE_OAK_SAPLING: "24-29"
+    RESPAWN_ANCHOR: "180-240"
+    SPORE_BLOSSOM: "25-35"
+    TORCHFLOWER_SEEDS: "20-26"
+    TURTLE_EGG: "30-40"
+
+# Цена принудительного обновления: pebbles - Штуковины (Systematic), amethysts - аметисты (StartyFy).
+# С каждым обновлением в одном наборе цена растёт в growth раз (округление вверх) и сбрасывается со следующим набором.
+refresh:
+  growth: 1.5
+  ordinary: {pebbles: 1, amethysts: 49}
+  special: {pebbles: 4, amethysts: 69}
+
+# Докупка объёма: Shift + ПКМ по товару прибавляет к «Доступно к торговле» этого товара до смены товаров.
+#   mode    - coins: столько штук, сколько стоят coins монет по начальной цене игрока; stacks: всегда stacks стаков
+#   pebbles - сколько Штуковин за одну докупку
+#   limit   - сколько Штуковин игрок может потратить на докупку за один набор обычных товаров (этапы прибавляют)
+extra-volume:
+  mode: coins
+  coins: 10000
+  stacks: 12
+  pebbles: 1
+  limit: 16
+
+# Вид меню: 5 строк. item - материал, slots - места стёкол.
+menu:
+  filler: {item: LIGHT_GRAY_STAINED_GLASS_PANE, slots: [1, 7, 10, 16, 21, 23, 28, 34, 37, 38, 39, 40, 41, 42, 43]}
+  accent: {item: RED_STAINED_GLASS_PANE, slots: [0, 9, 18, 27, 17, 26, 35, 19, 25]}
+  white: {item: WHITE_STAINED_GLASS_PANE, slots: [20, 24]}
+  info: {item: WRITABLE_BOOK, slot: 8}
+  refresh: {item: BEDROCK, slot: 22}
+  multipliers: {item: COPPER_CHEST, slot: 36}
+  back: {item: ARROW, slot: 44}
+  locked: {item: RED_BUNDLE}
+

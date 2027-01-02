@@ -1,0 +1,33 @@
+# Тексты своих меню. Тексты самих меню - в их файлах в custom-menus/.
+custom:
+  no-menu: "&cНет меню &f{menu}&c."
+  no-permission: "&cЭто меню тебе недоступно."
+  denied: "&cСейчас это недоступно."
+  confirm: "Подтвердить?"
+  menu-word: "меню"
+  not-enough-money: "&cНе хватает денег: нужно &f{sum}&c, у тебя &f{has}&c."
+  not-enough-amethysts: "&cНе хватает аметистов: нужно &f{sum}&c, у тебя &f{has}&c."
+  not-enough-credits: "&cНе хватает кредитов: нужно &f{sum}&c, у тебя &f{has}&c."
+  money-off: "&cДеньги на сервере сейчас не работают."
+  amethysts-off: "&cАметисты сейчас не работают."
+  credits-off: "&cКредиты сейчас не работают."
+  paid-money: "&7Списано: &f{sum} &7монет."
+  paid-amethysts: "&7Списано: &f{sum} &7аметистов."
+  paid-credits: "&7Списано: &f{sum} &7кредитов."
+  got-money: "&7Получено: &f{sum} &7монет."
+  got-amethysts: "&7Получено: &f{sum} &7аметистов."
+  got-credits: "&7Получено: &f{sum} &7кредитов."
+  reloaded: "&aМеню прочитаны заново: &f{count}&a."
+  reloaded-problems: "&eМеню прочитаны (&f{count}&e), но есть ошибки: &f{problems}"
+  list: "&7Меню ({count}): &f{list}"
+  list-empty: "&7Меню нет. Положи файл в папку &fcustom-menus&7."
+  opened: "&aМеню &f{menu} &aоткрыто игроку &f{player}&a."
+help:
+  menu: "меню сервера"
+usage:
+  menu: "{label} [меню] [страница]"
+gui:
+  custom-confirm:
+    title: "&#555555{text}"
+    "yes": {name: "&aДа", lore: ["&7{text}"]}
+    "no": {name: "&cНет", lore: ["&7Вернуться назад"]}

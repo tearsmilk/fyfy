@@ -1,0 +1,8 @@
+rarity: common
+kind: fill
+# Доли блоков в процентах. "a|b" - если блока a нет в этой версии игры, берётся b.
+blocks:
+  sand: 50
+  red_sand: 15
+  sandstone: 25
+  cut_sandstone: 10

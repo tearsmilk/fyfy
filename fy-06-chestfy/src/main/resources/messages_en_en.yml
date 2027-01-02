@@ -1,0 +1,165 @@
+# ChestFy texts. Colours: &a, &#RRGGBB, <gradient:#a:#b>text</gradient>, <rainbow>. Glyphs: {glyph:name}.
+# PlaceholderAPI placeholders work. An empty string "" switches a message off.
+prefix: "<gradient:#C38BFF:#6A4BFF>&lChestFy</gradient> &8» &r"
+
+general:
+  no-permission: "&cNo permission."
+  players-only: "&cPlayers only."
+  unknown-command: "&cUnknown command. See /cfy help"
+  unknown-player: "&cPlayer {player} was not found."
+  reloaded: "&aConfigs reloaded."
+  # {files}
+  reload-failed: "&cError in {files}. The old settings stay, see the console."
+
+open:
+  usage: "&fUsage: /cfy open <nick>"
+  broken: "&cThe storage is damaged and stays closed so that nothing gets lost. Call the staff."
+  failed: "&cThe storage does not open right now, try again."
+
+rules:
+  item: "&cThis item may not be stored."
+  shulker-box: "&cShulker boxes may not be stored."
+  inside: "&cSomething inside may not be stored."
+  world: "&cThe storage is closed in this world."
+  # {seconds}
+  cooldown: "&cWait {seconds} more seconds."
+
+search:
+  ask: "&fType into the chat what to find. &7Cancel: &f-"
+
+export:
+  usage: "&cUsage: /cfy export <deluxemenus|chestcommands>"
+  # {file}
+  done: "&aMenu written: &f{file}"
+  failed: "&cThe file could not be written, see the console."
+  # Texts of the ready menu. PlaceholderAPI fills in the numbers.
+  menu:
+    title: "<gradient:#8B3FE0:#5B21B6>&lStorage</gradient>"
+    open:
+      name: "&#C38BFF&lOpen the storage"
+      lore: ["", "&#C38BFF▪ &7Used: &f%chestfy_used% &7of &f%chestfy_slots%", "&#C38BFF▪ &7Pages: &f%chestfy_pages%", "", "&a▶ Click to open"]
+    # {amount}
+    buy:
+      name: "&#7CFFB2&lSlots: +{amount}"
+      lore: ["", "&#C38BFF▪ &7Price: &#FFD447%chestfy_price_{amount}%", "", "&a▶ Click to buy"]
+
+import:
+  started: "&aMoving the old ender chests of players online: {players}"
+  done: "&aItems moved from the old ender chest: {amount}"
+  failed: "&cThe old ender chest could not be moved, the items are still in it. Try again."
+
+shop:
+  bought: "&aSlots bought: {amount} for {price}. &7You have {slots} now, {balance} left"
+  no-money: "&cNot enough money: {price} needed, you have {balance}."
+  no-room: "&cThat many slots do not fit any more, {room} are left."
+  rank-covers: "&cYour rank already gives {permission}. Buy at least {need} to get more."
+  bad-amount: "&cAmount: 1 to {max}."
+  no-currency: "&cNo such currency. Available: {currencies}"
+  no-economy: "&cSlots cannot be bought now: there is no currency."
+  disabled: "&cSlots are not for sale."
+  price-changed: "&eThe price has changed to {price}. Nothing was charged, click again."
+  busy: "&eThe previous purchase is still running."
+  failed: "&cThe payment failed, nothing was charged."
+  unknown: "&cNo slots were given: the economy plugin broke during the payment. Check your balance: if {price} are gone, call the staff, the console has a record."
+  refund-failed: "&cNo slots were given, and {price} could not be paid back. Call the staff, the console has a record."
+  not-own: "&7This is not your storage. To give slots: /cfy give-slots"
+
+slots:
+  info: "&f{player}&7: &f{slots}&7 slots, &f{used}&7 used, &f{free}&7 free. Start {start}, bought {bought}, given {given}, by permission {permission}"
+  received: "&aYou were given slots: {amount}. &7You have {slots} now"
+  give: "&a{player}: {amount} given, {slots} now."
+  give-partly: "&e{player}: {amount} of {asked} given because of the limit. {slots} now."
+  take: "&a{player}: {amount} taken, {slots} now. &7The items are kept and can be taken out."
+  take-partly: "&e{player}: {amount} of {asked} taken, there are no more own slots. {slots} now."
+  set: "&a{player}: {slots} now."
+  set-partly: "&e{player}: {asked} asked, {slots} now (because of permission slots or the limit)."
+  usage: "&fUsage: /cfy slots <nick>"
+  usage-give: "&fUsage: /cfy give-slots <nick> <amount>&7, from 1 to 1000000000"
+  usage-take: "&fUsage: /cfy take-slots <nick> <amount>&7, from 1 to 1000000000"
+  usage-set: "&fUsage: /cfy set-slots <nick> <total>&7, from 0 to 1000000000"
+  broken: "&cThe storage of {player} is damaged, no slots were changed. See the console."
+  failed: "&cThe storage of {player} could not be read."
+
+eco:
+  balance: "&7Balance of {player}: &f{balance}"
+  failed: "&cThat did not work. Balance of {player}: {balance}"
+  usage: "&fUsage: /cfy eco <give|take|set> <nick> <amount> or /cfy eco balance <nick>&7. This is the built-in currency"
+
+gui:
+  chest:
+    # {page} {pages} {slots} {used} {free} {player} {search} {jump} {price}
+    title: "<gradient:#8B3FE0:#5B21B6>&lStorage</gradient> &8{page}/{pages}"
+    title-foreign: "<gradient:#8B3FE0:#5B21B6>&l{player}</gradient> &8{page}/{pages}"
+    title-search: "<gradient:#8B3FE0:#5B21B6>&lSearch:</gradient> &8{search} {page}/{pages}"
+    # {slot} {price}, {status}: a line of gui.buy.status
+    locked: {name: "&7Locked slot", lore: []}
+    locked-next:
+      name: "&#7CFFB2&lSlot {slot}"
+      lore: ["", "&#C38BFF▪ &7Price: &#FFD447{price}", "", "{status}"]
+    buttons:
+      previous: {name: "&#C38BFF◀ Back", lore: ["&7Shift: {jump} at once"]}
+      next: {name: "&#C38BFFForward ▶", lore: ["&7Shift: {jump} at once"]}
+      info:
+        name: "&#C38BFF&lStorage"
+        lore: ["", "&#C38BFF▪ &7Slots: &f{slots}", "&#C38BFF▪ &7Used: &f{used}", "&#C38BFF▪ &7Free: &#7CFFB2{free}"]
+      search: {name: "&#7DF9FF&lSearch", lore: ["", "&7By item name", "", "&a▶ Click and type into the chat"]}
+      search-active: {name: "&#7DF9FF&lSearch: &f{search}", lore: ["", "&a▶ Click to show everything"]}
+      sort: {name: "&#FFD447&lSort", lore: ["", "&7Merges equal stacks", "&7and closes the gaps", "", "&a▶ Click to sort"]}
+      buy:
+        name: "&#7CFFB2&lBuy slots"
+        lore: ["", "&#C38BFF▪ &7Slots now: &f{slots}", "&#C38BFF▪ &7Next one: &#FFD447{price}", "", "&a▶ Click to open"]
+      close: {name: "&#FF7A5C&lClose", lore: []}
+  buy:
+    # {amount} {price} {balance} {slots} {after} {status}
+    title: "<gradient:#8B3FE0:#5B21B6>&lBuy slots</gradient>"
+    vault:
+      name: "&#7CFFB2&lSlots: +{amount}"
+      lore: ["", "&#C38BFF▪ &7Price: &#FFD447{price}", "&#C38BFF▪ &7Slots: &f{slots} &7→ &#7CFFB2{after}", "", "{status}"]
+    cmi:
+      name: "&#7CFFB2&lSlots: +{amount}"
+      lore: ["", "&#C38BFF▪ &7Price: &#FFD447{price}", "&#C38BFF▪ &7Slots: &f{slots} &7→ &#7CFFB2{after}", "", "{status}"]
+    playerpoints:
+      name: "&#7DF9FF&lSlots: +{amount}"
+      lore: ["", "&#C38BFF▪ &7Price: &#FFD447{price}", "&#C38BFF▪ &7Slots: &f{slots} &7→ &#7CFFB2{after}", "", "{status}"]
+    builtin:
+      name: "&#FFD447&lSlots: +{amount}"
+      lore: ["", "&#C38BFF▪ &7Price: &#FFD447{price}", "&#C38BFF▪ &7Slots: &f{slots} &7→ &#7CFFB2{after}", "", "{status}"]
+    # {missing}: how much money is missing
+    status:
+      ok: "&a▶ Click to buy"
+      poor: "&c✘ You need {missing} more"
+      room: "&c✘ No more slots possible"
+      rank: "&c✘ Your rank already gives more"
+    back: {name: "&#C38BFF◀ Back", lore: []}
+    close: {name: "&#FF7A5C&lClose", lore: []}
+    # {slots} {used} {free} {bought} {balance}; {balances}: one line per currency
+    info:
+      name: "&#C38BFF&lStorage"
+      lore: ["", "&#C38BFF▪ &7Slots: &f{slots}", "&#C38BFF▪ &7Used: &f{used}", "&#C38BFF▪ &7Bought: &f{bought}"]
+    balance:
+      name: "&#FFD447&lYour balance"
+      lore: ["", "&#C38BFF▪ &#FFD447{balances}"]
+
+help:
+  player:
+    - "&d/cfy &7- &fopen the storage"
+    - "&d/cfy slots &7- &fhow many slots, how many used"
+    - "&d/cfy buy [amount] [currency] &7- &fbuy slots"
+    - "&d/cfy balance &7- &fbalance"
+  admin:
+    - "&d/cfy &7- &fopen the storage"
+    - "&d/cfy slots &7- &fhow many slots, how many used"
+    - "&d/cfy buy [amount] [currency] &7- &fbuy slots"
+    - "&d/cfy balance &7- &fbalance"
+    - "&d/cfy open <name> &7- &fstorage of a player, even offline"
+    - "&d/cfy slots <name> &7- &fslots of a player"
+    - "&d/cfy give-slots <name> <amount> &7- &fgive slots"
+    - "&d/cfy take-slots <name> <amount> &7- &ftake slots, the items stay"
+    - "&d/cfy set-slots <name> <total> &7- &fset the exact number"
+    - "&d/cfy eco <give|take|set|balance> <name> [amount] &7- &fbuilt-in money"
+    - "&d/cfy import &7- &fmove the old ender chests of everybody online"
+    - "&d/cfy export <deluxemenus|chestcommands> &7- &fready menu for another plugin"
+    - "&d/cfy reload &7- &fread the configs again"
+
+# Search in another language: a part of the item id and how the translated word begins, e.g. SWORD: schwert
+search-words: {}

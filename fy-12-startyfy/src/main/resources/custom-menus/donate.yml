@@ -1,0 +1,56 @@
+# Пример донат-меню: /donate. Группы и цены - заглушки, впиши свои.
+title: "Донат"
+rows: 3
+commands: [donate]
+border: GRAY_STAINED_GLASS_PANE
+items:
+  you:
+    slot: 4
+    head: "{player}"
+    name: "&f{name}"
+    lore:
+      - "&7Твоя группа: &f{group}"
+      - "&7Кредиты: &f{credits}"
+  group-a:
+    slot: 11
+    material: IRON_INGOT
+    name: "&fГруппа A"
+    lore:
+      - "&7Что даёт: опиши здесь"
+      - "&7Цена: впиши свою"
+    # У кого эта группа или выше, видит другую надпись
+    else-item:
+      material: IRON_BLOCK
+      glint: true
+      name: "&aГруппа A &7- уже есть"
+    show-if:
+      - "!group: group-a"
+  group-b:
+    slot: 13
+    material: GOLD_INGOT
+    name: "&6Группа B"
+    lore:
+      - "&7Что даёт: опиши здесь"
+      - "&7Цена: впиши свою"
+  buy:
+    slot: 15
+    material: EMERALD
+    name: "&aКупить за кредиты"
+    lore: ["&7Откроется меню покупки"]
+    actions:
+      - "menu: donate-credits"
+  gift:
+    slot: 22
+    material: CAKE
+    name: "&fПример покупки за монеты"
+    lore:
+      - "&7Торт за &f100 &7монет"
+      - "&7У тебя: &f{balance}"
+    click-if:
+      - "money: 100"
+    deny-message: "&cНужно 100 монет."
+    confirm: "Купить торт за 100 монет?"
+    actions:
+      - "take-money: 100"
+      - "console: give {player} cake 1"
+      - "message: &aТорт твой!"

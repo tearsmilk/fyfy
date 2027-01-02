@@ -1,0 +1,12 @@
+# Тексты списка серверов. Сами строки для списка - в modules/motd.yml
+motd:
+  preview: "&7Так сервер видно в списке. Игроков: &f{online}&7/{max}&7, версия: &f{version}&7, иконок: &f{icons}"
+  closed-now: "&eИдут техработы, заходит только команда. &7Закончить: &f/motd maintenance off"
+  open-now: "&aСервер открыт для всех. &7Начать техработы: &f/motd maintenance on"
+  closed-log: "Идут техработы, заходит только команда. Закончить: /motd maintenance off"
+  bad-icon: "Картинку icons/{file} показать нельзя: {error}. Подойдут PNG, JPG и GIF"
+  no-limit: "этот сервер не даёт менять число мест на ходу, поменяй max-players в server.properties"
+help:
+  motd: "как сервер видно в списке, техработы"
+usage:
+  motd: "{label} [reload | maintenance <on|off>]"

@@ -1,0 +1,235 @@
+# Texts of the claims
+claims:
+  item-sneak: "&#9AA4B2Shift + place: a plain block"
+  sneak-upgraded: "&cThis block has bought durability or damage: it cannot go down as a plain block, that would be lost."
+  sneak-hidden: "&cThe unique claim block cannot go down as a plain block."
+  height-cube: "{size} ({half} up and down)"
+  block-overlaps: "&cThe claim &f{claim}&c (owner &f{owner}&c) is here: claims must not overlap. Move &f{move}&c block(s) away; right next to its border is fine."
+  block-blown: "&cThe claim block of &f{claim} &cwas blown up by TNT and dropped, the claim is gone."
+  block-converted: "&7This old claim block is a new one now. Place it again."
+  merged: "&aMerged into &f{group}&a: &f{claims}&a. Blocks in the group: &f{count}"
+  merge-none: "&7No claim of the same kind and owner touches this one."
+  merge-no-block: "&cOnly claims of claim blocks can be merged."
+  unmerged: "&7The claim &f{claim} &7left the group &f{group}&7."
+  unmerge-none: "&7The claim &f{claim} &7is not merged with anything."
+  item-claim: "&#9AA4B2Claim: &#E8ECF1{claim}"
+  tax-none: "&aNone"
+  tax-due: "&cDue"
+  block-placed: "&#DC143C► &#E8ECF1Claim block placed."
+  entered: "&#DC143C► &#E8ECF1You entered the land of &#FFD54F{owner}"
+  left: "&#DC143C► &#E8ECF1You left the land of &#FFD54F{owner}"
+  upgrade-bought: "&#E8ECF1Upgrade {upgrade} &#E8ECF1in &#FFD54F{claim}&#E8ECF1 runs for &#FFD54F{time}"
+  upgrade-no-levels: "&cYou need &f{levels} &clevels of experience."
+  upgrade-no-amethysts: "&cYou need &f{amethysts} ✦&c."
+  upgrade-tier: "&cThe upgrade {upgrade} &cis not for this claim block."
+  upgrade-notice: "&#DC143C► &#FFD54F{player} &#E8ECF1entered your claim &#FFD54F{claim}"
+  upgrade-hours: " h"
+  upgrade-minutes: " min"
+  repair-not-here: "&cNothing to mend here: only claim blocks with durability that allow it."
+  repair-full: "&7The durability is full already: &f{left}/{max}"
+  repair-no-block: "&cYou need a block &f{tier}&c in your inventory."
+  repaired: "&aDurability of &f{claim}&a: &f{left}/{max}"
+  strength-not-here: "&cOnly protected and unique claims get more durability. Stand in one."
+  strength-no-ingots: "&cYou need &f{cost}&c netherite ingots, you have &f{have}&c."
+  strength-done: "&aThe durability of &f{claim}&a is &f{max}&a now. Ingots spent: &f{cost}"
+  no-block: "none (made with the axe)"
+  ps:
+    info-header: "<gradient:#FFD54F:#FF8F00>═════ Claim information ═════</gradient>"
+    none: "(none)"
+    info: ["<gradient:#FFD54F:#FF8F00>Claim: </gradient>&#7FE3F0{claim}&#9AA4B2, <gradient:#FFD54F:#FF8F00>Priority: </gradient>&#7FE3F0{priority}", "<gradient:#FFD54F:#FF8F00>Owners: </gradient>&#E8ECF1{owners}", "<gradient:#FFD54F:#FF8F00>Members: </gradient>&#E8ECF1{members}", "<gradient:#FFD54F:#FF8F00>Size: </gradient>&#7FE3F0({x1},{y1},{z1}) -> ({x2},{y2},{z2})", "<gradient:#FFD54F:#FF8F00>Block: </gradient>&#E8ECF1{block}", "<gradient:#FFD54F:#FF8F00>Durability: </gradient>&#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{max}&#E8ECF1 ]", "<gradient:#FFD54F:#FF8F00>Upgrades: </gradient>&#E8ECF1{upgrades}", "<gradient:#FFD54F:#FF8F00>Group: </gradient>&#E8ECF1{group}&#9AA4B2, <gradient:#FFD54F:#FF8F00>blocks: </gradient>&#FFD54F{blocks}&#9AA4B2, <gradient:#FFD54F:#FF8F00>area: </gradient>&#FFD54F{area}"]
+    header: "<gradient:#FFD54F:#FF8F00>──── Claims ────</gradient>"
+    hint: "&#9AA4B2Hover a command for more information"
+    footer: ""
+    soon: "&7The command &f/ps {command} &7is coming soon."
+    list-title: "&7Your claims (&f{count}&7):"
+    list-line: "&#DC143C• &#E8ECF1{claim} &#9AA4B2— {world} &#FFD54F{x} {y} {z} &#9AA4B2({role}, {block}&#9AA4B2)"
+    list-home: "&aClick to teleport to {claim}"
+    list-no-home: "&7No teleport point set.
+&7Stand in the claim and type &f/ps sethome"
+    list-none: "&7You have no claims yet. Place a claim block or use &f/ps wand"
+    line: "&#7FE3F0{command}"
+    help:
+      info: {usage: "info", hover: ["&#E8ECF1About the claim you stand in:", "&#E8ECF1owners, members, size, block and its durability"]}
+      list: {usage: "list", hover: ["&#E8ECF1All your claims and where they are.", "&#E8ECF1Click a line to teleport there,", "&#E8ECF1if the claim has a point"]}
+      add: {usage: "add <name>", hover: ["&#E8ECF1Make a player a member:", "&#E8ECF1he may build and open chests"]}
+      remove: {usage: "remove <name>", hover: ["&#E8ECF1Take a player out of the members"]}
+      addowner: {usage: "addowner <name>", hover: ["&#E8ECF1Make a player a co-owner:", "&#E8ECF1he may do everything you may"]}
+      removeowner: {usage: "removeowner <name>", hover: ["&#E8ECF1Take the co-owner rights away"]}
+      flag: {usage: "flag <flag> <allow|deny>", hover: ["&#E8ECF1Rules of the claim: pvp, explosions, fire,", "&#E8ECF1entry, chests for strangers and more"]}
+      home: {usage: "home [claim]", hover: ["&#E8ECF1Teleport to the point of your claim"]}
+      sethome: {usage: "sethome", hover: ["&#E8ECF1Set the teleport point of the claim", "&#E8ECF1where you stand"]}
+      show: {usage: "show", hover: ["&#E8ECF1Show the borders of the claim for 15 seconds"]}
+      unhide: {usage: "unhide", hover: ["&#E8ECF1Mend the durability of a unique claim:", "&#E8ECF1one block of the same kind = +1"]}
+      merge: {usage: "merge", hover: ["&#E8ECF1Merge the claim you stand in with every", "&#E8ECF1touching claim of the same kind and owner:", "&#E8ECF1one name, people and upgrades,", "&#E8ECF1every block keeps its own square"]}
+      unmerge: {usage: "unmerge", hover: ["&#E8ECF1Take the claim you stand in out of its group"]}
+      upgrade: {usage: "upgrade", hover: ["&#E8ECF1More durability for protected", "&#E8ECF1and unique claims,", "&#E8ECF1for netherite ingots"]}
+  block-destroyed: "&cThe claim block of &f{claim} &cwas knocked out by explosives and dropped, the claim is gone."
+  hologram:
+    tiny: ["<gradient:#9CF6FF:#3FC5E8>Tiny claim</gradient>", "&#9AA4B2Owner: &#FFD54F{owner}", "&#9AA4B2Durability: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    little: ["<gradient:#6FE7FF:#1E9BD7>Small claim</gradient>", "&#9AA4B2Owner: &#FFD54F{owner}", "&#9AA4B2Durability: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    medium: ["<gradient:#FFD180:#FF8F00>Medium claim</gradient>", "&#9AA4B2Owner: &#FFD54F{owner}", "&#9AA4B2Durability: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    large: ["<gradient:#FFB74D:#F4511E>Large claim</gradient>", "&#9AA4B2Owner: &#FFD54F{owner}", "&#9AA4B2Durability: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    protected: ["<gradient:#FF7AA2:#DC143C>Protected claim</gradient>", "&#9AA4B2Owner: &#FFD54F{owner}", "&#9AA4B2Durability: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    unique: ["<gradient:#D9B8F5:#8E5CC9>Unique claim</gradient>", "&#9AA4B2Owner: &#FFD54F{owner}", "&#9AA4B2Durability: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+    default: ["&aClaim block", "&#9AA4B2Owner: &#FFD54F{owner}", "&#9AA4B2Durability: &#E8ECF1[ &#FFD54F{left}&#E8ECF1 / &#FFD54F{shown-max}&#E8ECF1 ]"]
+  denied: "&cThis is the claim &f{claim}&c, owner: &f{owner}"
+  denied-world: "&cYou cannot do that in this world."
+  no-pvp: "&cNo fights here."
+  greeting: "&a{text}"
+  farewell: "&7{text}"
+  wand: "&aThe axe is yours. &7Left click a block &f- first corner&7, right click &f- second&7. Then: &f/rg claim name"
+  no-selection: "&cMark two corners first: &f/rg wand"
+  made: "&aClaim &f{claim} &ais ready: {width}x{height}x{length}. &7Add a friend: &f/rg add name"
+  removed: "&7Claim &f{claim} &7is gone."
+  resized: "&aClaim &f{claim} &ais now {width}x{height}x{length}."
+  renamed: "&aClaim &f{old} &ais now called &f{claim}&a."
+  bad-name: "&cA name: up to 32 letters, digits, - and _. &7Names of flags do not fit either."
+  name-taken: "&cThe name &f{claim} &cis taken."
+  too-many: "&cNo more claims, your limit is &f{limit}"
+  too-big: "&cToo many blocks: &f{count}&c. You may use up to &f{limit}&c."
+  too-small: "&cEvery side needs at least &f{side}&c."
+  overlaps: "&cThere is the claim &f{claim}&c already, owner: &f{owner}"
+  too-near: "&cToo close to the claim &f{claim}&c. Keep a distance of &f{gap}&c."
+  closed-world: "&cNo claims in this world."
+  other-world: "&cThis claim is in another world."
+  block-size: "&cThe size of this claim depends on its block."
+  block-owner: "&cThis block holds a claim. Only the owner may take it."
+  break-block: "&7To end the protection break the block of the claim: &f{x} {y} {z}"
+  nobody-here: "&7Nobody has claimed this place."
+  unknown: "&cNo claim &f{claim}&c."
+  not-yours: "&cThe claim &f{claim} &cis not yours."
+  console: "&cThe console can use: &frg info NAME &cand &frg give PLAYER BLOCK"
+  shown: "&7The border of &f{claim} &7is visible for 15 seconds."
+  list: "&7Claims with &f{player}&7: &f{names}"
+  home-set: "&aHome of &f{claim} &ais here. &7Come back: &f/rg home {claim}"
+  no-home: "&cThe claim &f{claim} &chas no home. &7Stand inside and type: &f/rg sethome"
+  priority: "&7Priority of &f{claim}&7: &f{value}"
+  bypass-on: "&eClaims of others do not stop you."
+  bypass-off: "&7Claims of others count for you too now."
+  no-player: "&cPlayer &f{player} &chas never been here."
+  member-added: "&a{player} &acan build in &f{claim} &anow."
+  member-removed: "&7{player} &7is no longer in the claim &f{claim}&7."
+  owner-added: "&a{player} &ais an owner of &f{claim} &atoo."
+  owner-removed: "&7{player} &7is no longer an owner of &f{claim}&7."
+  already: "&7{player} &7is there already."
+  not-in: "&7{player} &7is not in this claim."
+  last-owner: "&cYou are the last owner. &7Remove the claim: &f/rg remove"
+  no-flag: "&cNo flag &f{flag}&c. &7There are: &f{flags}"
+  flag-value: "&cA value is &fallow&c, &fdeny &cor &freset &c(as usual)"
+  flag-set: "&7{claim}: &f{flag} &7= {value}"
+  no-kind: "&cNo such claim block: &f{kind}"
+  given: "&aGiven to &f{player}&a: {kind} x{count}"
+  no-room: "&cYour inventory is full."
+  no-money: "&cNot enough money. It costs &f{price}&c."
+  bought: "&aThe claim block is yours. &7Place it in the middle of your land."
+  type-name: "&7The new name of the claim?"
+  type-player: "&7Whom to add? Type the name."
+  type-text: "&7Which text to show?"
+  whole-height: "full height"
+  free-land: "free land"
+  nobody: "none"
+  role: {none: "", owner: "owner", member: "member", stranger: "stranger"}
+  value: {allow: "&aallowed", deny: "&cforbidden", reset: "&7as usual", usual: " &7(as usual)"}
+  flag-hint:
+    locked: []
+    text: ["", "&eLeft click &7- write, &eright click &7- remove"]
+    switch: ["", "&eLeft click &7- change, &eright click &7- as usual"]
+  info-title: "&7Claim &f{claim}"
+  info:
+    - "&7Owner: &f{owners}"
+    - "&7Members: &f{members}"
+    - "&7Place: &f{world}&7, from &f{from} &7to &f{to}"
+    - "&7Size: &f{width}x{height}x{length}&7, block: &f{block}&7, durability: &f{durability}"
+    - "&7Changed rules: &f{flags}"
+help:
+  ps: "claims: the short way, with hints"
+  rg: "claims: menu, making, friends, rules"
+usage:
+  ps: "{label} [info|list|add|remove|addowner|removeowner|flag|home|sethome|show] ..."
+  rg: "{label} [claim|info|list|show|add|kick|owner|flag|home|sethome|rename|resize|remove|blocks] ..."
+gui:
+  claim-upgrades:
+    title: "&#555555Upgrade shop"
+    feature: "<gradient:#FFD54F:#FF8F00>What it does:</gradient>"
+    for: "<gradient:#FFD54F:#FF8F00>For:</gradient>"
+    tier-line: " &#9AA4B2- {tier}&#9AA4B2{end}"
+    running: "&#FFD54F⌛ Runs for: &#E8ECF1{time}"
+    not-here: "&c✖ Not for the block {tier}"
+    buy-levels: "&#FFD54F► &#E8ECF1Buy for {time} for &#FFD54F{levels}&#E8ECF1 levels &#9AA4B2(left click)"
+    buy-amethysts: "&#FFD54F► &#E8ECF1Buy for {time} for &#B57EDC{amethysts} ✦ &#9AA4B2(right click)"
+    damage: {name: "<gradient:#FF8A8A:#C40000>More damage</gradient>", about: [" &#E8ECF1Members of the claim deal", " &#E8ECF110% more damage inside it"]}
+    invisibility: {name: "<gradient:#E8ECF1:#9AA4B2>Invisibility</gradient>", about: [" &#E8ECF1Members of the claim are", " &#E8ECF1invisible inside it"]}
+    experience: {name: "<gradient:#C6FF8A:#3BB54A>More experience</gradient>", about: [" &#E8ECF1Members of the claim get", " &#E8ECF110% more experience"]}
+    haste: {name: "<gradient:#FFE082:#FFB300>Haste</gradient>", about: [" &#E8ECF1Members of the claim dig", " &#E8ECF1faster: Haste II"]}
+    slowness: {name: "<gradient:#B0BEC5:#546E7A>Slowness</gradient>", about: [" &#E8ECF1Strangers in the claim", " &#E8ECF1are slowed: Slowness I"]}
+    resistance: {name: "<gradient:#C9F6FF:#3AA8FF>Resistance</gradient>", about: [" &#E8ECF1Members of the claim take", " &#E8ECF1less damage: Resistance I"]}
+    health: {name: "<gradient:#FF9EB5:#FF2D55>Health boost</gradient>", about: [" &#E8ECF1Members of the claim get", " &#E8ECF1two more hearts"]}
+    wither: {name: "<gradient:#8D8D8D:#2B2B2B>Wither</gradient>", about: [" &#E8ECF1Strangers in the claim", " &#E8ECF1get Wither I"]}
+    notice: {name: "<gradient:#FFD54F:#FF8F00>Notice</gradient>", about: [" &#E8ECF1The owners are told when", " &#E8ECF1a stranger enters the claim"]}
+  claim-repair:
+    title: "&#555555Mend the claim"
+    block: {name: "{tier}", lore: ["&#9AA4B2• &#E8ECF1Durability: &#FFD54F{left}&#E8ECF1 / &#FFD54F{max}"]}
+    need: {name: "&#E8ECF1Needs a block: {tier}", lore: ["&#9AA4B2One such block from your inventory", "&#9AA4B2gives +1 durability", "", "&#9AA4B2You have: &#FFD54F{have}"]}
+    mend: {name: "&aMend +1", lore: ["&#FFD54F► &#E8ECF1Click to use one block"]}
+  claim-strength:
+    title: "&#555555Claim durability"
+    info: {name: "<gradient:#FFD54F:#FF8F00>About the claim:</gradient>", lore: ["&#9AA4B2• &#E8ECF1Claim: &#7FE3F0{x} {y} {z}", "&#9AA4B2• &#E8ECF1Durability: &#FFD54F{left}", "&#9AA4B2• &#E8ECF1Members: &#FFD54F{members}", "&#9AA4B2• &#E8ECF1Tax: {tax}"]}
+    buy: {name: "<gradient:#FFD54F:#FF8F00>Up to {level} durability</gradient>", lore: ["", "&#9AA4B2• &#E8ECF1Durability: &m{max}&r&#E8ECF1 -> &#FFD54F{level}", "&#9AA4B2• &#E8ECF1Tax: {tax}", "", "&#FFD54F► &#E8ECF1Click to upgrade for &#FFD54F{cost}&#E8ECF1 netherite ingots"]}
+    done: {name: "&aDurability {level}: done", lore: ["&#9AA4B2Already there"]}
+    closed: {name: "&#9AA4B2Durability {level}", lore: ["&c✖ Not available"]}
+  claims:
+    title: "&#555555My claims"
+    help: {name: "&aClaims: {count} of {limit}", lore: ["&7You are here: &f{claim}", "", "&71. &f/rg wand &7and mark two corners", "&72. &f/rg claim name"]}
+    own: {name: "&a{claim}", lore: ["&7Size: &f{width}x{height}x{length}", "&7Place: &f{world}&7, &f{from}", "&7Members: &f{members}", "", "&eClick &7- open"]}
+    guest: {name: "&b{claim}", lore: ["&7Owner: &f{owners}", "&7Place: &f{world}&7, &f{from}", "", "&eClick &7- open"]}
+    wand: {name: "&eAxe for corners", lore: ["&f/rg wand"]}
+    shop: {name: "&eClaim blocks", lore: ["&7Place one and the land is safe", "&f/rg blocks"]}
+    private-block: {name: "&aClaim block", lore: ["&7Protects &f{width}x{width}&7, height: &f{height}", "&7Place it in the middle of your land.", "&7Break it to end the protection."]}
+    block-tiny: {name: "<gradient:#9CF6FF:#3FC5E8>Tiny claim</gradient>", lore: ["&#E8ECF1Size: &#FFD54F{width}x{width}", "&#E8ECF1Height: &#FFD54F{height}", "", "&#9AA4B2A plain iron block: place it and it is a claim", "&#9AA4B2Place it in the middle of your land.", "&#9AA4B2Break it to end the protection, the block comes back."]}
+    block-little: {name: "<gradient:#6FE7FF:#1E9BD7>Small claim</gradient>", lore: ["&#E8ECF1Size: &#FFD54F{width}x{width}", "&#E8ECF1Height: &#FFD54F{height}", "", "&#9AA4B2A plain gold block: place it and it is a claim", "&#9AA4B2Place it in the middle of your land.", "&#9AA4B2Break it to end the protection, the block comes back."]}
+    block-medium: {name: "<gradient:#FFD180:#FF8F00>Medium claim</gradient>", lore: ["&#E8ECF1Size: &#FFD54F{width}x{width}", "&#E8ECF1Height: &#FFD54F{height}", "", "&#9AA4B2A plain diamond block: place it and it is a claim", "&#9AA4B2Place it in the middle of your land.", "&#9AA4B2Break it to end the protection, the block comes back."]}
+    block-large: {name: "<gradient:#FFB74D:#F4511E>Large claim</gradient>", lore: ["&#E8ECF1Size: &#FFD54F{width}x{width}", "&#E8ECF1Height: &#FFD54F{height}", "", "&#9AA4B2Emerald ore mined with a Silk Touch pickaxe", "&#9AA4B2Place it in the middle of your land.", "&#9AA4B2Break it to end the protection, the block comes back."]}
+    block-protected: {name: "<gradient:#FF7AA2:#DC143C>Protected claim</gradient>", lore: ["&#E8ECF1Size: &#FFD54F{width}x{width}", "&#E8ECF1Height: &#FFD54F{height}", "&#E8ECF1Durability: &#FFD54F{durability}&#E8ECF1 / &#FFD54F{max}", "", "<gradient:#FF7AA2:#DC143C>Features:</gradient>", "&#FF7AA2• &#E8ECF1cannot be griefed or blown up,", "&#FF7AA2• &#E8ECF1except «C4» and «Blast wave»", "&#FF7AA2• &#E8ECF1starting durability: 1", "&#FF7AA2• &#E8ECF1the durability can be upgraded (/ps upgrade)", "", "&#9AA4B2A plain netherite block: place it and it is a claim", "&#9AA4B2Place it in the middle of your land."]}
+    block-unique: {name: "<gradient:#D9B8F5:#8E5CC9>Unique claim</gradient>", lore: ["&#E8ECF1Size: &#FFD54F{width}x{width}", "&#E8ECF1Height: &#FFD54F{height}", "&#E8ECF1Durability: &#FFD54F{durability}&#E8ECF1 / &#FFD54F{max}", "", "<gradient:#D9B8F5:#8E5CC9>Features:</gradient>", "&#D9B8F5• &#E8ECF1has the rules of the netherite claim", "&#D9B8F5• &#E8ECF1cannot be found with /rtp base", "&#D9B8F5• &#E8ECF1starting durability: 4", "&#D9B8F5• &#E8ECF1the durability can be upgraded (/ps upgrade)", "", "&#9AA4B2Will be sold in the server shop", "&#9AA4B2Place it in the middle of your land."]}
+  claim:
+    title: "&#555555Claim {claim}"
+    info: {name: "&a{claim}", lore: ["&7Owner: &f{owners}", "&7Members: &f{members}", "&7Size: &f{width}x{height}x{length}", "&7From &f{from} &7to &f{to}"]}
+    people: {name: "&aPeople", lore: ["&7Who can build here"]}
+    flags: {name: "&eRules", lore: ["&7What strangers may do,", "&7explosions, fire, fights"]}
+    border: {name: "&bShow the border", lore: ["&7Only you will see it"]}
+    home: {name: "&aHome", lore: ["&7Set the place with", "&f/rg sethome"]}
+    rename: {name: "&eRename", lore: []}
+    remove: {name: "&cRemove the claim", lore: ["&7The buildings stay,", "&7the protection ends"]}
+  claim-remove:
+    title: "&#555555Remove {claim}?"
+    "yes": {name: "&aYes, remove &f{claim}", lore: ["&7The protection ends"]}
+    "no": {name: "&cNo, keep it", lore: []}
+  claim-people:
+    title: "&#555555People: {claim}"
+    owner: {name: "&6{player}", lore: ["&7Owner"]}
+    member: {name: "&a{player}", lore: ["&7Can build", "", "&eClick &7- remove"]}
+    member-view: {name: "&a{player}", lore: ["&7Can build"]}
+    add: {name: "&aAdd", lore: ["&7Type the name in the chat"]}
+  claim-flags:
+    title: "&#555555Rules: {claim}"
+    build: {name: "&fStrangers break and place", lore: ["{value}"]}
+    use: {name: "&fStrangers use doors and buttons", lore: ["{value}"]}
+    chests: {name: "&fStrangers open chests", lore: ["{value}"]}
+    animals: {name: "&fStrangers touch animals", lore: ["{value}"]}
+    vehicles: {name: "&fStrangers take boats and carts", lore: ["{value}"]}
+    entry: {name: "&fStrangers come in", lore: ["{value}"]}
+    pearls: {name: "&fStrangers throw pearls here", lore: ["{value}"]}
+    pickup: {name: "&fStrangers pick up items", lore: ["{value}"]}
+    pvp: {name: "&fFights", lore: ["{value}"]}
+    monsters: {name: "&fMonsters appear", lore: ["{value}"]}
+    explosions: {name: "&fExplosions break blocks", lore: ["{value}"]}
+    fire: {name: "&fFire spreads", lore: ["{value}"]}
+    mob-grief: {name: "&fMobs damage blocks", lore: ["{value}"]}
+    leaves: {name: "&fLeaves decay", lore: ["{value}"]}
+    hunger: {name: "&fHunger", lore: ["{value}"]}
+    greeting: {name: "&fGreeting", lore: ["&7{value}"]}
+    farewell: {name: "&fFarewell", lore: ["&7{value}"]}
+  claim-shop:
+    title: "&#555555Claim blocks"
+    sale: {name: "&aProtects {width}x{width}", lore: ["&7Height: &f{height}", "&7Price: &6{price}", "", "&eClick &7- buy"]}
+    view: {name: "&aProtects {width}x{width}", lore: ["&7Height: &f{height}", "&7Given by the admins"]}

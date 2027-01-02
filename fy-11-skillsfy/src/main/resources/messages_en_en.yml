@@ -1,0 +1,328 @@
+prefix: "&#8FD3F4SkillsFy &7» &f"
+time:
+  day: "d"
+  hour: "h"
+  minute: "m"
+  second: "s"
+gui:
+  no-permission: "&cYou have no permission for this."
+  free: "free"
+  all-skills: "all skills"
+  broken: "&cThe file of the player has an error and cannot be changed. See the console."
+  ask:
+    late: "&7Time is up, nothing has changed."
+    cancelled: "&7Cancelled."
+    number: "&cA number is needed. Try again."
+  common:
+    previous: {name: "&f◀ Page {page}", lore: ["", "&e▶ Click to turn"]}
+    next: {name: "&fPage {page} ▶", lore: ["", "&e▶ Click to turn"]}
+    back: {name: "&fBack", lore: []}
+  bar: {parts: 20, full: "&a■", empty: "&7■"}
+  profile:
+    title: "&8Skills"
+    me:
+      name: "&b{player}"
+      lore:
+        - ""
+        - "&7Power: &f{power}"
+        - "&7Place in the top: &f{rank}"
+        - "&7Perk points: &e{points}"
+        - "{boosters}"
+    booster: "&dx{multiplier} &7XP ({skill}&7) for &f{time}"
+    skill:
+      name: "{skill} &f{level}"
+      lore:
+        - "{description}"
+        - ""
+        - "{bar} &f{percent}%"
+        - "&7XP: &f{xp}&7/&f{need}"
+        - "&7Perks taken: &f{taken}&7/&f{perks}"
+        - "{available}"
+        - ""
+        - "&e▶ Click to open the perks"
+    skill-max:
+      name: "{skill} &6{level} &7(max)"
+      lore:
+        - "{description}"
+        - ""
+        - "{bar} &6maximum"
+        - "&7Perks taken: &f{taken}&7/&f{perks}"
+        - "{available}"
+        - ""
+        - "&e▶ Click to open the perks"
+    available: "&aPerks you can take: {count}"
+    no-skills: {name: "&cNo skills", lore: ["", "&7They are not set up on this server"]}
+    tops: {name: "&6Best players", lore: ["", "&7By power and by every skill", "", "&e▶ Click to open"]}
+    shop: {name: "&aShop", lore: ["", "&7Boosters, points, perk reset", "", "&e▶ Click to open"]}
+    claims: {name: "&6Rewards", lore: ["", "&7Waiting for you: &f{count}", "", "&e▶ Click to open"]}
+    settings: {name: "&bSettings", lore: ["", "&7XP bar, messages, sounds", "", "&e▶ Click to open"]}
+  tree:
+    title: "{skill}&8: perks"
+    title-pages: "{skill}&8: perks {page}/{pages}"
+    # The perk itself. {state} is one of the state lines below, {why} is what is missing.
+    perk:
+      name: "{colour}{perk} {level}"
+      lore:
+        - "{description}"
+        - ""
+        - "{active}"
+        - "{state}"
+        - "{why}"
+    level: "&7{have}/{max}"
+    # Colour of the perk's name in every state.
+    colour: {taken: "&a", open: "&e", locked: "&c"}
+    active: "&7Used by: &f{gesture}\n&7Cooldown: &f{cooldown}&7, energy: &f{energy}"
+    state:
+      full: "&a✔ Taken completely"
+      open: "&e▶ Click to take for {cost}"
+      upgrade: "&e▶ Click to improve for {cost}"
+      locked: "&c✘ Locked for now. Needed:"
+    why:
+      level: "&c  {skill}: level {need} &7(now {have})"
+      perk: "&c  perk \"{perk}\""
+      perk-level: "&c  perk \"{perk}\" of level {need} &7(now {have})"
+      points: "&c  points: {need} &7(you have {have})"
+      permission: "&c  a special permission of the server"
+      error: "&c  your data cannot be read now, tell an admin"
+    copy: "&7The branch goes on here, the perk itself is on page {page}"
+    points:
+      name: "&ePoints: {points}"
+      lore:
+        - ""
+        - "&7Given for skill levels"
+        - "&7Spent: &f{spent}"
+    skill: {name: "{skill} &f{level}", lore: ["{description}", "", "{bar} &f{percent}%", "{progress}", "{rewards}"]}
+    xp: "&7XP: &f{xp}&7/&f{need}"
+    max: "&6The last level"
+    rewards: "\n&7Ahead:"
+    reset: {name: "&cReset the perks", lore: ["", "&7Points returned: &f{spent}", "&7Price: &f{price}", "", "&e▶ Click, we will ask again"]}
+    top: {name: "&6Best in this skill", lore: ["", "&e▶ Click to open"]}
+    no-perks: {name: "&cNo perks yet", lore: ["", "&7The skill grows, but no perks for it", "&7are set up on this server"]}
+  confirm:
+    title: "&8Reset the perks?"
+    accept: {name: "&aYes, reset", lore: ["", "&7{skill}", "&7Points returned: &f{spent}", "&7Price: &f{price}"]}
+    deny: {name: "&fNo, go back", lore: []}
+  shop:
+    title: "&8Skill shop"
+    offer: {name: "{offer}", lore: ["{description}", "", "&7Price: &f{price}", "", "&e▶ Click to buy"]}
+    offer-poor: {name: "{offer}", lore: ["{description}", "", "&7Price: &f{price}", "", "&c✘ {why}"]}
+    balance: {name: "&fBalance: &e{balance}", lore: []}
+    active: {name: "&dActive now", lore: ["", "{boosters}"]}
+    no-boosters: "&7No boosters"
+    empty: {name: "&cNothing for sale", lore: []}
+  tops:
+    title: "&8Best: {skill}"
+    power: "by power"
+    place: {name: "&6{place}. &f{player}", lore: ["", "&7{what}: &f{value}"]}
+    place-me: {name: "&6{place}. &a{player} (you)", lore: ["", "&7{what}: &f{value}"]}
+    what-power: "Power"
+    what-level: "Level"
+    all: {name: "&bBy power", lore: ["", "&7Levels of all skills together", "", "&e▶ Click to show"]}
+    by: {name: "{skill}", lore: ["", "&e▶ Click to show"]}
+    me: {name: "&aYour place: {place}", lore: ["", "&7{what}: &f{value}"]}
+    no-place: "none"
+    nobody: {name: "&7Nobody yet", lore: ["", "&7The list is renewed every few minutes"]}
+  claims:
+    title: "&8Rewards"
+    claim: "&e▶ Click to take"
+    from: "&7{skill}, level {level}"
+    from-shop: "&7Bought in the shop"
+    all: {name: "&aTake all", lore: ["", "&7What does not fit stays here", "", "&e▶ Click to take"]}
+    nothing: {name: "&7No rewards", lore: ["", "&7What did not fit into the inventory", "&7at a new level comes here"]}
+    unreadable: {name: "&cThe item cannot be read", lore: ["", "&7It is not lost and stays here"]}
+  settings:
+    title: "&8Skill settings"
+    on-text: "&aon"
+    off-text: "&coff"
+    bar: {name: "&bXP: &f{value}", lore: ["", "&7Where the gained XP is shown", "", "&e▶ Click to change"]}
+    bar-values: {boss: "bar at the top", action: "above the hotbar", none: "not shown"}
+    level: {name: "&bNew level: {value}", lore: ["", "&7Title on the screen at a new level", "", "&e▶ Click to change"]}
+    sound: {name: "&bSounds: {value}", lore: ["", "&7Sound of new levels and perks", "", "&e▶ Click to change"]}
+    gestures: {name: "&bAbilities by gesture: {value}", lore: ["", "&7Switch them off if they get in the way", "", "&e▶ Click to change"]}
+  editor:
+    title: "&8Editor: {player}"
+    skill:
+      name: "{skill} &f{level}"
+      lore:
+        - "{bar} &f{percent}%"
+        - "&7XP: &f{xp}&7/&f{need}"
+        - ""
+        - "&7Left: &fXP and level"
+        - "&7Right: &fperks of the player"
+    skill-info: {name: "{skill} &f{level}", lore: ["{bar} &f{percent}%", "&7XP: &f{xp}&7/&f{need}", "", "&e▶ Click to open the perks"]}
+    points-info: {name: "&ePoints: {points}", lore: []}
+    perk-state: "&7Left: &f+1  &7Right: &f-1"
+    title-skill: "{skill}&8: {player}"
+    points: {name: "&ePoints: {points}", lore: ["", "&7Left: &f+1  &7Right: &f-1", "&7Shift + click: &ftype a number"]}
+    xp: {name: "&bXP: {xp}", lore: ["", "&7Left: &fadd", "&7Right: &ftake", "&7The number is typed in the chat"]}
+    level: {name: "&bLevel: {level}", lore: ["", "&7Left: &f+1  &7Right: &f-1", "&7Shift + click: &ftype a number"]}
+    reset: {name: "&cReset the perks", lore: ["", "&7The points go back to the player", "", "&e▶ Shift + click to reset"]}
+    ask: "&7Type a number in the chat. &f- &7cancels."
+bars:
+  boss: "{skill} &f{level}  &a+{gained} &7({xp}/{need})"
+  boss-max: "{skill} &6{level}  &a+{gained}"
+  action: "{skill} &f{level}  &a+{gained}  &7{percent}%"
+  action-max: "{skill} &6{level}  &a+{gained}"
+  level: {title: "{skill}", subtitle: "&fNew level: &e{level}"}
+  level-chat: "&7{skill}&7: new level &e{level}&7. Perk points: &e{points}"
+  limit: "&7{skill}&7: the XP limit of this hour is reached, you get less from now on."
+
+# ---------------------------------------------------------------- commands, perks, shop
+command:
+  unknown: "&cThere is no such command. See &f/{label} help"
+  no-permission: "&cYou have no permission for this."
+  players-only: "&cOnly a player can use this command."
+  no-player: "&cPlayer {player} is not known: he has never been here."
+  no-skill: "&cThere is no skill \"{skill}\"."
+  no-perk: "&cThere is no perk \"{perk}\"."
+data:
+  closed: "&cYour data cannot be changed now. Tell an administrator."
+help:
+  skills:
+    title: "&fSkill commands:"
+    open: "&e/skills &7- your skills"
+    info: "&e/skills info <skill> &7- perks of a skill"
+    top: "&e/skills top [skill] &7- best players"
+    perk: "&e/skills perk <perk> [take] &7- what a perk does, take it"
+    reset: "&e/skills reset <skill|all> &7- turn perks back into points"
+    shop: "&e/skills shop &7- the shop"
+    claim: "&e/skills claim [all] &7- take your rewards"
+    settings: "&e/skills settings &7- settings"
+    help: "&e/skills help &7- this list"
+  skillsfy:
+    title: "&fAdmin commands:"
+    edit: "&e/skillsfy edit [player] &7- edit a player"
+    info: "&e/skillsfy info <player> &7- levels, points, boosters"
+    xp: "&e/skillsfy xp <give|take|set> <player> <skill> <number>"
+    level: "&e/skillsfy level set <player> <skill> <level>"
+    points: "&e/skillsfy points <give|take|set> <player> <number>"
+    perk: "&e/skillsfy perk set <player> <perk> <level> &7- 0 removes it"
+    reset: "&e/skillsfy reset <player> [skill] &7- reset perks for free"
+    booster: "&e/skillsfy booster give <player> <skill|*> <multiplier> <time>&7, &eglobal <skill|*> <multiplier> <time>&7, &estop <player|global> [skill]"
+    item: "&e/skillsfy item give <player> <item> [number]&7, &esave <name>&7, &edelete <name>&7, &elist"
+    eco: "&e/skillsfy eco <balance|give|take|set> <player> [sum] &7- own currency"
+    export: "&e/skillsfy export <deluxemenus|chestcommands> &7- menu for another plugin"
+    reload: "&e/skillsfy reload &7- read the files again"
+    help: "&e/skillsfy help &7- this list"
+perk:
+  gesture:
+    sneak-use: "sneak and right-click"
+    use: "right-click"
+    sneak-attack: "sneak and hit"
+    swap: "press F"
+    sneak-swap: "sneak and press F"
+    double-jump: "jump again in the air"
+  started: "{perk}&7: works for {time} s"
+  used: "{perk}"
+  over: "{perk}&7: is over"
+  waiting: "{perk}&7: {time} s more"
+  no-energy: "{perk}&7: needs {need} energy, you have {have}"
+  found: "&7You found: &f{item}"
+  last-stand: "&7{perk}&7: that was close!"
+  sense: "&7Nearby: &f{count}"
+  sense-nothing: "&7There is nothing nearby."
+  refund: "&7The magic gives levels back: &f{count}"
+  bonus-enchant: "&7The magic came out stronger than usual."
+  taken: "&aYou took {perk}&a, level {level}. &7Points left: &e{points}"
+  info: "{perk} &7(level {level} of {max})"
+  how: "&7How to use: &f{gesture}&7. Cooldown &f{cooldown} s&7, energy &f{energy}"
+  can: "&aYou can take it: &f/skills perk {id} take &7(points: {cost})"
+  why:
+    level: "&cNeeds level {need} of {skill}&c, you have {have}."
+    perk: "&cNeeds the perk {perk}&c at level {need}, you have {have}."
+    points: "&cNeeds points: {need}, you have {have}."
+    permission: "&cThis perk is not open to everybody."
+    max: "&aThe perk is complete."
+    error: "&cYou cannot take it now, tell an administrator."
+booster:
+  all-skills: "all skills"
+  server: "the server"
+  everybody: "everybody"
+  started: "&aBooster x{multiplier} &7({skill}&7) is on for &f{time}"
+  ended: "&7Booster x{multiplier} ({skill}&7) is over."
+  global-on: "&a{by} &fstarts a booster for everybody: &ax{multiplier} &7({skill}&7) for &f{time}"
+  global-off: "&7The booster for everybody x{multiplier} ({skill}&7) is over."
+item:
+  gone: "&cThis item does not work any more: there is no such skill."
+  max: "&cYour {skill}&c is complete already, you keep the scroll."
+  scroll:
+    name: "&fXP scroll: {skill}"
+    lore: ["&7XP: &f+{value}", "", "&eRight-click to read"]
+    used: "{skill}&7: XP &a+{value}"
+  booster:
+    name: "&bBooster x{value}"
+    lore: ["&7For: &f{skill}", "&7Time: &f{time}", "", "&eRight-click to switch on"]
+  global-booster:
+    name: "&dBooster for everybody x{value}"
+    lore: ["&7For: &f{skill}", "&7Time: &f{time}", "&7Works for the whole server", "", "&eRight-click to switch on"]
+  points:
+    name: "&ePerk points: {value}"
+    lore: ["", "&eRight-click to get them"]
+    used: "&7Perk points: &a+{value}"
+shop:
+  free: "free"
+  gone: "&cThis is not sold any more."
+  no-permission: "&cThis is not open to everybody."
+  limit: "&cYou cannot buy this more than {limit} times."
+  no-money: "&cNot enough money, you need {price}."
+  no-economy: "&cThis currency does not exist here."
+  refused: "&cThe payment failed, you keep your money."
+  bought: "&aBought: {name} &7for &f{price}"
+reset:
+  ask: "&7Reset perks ({skill}&7)? Price: &f{price}&7. Confirm: &e{command}"
+  nothing: "&7There are no perks to reset."
+  done: "&aPerks are reset ({skill}&a), points back: &e{points}"
+claim:
+  waiting: "&7Rewards wait for you: &e{count}&7. Take them: &e/skills claim"
+  nothing: "&7There are no rewards."
+  no-room: "&cYour inventory is full."
+  some: "&aTaken: {count}&7, still waiting: &e{left}&7. Make some room."
+  done: "&aTaken: {count}"
+reward:
+  money: "&7{skill}&7, level {level}: &a+{money}"
+  next: "&7Level {level}: &f{what}"
+  and: "&7, &f"
+  points: "perk points: {count}"
+  items: "items: {count}"
+work:
+  paid: "&7For your work: &a+{money}"
+top:
+  title: "&fBest, {skill}&f:"
+  empty: "&7Nobody is in this list yet."
+  line: "&6{place}. &f{player} &7- level {level}, XP {xp}"
+admin:
+  number: "&cA number of zero or more is needed."
+  time: "&cA time is needed: 30m, 1h30m, 2d."
+  broken: "&cThe file of {player} has an error and cannot be changed. See the console."
+  xp: "&a{player}&7, {skill}&7: level &f{level}&7, XP in all &f{xp}"
+  points: "&a{player}&7, perk points: &f{points}"
+  perk: "&a{player}&7, {perk}&7: level &f{level}&7. Points: &f{points}"
+  info:
+    title: "&f{player}&7: power &f{power}&7, place &f{place}&7, points &f{points}&7, rewards waiting &f{claims}"
+    skill: " {skill}&7: level &f{level}&7, XP &f{xp}"
+    booster: " &dx{multiplier} &7({skill}&7), &f{time} &7more"
+  booster:
+    given: "&aBooster x{multiplier} &7({skill}&7) for &f{time}&7: &f{player}"
+    multiplier: "&cThe multiplier must be greater than 1."
+    stopped: "&7Boosters switched off: &f{count}"
+  item:
+    given: "&f{player}&7 gets: &f{name} &7x{count}"
+    saved: "&aThe item is saved. In rewards and shop: &fsaved:{name}"
+    failed: "&cThe item was not saved, see the console."
+    deleted: "&7The item &f{name}&7 is deleted."
+    unknown: "&cThere is no item \"{name}\"."
+    wrong: "&cThat does not work: {why}"
+    name: "&cA name may have only letters, digits, - and _."
+    empty-hand: "&cTake an item into your hand."
+    none: "&7There are no saved items. Save one: &f/skillsfy item save name"
+    list: "&7Saved items: &f{names}"
+  eco:
+    balance: "&7{player}: &f{money}"
+    failed: "&cThat did not work. {player} has {money}."
+    other: "&7This is the own currency of the plugin, the shop now uses &f{economy}&7."
+  export:
+    done: "&aDone: &f{file}"
+    failed: "&cThe file could not be written, see the console."
+  reload:
+    done: "&aEverything is read again."
+    problems: "&eRead again, mistakes in the files: {count}"

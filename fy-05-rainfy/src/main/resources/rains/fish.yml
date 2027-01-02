@@ -1,0 +1,54 @@
+# Рыбный дождь: просто весело. Рыба прыгает по земле, лягушки разбегаются, улов даёт случайный пустяк.
+name: "{lang:fish.name}"
+description: ["{lang:fish.description.line1}", "{lang:fish.description.line2}"]
+rarity: common
+weight: 10
+duration: 2m
+zones: []
+min-players: 1
+
+visual:
+  weather: rain
+  time: none
+  bossbar-color: BLUE
+  bossbar-style: SOLID
+  particles: {type: splash, count: 12, radius: 8}
+
+drops:
+  rate: 1.5
+  radius: 9
+  height: 13
+  max-per-player: 14
+  max: 100
+  types:
+    catch:
+      type: item
+      item: TROPICAL_FISH
+      weight: 40
+      name: "{lang:fish.catch}"
+      lifetime: 20s
+    cod: {type: mob, mob: COD, weight: 15, lifetime: 12s, target: false, score: 0}
+    salmon: {type: mob, mob: SALMON, weight: 15, lifetime: 12s, target: false, score: 0}
+    tropical: {type: mob, mob: TROPICAL_FISH, weight: 15, lifetime: 12s, target: false, score: 0}
+    # optional: в старых версиях игры этих мобов нет, они просто не падают.
+    frog: {type: mob, mob: FROG, optional: true, weight: 10, lifetime: 40s, target: false, score: 0, on-land: ["sound entity.frog.ambient 0.8 1"]}
+    axolotl: {type: mob, mob: AXOLOTL, optional: true, weight: 5, lifetime: 30s, target: false, score: 0}
+
+triggers:
+  on-drop-land:
+    - "sound entity.cod.flop 0.6 1 | if drop cod,salmon,tropical"
+    - "particles splash 8 0.3"
+  on-drop-pickup:
+    - pick: 1
+      do:
+        - {weight: 40, do: ["item COD 1-2", "actionbar {lang:fish.food}"]}
+        - {weight: 25, do: ["xp 5-15", "actionbar {lang:fish.xp}"]}
+        - {weight: 20, do: ["launch 0.7 0.5", "sound entity.fish.swim 1 1", "actionbar {lang:fish.slip}"]}
+        - {weight: 10, do: ["potion dolphins_grace 1 30s", "potion speed 1 15s", "actionbar {lang:fish.fast}"]}
+        - {weight: 5, do: ["item NAUTILUS_SHELL 1", "actionbar {lang:fish.shell}"]}
+
+shop:
+  sell: true
+  price: 2000
+  currency: default
+  icon: TROPICAL_FISH

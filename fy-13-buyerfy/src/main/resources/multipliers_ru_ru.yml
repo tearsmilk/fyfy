@@ -1,0 +1,129 @@
+# Тексты множителей. Строку "" плагин не отправляет.
+texts-version: 3
+# Цвета с именами лежат в config.yml (style.palette).
+prefix: "<gradient:{#title}:{#title-end}>Множители</gradient> {#soft}» "
+
+# Слова для чисел: 1, 2-4 и 5.
+stacks: "стак|стака|стаков"
+pebbles: "Штуковина|Штуковины|Штуковин"
+pieces: "{count} шт."
+units: "д.|ч.|мин.|сек."
+
+off: "{#bad}Множители сейчас не продаются."
+bought: "{#good}Куплено: {#text}{category} {#accent}{level} ур. (+{percent}%){#good}, хватит на {#accent}{stacks}"
+few: "{#bad}Нужно {#accent}{price}{#bad}, а с собой {#accent}{has}"
+busy: "{#bad}Сначала потрать прошлый случайный множитель."
+bought-already: "{#bad}Этот множитель ты уже купил. {#soft}Новый будет через {#accent}{time}"
+changed: "{#main}Множитель только что сменился, посмотри ещё раз."
+no-pebbles: "{#bad}Штуковины сейчас не работают."
+failed: "{#bad}Не получилось, Штуковины остались у тебя."
+given: "{#good}Выдано: {#text}{player}{#good}, {#text}{category} {#accent}{level} ур.{#good}, {#accent}{stacks}"
+not-here: "{#bad}{player} сейчас не в игре."
+usage: "{#soft}Выдать множитель: {#text}/buyer multipliers give ник категория уровень стаки {#soft}Категории: {#text}{categories}"
+
+# Названия категорий.
+categories:
+  all: "Множитель на все товары"
+  blocks: "Множитель на блоки"
+  plants: "Множитель на растительность"
+  gems: "Множитель на драгоценности"
+  hostile: "Множитель на лут из враждебных мобов"
+  peaceful: "Множитель на лут из мирных мобов"
+  new: "Множитель на новые предметы"
+  some: "Множитель на некоторые товары"
+  inedible: "Множитель на несъедобные товары"
+
+menu:
+  title: "{#window}Множители торговли"
+  # Кусочки описаний.
+  none: "{#accent}▍ {#accent}{stacks}"
+  level: "{#accent}▍ {#accent}{stacks} {#text}{level} ур. (+{percent}%)"
+  line: "{#accent}▍ {#text}{category}, {level} ур.: {#accent}{stacks}"
+  nothing: "{#accent}▍ {#soft}пока ни одного"
+  buy: "{#accent}► {#text}ЛКМ - купить за {#bad}{price}"
+  busy: "{#bad}► Сначала потрать прошлый"
+  bought: "{#good}► Уже куплен"
+  category:
+    name: "{#main}{category}"
+    lore:
+      - ""
+      - "{#accent}▍ {#text}Доступно:"
+      - "{mine}"
+      - ""
+      - "{#accent}► {#text}Нажми, чтобы посмотреть,"
+      - "   {#text}на что он действует"
+  info:
+    name: "{#accent}Множители торговли"
+    lore:
+      - ""
+      - "{#accent}▍ {#text}Множитель поднимает цену товара:"
+      - "{#accent}▍ {#text}I уровень на {#accent}{one}%{#text}, II на {#accent}{two}%{#text}, III на {#accent}{three}%"
+      - "{#accent}▍ {#text}Он тратится: одна проданная"
+      - "{#accent}▍ {#text}штука - одна штука множителя."
+      - "{#accent}▍ "
+      - "{#accent}▍ {#text}Товар подходит под несколько?"
+      - "{#accent}▍ {#text}Они {#accent}перемножаются{#text}, и цена ещё выше."
+      - "{#accent}▍ "
+      - "{#accent}▍ {#text}Где их взять: {#accent}этапы{#text}, {#accent}ежедневная"
+      - "{#accent}▍ {#accent}сделка {#text}и магазин на этой странице."
+      - "{#accent}▍ "
+      - "{#accent}▍ {#text}Твои множители:"
+      - "{mine}"
+  random:
+    name: "{#accent}Случайный множитель"
+    lore:
+      - ""
+      - "{#accent}▍ {#text}Случайная категория, случайный"
+      - "{#accent}▍ {#text}уровень и число стаков."
+      - "{#accent}▍ {#text}Пока не потратишь его, новый"
+      - "{#accent}▍ {#text}купить не получится."
+      - "{#accent}▍ {#text}Осталось от прошлого: {#accent}{stacks}"
+      - ""
+      - "{buy}"
+  day:
+    name: "{#accent}Множитель дня {#text}- {category}"
+    lore:
+      - ""
+      - "{#accent}▍ {#text}Доступно:"
+      - "{#accent}▍ {#accent}{stacks} {#text}с множителем {#accent}{level} ур."
+      - "{#accent}▍ {#soft}Сменится через {time}"
+      - ""
+      - "{#accent}► {#text}ПКМ - на что он действует"
+      - "{buy}"
+  week:
+    name: "{#accent}Множитель недели {#text}- {category}"
+    lore:
+      - ""
+      - "{#accent}▍ {#text}Доступно:"
+      - "{#accent}▍ {#accent}{stacks} {#text}с множителем {#accent}{level} ур."
+      - "{#accent}▍ {#soft}Сменится через {time}"
+      - ""
+      - "{#accent}► {#text}ПКМ - на что он действует"
+      - "{buy}"
+  mega:
+    name: "<gradient:{#accent}:{#bad}>Мега-множитель</gradient>"
+    lore:
+      - ""
+      - "{#accent}▍ {#text}Как повезёт: высокий уровень,"
+      - "{#accent}▍ {#text}но всего на несколько стаков,"
+      - "{#accent}▍ {#text}или низкий, зато очень надолго."
+      - ""
+      - "{buy}"
+  back:
+    name: "{#main}Назад"
+    lore: []
+  goods:
+    title: "{#window}Доступные предметы"
+  previous:
+    name: "{#main}Страница назад"
+    lore:
+      - "{#soft}{page} / {pages}"
+  next:
+    name: "{#main}Страница вперёд"
+    lore:
+      - "{#soft}{page} / {pages}"
+  goods-back:
+    name: "{#main}Назад"
+    lore:
+      - "{#soft}{category}"
+      - "{#soft}Товаров: {#text}{count}"

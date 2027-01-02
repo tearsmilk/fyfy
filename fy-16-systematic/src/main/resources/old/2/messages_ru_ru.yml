@@ -1,0 +1,297 @@
+# Тексты Systematic на русском. Строку "" плагин не отправляет.
+texts-version: 2
+# Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
+# Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
+prefix: "<gradient:{#title}:{#title-end}>Штуковины</gradient> {#soft}» "
+
+# Сокращения для времени: дни, часы, минуты.
+time:
+  units: "д ч мин"
+
+general:
+  only-players: "{#bad}Это команда для игроков."
+  no-player: "{#bad}Игрок {#text}{player} {#bad}здесь ещё не был."
+  not-here: "{#bad}{player} сейчас не в игре."
+  reloaded: "{#good}Файлы перечитаны."
+  reloaded-errors: "{#bad}В файлах есть ошибка, она в консоли. Там, где ошибка, всё работает по-старому."
+  money: "{#good}Баланс {#text}{player}{#good}: {#accent}{price}"
+  other-money: "{#bad}Деньгами управляет другой плагин."
+  help:
+    - "{#main}Systematic"
+    - "{#text}/systematic pebbles give <ник> <число> {#soft}- выдать Штуковины"
+    - "{#text}/systematic pebbles take <ник> <число> {#soft}- забрать"
+    - "{#text}/systematic pebbles count <ник> {#soft}- сколько с собой"
+    - "{#text}/systematic money <ник> <сумма> {#soft}- баланс, если деньги свои"
+    - "{#text}/systematic reload {#soft}- перечитать файлы"
+
+pebble:
+  # Сам предмет.
+  item:
+    name: "<gradient:#E8ECF1:#9AA4B2>Штуковина</gradient>"
+    lore:
+      - "{#soft}Ценная вещь, за которую"
+      - "{#soft}хотят получить многое"
+      - ""
+      - "{#bad}▍ &fХранится только в инвентаре"
+      - "{#bad}▍ &fи в Штуковинном сундуке"
+      - "{#bad}▍ &fВыбросишь - исчезнет"
+      - ""
+      - "{#dark}/shtuka"
+  # Над инвентарём, пока Штуковины с собой. "" = не писать.
+  bar: "<gradient:#E8ECF1:#9AA4B2>Штуковины: {count}</gradient> {#dark}- &#DC143Cвыпадут на землю, если выйти с сервера"
+  not-here: "{#bad}Штуковины сюда класть нельзя"
+  special-only: "{#bad}Штуковины хранятся только в Штуковинном сундуке"
+  thrown: "{#bad}Выбрасывать Штуковины запрещено! Исчезло: {#accent}{count}"
+  throw-cancel: "{#bad}Выбрасывать Штуковины запрещено."
+  returned: "{#main}Штуковины лежали там, где нельзя. Они снова у тебя: {#accent}{count}"
+  given: "{#good}Штуковины выданы: {#text}{player}{#good}, {#accent}{count}"
+  sent: "{#good}Штуковины придут, когда зайдёт: {#text}{player}{#good}, {#accent}{count}"
+  taken: "{#good}Штуковины забраны: {#text}{player}{#good}, {#accent}{count}"
+  not-so-many: "{#bad}У {#text}{player} {#bad}столько нет."
+  count: "{#text}{player}{#soft}: {#accent}{count}"
+  help:
+    - "{#text}/shtuka {#soft}- всё про Штуковины"
+    - "{#text}/shtuka orders {#soft}- заявки, продать свои Штуковины"
+    - "{#text}/shtuka top {#soft}- у кого больше всего в сундуках"
+    - "{#text}/shtuka stats {#soft}- твои Штуковины"
+    - "{#text}/shtuka order <число> <цена за одну> {#soft}- своя заявка"
+  stats:
+    - "{#main}Твои Штуковины"
+    - "{#dark}- {#soft}с собой: {#accent}{has}"
+    - "{#dark}- {#soft}найдено: {#accent}{found}"
+    - "{#dark}- {#soft}продано: {#accent}{sold} {#soft}за {#accent}{earned}"
+    - "{#dark}- {#soft}куплено: {#accent}{bought} {#soft}за {#accent}{spent}"
+
+# Штуковинный сундук.
+chest:
+  item:
+    name: "<gradient:{#title}:{#title-end}>Штуковинный сундук</gradient>"
+    lore:
+      - "{#accent}▍ &fТолько в нём можно"
+      - "{#accent}▍ &fхранить Штуковины"
+      - ""
+      - "{#bad}▍ &fНе ставится в Аду, в Энде"
+      - "{#bad}▍ &fи в глубине у бедрока"
+  world: "{#bad}В Аду и в Энде Штуковинный сундук поставить нельзя."
+  deep: "{#bad}Так глубоко Штуковинный сундук поставить нельзя. {#soft}Можно от высоты {#accent}{count}"
+  region: "{#bad}В регионе {#text}{region} {#bad}не может быть больше {#accent}{count} {#bad}Штуковинных сундуков."
+  area: "{#bad}Рядом не может быть больше {#accent}{count} {#bad}Штуковинных сундуков."
+
+top:
+  title: "{#main}Больше всего Штуковин в сундуках:"
+  line: "{#dark}{place}. {#text}{player} {#soft}- {#accent}{count}"
+  empty: "{#soft}Пока ни у кого нет Штуковин в сундуках."
+
+exchange:
+  closed: "{#bad}Заявки сейчас не работают."
+  failed: "{#bad}Не получилось, ничего не изменилось. Скажи администратору."
+  creative: "{#bad}В креативе заявки не работают."
+  refused: "{#bad}Сейчас продать нельзя."
+  few: "{#bad}Столько Штуковин у тебя нет. {#soft}С собой: {#accent}{count}"
+  gone: "{#soft}Этой заявки уже нет, или она изменилась."
+  cheap: "{#bad}Слишком дёшево. {#soft}Самая маленькая цена за Штуковину: {#accent}{min}"
+  dear: "{#bad}Слишком дорого. {#soft}Самая большая цена за Штуковину: {#accent}{max}"
+  whole: "{#bad}Цена должна быть целым числом."
+  amount: "{#bad}В одной заявке от 1 до {count} Штуковин."
+  most: "{#bad}Больше {count} заявок сразу нельзя."
+  poor: "{#bad}Нужно {#accent}{price}{#bad}, у тебя {#accent}{balance}"
+  ordered: "{#good}Заявка готова: {#accent}{count}{#good} по {#accent}{unit}{#good}. Взято {#accent}{price}"
+  cancelled: "{#good}Заявка снята, вернулось {#accent}{price}"
+  expired: "{#main}Твоя заявка закончилась, монеты вернулись."
+  sold: "{#good}Продано Штуковин: {#accent}{count}{#good}, ты получил {#accent}{price}"
+  bought: "{#good}По твоей заявке пришли Штуковины: {#accent}{count}"
+  arrived: "{#good}Ты получил Штуковины: {#accent}{count}"
+  dropped: "{#bad}В инвентаре нет места, на земле рядом лежат Штуковины: {#accent}{count}"
+
+ask:
+  amount: "{#main}Сколько Штуковин? {#soft}Напиши число в чат."
+  price: "{#main}Сколько монет за одну Штуковину? {#soft}Напиши в чат, например {#text}60000 {#soft}или {#text}60k"
+  number: "{#bad}Это не число."
+  cancel: "{#soft}Отмена: напиши {#text}cancel"
+  cancelled: "{#soft}Отменено."
+
+gui:
+  common:
+    back: {name: "{#main}Назад"}
+    previous: {name: "{#main}Страница назад"}
+    next: {name: "{#main}Страница вперёд"}
+  # Справка. Полоска ▍ в начале строки - цвет раздела.
+  main:
+    title: "<gradient:{#deep}:{#dark}>Помощь — «Штуковины»</gradient>"
+    what:
+      name: "<gradient:{#title}:{#title-end}>Штуковина</gradient>"
+      lore:
+        - "{#soft}Никто не знает, что это такое,"
+        - "{#soft}но нужна она всем..."
+        - ""
+        - "{#title}▍ &fВ этом разделе описано всё"
+        - "{#title}▍ &fо назначении, получении"
+        - "{#title}▍ &fи ценности <gradient:{#title}:{#title-end}>Штуковин</gradient>&f."
+        - ""
+        - "{#soft}С собой: {#accent}{has}"
+        - "{#soft}В твоих сундуках: {#accent}{stored}"
+        - "{#soft}Место в топе: {#accent}{place}"
+    chest:
+      name: "<gradient:{#title}:{#title-end}>Штуковинный сундук</gradient>"
+      lore:
+        - ""
+        - "{#accent}▍ &fЕдинственное место на базе,"
+        - "{#accent}▍ &fгде лежат <gradient:{#title}:{#title-end}>Штуковины</gradient>&f."
+        - "{#accent}▍ &fПо ним и считается топ игроков."
+        - "{#accent}▍ &fТаких сундуков {#bad}не может быть"
+        - "{#accent}▍ &fбольше, чем {#accent}{count} на регион&f."
+        - ""
+        - "{#accent}► &fНажми, чтобы посмотреть крафт"
+    grief:
+      name: "{#bad}Гриферство"
+      lore:
+        - ""
+        - "{#bad}▍ <gradient:{#title}:{#title-end}>Штуковины</gradient>&f хранят только"
+        - "{#bad}▍ &fв {#accent}Штуковинном сундуке&f. Его нельзя"
+        - "{#bad}▍ &fпоставить ни в {#bad}Аду&f, ни в &#B57EDCЭнде&f,"
+        - "{#bad}▍ &fни в глубине у бедрока."
+        - "{#bad}▍ &fВыбрасывать их {#bad}запрещено&f:"
+        - "{#bad}▍ &fони {#bad}сразу исчезнут&f."
+        - "{#bad}▍ &fВыйдешь с ними с сервера -"
+        - "{#bad}▍ &fони {#bad}упадут на землю&f."
+        - ""
+        - "{#bad}▍ &fЗначит, они точно лежат на чьей-то"
+        - "{#bad}▍ &fбазе. Чем не повод заглянуть"
+        - "{#bad}▍ &fв гости с {#accent}динамитом&f?"
+    value:
+      name: "{#accent}Ценность"
+      lore:
+        - ""
+        - "{#accent}▍ &fЧто дают <gradient:{#title}:{#title-end}>Штуковины</gradient>&f:"
+        - "{#accent}▍ &fони поднимают уровень {#accent}Скупщика&f,"
+        - "{#accent}▍ &fдобавляют ему новые товары"
+        - "{#accent}▍ &fи помогают сколотить состояние."
+        - "{#accent}▍ &fИ это ещё не всё!"
+    find:
+      name: "{#accent}Получение"
+      lore:
+        - ""
+        - "{#accent}▍ &fИщи <gradient:{#title}:{#title-end}>Штуковины</gradient>&f в сундуках"
+        - "{#accent}▍ &fвсех построек мира: от подземелий"
+        - "{#accent}▍ &fдо бастионов и городов Края."
+        - "{#accent}▍ &fЧем опаснее место, тем их больше."
+        - ""
+        - "{#accent}▍ &fБольше всего их на {#accent}ивентах сервера&f:"
+        - "{#accent}▍ {#accent}от 12 до 30 штук&f за раз."
+        - "{#accent}▍ &fГотовься драться за каждую!"
+    amethysts:
+      name: "&#B57EDCАметисты"
+      lore:
+        - ""
+        - "&#B57EDC▍ &fУ каждой <gradient:{#title}:{#title-end}>Штуковины</gradient>&f есть ещё"
+        - "&#B57EDC▍ &fодно применение: её можно"
+        - "&#B57EDC▍ &#B57EDCобменять на аметисты&f."
+    earn:
+      name: "{#main}Заработок"
+      lore:
+        - ""
+        - "{#main}▍ <gradient:{#title}:{#title-end}>Штуковинами</gradient>&f торгуют. Продай их"
+        - "{#main}▍ &fпо {#accent}заявкам игроков&f, предложи"
+        - "{#main}▍ &fв чате или обменяй на ресурсы."
+        - "{#main}▍ &fА скоро и на {#accent}аукционе&f: там лот"
+        - "{#main}▍ &fактивен {#accent}30 минут&f и ещё {#accent}3 часа"
+        - "{#main}▍ &fлежит в завершённых. Не забудь о нём!"
+        - ""
+        - "{#soft}Лучшая цена сейчас: {#accent}{price}"
+        - "{#soft}Самая маленькая: {#accent}{min}"
+        - ""
+        - "{#accent}► &fНажми, чтобы открыть заявки"
+    close: {name: "{#main}Закрыть"}
+  craft:
+    title: "<gradient:{#deep}:{#dark}>Создание</gradient>"
+  mine:
+    title: "<gradient:{#deep}:{#dark}>Твои заявки</gradient>"
+  market:
+    title: "<gradient:{#deep}:{#dark}>Кто купит Штуковины</gradient>"
+    info:
+      name: "{#text}Рынок"
+      lore:
+        - "{#soft}Лучшая цена: {#accent}{best}"
+        - "{#soft}Средняя за сутки: {#accent}{avg}"
+        - "{#soft}Продано за сутки: {#accent}{today}"
+        - "{#soft}У тебя с собой: {#accent}{has}"
+        - ""
+        - "{#soft}Последние сделки:"
+        - "{sales}"
+    sale: "{#dark}- {#text}{count} {#soft}по {#accent}{price}{#soft}, {time} назад"
+    no-sales: "{#dark}- {#soft}ещё не было"
+    order:
+      name: "{#accent}{unit} {#soft}за Штуковину"
+      lore:
+        - "{#soft}Покупает: {#text}{player}"
+        - "{#soft}Ещё нужно: {#text}{count}"
+        - "{#soft}За все: {#accent}{price}"
+        - ""
+        - "{#main}ЛКМ {#soft}- продать, можно часть"
+    own:
+      name: "{#accent}{unit} {#soft}за Штуковину"
+      lore:
+        - "{#good}Это твоя заявка"
+        - "{#soft}Ещё придёт: {#text}{count}"
+        - "{#soft}Осталось монет: {#accent}{price}"
+        - "{#soft}Закроется через: {#text}{time}"
+        - ""
+        - "{#main}ПКМ {#soft}- снять, монеты вернутся"
+    empty:
+      name: "{#soft}Заявок пока нет"
+    create:
+      name: "{#text}Купить Штуковины"
+      lore:
+        - "{#soft}Создай заявку: сколько нужно"
+        - "{#soft}и сколько платишь за одну."
+        - "{#soft}Самая маленькая цена: {#accent}{min}"
+        - ""
+        - "{#main}ЛКМ {#soft}- создать"
+    mine:
+      name: "{#text}Твои заявки: {#accent}{count}"
+      lore: ["{#main}ЛКМ {#soft}- показать"]
+  number:
+    less: {name: "{#bad}{step}"}
+    more: {name: "{#good}{step}"}
+    amount:
+      name: "{#soft}Число: {#accent}{count}"
+      lore: ["{#main}ЛКМ {#soft}- написать в чат"]
+    price:
+      name: "{#soft}Цена за одну: {#accent}{count}"
+      lore:
+        - "{#soft}Не меньше {#accent}{min}"
+        - "{#soft}Не больше {#accent}{max}"
+        - "{#main}ЛКМ {#soft}- написать в чат"
+  order:
+    title: "<gradient:{#deep}:{#dark}>Новая заявка</gradient>"
+    confirm:
+      name: "{#good}Заказать {#accent}{count} {#good}за {#accent}{price}"
+      lore:
+        - "{#soft}Цена за одну: {#accent}{unit}"
+        - "{#soft}Другие платят до: {#accent}{best}"
+        - "{#soft}Средняя за сутки: {#accent}{avg}"
+        - ""
+        - "{#soft}Монеты возьмутся сразу. Снимешь"
+        - "{#soft}заявку, и остаток вернётся."
+        - "{#soft}Баланс: {#accent}{balance}"
+        - ""
+        - "{#main}ЛКМ {#soft}- создать заявку"
+    confirm-no:
+      name: "{#dark}Заказать {count}"
+      lore:
+        - "{#soft}Нужно: {#accent}{price}"
+        - "{#soft}У тебя: {#accent}{balance}"
+  sell:
+    title: "<gradient:{#deep}:{#dark}>Продать Штуковины</gradient>"
+    confirm:
+      name: "{#good}Продать {#accent}{count} {#good}за {#accent}{price}"
+      lore:
+        - "{#soft}Покупает: {#text}{player}"
+        - "{#soft}Цена за одну: {#accent}{unit}"
+        - "{#soft}Ему ещё нужно: {#text}{left}"
+        - "{#soft}У тебя с собой: {#text}{has}"
+        - ""
+        - "{#main}ЛКМ {#soft}- продать"
+    confirm-no:
+      name: "{#dark}Продать"
+      lore: ["{#soft}С собой нет Штуковин. Они должны", "{#soft}лежать в инвентаре, не в сундуке."]

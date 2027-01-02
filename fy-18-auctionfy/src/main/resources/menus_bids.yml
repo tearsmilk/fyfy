@@ -1,0 +1,19 @@
+# Окно "Просмотр лота" (ставки), 6 строк. item: материал, head:BASE64, nexo:id, oraxen:id или itemsadder:namespace:id.
+# slot - место от 0 до 53. Можно добавить custom-model-data: 1 и item-model: namespace:id.
+# Тексты лежат в bids_<язык>.yml (gui.bids-view.*).
+file-version: 1
+
+bids-view:
+  item: {slot: 4}
+  back: {item: ARROW, slot: 45}
+  info: {item: BOOK, slot: 53}
+  # Всё, что не занято, закрыто этим стеклом.
+  background: {item: LIGHT_BLUE_STAINED_GLASS_PANE}
+  # Змейка ячеек: первая ячейка первой. Когда заняты все, показываются следующие.
+  cells:
+    slots: [18, 19, 28, 37, 46, 47, 48, 39, 30, 21, 22, 23, 32, 41, 50, 51, 52, 43, 34, 25, 26]
+  free: {item: GRAY_STAINED_GLASS_PANE}
+  free-own: {item: GRAY_STAINED_GLASS_PANE}
+  taken: {item: LIME_STAINED_GLASS_PANE}
+  yours: {item: LIME_STAINED_GLASS_PANE}
+  too-much: {item: RED_STAINED_GLASS_PANE}

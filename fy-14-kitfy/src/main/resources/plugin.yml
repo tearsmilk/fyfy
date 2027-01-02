@@ -1,0 +1,34 @@
+name: KitFy
+version: '${project.version}'
+main: me.tearsmilk.kitfy.KitFyPlugin
+api-version: '1.16'
+folia-supported: true
+author: tearsmilk
+description: Kits with cooldowns, a menu, and bundles that are opened with a right click.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, LuckPerms, PermissionsEx, Nexo, Oraxen, ItemsAdder, StartyFy, Essentials]
+
+commands:
+  kitfy:
+    description: KitFy main command, also /kit and /kits.
+    usage: /kitfy help
+
+permissions:
+  kitfy.use:
+    description: Open the menu and claim kits.
+    default: true
+  kitfy.preview:
+    description: See what is in a kit.
+    default: true
+  kitfy.admin:
+    description: Create, edit, give, import, reload.
+    default: op
+  kitfy.kit.*:
+    description: Every kit.
+    default: op
+  kitfy.bypass.cooldown:
+    description: No cooldowns, one-time kits and limits.
+    default: false
+  kitfy.bypass.price:
+    description: Kits and bundles cost nothing.
+    default: false

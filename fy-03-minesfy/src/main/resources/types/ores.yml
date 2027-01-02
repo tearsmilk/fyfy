@@ -1,0 +1,13 @@
+rarity: rare
+kind: fill
+# Доли блоков в процентах. "a|b" - если блока a нет в этой версии игры, берётся b.
+blocks:
+  stone: 40
+  coal_ore: 18
+  "copper_ore|coal_ore": 10
+  iron_ore: 13
+  gold_ore: 7
+  redstone_ore: 6
+  lapis_ore: 4
+  diamond_ore: 1.5
+  emerald_ore: 0.5

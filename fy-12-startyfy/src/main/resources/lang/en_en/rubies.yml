@@ -1,0 +1,18 @@
+# Texts of the amethysts. {sum} has its colour and symbol from modules/rubies.yml already, {name} is the name of the currency.
+rubies:
+  yours: "&7{name}: {sum}"
+  his: "&7{name} of &f{player}&7: {sum}"
+  got: "&7You were given {sum}&7. You have {all} &7now"
+  nobody: "&cThe player &f{player} &chas never been here."
+  his-too-few: "&f{player} &chas not that many, only {sum}&c. Nothing has changed."
+  failed: "&cThat did not work, nothing has changed. The console says why."
+  pay-off: "&cThis currency cannot be sent to others."
+  self: "&cYou cannot pay yourself."
+  too-little: "&cThe smallest sum is {min}"
+  not-enough: "&cYou have not that many, only {sum}"
+  paid: "&f{player} &7got {sum} &7from you"
+  paid-you: "&f{player} &7sent you {sum}"
+help:
+  rubies: "the second currency: what you have, the best; admins give and take"
+usage:
+  rubies: "{label} [player | top | pay <player> <amount> | give|take|set <player> <amount> [reason]]"

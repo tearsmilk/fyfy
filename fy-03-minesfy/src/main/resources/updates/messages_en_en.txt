@@ -1,0 +1,101 @@
+# Lines of older versions and what replaces them; untouched lines only.
+@2
+-- "&#8AD8FF&l{mine}"
++
+-- "&7Blocks left: &f{left}&8/{total}"
++- "&7Blocks left: &f{left}&7/{total}"
+-- "&7Next: {next} &8(queue: {queue})"
++- "&7Next: {next} &7(queue: &f{queue}&7)"
+-- "&8Buy a spawn or a reset: /mines shop"
++- "&eBuy a spawn or a reset: &f/mines shop"
+-- "{type} &8• {rarity}"
++- "{type} &7• {rarity}"
+-bar-empty: "&8"
++bar-empty: "&7"
+-gravel_pit: "<gradient:#B9AFA6:#84786D>Gravel Pit</gradient>"
++gravel_pit: "<gradient:#B9AFA6:#90867C>Gravel Pit</gradient>"
+-dwarven: "<gradient:#9FD8FF:#3E86C6>Dwarven Mine</gradient>"
++dwarven: "<gradient:#9FD8FF:#4D90CB>Dwarven Mine</gradient>"
+-azure: "<gradient:#A7B8FF:#4A5BE0>Azure Grotto</gradient>"
++azure: "<gradient:#A7B8FF:#7582E7>Azure Grotto</gradient>"
+-amethyst: "<gradient:#E3B5FF:#9B4DE0>Amethyst Cave</gradient>"
++amethyst: "<gradient:#E3B5FF:#AF71E6>Amethyst Cave</gradient>"
+-inferno: "<gradient:#FFB25C:#E23A1E>Infernal Vein</gradient>"
++inferno: "<gradient:#FFB25C:#EA6D58>Infernal Vein</gradient>"
+-sunken: "<gradient:#8DF5E4:#189C9C>Sunken Temple</gradient>"
++sunken: "<gradient:#8DF5E4:#21A0A0>Sunken Temple</gradient>"
+-end_heart: "<gradient:#F3C6FF:#7C4DFF>Heart of the End</gradient>"
++end_heart: "<gradient:#F3C6FF:#9974FF>Heart of the End</gradient>"
+-earth: "<gradient:#C79A6B:#8B5E3C>Dirt Mine</gradient>"
++earth: "<gradient:#C79A6B:#A58167>Dirt Mine</gradient>"
+-coal: "<gradient:#A6A9AE:#5C6066>Coal Mine</gradient>"
++coal: "<gradient:#A6A9AE:#83868B>Coal Mine</gradient>"
+-copper: "<gradient:#FFB68A:#C8643C>Copper Mine</gradient>"
++copper: "<gradient:#FFB68A:#CF7753>Copper Mine</gradient>"
+-redstone: "<gradient:#FF9A8A:#D42A1E>Redstone Mine</gradient>"
++redstone: "<gradient:#FF9A8A:#E26E66>Redstone Mine</gradient>"
+-lapis: "<gradient:#9DB6FF:#3557D6>Lapis Mine</gradient>"
++lapis: "<gradient:#9DB6FF:#6E86E1>Lapis Mine</gradient>"
+-lumber_oak: "<gradient:#D9B77C:#8F6A35>Oak Grove</gradient>"
++lumber_oak: "<gradient:#D9B77C:#A18255>Oak Grove</gradient>"
+-lumber_taiga: "<gradient:#A9C48A:#4E7042>Dark Thicket</gradient>"
++lumber_taiga: "<gradient:#A9C48A:#758F6C>Dark Thicket</gradient>"
+-lumber_nether: "<gradient:#FF9FB2:#B3203F>Crimson Forest</gradient>"
++lumber_nether: "<gradient:#FF9FB2:#CE7084>Crimson Forest</gradient>"
+@3
+-title: "<gradient:#15803D:#14532D>&lResource buyer</gradient>"
++title: "<gradient:#1FA855:#0E7A3B>&lResource buyer</gradient>"
+-lore: ["&7Price each: &#FFD447{price}", "&7You have: &f{count}", "", "&aClick: sell all for &#FFD447{sum}"]
++lore: ["", "&#7CFFB2▪ &7Price each: &#FFD447{price}", "&#7CFFB2▪ &7You have: &f{count} pcs.", "&#7CFFB2▪ &7You get: &#FFD447{sum}", "", "&a▶ Click to sell"]
+-lore: ["&7Balance: &#FFD447{balance}", "&7Multiplier: &fx{multiplier}"]
++lore: ["", "&7All resources you carry", "&#7CFFB2▪ &7You have: &f{count} pcs.", "&#7CFFB2▪ &7You get: &#FFD447{sum}", "", "&a▶ Click to sell"]
+-name: "&aSell everything"
++name: "&#FFD447&lSell everything"
+@4
+-title: "<gradient:#2563EB:#1E3A8A>&lShop</gradient> &8{mine}"
++title: "<gradient:#3B82F6:#1E40AF>&lMine shop</gradient> &8{mine}"
+-lore: ["{rarity}", "&8• &7{blocks}", "", "&7Price: &#FFD447{price}", "&aClick: this mine comes next"]
++lore: ["{rarity} &7• {kind}", "", "&7Blocks:", "   &7{blocks}", "", "&#7CC7FF▪ &7Price: &#FFD447{price}", "&#7CC7FF▪ &7Status: {state}", "", "{action}"]
+-name: "&#FF7A5CReset the mine now"
++name: "&#FF7A5C&lReset the mine now"
+-lore: ["&7Price: &#FFD447{price}", "&7Blocks left: &f{percent}%", "", "&aClick to buy a reset"]
++lore: ["", "&7The mine is filled again at once", "&#7CC7FF▪ &7Blocks left: &f{percent}%", "&#7CC7FF▪ &7Price: &#FFD447{price}", "", "{action}"]
+-buyer: {name: "&aResource buyer", lore: ["&7Sell resources"]}
++buyer: {name: "&#7CFFB2&lResource buyer", lore: ["", "&7Sell what you have mined", "", "&a▶ Click to open"]}
+-lore: ["&7Now: {type}", "&7Next: {next}", "&7In the queue: &f{queue}", "&7Balance: &#FFD447{balance}"]
++lore: ["", "{bar} &f{percent}%", "", "&#7CC7FF▪ &7Now: {type}", "&#7CC7FF▪ &7Next: {next}", "&#7CC7FF▪ &7In the queue: &f{queue}", "&#7CC7FF▪ &7Reset: &e{time}"]
+-lore: ["&7Left click a block: first corner", "&7Right click a block: second corner", "&8/mines create <name>"]
++lore: ["&7Left click a block: first corner", "&7Right click a block: second corner", "&e/mines create <id> [name]"]
+-given: "&aSelect two corners with the axe, then &e/mines create <name>"
++given: "&aSelect two corners with the axe, then &e/mines create <id> [name]"
+-created: "&aMine &f{mine}&a created, it is being filled."
++created: "&aMine created. Id: &f{id}&a, name in chat: &f{mine}&a. Change the name: &e/mines rename {id} <name>"
+-bad-id: "&cName: latin letters, digits, _ and -, up to 32 characters."
++bad-id: "&cId: latin letters, digits, _ and -, up to 32 characters. The name goes after the id and may be anything."
+-ask-name: "&eType the mine's name in chat (colours allowed)."
++ask-name: "&eType the mine's name in chat, players will see it (colours allowed)."
+-name: {name: "&#8AD8FFName: &f{mine}", lore: ["&aClick to change"]}
++name: {name: "&#8AD8FFName: &f{mine}", lore: ["&7Players see it in chat and menus", "&7Id for commands: &f{id}", "", "&aClick to change the name"]}
+-- "&6/mines create <name> [types|all] &8- &7create a mine"
++- "&6/mines create <id> [types|all] [name] &8- &7create a mine"
+-soon: "&eMine &f{mine}&e resets in &f{time} &es."
++soon: "&f{mine}&e resets in &f{time} &es."
+-done: "&aMine &f{mine}&a was reset: {type} &8({rarity}&8)"
++done: "&f{mine}&a was reset. Now here: {type} &7({rarity}&7)"
+-done-paid: "&aMine &f{mine}&a was reset: {type} &8({rarity}&8)&a. Ordered by &f{player}"
++done-paid: "&f{mine}&a was reset. Now here: {type} &7({rarity}&7)&a. Ordered by &f{player}"
+-bought-reset: "&aMine &f{mine}&a is resetting, &#FFD447{price}&a paid"
++bought-reset: "&f{mine}&a is resetting, &#FFD447{price}&a paid"
+-announce-type: "&f{player} &7bought {type} &8({rarity}&8)&7 for the mine &f{mine}"
++announce-type: "&f{player} &7ordered {type} &7({rarity}&7) for &f{mine}"
+-deleted: "&aMine &f{mine}&a deleted, its blocks stay."
++deleted: "&aDeleted: &f{mine}&a. Its blocks stay."
+-overlaps: "&cThe area overlaps the mine {mine}."
++overlaps: "&cThe area overlaps another mine: &f{mine}&c."
+@5
+-- "{bar} &f{percent}%"
++
+-- "&7Blocks left: &f{left}&7/{total}"
++
+-- "&7{blocks}"
++

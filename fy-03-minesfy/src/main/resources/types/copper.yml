@@ -1,0 +1,7 @@
+rarity: common
+kind: fill
+# Доли блоков в процентах. "a|b" - если блока a нет в этой версии игры, берётся b.
+blocks:
+  stone: 48
+  "copper_ore|orange_terracotta": 40
+  "copper_block|orange_concrete": 12

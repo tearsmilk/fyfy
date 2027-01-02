@@ -1,0 +1,10 @@
+# Редкости. Порядок сверху вниз = порядок в меню.
+# chance - шанс редкости. Если у шахты несколько видов одной редкости, они делят её шанс поровну.
+# price  - цена покупки спавна, если у вида нет своей (price в types/<вид>.yml).
+# Название берётся из messages_<язык>.yml (rarities.<id>) или задаётся здесь: name: "..."
+rarities:
+  common: {chance: 50, price: 1000}
+  rare: {chance: 27, price: 3000}
+  epic: {chance: 14, price: 8000}
+  mythic: {chance: 6, price: 20000}
+  legendary: {chance: 3, price: 50000}

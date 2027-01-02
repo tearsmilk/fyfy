@@ -1,0 +1,60 @@
+# Вид меню BossFy. Тексты лежат в messages_<язык>.yml, раздел gui.
+# Предмет пишется как в bosses.yml: "NETHER_STAR glow", "PAPER cmd=1001", "PAPER model=pack:icon",
+#   "nexo:id", "oraxen:id", "itemsadder:pack:id", "НОВЫЙ|СТАРЫЙ" для разных версий.
+# Рамка: frame и corner, none = пустые слоты (для меню с картинкой: глиф в названии меню и рамка none).
+common:
+  back: ARROW
+  next: SPECTRAL_ARROW
+  previous: SPECTRAL_ARROW
+  me: PLAYER_HEAD
+
+# Значки тем. Без строки берётся значок первого босса темы.
+themes:
+  elements: MAGMA_CREAM
+  beasts: "GOAT_HORN|LEATHER"
+  undead: SKELETON_SKULL
+  duelists: IRON_SWORD
+  machines: "COPPER_BLOCK|PISTON"
+  titans: END_CRYSTAL
+  pirates: CROSSBOW
+
+main:
+  frame: ORANGE_STAINED_GLASS_PANE
+  corner: RED_STAINED_GLASS_PANE
+  next: CLOCK
+  catalog: KNOWLEDGE_BOOK
+  shop: "NETHER_STAR"
+  top: GOLDEN_HELMET
+  rewards: CHEST
+catalog:
+  frame: PURPLE_STAINED_GLASS_PANE
+  corner: MAGENTA_STAINED_GLASS_PANE
+bosses:
+  frame: PURPLE_STAINED_GLASS_PANE
+  corner: MAGENTA_STAINED_GLASS_PANE
+boss:
+  frame: PURPLE_STAINED_GLASS_PANE
+  corner: MAGENTA_STAINED_GLASS_PANE
+  phase: BLAZE_POWDER
+  pool: GOLD_INGOT
+  money: SUNFLOWER
+  special: PAPER
+shop:
+  frame: LIGHT_BLUE_STAINED_GLASS_PANE
+  corner: BLUE_STAINED_GLASS_PANE
+  random: ENDER_EYE
+  help: BOOK
+top:
+  frame: YELLOW_STAINED_GLASS_PANE
+  corner: ORANGE_STAINED_GLASS_PANE
+  nobody: SKELETON_SKULL
+  kills: DIAMOND_SWORD
+  wins: GOLDEN_HELMET
+  damage: REDSTONE
+rewards:
+  frame: LIME_STAINED_GLASS_PANE
+  corner: GREEN_STAINED_GLASS_PANE
+  all: HOPPER
+  empty: MINECART
+  money: GOLD_INGOT
+  special: PAPER

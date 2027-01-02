@@ -1,0 +1,22 @@
+# Окна Торгов. item: материал, head:BASE64, nexo:id, oraxen:id или itemsadder:namespace:id; можно custom-model-data и item-model.
+# Тексты лежат в market_<язык>.yml (gui.market-*).
+file-version: 1
+
+# Покупка целиком, 3 ряда: слева купить, в середине предмет, справа отменить.
+market-buy:
+  middle: {item: GRAY_STAINED_GLASS_PANE}
+  buy:
+    item: LIME_STAINED_GLASS_PANE
+    slots: [0, 1, 2, 9, 10, 11, 18, 19, 20]
+  cancel:
+    item: RED_STAINED_GLASS_PANE
+    slots: [6, 7, 8, 15, 16, 17, 24, 25, 26]
+  item: {slot: 13}
+
+# Покупка поштучно, воронка из 5 мест; покупка - нажатие по предмету.
+market-pieces:
+  minus-10: {item: RED_STAINED_GLASS_PANE, slot: 0}
+  minus-1: {item: RED_STAINED_GLASS_PANE, slot: 1}
+  item: {slot: 2}
+  plus-1: {item: LIME_STAINED_GLASS_PANE, slot: 3}
+  plus-10: {item: LIME_STAINED_GLASS_PANE, slot: 4}

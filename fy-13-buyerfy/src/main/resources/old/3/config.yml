@@ -1,0 +1,185 @@
+# ============================================================================
+#  BuyerFy (fy-13) - автор tearsmilk, лицензия MIT
+#  https://github.com/tearsmilk/fyfy
+# ============================================================================
+#   items.yml        что покупает скупщик, цены и разделы
+#   season.yml       сезонные товары недели
+#   menus.yml        предметы-кнопки в меню
+#   messages_*.yml   все тексты
+#   saved.yml        свои предметы, пишет плагин (/buyerfy additem)
+#   data.yml, sales/ текущие цены, лимиты и журнал продаж, пишет плагин
+#
+# Почти всё меняется и в игре: /buyerfy admin
+# Цвета в текстах: {#accent} из style.palette ниже, &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>, <rainbow>. Глифы: {glyph:имя}.
+
+file-version: 3
+
+# Имя скупщика в меню и сообщениях, слово {buyer} в текстах.
+buyer-name: "Скупщик"
+
+# ru_ru или en_en. Свой язык: скопируй файл, назови messages_имя.yml и впиши имя сюда.
+language: ru_ru
+
+style:
+  # Цвета всех меню и сообщений. В текстах они пишутся по имени: {#accent}. Поменяй здесь, и перекрасится всё.
+  palette:
+    main: "#B8C1CC"       # подсказки
+    soft: "#9AA4B2"       # обычный текст
+    dark: "#6F7885"       # линии и мелочи
+    deep: "#4A525E"       # тёмные мелочи
+    window: "#7F7F7F"     # заголовки окон: просто серый
+    text: "#E8ECF1"       # имена
+    accent: "#FFD54F"     # числа и цены
+    good: "#8FD1A8"       # выросло, получилось
+    bad: "#DC143C"        # упало, ошибка
+    title: "#E8ECF1"      # начало переливов (серебро)
+    title-end: "#9AA4B2"  # конец переливов
+
+# Другие имена команды /buyerfy. Если имя уже занято другим плагином, оно остаётся у него. [] - без других имён.
+aliases: [buyer, skupka, sell]
+
+# Для лимита на день и сезонных товаров, например Europe/Moscow. Пусто = пояс сервера.
+time-zone: ""
+
+rotation:
+  # Раз во сколько минут меняются цены и начинаются заново лимиты. 0 = цены не меняются сами.
+  minutes: 60
+  # Сколько товаров покупать за одну смену, остальные ждут следующей. 0 = всегда все.
+  items: 0
+
+# Товар часа: один случайный товар стоит дороже.
+hot:
+  enabled: true
+  minutes: 60
+  # На сколько процентов дороже.
+  bonus: 50
+
+# Спрос: чем больше все вместе продают товар, тем он дешевле. Потом цена возвращается сама.
+demand:
+  enabled: true
+  # На сколько процентов дешевеет товар за каждый проданный стак (или штуку, если per: item).
+  drop: 0.5
+  per: stack
+  # Ниже стольких процентов от цены не упадёт.
+  floor: 60
+  # Сколько процентов возвращается за минуту.
+  recovery: 1
+
+# Сколько штук одного товара продаёт один игрок. 0 = без лимита. У товара может быть свой лимит в items.yml.
+# Лимиты не действуют на тех, у кого есть право buyerfy.bypass.limit.
+limits:
+  # До следующей смены цен.
+  rotation: 1728
+  # За день.
+  day: 0
+
+# Надбавки за ранг: право buyerfy.multiplier.<имя> или группа с таким именем в LuckPerms. Действует самая большая.
+multipliers:
+  vip: 1.1
+  premium: 1.25
+  elite: 1.5
+
+# Бустер выдаёт команда /buyerfy booster <игрок или all> <множитель> <минуты>.
+boosters:
+  # true: умножается на надбавку ранга. false: действует то, что больше.
+  multiply: true
+
+sell:
+  # true: под обычный материал подходит только предмет без единой метки. false: можно с метками других плагинов,
+  # но вещи с именем, зачарованием, прочностью и содержимым всё равно не покупаются.
+  only-plain-items: true
+  # Можно ли продавать в творческом режиме.
+  in-creative: false
+  # Не чаще одной продажи за столько миллисекунд, более частые клики пропускаются.
+  cooldown-millis: 100
+  # Кнопка "Продать всё" продаёт и сезонные товары, если они есть в инвентаре.
+  all-takes-season: true
+
+menu:
+  # Что делает клик по товару: one (штука), stack (стак), half (половина), all (всё), none (ничего).
+  clicks:
+    left: stack
+    right: one
+    shift-left: all
+    shift-right: all
+
+# Где работает скупщик. Пусто = везде. regions - регионы WorldGuard.
+where:
+  worlds: []
+  regions: []
+
+# Кому писать в чат: all, nearby (рядом стоит житель-скупщик) или none.
+announce:
+  rotation: nearby
+  hot: nearby
+  season: all
+  radius: 48
+
+history:
+  # Сколько дней хранить журнал продаж. 0 = всегда.
+  keep-days: 60
+  # Строк на странице /buyerfy history.
+  page: 10
+
+# Звуки игры, "" = тихо.
+sounds:
+  sold: entity.experience_orb.pickup
+  refused: block.note_block.bass
+
+economy:
+  # auto = vault, затем startyfy (деньги StartyFy или его сборки под другим именем, когда нет Vault), cmi, playerpoints, builtin
+  # (что найдётся первым). Или строго одна из них.
+  provider: auto
+  format:
+    vault: "{amount}$"
+    cmi: "{amount}$"
+    playerpoints: "{amount} поинтов"
+    startyfy: "{amount}⛃"
+    builtin: "{amount}⛃"
+    # Аметисты из StartyFy (внутри они зовутся rubies). Их плагин берёт, только если валюта названа прямо: rubies.
+    rubies: "&#B57EDC{amount} ✦"
+    # Штуковины плагина Systematic, тоже только если названы прямо: currency: pebbles или pay: pebbles.
+    pebbles: "&#E8ECF1{amount} штук."
+  builtin:
+    start-balance: 0
+
+# Ежедневная сделка: каждый день у всех одно задание - заработать у скупщика сумму, продавая предметы одного вида.
+daily:
+  enabled: true
+  # Час, в который начинается новый день (по time-zone выше).
+  reset-hour: 0
+  # Показатель ежедневности: +1 за каждый выполненный день, не больше max.
+  # missed: reset - пропущенный день сбрасывает его в 0, minus - за каждый пропущенный день -1.
+  streak:
+    max: 14
+    missed: reset
+  # Задания. Каждый день плагин выбирает одно по очереди дат. text - "продавая любые предметы, которые {text}".
+  # sum - сколько заработать. items - материалы или имена товаров из items.yml.
+  tasks:
+    fishing:
+      text: "добываются с помощью рыбалки"
+      sum: 12000
+      items: [COD, SALMON, TROPICAL_FISH, PUFFERFISH, INK_SAC, NAUTILUS_SHELL, LILY_PAD, BOWL, STRING, LEATHER, ROTTEN_FLESH, BONE, TRIPWIRE_HOOK, STICK]
+    ores:
+      text: "добываются в шахте"
+      sum: 15000
+      items: [COAL, RAW_COPPER, COPPER_INGOT, RAW_IRON, IRON_INGOT, RAW_GOLD, GOLD_INGOT, REDSTONE, LAPIS_LAZULI, QUARTZ, AMETHYST_SHARD, DIAMOND, EMERALD]
+    farm:
+      text: "растут на ферме"
+      sum: 10000
+      items: [WHEAT, WHEAT_SEEDS, CARROT, POTATO, BEETROOT, MELON_SLICE, PUMPKIN, SUGAR_CANE, CACTUS, BAMBOO, COCOA_BEANS, NETHER_WART, SWEET_BERRIES]
+    mobs:
+      text: "падают с мобов"
+      sum: 12000
+      items: [ROTTEN_FLESH, BONE, STRING, SPIDER_EYE, GUNPOWDER, ENDER_PEARL, SLIME_BALL, BLAZE_ROD, GHAST_TEAR, MAGMA_CREAM, PHANTOM_MEMBRANE, ARROW]
+  # Награда за выполненный день: одна случайная, weight - вес. text - как она написана в меню.
+  # money: сумма, amethysts: аметисты StartyFy, item: "МАТЕРИАЛ число", command: команда консоли ({player}),
+  # multiplier: {level: 1, stacks: 60, scope: all} - множитель продаж (уровни в stages.yml), scope - all или категория множителей.
+  rewards:
+    - {weight: 30, text: "10 000 монет", money: 10000}
+    - {weight: 15, text: "Множитель I ур. на всё на 60 стаков", multiplier: {level: 1, stacks: 60, scope: all}}
+    - {weight: 20, text: "20 аметистов", amethysts: 20}
+    - {weight: 20, text: "32 золотых слитка", item: "GOLD_INGOT 32"}
+    - {weight: 15, text: "8 алмазов", item: "DIAMOND 8"}
+    - {weight: 10, text: "ключ испытаний", item: "TRIAL_KEY 1"}
+    - {weight: 5, text: "зловещий ключ испытаний", item: "OMINOUS_TRIAL_KEY 1"}

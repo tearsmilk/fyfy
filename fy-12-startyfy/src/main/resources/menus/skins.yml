@@ -1,0 +1,6 @@
+# Меню скинов. Как писать предметы: menus/core.yml
+skins:
+  frame: CYAN_STAINED_GLASS_PANE
+  corner: LIGHT_BLUE_STAINED_GLASS_PANE
+  type: NAME_TAG
+  clear: MILK_BUCKET

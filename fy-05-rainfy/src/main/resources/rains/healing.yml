@@ -1,0 +1,50 @@
+# Целебный дождь: лечит под открытым небом, сердца лечат сразу и дают запас здоровья.
+name: "{lang:healing.name}"
+description: ["{lang:healing.description.line1}", "{lang:healing.description.line2}"]
+rarity: common
+weight: 10
+duration: 3m
+zones: []
+min-players: 1
+
+visual:
+  weather: rain
+  time: none
+  bossbar-color: PINK
+  bossbar-style: SOLID
+  particles: {type: dust, color: "#FF8FA3", count: 10, radius: 9}
+
+drops:
+  rate: 0.5
+  radius: 8
+  height: 12
+  max-per-player: 6
+  max: 80
+  types:
+    heart:
+      type: item
+      item: {item: GLISTERING_MELON_SLICE, glint: true}
+      name: "&#FF5C7A❤"
+      lifetime: 20s
+
+triggers:
+  on-player-wet:
+    - every: 2s
+      do:
+        # Снимает то, что мешает лечиться.
+        - "clear-potion poison"
+        - "clear-potion wither"
+        - "heal 1"
+        - "feed 1 | chance 40"
+        - "particles heart 1 0.4 | chance 50"
+  on-drop-pickup:
+    - "heal 6"
+    - "potion absorption 1 30s"
+    - "sound entity.player.levelup 0.5 1.8"
+    - "actionbar {lang:healing.heart}"
+
+shop:
+  sell: true
+  price: 3000
+  currency: default
+  icon: GLISTERING_MELON_SLICE

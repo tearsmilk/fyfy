@@ -1,0 +1,10 @@
+rarity: mythic
+kind: fill
+# Доли блоков в процентах. "a|b" - если блока a нет в этой версии игры, берётся b.
+blocks:
+  netherrack: 30
+  nether_quartz_ore: 22
+  nether_gold_ore: 20
+  gilded_blackstone: 14
+  magma_block: 10
+  ancient_debris: 4

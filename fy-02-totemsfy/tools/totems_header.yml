@@ -1,0 +1,45 @@
+# ============================================================================
+#  TotemsFy (fy-02) - тотемы. Автор: tearsmilk
+# ============================================================================
+# Имя и описание тотема лежат в messages_<язык>.yml (totems.<id>). Их можно задать
+# и прямо здесь: name: "..." и description: ["..."] (так удобнее для своих тотемов).
+#
+# Поля тотема:
+#   enabled: true             выключить тотем, не удаляя его
+#   number: 1                 номер эффекта для core-шейдера (1-255)
+#   color: "#RRGGBB"          цвет частиц и экранного эффекта
+#   item: TOTEM_OF_UNDYING    любой материал или свой предмет:
+#                             nexo:id | oraxen:id | itemsadder:namespace:id
+#   custom-model-data: 7101   текстура из ресурспака (у своих предметов не трогается)
+#   item-model: ""            компонент item_model, 1.21.4+, например totemsfy:wave
+#   glint: false              блеск зачарования
+#   charges: 3                число зарядов
+#   cooldown: 0               перезарядка в секундах
+#   free-charge-chance: 0     шанс в %, что заряд не потратится
+#   vanilla-effects: true     оставить обычные эффекты тотема (реген, поглощение, огнестойкость)
+#   void-save: false          спасать из бездны
+#   particle / particle-count / sound / pitch
+#   shop: {enabled: true, price: 1000, currency: default}
+#         currency: default | vault | cmi | playerpoints | builtin
+#   screen-effect:            свой экранный эффект или core-шейдер для этого тотема
+#     glyph: "{glyph:my_id}"  глиф Nexo/Oraxen/ItemsAdder или любой символ
+#     color: "#FE0101"        цвет-метка, на которую реагирует твой шейдер
+#     font: ""                шрифт глифа, если не minecraft:default (нужен Paper)
+#     channel: title          title | subtitle | actionbar
+#     fade-in: 2, stay: 10, fade-out: 20   (в тиках)
+#
+# Способности (abilities) - список, выполняются по порядку, сочетай как угодно:
+#   себе:     heal {amount: max|N}, feed {amount, saturation}, extinguish,
+#             potion {effect, level, seconds}, invulnerable {seconds},
+#             thorns {seconds, percent}, vanish {seconds}, launch {power},
+#             repair {percent}, xp {amount}, money {amount, currency}
+#   врагам:   knockback {radius, power, lift}, pull {radius, power, lift},
+#             explosion {radius, damage, power}, damage {radius, damage},
+#             lightning {radius, damage, max-targets}, ignite {radius, seconds, damage},
+#             enemy_potion {effect, level, seconds, radius, damage},
+#             drain {radius, damage, heal-percent}, swap {radius, damage},
+#             arrows {count, speed, damage, fire}, summon {entity, count, seconds}
+#   движение: random_teleport {radius}, home, rewind {seconds}
+#   прочее:   command {command: "say {player}"}, message {text}, sound {sound, pitch},
+#             particles {particle, count, spread, color}, ring {radius, particle, color}
+# Радиус ограничен 24 блоками.

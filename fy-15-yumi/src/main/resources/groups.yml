@@ -1,0 +1,123 @@
+# Группы Yumi. Всё это можно менять и в игре: /yumi group <группа> ...
+# После правок руками: /yumi reload
+#
+#   weight       вес: чем больше, тем выше группа. Игроку показывается самая высокая из его групп
+#   tab          место в табе (чем больше, тем выше); без него - как weight
+#   display      имя группы
+#   prefix       что стоит перед ником. {display} - имя группы. Цвет в конце станет цветом ника
+#   suffix       что стоит после ника
+#   inherit      true: у группы есть все права групп, которые ниже
+#   parents      чьи права взять ещё: [demon]
+#   permissions  права, каждое с новой строки:
+#                  - "plugin.fly"       можно
+#                  - "-plugin.kick"     нельзя
+#                  - "plugin.*"         всё, что начинается с plugin.
+#                Точное право важнее звёздочки, высокая группа важнее низкой.
+#
+# Цвета: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>
+
+# Версия файла: по ней Yumi добавляет новые группы один раз. Не меняй.
+groups-version: 3
+
+groups:
+
+  # Есть у каждого.
+  default:
+    display: "Игрок"
+    prefix: ""
+    suffix: ""
+    permissions: []
+
+  # Стартовая группа.
+  chaos:
+    weight: 5
+    display: "<gradient:#B0BEC5:#546E7A>ᴄʜᴀᴏꜱ</gradient>"
+    prefix: "{display} &f"
+    suffix: ""
+    inherit: true
+    parents: []
+    permissions: []
+
+  aura:
+    weight: 10
+    display: "<gradient:#E0C3FC:#8EC5FC>ᴀᴜʀᴀ</gradient>"
+    prefix: "{display} &f"
+    suffix: ""
+    inherit: true
+    parents: []
+    permissions: []
+
+  # Вайп-донат: покупается только на вайп.
+  wipe:
+    weight: 15
+    display: "<gradient:#FFE082:#FF8F00>ᴡɪᴘᴇ</gradient>"
+    prefix: "{display} &f"
+    suffix: ""
+    inherit: true
+    parents: []
+    permissions: []
+
+  holly:
+    weight: 20
+    display: "<gradient:#B4F07B:#3BB54A>ʜᴏʟʟʏ</gradient>"
+    prefix: "{display} &f"
+    suffix: ""
+    inherit: true
+    parents: []
+    permissions: []
+
+  crystal:
+    weight: 30
+    display: "<gradient:#C9F6FF:#3AA8FF>ᴄʀʏꜱᴛᴀʟ</gradient>"
+    prefix: "{display} &f"
+    suffix: ""
+    inherit: true
+    parents: []
+    permissions: []
+
+  wizard:
+    weight: 40
+    display: "<gradient:#C38BFF:#5B2BFF>ᴡɪᴢᴀʀᴅ</gradient>"
+    prefix: "{display} &f"
+    suffix: ""
+    inherit: true
+    parents: []
+    permissions: []
+
+  demon:
+    weight: 50
+    display: "<gradient:#FF8A8A:#C40000>ᴅᴇᴍᴏɴ</gradient>"
+    prefix: "{display} &f"
+    suffix: ""
+    inherit: true
+    parents: []
+    permissions: []
+
+  succub:
+    weight: 60
+    display: "<gradient:#FFB3D9:#FF2D95>ꜱᴜᴄᴄᴜʙ</gradient>"
+    prefix: "{display} &f"
+    suffix: ""
+    inherit: true
+    parents: []
+    permissions: []
+
+  hype:
+    weight: 70
+    display: "<gradient:#FFC400:#FF3D00>ʜʏᴘᴇ</gradient>"
+    prefix: "{display} &f"
+    suffix: ""
+    inherit: true
+    parents: []
+    permissions: []
+
+  # Донат за Штуковины: префикс выше всех, а в табе он между demon и succub (tab).
+  qwerty:
+    weight: 100
+    tab: 55
+    display: "<gradient:#E8ECF1:#9AA4B2>ǫᴡᴇʀᴛʏ</gradient>"
+    prefix: "{display} &f"
+    suffix: ""
+    inherit: false
+    parents: []
+    permissions: []

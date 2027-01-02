@@ -1,0 +1,177 @@
+# Texts of Yumi in English. An empty text "" is not sent.
+texts-version: 2
+# Colours with names are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#window} {#text} {#accent} {#good} {#bad} {#title} {#title-end}.
+# Your own ones work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
+prefix: "<gradient:{#title}:{#title-end}>Groups</gradient> {#soft}» "
+
+# Short words for days, hours, minutes, seconds.
+time:
+  units: "d h min s"
+  date: "dd.MM.yyyy HH:mm"
+  forever: "forever"
+  until: "{time} left, until {date}"
+
+group:
+  give: "{#good}Group {group} {#good}given: {#text}{player}{#good}, {#accent}{time}"
+  set: "{#good}{#text}{player} {#good}now has only the group {group}{#good}, {#accent}{time}"
+  take: "{#good}Group {group} {#good}taken: {#text}{player}"
+  fresh: "{#main}{player} has not been here yet. It will work when he joins. Check that the name is exact, with capital and small letters."
+
+permission:
+  set: "{#good}Permission {#text}{node} {#good}given: {#text}{player}{#good}, {#accent}{time}"
+  denied: "{#good}Permission {#text}{node} {#good}forbidden: {#text}{player}{#good}, {#accent}{time}"
+  unset: "{#good}Permission {#text}{node} {#good}removed: {#text}{player}"
+  all: "{#bad}{#text}{player} {#bad}can do everything on this server now."
+
+# What the player sees.
+you:
+  give: "{#good}You were given the group {group}{#good}, {#accent}{time}"
+  set: "{#good}Your group is now {group}{#good}, {#accent}{time}"
+  take: "{#main}The group {group} {#main}was taken from you."
+  ended: "{#main}The group {group} {#main}has ended."
+
+deny:
+  permission: "{#bad}No permission."
+  player: "{#bad}{#text}{player} {#bad}has not been here yet. {#soft}You can use his UUID."
+  group: "{#bad}There is no group {#text}{group}{#bad}. {#soft}All groups: {#text}/yumi list"
+  time: "{#bad}{#text}{time} {#bad}is not a time. {#soft}Examples: {#text}30d{#soft} days, {#text}2m{#soft} months, {#text}3y{#soft} years, {#text}12h{#soft} hours, {#text}10min{#soft} minutes, {#text}1m15d"
+  change: "{#soft}Nothing has changed for {#text}{player}{#soft}, it was so already."
+  node: "{#bad}You cannot hand out what you do not have: {#text}{node}"
+  guarded: "{#bad}Only the console or a player with full rights can change {#text}{node}"
+  above: "{#bad}{player} is above you, you cannot change him."
+  above-group: "{#bad}The group {group} {#bad}is above yours."
+  hurts: "{#bad}The group {group} {#bad}would lose permissions, and it is above yours."
+  held: "{#bad}The group {#text}{group} {#bad}was deleted and players still have it. The console or an op can bring it back."
+  valid: "{#bad}{node} is not a permission. {#soft}Example: {#text}plugin.fly{#soft}, {#text}plugin.*"
+  disk: "{#bad}It could not be written to the disk, nothing has changed. The console has the details."
+
+edit:
+  done: "{#good}Group {group} {#good}changed."
+  created: "{#good}Group {group} {#good}created, weight 1. {#soft}Next: {#text}/yumi group <group> display, prefix, weight"
+  deleted: "{#good}Group {#text}{group} {#good}deleted. {#soft}Players do not lose it: create it again and they have it back."
+  confirm: "{#main}Players in {#text}{group}{#main}: {#text}{count}{#main}. Really delete it? {#text}/yumi group delete {group} confirm"
+  exists: "{#bad}The group {#text}{group} {#bad}exists already."
+  name: "{#bad}Names of groups: small letters, digits, _ and -. {#soft}What people see is {#text}display"
+  default: "{#bad}The group default cannot be deleted, everybody has it."
+  nothing: "{#soft}It was so already, nothing has changed."
+  by-hand: "{#bad}This group is written in one line in groups.yml. Change the file by hand, then {#text}/yumi reload"
+  broken: "{#bad}groups.yml has an error or cannot be written, nothing has changed. The console has the details."
+
+reloaded: "{#good}The files were read again."
+reloaded-errors: "{#bad}There is an error in the files, see the console. What is wrong works as before."
+
+info:
+  none: "none"
+  deleted: "{#bad}there is no such group now"
+  everybody: "everybody"
+  list: "{#main}All groups, the highest first:"
+  list-line: "{#dark}{weight} {group} {#dark}({id}) {#soft}players: {#text}{count}{#soft}, permissions: {#text}{nodes}"
+  user:
+    - "{#main}Player {#text}{player} {#dark}{uuid}"
+    - "{#soft}Main group: {group}{#soft}, in the chat: {prefix}"
+  group:
+    - "{#main}Group {group} {#dark}({id})"
+    - "{#soft}Weight: {#text}{weight}{#soft}, players: {#text}{count}{#soft}, looks like: {example}"
+    - "{#soft}Has the permissions of: {#text}{from}"
+  group-line: "{#dark}- {group} {#soft}{time}"
+  node-line: "{#dark}- {#good}{node} {#soft}{time}"
+  node-line-denied: "{#dark}- {#bad}{node} {#soft}forbidden {time}"
+  node-none: "{#dark}- {#soft}no permissions of its own"
+
+placeholder:
+  has: "yes"
+  none: "none"
+
+ask:
+  cancel: "{#soft}To cancel, write {#text}cancel"
+  cancelled: "{#soft}Cancelled."
+  time: "{#main}For how long? {#soft}Write in the chat: {#text}30d{#soft}, {#text}2m {#soft}(months), {#text}1y{#soft}, {#text}forever"
+
+usage:
+  group:
+    - "{#text}/yumi group give <name> <group> [time] {#soft}- give"
+    - "{#text}/yumi group set <name> <group> [time] {#soft}- only this one, take the others"
+    - "{#text}/yumi group take <name> <group> {#soft}- take"
+    - "{#soft}Time: 1d day, 2m months, 3y years, 12h hours, 1m15d. Without a time it is forever."
+  permission:
+    - "{#text}/yumi permission set <name> <permission> [true|false] [time]"
+    - "{#text}/yumi permission unset <name> <permission>"
+    - "{#soft}Full rights: {#text}/yumi permission set <name> * {#soft}(from the console)"
+  user:
+    - "{#text}/yumi user <name> info"
+  edit:
+    - "{#text}/yumi group create|delete|info <group>"
+    - "{#text}/yumi group <group> prefix|suffix|display <text> {#soft}- quotes keep a space at the end: \"VIP &f\""
+    - "{#text}/yumi group <group> weight <number>{#soft}, {#text}inherit true|false"
+    - "{#text}/yumi group <group> parent add|remove <group>"
+    - "{#text}/yumi group <group> permission set|unset <permission> [true|false]"
+
+help:
+  - "{#main}Yumi: groups and permissions"
+  - "{#text}/yumi {#soft}- menu"
+  - "{#text}/yumi group give|set <name> <group> [time]"
+  - "{#text}/yumi group take <name> <group>"
+  - "{#text}/yumi permission set <name> <permission> [true|false] [time]"
+  - "{#text}/yumi permission unset <name> <permission>"
+  - "{#text}/yumi user <name> info{#soft}, {#text}/yumi list{#soft}, {#text}/yumi reload"
+  - "{#text}/yumi group create|delete|info <group>"
+  - "{#text}/yumi group <group> prefix|suffix|display|weight|inherit|parent|permission"
+  - "{#soft}Time: {#text}1d {#soft}day, {#text}2m {#soft}months, {#text}3y {#soft}years, {#text}12h {#soft}hours, {#text}10min {#soft}minutes"
+
+gui:
+  line: "{#dark}- {group} {#soft}{time}"
+  how-give: "{#main}Left click {#soft}- give forever\n{#main}Shift + left click {#soft}- give for a time"
+  how-take: "{#main}Right click {#soft}- take\n{#main}Shift + left click {#soft}- add time"
+  common:
+    previous: {name: "{#main}Back"}
+    next: {name: "{#main}Next"}
+    back: {name: "{#main}Back"}
+  main:
+    title: "{#window}Players"
+    player:
+      name: "{#text}{player}"
+      lore:
+        - "{#soft}Main group: {group}"
+        - "{groups}"
+        - ""
+        - "{#main}Left click {#soft}- groups of this player"
+    groups:
+      name: "{#accent}All groups"
+      lore:
+        - "{#soft}Groups: {#text}{count}"
+  player:
+    title: "{#window}Groups: {player}"
+    group:
+      name: "{group}"
+      lore:
+        - "{#soft}Not given"
+        - "{how}"
+    group-has:
+      name: "{group}"
+      lore:
+        - "{#good}Given: {#text}{time}"
+        - "{how}"
+  groups:
+    title: "{#window}All groups"
+    group:
+      name: "{group}"
+      lore:
+        - "{#soft}Looks like: {example}"
+        - "{#soft}Weight: {#text}{weight}"
+        - "{#soft}Players: {#text}{count}"
+        - "{#soft}Own permissions: {#text}{nodes}"
+        - "{#dark}{id}"
+    default:
+      name: "{group}"
+      lore:
+        - "{#soft}Everybody has it"
+        - "{#soft}Own permissions: {#text}{nodes}"
+        - "{#dark}{id}"
+  own:
+    title: "{#window}Your groups"
+    group:
+      name: "{group}"
+      lore:
+        - "{#text}{time}"
+    none:
+      name: "{#soft}No groups yet"

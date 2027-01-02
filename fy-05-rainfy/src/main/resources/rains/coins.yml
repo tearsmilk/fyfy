@@ -1,0 +1,78 @@
+# Монетный дождь. Это же образец со всеми настройками падающих предметов.
+# Полный список моментов, действий и условий: README, глава "Свои эффекты".
+
+# {lang:...} берёт текст из lang/rains_<язык>.yml. Можно написать текст прямо здесь.
+name: "{lang:coins.name}"
+description: ["{lang:coins.description.line1}", "{lang:coins.description.line2}"]
+# common, rare, epic, mythic, legendary
+rarity: common
+# Вес среди дождей той же редкости. 0 = сам не начинается, только командой и покупкой.
+weight: 10
+# Можно промежуток: 2m-4m
+duration: 3m
+# Где может начаться сам. Пусто = default-zone из config.yml. Пример: ["region:spawn", "world:world"]
+zones: []
+min-players: 1
+
+# Что видят только игроки под дождём. Настоящая погода сервера не меняется.
+visual:
+  weather: rain          # rain | clear | none
+  time: none             # none | day | night | число тиков
+  bossbar-color: YELLOW
+  bossbar-style: SOLID
+  particles: {type: dust, color: "#FFD447", count: 6, radius: 10}
+
+drops:
+  # Штук в секунду около каждого игрока под открытым небом.
+  rate: 2
+  radius: 9
+  height: 14
+  max-per-player: 20
+  max: 200
+  # Сколько штук один игрок может подобрать за дождь. 0 = сколько угодно.
+  pickup-limit: 0
+  types:
+    copper:
+      type: item
+      item: {item: GOLD_NUGGET, glint: true}
+      weight: 70
+      value: 5-15        # {value} в действиях
+      name: "&#FFD447{value}"   # надпись над монетой, "" - без надписи
+      lifetime: 25s
+      score: 1           # очки в топ
+    gold:
+      type: item
+      item: {item: GOLD_INGOT, glint: true}
+      weight: 25
+      value: 30-60
+      name: "&#FFB347{value}"
+      lifetime: 25s
+      score: 3
+    treasure:
+      type: item
+      item: {item: GOLD_BLOCK, glint: true}
+      weight: 5
+      value: 150-300
+      name: "&#FF7A3D&l{value}"
+      glow: true
+      lifetime: 25s
+      score: 10
+      on-land: ["sound block.anvil.land 0.4 1.6"]
+
+triggers:
+  on-drop-pickup:
+    - "money {value}"
+    - "actionbar {lang:coins.pickup}"
+    - "sound entity.experience_orb.pickup 0.7 1.4"
+  on-top-player:
+    - at: 1
+      do:
+        - "money 500"
+        - "message {lang:coins.top}"
+
+shop:
+  sell: true
+  price: 5000
+  # default = economy.provider из config.yml. Этой же валютой платят монеты.
+  currency: default
+  icon: GOLD_INGOT

@@ -1,0 +1,170 @@
+# Тексты BowFy. Цвета: &a, &#RRGGBB, <gradient:#a:#b>текст</gradient>, <rainbow>.
+# Глифы: {glyph:имя}. Работают плейсхолдеры PlaceholderAPI. Пустая строка "" отключает сообщение.
+prefix: "<gradient:#4DE1FF:#B45CFF>&lBowFy</gradient> &8» &r"
+
+item:
+  name: "{bow} &8[{mode}&8]"
+  no-mode: "&7нет режима"
+  # Строка с {wear} видна только у луков с прочностью или зарядами.
+  lore:
+    - "{rarity}"
+    - "&7{description}"
+    - ""
+    - "&7Режим: {mode} &8({mode_rarity}&8)"
+    - "&7 {mode_description}"
+    - "&7Открыто режимов: &f{count}"
+    - "&7Урон &f{damage}&7/{damage_max}  Скорость &f{speed}&7/{speed_max}  Перезарядка &f{cooldown}&7/{cooldown_max}"
+    - "{wear}"
+    - ""
+    - "&7Shift + ПКМ или колесо: сменить режим"
+    - "&7Shift + ЛКМ: все режимы"
+  wear-durability: "&7Прочность: &f{left}&7/{max}"
+  wear-charges: "&7Заряды: &f{left}&7/{max}"
+
+stats:
+  damage: "Урон"
+  speed: "Скорость полёта"
+  cooldown: "Перезарядка"
+
+# Названия предметов, которые тратят режимы.
+ammo-items:
+  GUNPOWDER: "порох"
+  IRON_NUGGET: "железные самородки"
+  STRING: "нить"
+  ENDER_PEARL: "жемчуг Края"
+  ENDER_EYE: "око Края"
+
+use:
+  switched: "&7Режим: {mode} &8({rarity}&8)"
+  bar: "{mode} &8| {state}{wear}"
+  bar-ready: "&aготов"
+  bar-wait: "&c{time} с"
+  bar-wear: " &8| &7{left}/{max}"
+  cooldown: "{mode} &cперезаряжается: {time} с"
+  no-mode: "&cУ этого лука нет доступного режима."
+  locked: "&cРежим {mode} &cне открыт на этом луке."
+  worn: "&cЛук разряжен. Пополнить: /bow upgrade"
+  forbidden: "&cЗдесь этот лук не стреляет."
+  no-ammo:
+    arrow: "{mode}&c: нужно стрел: {amount}"
+    item: "{mode}&c: нужно {item} x{amount}"
+    money: "{mode}&c: выстрел стоит {amount}"
+    free: ""
+
+gui:
+  mode-lore:
+    - "{rarity}"
+    - "&7{description}"
+    - ""
+    - "&7Перезарядка: &f{cooldown} с"
+    - "&7Выстрел: &f{ammo}"
+  ammo:
+    arrow: "стрелы x{amount}"
+    item: "{item} x{amount}"
+    money: "{amount}"
+    free: "бесплатно"
+  too-expensive: "&cНе хватает {missing}"
+  shop:
+    title: "<gradient:#1E6FD9:#7A2FD0>&lЛуки и режимы</gradient> &7{page}/{pages}"
+    offer-lore:
+      - ""
+      - "&7Цена: &#FFD447{price}"
+      - "{action}"
+    can-buy: "&a▶ Нажми, чтобы купить"
+    owned-lore: ["&aУже открыт на луке в руке"]
+    locked-lore: ["&cЭтот лук не принимает такой режим"]
+    hold-lore: ["&7Цена: &#FFD447{price}", "&eВозьми лук в руку, чтобы купить режим"]
+    previous: {name: "&eНазад", lore: []}
+    next: {name: "&eВперёд", lore: []}
+    bows: {name: "&bЛуки", lore: []}
+    modes: {name: "&dРежимы", lore: ["&7Открываются на луке, который у тебя в руке"]}
+    balance: {name: "&#FFD447Баланс: &f{balance}", lore: []}
+    upgrades: {name: "&6Улучшения", lore: ["&7Урон, скорость, перезарядка"]}
+    wheel: {name: "&aКолесо режимов", lore: ["&7Shift + ЛКМ с луком в руке"]}
+  upgrades:
+    title: "<gradient:#D9822B:#A03BD0>&lУлучшения лука</gradient>"
+    scale-full: "&a■"
+    scale-empty: "&8■"
+    buy-lore: ["&7После покупки: &f{next}%", "", "&7Цена: &#FFD447{price}", "{action}"]
+    can-buy: "&a▶ Нажми, чтобы улучшить"
+    max-lore: ["", "&aМаксимальный уровень"]
+    damage: {name: "&cУрон {level}/{max}", lore: ["{scale}", "&7Сейчас: &f+{now}%"]}
+    speed: {name: "&bСкорость полёта {level}/{max}", lore: ["{scale}", "&7Сейчас: &f+{now}%"]}
+    cooldown: {name: "&eПерезарядка {level}/{max}", lore: ["{scale}", "&7Сейчас короче на &f{now}%"]}
+    refill: {name: "&aПополнить", lore: ["&7Осталось: &f{left}/{max}", "&7Цена: &#FFD447{price}"]}
+    balance: {name: "&#FFD447Баланс: &f{balance}", lore: []}
+    back: {name: "&eВ магазин", lore: []}
+  wheel:
+    title: "<gradient:#1E6FD9:#B45CFF>&lРежимы</gradient> &7{count}"
+    wait: "&cПерезарядка: {time} с"
+    current: "&aВыбран"
+    select: "&eНажми, чтобы выбрать"
+    next: {name: "&eЕщё режимы", lore: []}
+    shop: {name: "&dКупить режимы", lore: []}
+
+shop:
+  usage: "&cИспользование: /bow buy <bow|mode> <id>"
+  hold-bow: "&cВозьми в руку лук BowFy."
+  bought-bow: "&aКуплен {bow} &aза &#FFD447{price}"
+  bought-mode: "&aРежим {mode} &aоткрыт за &#FFD447{price}"
+  upgraded: "&a{stat}: уровень {level}, потрачено &#FFD447{price}"
+  refilled: "&aЛук пополнен за &#FFD447{price}"
+  has-mode: "&eРежим {mode} &eуже открыт на этом луке."
+  not-allowed: "&c{bow} &cне принимает режим {mode}&c."
+  max-level: "&eУже максимальный уровень."
+  no-upgrade: "&cЭтот лук так не улучшается."
+  no-refill: "&cЭтот лук не нужно или нельзя пополнить."
+  full: "&eЛук и так полон."
+  no-money: "&cНе хватает денег: нужно {price}, у тебя {balance}."
+  no-space: "&cНет свободного места в инвентаре."
+  no-economy: "&cЭкономика для этой покупки недоступна. Сообщи администрации."
+  failed: "&cОплата не прошла, деньги не списаны."
+  not-sold: "&cЭто не продаётся."
+  disabled: "&cМагазин выключен."
+
+list:
+  bows: "&7Луки:"
+  modes: "&7Режимы:"
+  line: " &8• &7{id} &8- {name} &8- {rarity} &8- &#FFD447{price}"
+
+give:
+  done: "&aВыдано игроку {player}: {bow}"
+  changed: "&aГотово: {bow} &aигрока {player} изменён."
+  no-bow: "&cУ {player} нет в руке лука BowFy."
+  nothing: "&eНичего не изменилось: уже открыто, лук такое не принимает или уровень выше максимума."
+
+eco:
+  balance: "&7Баланс {player}: &#FFD447{balance}"
+  closed: "&cБаланс &f{player}&c закрыт: ошибка в balances.yml. Подробности в консоли."
+  usage: "&cИспользование: /bow eco <give|take|set|balance> <игрок> [сумма] (встроенная экономика)"
+
+export:
+  done: "&aМеню записано: &f{file}"
+  usage: "&cИспользование: /bow export <deluxemenus|chestcommands>"
+
+general:
+  no-permission: "&cНедостаточно прав."
+  player-only: "&cКоманда для игроков."
+  no-player: "&cИгрок не найден."
+  no-bow: "&cТакого лука нет. Список: /bow list"
+  no-mode: "&cТакого режима нет. Список: /bow list"
+  no-stat: "&cНужно: damage, speed или cooldown и уровень от 0."
+  reloaded: "&aПерезагружено. Луков: {bows}, режимов: {modes}"
+  error: "&cНе удалось записать файл, подробности в консоли."
+
+help:
+  player:
+    - "&e/bow &8- &7магазин"
+    - "&e/bow mode [id] &8- &7колесо режимов или сразу режим"
+    - "&e/bow upgrade [damage|speed|cooldown] &8- &7улучшения лука в руке"
+    - "&e/bow refill &8- &7пополнить прочность или заряды"
+    - "&e/bow buy <bow|mode> <id> &8- &7купить"
+    - "&e/bow list &8- &7все луки и режимы"
+    - "&e/bow balance &8- &7баланс"
+  admin:
+    - "&6/bow give <игрок> <лук> [режим]"
+    - "&6/bow unlock <игрок> <режим|all> &8- &7открыть на луке в руке"
+    - "&6/bow level <игрок> <damage|speed|cooldown> <уровень>"
+    - "&6/bow eco <give|take|set|balance> <игрок> [сумма]"
+    - "&6/bow export <deluxemenus|chestcommands>"
+    - "&6/bow reload"

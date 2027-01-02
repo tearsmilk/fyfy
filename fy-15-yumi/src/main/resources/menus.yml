@@ -1,0 +1,29 @@
+# Предметы-кнопки. item: материал, nexo:id, oraxen:id или itemsadder:namespace:id.
+# Можно добавить custom-model-data: 1 и item-model: namespace:id (1.21.4+).
+# Тексты и заголовки меню лежат в messages_<язык>.yml (gui.*).
+file-version: 1
+
+# Рамка вокруг меню и её углы.
+filler: {enabled: true, item: GRAY_STAINED_GLASS_PANE}
+corner: {enabled: true, item: LIGHT_BLUE_STAINED_GLASS_PANE}
+
+common:
+  previous: {item: ARROW}
+  next: {item: ARROW}
+  back: {item: ARROW}
+
+main:
+  groups: {item: NAME_TAG}
+
+# Группы игрока: есть и нет.
+player:
+  group: {item: GRAY_DYE}
+  group-has: {item: LIME_DYE}
+
+groups:
+  group: {item: NAME_TAG}
+  default: {item: PAPER}
+
+own:
+  group: {item: NAME_TAG}
+  none: {item: GRAY_DYE}

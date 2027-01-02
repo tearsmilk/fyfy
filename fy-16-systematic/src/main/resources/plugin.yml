@@ -1,0 +1,78 @@
+name: Systematic
+version: '${project.version}'
+main: me.tearsmilk.systematic.SystematicPlugin
+api-version: '26.3'
+author: tearsmilk
+description: The mechanics of the server in one place. Pebbles, a currency you can hold, and trading between players.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [StartyFy, Vault, PlaceholderAPI, Nexo, Oraxen, ItemsAdder]
+
+commands:
+  systematic:
+    description: For admins.
+    usage: /systematic
+    permission: systematic.admin
+  shtuka:
+    description: Pebbles, what they are and who has most.
+    usage: /shtuka
+    aliases: [kameshki, pebbles]
+    permission: systematic.use
+
+  credits:
+    description: Credits.
+    usage: /credits
+    aliases: [credit]
+    permission: systematic.credits
+
+  tituls:
+    description: Titles.
+    usage: /tituls
+    permission: systematic.titles
+
+  exchange:
+    description: The credits exchange.
+    usage: /exchange
+    permission: systematic.exchange
+
+  trade:
+    description: Trade things and coins with another player.
+    usage: /trade
+    permission: systematic.trade
+
+  trap:
+    description: Traps, for admins.
+    usage: /trap give <player> [amount] | /trap reload
+    aliases: [traps]
+    permission: systematic.trap.admin
+
+permissions:
+  systematic.trap:
+    description: Use a trap item.
+    default: true
+  systematic.trap.admin:
+    description: /trap give and /trap reload.
+    default: op
+  systematic.exchange:
+    description: /exchange.
+    default: true
+  systematic.titles:
+    description: /tituls, his own titles.
+    default: true
+  systematic.titles.admin:
+    description: /tituls give and list.
+    default: op
+  systematic.credits:
+    description: /credits, his own.
+    default: true
+  systematic.credits.admin:
+    description: /credits give and take.
+    default: op
+  systematic.trade:
+    description: /trade.
+    default: true
+  systematic.use:
+    description: /shtuka.
+    default: true
+  systematic.admin:
+    description: Give and take pebbles, reload, pebbles in creative mode.
+    default: op

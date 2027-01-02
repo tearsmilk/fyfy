@@ -1,0 +1,56 @@
+# Дождь подарков. Внутри бывает хорошее и плохое, шансы задают weight в списке on-drop-pickup.
+name: "{lang:gifts.name}"
+description: ["{lang:gifts.description.line1}", "{lang:gifts.description.line2}"]
+rarity: mythic
+weight: 10
+duration: 2m
+zones: []
+min-players: 1
+
+visual:
+  weather: rain
+  time: none
+  bossbar-color: PINK
+  bossbar-style: SEGMENTED_6
+  particles: {type: dust, color: "#FF6BD6", count: 8, radius: 9}
+
+drops:
+  rate: 0.5
+  radius: 9
+  height: 14
+  max-per-player: 8
+  max: 100
+  pickup-limit: 25
+  types:
+    gift:
+      type: item
+      item: {item: CHEST, glint: true}
+      name: "{lang:gifts.gift}"
+      glow: true
+      lifetime: 30s
+
+triggers:
+  on-drop-pickup:
+    - "sound entity.player.levelup 0.6 1.6"
+    - pick: 1              # одна строка из списка, по весам
+      do:
+        # хорошее
+        - {weight: 22, do: ["money 100-300", "actionbar {lang:gifts.money}"]}
+        - {weight: 14, do: ["xp 50-150", "actionbar {lang:gifts.xp}"]}
+        - {weight: 12, do: ["item GOLD_INGOT 2-5", "actionbar {lang:gifts.gold}"]}
+        - {weight: 6, do: ["item DIAMOND 1-2", "actionbar {lang:gifts.diamonds}"]}
+        - {weight: 5, do: ["item GOLDEN_APPLE 1", "actionbar {lang:gifts.apple}"]}
+        - {weight: 12, do: ["random-potion speed,strength,haste,regeneration,jump_boost 2 30s", "actionbar {lang:gifts.potion}"]}
+        # плохое
+        - {weight: 9, do: ["launch 1.1", "potion slow_falling 1 10s", "actionbar {lang:gifts.jump}"]}
+        - {weight: 7, do: ["spawn-mob ZOMBIE 2 4 lifetime=60s", "actionbar {lang:gifts.zombies}"]}
+        - {weight: 6, do: ["lightning", "damage 4 | if health > 5", "actionbar {lang:gifts.lightning}"]}
+        - {weight: 5, do: ["explosion 3 3 0.8", "actionbar {lang:gifts.explosion}"]}
+        - {weight: 5, do: ["teleport random 12", "sound entity.enderman.teleport", "actionbar {lang:gifts.teleport}"]}
+        - {weight: 4, do: ["freeze 3s", "actionbar {lang:gifts.freeze}"]}
+
+shop:
+  sell: true
+  price: 12000
+  currency: default
+  icon: CHEST

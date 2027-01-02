@@ -1,0 +1,170 @@
+# ============================================================================
+#  EnchantFy (fy-19) - автор tearsmilk, лицензия MIT
+#  https://github.com/tearsmilk/fyfy
+# ============================================================================
+#   messages_*.yml   все тексты, имена чар и книги
+#
+# После правок: /enchant reload.
+
+file-version: 1
+
+# ru_ru или en_en. Свой язык: скопируй messages_ru_ru.yml, назови messages_имя.yml и впиши имя сюда.
+language: ru_ru
+
+style:
+  # Цвета книг, меню и сообщений. В текстах они пишутся по имени: {#accent}.
+  palette:
+    book: "#FF4D8D"       # начало перелива имени книги
+    book-end: "#DC143C"   # конец перелива имени книги
+    bar: "#DC143C"        # полоски ┃ и стрелки ►
+    accent: "#FFD54F"     # проценты и числа
+    silver: "#E8ECF1"     # обычный текст: начало перелива
+    silver-end: "#9AA4B2" # обычный текст: конец перелива
+    soft: "#9AA4B2"       # подсказки
+    dark: "#6F7885"       # линии и мелочи
+    text: "#E8ECF1"       # имена и действия
+    good: "#8FD1A8"       # можно, получилось
+    bad: "#DC143C"        # нельзя, ошибка
+    window: "#555555"     # заголовки окон
+
+# Чары книг. Шансы слияния двух одинаковых книг в процентах: raise - уровень +1, keep - не меняется, lower - уровень -1.
+# Сумма не обязана быть 100, берётся доля от суммы. На самом низком уровне шанс понижения уходит в "не меняется".
+# levels: свои шансы для уровня книги, например  levels: {9: {raise: 10, keep: 45, lower: 45}}
+# items: на что вешается. Пусто = как у этих чар в игре. Иначе типы предметов: _PICKAXE (все кирки), DIAMOND_SWORD, ...
+enchants:
+  # --- чары игры выше их обычного предела ---
+  looting:
+    enabled: true
+    vanilla: minecraft:looting
+    steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    chances: {raise: 30, keep: 35, lower: 35}
+    items: []
+  fortune:
+    enabled: true
+    vanilla: minecraft:fortune
+    steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    chances: {raise: 30, keep: 35, lower: 35}
+    items: []
+  efficiency:
+    enabled: true
+    vanilla: minecraft:efficiency
+    steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    chances: {raise: 30, keep: 35, lower: 35}
+    items: []
+  sweeping_edge:
+    enabled: true
+    vanilla: minecraft:sweeping_edge
+    steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    chances: {raise: 30, keep: 35, lower: 35}
+    items: []
+  # --- свои чары ---
+  drill:
+    enabled: true
+    # 3 = копает 3x3, 5 = 5x5, 7 = 7x7
+    steps: [3, 5, 7]
+    chances: {raise: 30, keep: 35, lower: 35}
+    items: [_PICKAXE, _SHOVEL]
+    # Бур ломает только то, для чего инструмент создан (кирка - камень и руды, лопата - земля и песок),
+    # каждый блок как обычным ударом: защита территорий может запретить, прочность тратится за каждый блок.
+    # Эти блоки бур не трогает никогда:
+    skip: [SPAWNER, TRIAL_SPAWNER, VAULT, BUDDING_AMETHYST, REINFORCED_DEEPSLATE, END_PORTAL_FRAME]
+    # Не ломать блоки с содержимым (сундуки, печи, воронки и т.п.)
+    skip-tile-blocks: true
+    # true = пока игрок крадётся, бур копает один блок
+    sneak-disables: false
+  magnet:
+    enabled: true
+    steps: [1, 2]
+    chances: {raise: 30, keep: 35, lower: 35}
+    items: [_PICKAXE]
+    # Добыча и опыт с блоков ближе этого радиуса (в блоках) сразу попадают в инвентарь, по уровням.
+    # Не влезло - падает на землю как обычно.
+    radius: [4, 8]
+  autosmelt:
+    enabled: true
+    steps: [1, 2]
+    chances: {raise: 30, keep: 35, lower: 35}
+    items: [_PICKAXE]
+    # Плавится только то, что выпало из самой руды (или из блока, который сам есть в этом списке). Вещи из
+    # сломанных сундуков, бочек и печей не трогаются.
+    # Что во что плавится и сколько опыта даёт за штуку (как в печи). Слитков выпадает: сколько выпало бы руды x уровень.
+    smelt:
+      RAW_IRON: {to: IRON_INGOT, xp: 0.7}
+      IRON_ORE: {to: IRON_INGOT, xp: 0.7}
+      DEEPSLATE_IRON_ORE: {to: IRON_INGOT, xp: 0.7}
+      RAW_GOLD: {to: GOLD_INGOT, xp: 1.0}
+      GOLD_ORE: {to: GOLD_INGOT, xp: 1.0}
+      DEEPSLATE_GOLD_ORE: {to: GOLD_INGOT, xp: 1.0}
+      RAW_COPPER: {to: COPPER_INGOT, xp: 0.7}
+      COPPER_ORE: {to: COPPER_INGOT, xp: 0.7}
+      DEEPSLATE_COPPER_ORE: {to: COPPER_INGOT, xp: 0.7}
+      ANCIENT_DEBRIS: {to: NETHERITE_SCRAP, xp: 2.0}
+    # давать опыт как печь
+    furnace-xp: true
+  farmer:
+    enabled: true
+    steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    chances: {raise: 30, keep: 35, lower: 35}
+    items: [_SWORD]
+    # сколько процентов опыта сверху за каждый уровень
+    percent-per-level: 20
+    # работает и при убийстве игроков
+    players: false
+  # --- Починка: только из книг. 1/4 + 1/4 = 2/4, 2/4 + 2/4 = полная.
+  # Шансы как у всех: 2/4 может упасть до 1/4. Полная - это уже обычная книга Починки игры ---
+  mending:
+    enabled: true
+    vanilla: minecraft:mending
+    steps: [1, 2, 4]
+    chances: {raise: 30, keep: 35, lower: 35}
+    items: []
+
+anvil:
+  # Сколько уровней опыта стоит слить две книги и повесить книгу на предмет. 0 = бесплатно.
+  # Не больше 39: от 40 игра сама пишет "Слишком дорого".
+  cost:
+    fuse: 1
+    apply: 3
+  # Не вешать чары, которые в игре несовместимы с уже имеющимися (Удача и Шёлковое касание).
+  respect-conflicts: true
+  # При соединении двух предметов в наковальне не опускать уровни выше обычного предела (Добыча X + Добыча III = Добыча X).
+  keep-high-levels: true
+
+# Починка убрана из всего, что даёт игра. Выключать по одному можно здесь.
+mending-removal:
+  enchanting-table: true
+  villagers: true
+  loot: true          # сундуки, в том числе сокровищницы испытаний, и добыча с мобов
+  vaults: true        # хранилища испытаний
+  fishing: true
+  bartering: true
+  mob-drops: true
+  # Книга, в которой была только Починка, получает вместо неё случайные другие чары.
+  replace-books: true
+
+# Книги в сундуках. По умолчанию выключено: книги выдаёт только админ.
+# Чтобы включить: enabled: true и убрать # у нужных строк ниже (пробелы перед словами оставить).
+#   tables: таблица добычи - шанс в процентах. books: какая книга - вес (чем больше, тем чаще).
+loot:
+  enabled: false
+  tables:
+  #  minecraft:chests/simple_dungeon: 8
+  #  minecraft:chests/abandoned_mineshaft: 5
+  #  minecraft:chests/desert_pyramid: 5
+  #  minecraft:chests/jungle_temple: 5
+  #  minecraft:chests/stronghold_library: 10
+  #  minecraft:chests/woodland_mansion: 10
+  #  minecraft:chests/ancient_city: 10
+  #  minecraft:chests/bastion_treasure: 10
+  #  minecraft:chests/trial_chambers/reward: 6
+  #  minecraft:chests/trial_chambers/reward_ominous: 12
+  books:
+  #  looting-1: 10
+  #  fortune-1: 10
+  #  efficiency-1: 10
+  #  sweeping_edge-1: 10
+  #  drill-3: 4
+  #  magnet-1: 6
+  #  autosmelt-1: 6
+  #  farmer-1: 8
+  #  mending-1: 3

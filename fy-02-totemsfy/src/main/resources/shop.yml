@@ -1,0 +1,16 @@
+# Внешний вид встроенного магазина. Тексты кнопок и заголовок: messages_<язык>.yml (shop.*)
+# item принимает материал, nexo:id, oraxen:id или itemsadder:namespace:id.
+# Нарисованный фон: вставь глиф в shop.title и сделай кнопки item-model: nexo:empty
+rows: 6
+totem-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+filler:
+  enabled: true
+  item: BLACK_STAINED_GLASS_PANE
+buttons:
+  previous: {slot: 45, item: ARROW}
+  balance: {slot: 49, item: SUNFLOWER}
+  close: {slot: 50, item: BARRIER}
+  next: {slot: 53, item: ARROW}
+sounds:
+  bought: entity.player.levelup
+  denied: entity.villager.no

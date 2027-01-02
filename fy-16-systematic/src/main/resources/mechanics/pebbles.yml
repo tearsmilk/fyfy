@@ -1,0 +1,106 @@
+# Штуковины - валюта, которую держат в руках.
+# Имя и описание предмета лежат в messages_<язык>.yml (pebble.item). Уже выданные Штуковины сами станут новыми.
+file-version: 4
+
+# false: Штуковины не находятся, не падают и нигде не запрещены.
+enabled: true
+
+# Голова из base64 от Mojang. "" - обычная Штуковина.
+texture: ""
+
+# Где можно хранить:
+#   special-only        только в инвентаре и в Штуковинном сундуке
+#   plain-and-special   ещё в обычных и медных сундуках и бочках
+# Что уже лежит в обычном сундуке, то останется: забрать можно, положить нельзя.
+storage: special-only
+
+# Игрок выбросил Штуковины: vanish - они сразу исчезают, cancel - остаются у него.
+throw: vanish
+
+# Штуковинный сундук. Крафт: обычный сундук и четыре Штуковины вокруг. В Аду и в Энде не ставится никогда.
+chest:
+  # Сколько их может стоять в одном регионе.
+  per-region: 8
+  # Без региона: сколько их может стоять рядом, и сколько чанков в каждую сторону это "рядом".
+  per-area: 8
+  area-chunks: 3
+  # Ниже этой высоты поставить нельзя.
+  min-y: -50
+
+# true: кто выходит с сервера, у того все Штуковины из инвентаря падают на землю.
+# Об этом игроку пишет строка над инвентарём. Выключение самого сервера не считается.
+drop-on-quit: true
+
+# Со Штуковиной в руке эти команды не работают: другой плагин мог бы её забрать. Например: [shop sell]
+# Аукцион AuctionFy принимает Штуковины сам, его команды сюда не пишут.
+blocked-commands: []
+
+# true: Штуковины появляются в сундуке один раз, даже если сервер наполняет сундуки снова.
+loot-once: true
+
+# Где находятся. chance - шанс в процентах, amount - сколько: 2 или 1-3.
+# Имена как в игре, без "chests/". Кого здесь нет, для того работает other.
+loot:
+  other: {chance: 15, amount: 1}
+
+  # Подземелья и шахты
+  simple_dungeon: {chance: 40, amount: 1-3}
+  abandoned_mineshaft: {chance: 30, amount: 1-2}
+  # Храмы, иглу, джунгли
+  desert_pyramid: {chance: 35, amount: 1-3}
+  jungle_temple: {chance: 45, amount: 1-3}
+  jungle_temple_dispenser: {chance: 0, amount: 1}
+  igloo_chest: {chance: 40, amount: 1-2}
+  # Крепость с порталом
+  stronghold_corridor: {chance: 45, amount: 1-3}
+  stronghold_crossing: {chance: 45, amount: 1-3}
+  stronghold_library: {chance: 60, amount: 2-4}
+  # Вода
+  buried_treasure: {chance: 70, amount: 2-5}
+  shipwreck_map: {chance: 25, amount: 1-2}
+  shipwreck_supply: {chance: 25, amount: 1-2}
+  shipwreck_treasure: {chance: 50, amount: 1-3}
+  underwater_ruin_small: {chance: 20, amount: 1}
+  underwater_ruin_big: {chance: 30, amount: 1-2}
+  # Поверхность
+  ruined_portal: {chance: 25, amount: 1-2}
+  pillager_outpost: {chance: 40, amount: 1-3}
+  woodland_mansion: {chance: 60, amount: 2-5}
+  spawn_bonus_chest: {chance: 0, amount: 1}
+  abandoned_camp_common_chest: {chance: 20, amount: 1}
+  abandoned_camp_secret_chest: {chance: 45, amount: 1-3}
+  # Ад
+  nether_bridge: {chance: 40, amount: 1-3}
+  bastion_other: {chance: 45, amount: 1-3}
+  bastion_bridge: {chance: 45, amount: 1-3}
+  bastion_hoglin_stable: {chance: 45, amount: 1-3}
+  bastion_treasure: {chance: 80, amount: 3-7}
+  # Край и древний город
+  end_city_treasure: {chance: 55, amount: 2-5}
+  ancient_city: {chance: 55, amount: 2-5}
+  ancient_city_ice_box: {chance: 40, amount: 1-2}
+  # Камеры испытаний. reward - хранилища, reward_ominous - зловещие
+  trial_chambers/entrance: {chance: 25, amount: 1-2}
+  trial_chambers/corridor: {chance: 25, amount: 1-2}
+  trial_chambers/supply: {chance: 25, amount: 1-2}
+  trial_chambers/intersection: {chance: 35, amount: 1-3}
+  trial_chambers/intersection_barrel: {chance: 25, amount: 1-2}
+  trial_chambers/reward: {chance: 45, amount: 1-3}
+  trial_chambers/reward_ominous: {chance: 75, amount: 3-7}
+  # Деревни
+  village/village_armorer: {chance: 12, amount: 1}
+  village/village_butcher: {chance: 12, amount: 1}
+  village/village_cartographer: {chance: 12, amount: 1}
+  village/village_desert_house: {chance: 12, amount: 1}
+  village/village_fisher: {chance: 12, amount: 1}
+  village/village_fletcher: {chance: 12, amount: 1}
+  village/village_mason: {chance: 12, amount: 1}
+  village/village_plains_house: {chance: 12, amount: 1}
+  village/village_savanna_house: {chance: 12, amount: 1}
+  village/village_shepherd: {chance: 12, amount: 1}
+  village/village_snowy_house: {chance: 12, amount: 1}
+  village/village_taiga_house: {chance: 12, amount: 1}
+  village/village_tannery: {chance: 12, amount: 1}
+  village/village_temple: {chance: 20, amount: 1}
+  village/village_toolsmith: {chance: 15, amount: 1}
+  village/village_weaponsmith: {chance: 20, amount: 1-2}

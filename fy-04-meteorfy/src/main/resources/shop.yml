@@ -1,0 +1,22 @@
+# Внешний вид встроенного магазина. Тексты: messages_<язык>.yml (shop.*), сами товары: types.yml.
+# item принимает материал, nexo:id, oraxen:id или itemsadder:namespace:id.
+# Нарисованный фон: вставь глиф в shop.title и сделай кнопки item-model: nexo:empty
+rows: 5
+# Ставить товары по центру, когда они не заполняют все места.
+center: true
+type-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34]
+filler:
+  enabled: true
+  item: BLACK_STAINED_GLASS_PANE
+# Цветная рамка по краю. С нарисованным фоном выключи и её, и filler.
+frame: {enabled: true, item: ORANGE_STAINED_GLASS_PANE}
+corners: {item: RED_STAINED_GLASS_PANE}
+buttons:
+  previous: {slot: 36, item: ARROW}
+  queue: {slot: 39, item: CLOCK}
+  balance: {slot: 40, item: PLAYER_HEAD}
+  close: {slot: 41, item: BARRIER}
+  next: {slot: 44, item: ARROW}
+sounds:
+  bought: entity.player.levelup
+  denied: entity.villager.no

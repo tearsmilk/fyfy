@@ -1,0 +1,105 @@
+# Тексты Торговли. Строку "" плагин не отправляет.
+texts-version: 1
+prefix: "<gradient:{#title}:{#title-end}>{buyer}</gradient> {#soft}» "
+
+off: "{#bad}Торговля сейчас закрыта."
+sold: "{#good}Продано: {#text}{item} {#soft}x{amount} {#good}за {#accent}{price}{#good}. {#soft}Доступно ещё: {#text}{left}"
+none: "{#bad}У тебя нет такого товара: {#text}{item}"
+limit: "{#bad}Этот товар больше не берут: {#text}{item}{#bad}. {#soft}Обновление через {#accent}{time}"
+changed: "{#main}Товары только что обновились, посмотри ещё раз."
+nothing: "{#soft}У тебя нет ничего из твоих товаров."
+not-his: "{#bad}Сейчас у тебя нет такого товара: {#text}{item}{#bad}. {#soft}Твои товары: {#text}/buyer"
+too-poor: "{#bad}Не хватает: нужно {#accent}{price}{#bad}."
+no-amethysts: "{#bad}Аметисты сейчас недоступны."
+no-pebbles: "{#bad}Штуковины сейчас недоступны."
+failed: "{#bad}Не получилось записать, ничего не изменилось."
+refreshed: "{#good}Товары обновлены за {#accent}{price}{#good}."
+refreshed-special: "{#good}Особые товары обновлены за {#accent}{price}{#good}."
+price-pebbles: "{n} {n|Штуковину|Штуковины|Штуковин}"
+price-amethysts: "&#B57EDC{n} {n|аметист|аметиста|аметистов} ✦"
+
+menu:
+  title: "<gradient:{#deep}:{#dark}>Торговля</gradient>"
+  info:
+    name: "<gradient:{#title}:{#title-end}>Полезная информация</gradient>"
+    lore:
+      - ""
+      - "{#title}▍ {#text}Продавая ресурсы в лавке «{buyer}»,"
+      - "{#title}▍ {#text}можно заработать очень немало. Главное:"
+      - "{#title}▍ {#text}- обычные товары обновляются раз в {#accent}{hours} ч."
+      - "{#title}▍ {#text}- особые товары обновляются раз в {#accent}{special-hours} ч."
+      - "{#title}▍ {#text}- ассортимент можно обновить и раньше"
+      - "{#title}▍ {#text}  за Штуковины или аметисты; чем чаще,"
+      - "{#title}▍ {#text}  тем дороже следующее обновление"
+      - "{#title}▍ {#text}- на многие товары есть {#accent}множители монет{#text};"
+      - "{#title}▍ {#text}  товар может входить в несколько категорий,"
+      - "{#title}▍ {#text}  и множители разных категорий умножаются"
+      - ""
+      - "{#title}▍ {#text}Остальное станет понятно в процессе."
+      - "{#title}▍ {#text}Удачной торговли!"
+  good:
+    name: "{#text}{item}"
+    lore:
+      - ""
+      - "{#title}▍ {#text}Доступно к торговле: {#accent}{left}"
+      - "{#title}▍"
+      - "{#title}▍ {#text}Начальная цена за {unit} шт: {#accent}{price}"
+      - "{#title}▍ {#text}Цена с множителями: {#accent}{with}"
+      - "{#title}▍"
+      - "{#title}▍ {#text}Обновление товаров через: {#accent}{time}"
+      - ""
+      - "{#title}► {#text}ПКМ — продать 1 шт"
+      - "{#title}► {#text}ЛКМ — продать 64 шт"
+      - "{#title}► {#text}Shift + ЛКМ — продать всё"
+  special:
+    name: "{#accent}{item}"
+    lore:
+      - ""
+      - "{#good}✓ Особое предложение ✓"
+      - ""
+      - "{#accent}▍ {#text}Доступно к торговле: {#accent}{left}"
+      - "{#accent}▍"
+      - "{#accent}▍ {#text}Начальная цена за {unit} шт: {#accent}{price}"
+      - "{#accent}▍ {#text}Цена с множителями: {#accent}{with}"
+      - "{#accent}▍"
+      - "{#accent}▍ {#text}Обновление товаров через: {#accent}{time}"
+      - ""
+      - "{#accent}► {#text}ПКМ — продать 1 шт"
+      - "{#accent}► {#text}ЛКМ — продать 64 шт"
+      - "{#accent}► {#text}Shift + ЛКМ — продать всё"
+  locked:
+    name: "{#bad}✘ Ячейка закрыта"
+    lore:
+      - ""
+      - "{#bad}✘ Эта ячейка для товаров откроется"
+      - "{#bad}   после выполнения {stages} {stages|этапа|этапов|этапов} торговли"
+      - "{#bad}   в лавке «{buyer}»!"
+  refresh:
+    name: "{#bad}Обновить ассортимент предложений"
+    lore:
+      - ""
+      - "{#bad}▍ {#text}Если товары не подходят или закончились,"
+      - "{#bad}▍ {#text}их всегда можно обновить."
+      - ""
+      - "{#bad}► {#text}ЛКМ — обновить товары за {#bad}{pebbles} {pebbles|Штуковину|Штуковины|Штуковин}"
+      - "{#bad}► {#text}Shift + ЛКМ — обновить товары за &#B57EDC{amethysts} {amethysts|аметист|аметиста|аметистов} ✦"
+      - ""
+      - "{#bad}► {#text}ПКМ — обновить особые товары за {#bad}{special-pebbles} {special-pebbles|Штуковину|Штуковины|Штуковин}"
+      - "{#bad}► {#text}Shift + ПКМ — обновить особые товары за &#B57EDC{special-amethysts} {special-amethysts|аметист|аметиста|аметистов} ✦"
+  multipliers:
+    name: "{#bad}Множители монет"
+    lore:
+      - ""
+      - "{#bad}▍ {#text}С множителями торговля станет"
+      - "{#bad}▍ {#text}ещё выгоднее!"
+      - ""
+      - "{#bad}► {#text}Нажмите, чтобы перейти в раздел"
+  back: {name: "{#main}← Назад", lore: ["{#soft}В главное меню"]}
+  soon:
+    name: "{#bad}Множители монет"
+    lore:
+      - ""
+      - "{#title}▍ {#text}Этот раздел скоро откроется."
+  
+soon:
+  title: "<gradient:{#deep}:{#dark}>Множители монет</gradient>"

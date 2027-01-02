@@ -1,0 +1,46 @@
+# Дождь добычи: настоящие предметы по весам. Чем больше weight, тем чаще падает.
+name: "{lang:loot.name}"
+description: ["{lang:loot.description.line1}", "{lang:loot.description.line2}"]
+rarity: rare
+weight: 10
+duration: 2m
+zones: []
+min-players: 1
+
+visual:
+  weather: rain
+  time: none
+  bossbar-color: YELLOW
+  bossbar-style: SEGMENTED_6
+  particles: {type: dust, color: "#E8C07D", count: 8, radius: 9}
+
+drops:
+  rate: 0.7
+  radius: 9
+  height: 14
+  max-per-player: 10
+  max: 100
+  pickup-limit: 30         # чтобы одному не досталось всё
+  types:
+    coal: {type: item, item: {item: COAL, amount: 2-6}, keep: true, weight: 25, score: 1, lifetime: 30s}
+    bread: {type: item, item: {item: BREAD, amount: 1-3}, keep: true, weight: 18, score: 1, lifetime: 30s}
+    iron: {type: item, item: {item: IRON_INGOT, amount: 1-3}, keep: true, weight: 20, score: 2, lifetime: 30s}
+    redstone: {type: item, item: {item: REDSTONE, amount: 2-6}, keep: true, weight: 12, score: 1, lifetime: 30s}
+    lapis: {type: item, item: {item: LAPIS_LAZULI, amount: 2-5}, keep: true, weight: 10, score: 1, lifetime: 30s}
+    gold: {type: item, item: {item: GOLD_INGOT, amount: 1-2}, keep: true, weight: 9, score: 3, lifetime: 30s}
+    pearl: {type: item, item: ENDER_PEARL, keep: true, weight: 3, score: 4, lifetime: 30s}
+    diamond: {type: item, item: DIAMOND, keep: true, weight: 2, score: 10, glow: true, lifetime: 30s}
+    apple: {type: item, item: GOLDEN_APPLE, keep: true, weight: 1, score: 10, glow: true, lifetime: 30s}
+
+triggers:
+  on-drop-pickup:
+    - "particles happy_villager 5 0.3"
+  on-top-player:
+    - at: 1
+      do: ["item DIAMOND 1", "message {lang:loot.top}"]
+
+shop:
+  sell: true
+  price: 10000
+  currency: default
+  icon: DIAMOND

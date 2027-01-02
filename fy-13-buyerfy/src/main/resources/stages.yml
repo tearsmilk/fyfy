@@ -1,0 +1,169 @@
+# Этапы и награды: /buyer stages или кнопка в главном меню.
+# Этапы идут строго по очереди, у каждого игрока свои, на весь вайп (сбросить: /buyer stages reset ник).
+# Активный этап считает деньги, заработанные у скупщика в любом разделе с момента, когда он стал активным.
+# Награду игрок забирает сам щелчком по выполненному этапу; что не влезло в инвентарь, падает под ноги.
+#
+#   sum       - сколько заработать
+#   category  - только товары из списка ниже (categories), без строки - любые товары
+#   rewards   - список наград, выдаются все. text - как награда написана в меню. В одной награде можно:
+#                 item: "МАТЕРИАЛ число"                 random: [список предметов, один случайный] ({item, text})
+#                 money: сумма   amethysts: аметисты StartyFy   command: команда консоли ({player})
+#                 multiplier: {level: 1, stacks: 100, scope: all}  - множитель продаж на столько стаков (scope - all или раздел items.yml)
+#                 limit: 640       - больше предметов к лимиту продаж в Торговле
+#                 volume-limit: 16 - больше Штуковин на докупку объёма в Торговле за набор
+#                 (ячейки Торговли открываются числом выполненных этапов, см. trade.yml)
+enabled: true
+
+# Уровни множителей: сколько процентов к цене продажи.
+multiplier-levels:
+  1: 5
+  2: 10
+  3: 15
+
+# Товары для этапов с category. text продолжает "Заработать N, продавая ...".
+categories:
+  fishing:
+    text: "товары, связанные с рыбалкой"
+    items: [COD, SALMON, TROPICAL_FISH, PUFFERFISH, INK_SAC, NAUTILUS_SHELL, PRISMARINE_SHARD, PRISMARINE_CRYSTALS, LILY_PAD, KELP]
+  end:
+    text: "товары, связанные с Эндом"
+    items: [ENDER_PEARL, END_STONE, CHORUS_FRUIT, POPPED_CHORUS_FRUIT, SHULKER_SHELL, PURPUR_BLOCK, DRAGON_BREATH, END_ROD, OBSIDIAN]
+  villagers:
+    text: "товары, которые дают жители за изумруды"
+    items: [EMERALD, BREAD, COOKIE, PUMPKIN_PIE, GLASS, LANTERN, BELL, GLOWSTONE, EXPERIENCE_BOTTLE, REDSTONE, LAPIS_LAZULI, QUARTZ_BLOCK, NAME_TAG, SADDLE]
+  piglins:
+    text: "товары, которые дают пиглины за золото"
+    items: [ENDER_PEARL, STRING, QUARTZ, OBSIDIAN, CRYING_OBSIDIAN, FIRE_CHARGE, LEATHER, SOUL_SAND, NETHER_BRICK, GRAVEL, BLACKSTONE, IRON_NUGGET, SPECTRAL_ARROW, MAGMA_CREAM]
+
+stages:
+  - sum: 1000
+    rewards:
+      - {text: "Зловещий ключ испытаний x1", item: "OMINOUS_TRIAL_KEY 1"}
+      - {text: "Множитель I ур. на всё на 100 стаков", multiplier: {level: 1, stacks: 100}}
+  - sum: 2500
+    rewards:
+      - {text: "Ключ испытаний x2", item: "TRIAL_KEY 2"}
+      - {text: "+640 предметов к макс. объёму", limit: 640}
+  - sum: 5000
+    rewards:
+      - {text: "Золотое яблоко x4", item: "GOLDEN_APPLE 4"}
+      - {text: "Множитель I ур. на всё на 150 стаков", multiplier: {level: 1, stacks: 150}}
+  - sum: 7500
+    rewards:
+      - {text: "Укреплённый глубинный сланец x4", item: "REINFORCED_DEEPSLATE 4"}
+      - {text: "+640 предметов к макс. объёму", limit: 640}
+  - sum: 10000
+    rewards:
+      - {text: "Заряд ветра x12", item: "WIND_CHARGE 12"}
+      - {text: "Множитель I ур. на всё на 150 стаков", multiplier: {level: 1, stacks: 150}}
+  - sum: 15000
+    rewards:
+      - {text: "Зловещий ключ испытаний x2", item: "OMINOUS_TRIAL_KEY 2"}
+      - {text: "+640 предметов к макс. объёму", limit: 640}
+  - sum: 20000
+    rewards:
+      - {text: "Яйцо нюхача x1", item: "SNIFFER_EGG 1"}
+      - {text: "Множитель I ур. на всё на 200 стаков", multiplier: {level: 1, stacks: 200}}
+  - sum: 25000
+    category: fishing
+    rewards:
+      - {text: "+16 к лимиту докупки объёма", volume-limit: 16}
+      - {text: "+640 предметов к макс. объёму", limit: 640}
+  - sum: 30000
+    rewards:
+      - {text: "Рассадник испытаний x1", item: "TRIAL_SPAWNER 1"}
+      - {text: "Множитель I ур. на всё на 250 стаков", multiplier: {level: 1, stacks: 250}}
+  - sum: 40000
+    category: end
+    rewards:
+      - {text: "Шалкеровый панцирь x4", item: "SHULKER_SHELL 4"}
+      - {text: "+640 предметов к макс. объёму", limit: 640}
+      - {text: "10 аметистов", amethysts: 10}
+  - sum: 50000
+    rewards:
+      - {text: "Золотое яблоко x8", item: "GOLDEN_APPLE 8"}
+      - {text: "25 000 монет", money: 25000}
+  - sum: 60000
+    rewards:
+      - {text: "Зловещий ключ испытаний x3", item: "OMINOUS_TRIAL_KEY 3"}
+      - {text: "Множитель II ур. на всё на 150 стаков", multiplier: {level: 2, stacks: 150}}
+  - sum: 75000
+    category: end
+    rewards:
+      - {text: "Незеритовый слиток x1", item: "NETHERITE_INGOT 1"}
+      - {text: "Множитель I ур. на всё на 300 стаков", multiplier: {level: 1, stacks: 300}}
+  - sum: 100000
+    rewards:
+      - {text: "50 аметистов", amethysts: 50}
+      - {text: "+1280 предметов к макс. объёму", limit: 1280}
+  - sum: 125000
+    rewards:
+      - {text: "Тотем бессмертия x1", item: "TOTEM_OF_UNDYING 1"}
+      - {text: "+640 предметов к макс. объёму", limit: 640}
+  - sum: 150000
+    rewards:
+      - {text: "Зачарованное золотое яблоко x1", item: "ENCHANTED_GOLDEN_APPLE 1"}
+      - {text: "Множитель II ур. на всё на 200 стаков", multiplier: {level: 2, stacks: 200}}
+  - sum: 175000
+    category: villagers
+    rewards:
+      - text: "Случайное яйцо призыва:"
+        random:
+          - {item: "CREEPER_SPAWN_EGG 1", text: "яйцо крипера"}
+          - {item: "WITHER_SKELETON_SPAWN_EGG 1", text: "яйцо скелета-иссушителя"}
+          - {item: "BLAZE_SPAWN_EGG 1", text: "яйцо ифрита"}
+          - {item: "ENDERMAN_SPAWN_EGG 1", text: "яйцо эндермена"}
+  - sum: 200000
+    rewards:
+      - {text: "Незеритовый слиток x2", item: "NETHERITE_INGOT 2"}
+      - {text: "+32 к лимиту докупки объёма", volume-limit: 32}
+  - sum: 225000
+    category: piglins
+    rewards:
+      - {text: "Рассадник испытаний x1", item: "TRIAL_SPAWNER 1"}
+      - {text: "Множитель II ур. на всё на 250 стаков", multiplier: {level: 2, stacks: 250}}
+  - sum: 250000
+    rewards:
+      - {text: "100 аметистов", amethysts: 100}
+      - {text: "+1280 предметов к макс. объёму", limit: 1280}
+  - sum: 300000
+    rewards:
+      - {text: "Зловещий ключ испытаний x5", item: "OMINOUS_TRIAL_KEY 5"}
+      - {text: "Множитель II ур. на всё на 400 стаков", multiplier: {level: 2, stacks: 400}}
+  - sum: 350000
+    rewards:
+      - {text: "Незеритовый слиток x3", item: "NETHERITE_INGOT 3"}
+      - {text: "+1280 предметов к макс. объёму", limit: 1280}
+  - sum: 400000
+    rewards:
+      - {text: "Элитры x1", item: "ELYTRA 1"}
+  - sum: 450000
+    rewards:
+      - {text: "+1280 предметов к макс. объёму", limit: 1280}
+      - {text: "Зловещий ключ испытаний x3", item: "OMINOUS_TRIAL_KEY 3"}
+  - sum: 500000
+    rewards:
+      - text: "Случайное яйцо призыва:"
+        random:
+          - {item: "COD_SPAWN_EGG 1", text: "яйцо трески"}
+          - {item: "SALMON_SPAWN_EGG 1", text: "яйцо лосося"}
+          - {item: "PUFFERFISH_SPAWN_EGG 1", text: "яйцо иглобрюха"}
+          - {item: "TROPICAL_FISH_SPAWN_EGG 1", text: "яйцо тропической рыбы"}
+          - {item: "GLOW_SQUID_SPAWN_EGG 1", text: "яйцо светящегося спрута"}
+          - {item: "AXOLOTL_SPAWN_EGG 1", text: "яйцо аксолотля"}
+      - {text: "Множитель III ур. на всё на 200 стаков", multiplier: {level: 3, stacks: 200}}
+  - sum: 750000
+    rewards:
+      - {text: "250 аметистов", amethysts: 250}
+      - {text: "+1920 предметов к макс. объёму", limit: 1920}
+  - sum: 1000000
+    rewards:
+      - {text: "Булава x1", item: "MACE 1"}
+  - sum: 1500000
+    rewards:
+      - {text: "Тяжёлое ядро x1", item: "HEAVY_CORE 1"}
+      - {text: "Множитель III ур. на всё на 500 стаков", multiplier: {level: 3, stacks: 500}}
+  - sum: 2500000
+    rewards:
+      - {text: "Незеритовый слиток x8", item: "NETHERITE_INGOT 8"}
+      - {text: "Множитель III ур. на всё на 1000 стаков", multiplier: {level: 3, stacks: 1000}}

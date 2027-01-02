@@ -1,0 +1,371 @@
+# Тексты BuyerFy на русском. Строку "" плагин не отправляет. Своё можно менять, обновления чужие строки не трогают.
+texts-version: 1
+prefix: "<gradient:#FFD166:#7BE495>Скупщик</gradient> &7» "
+
+general:
+  no-permission: "&cНет прав."
+  unknown: "&cНет такой команды. &7Список: &f/buyerfy help"
+  only-players: "&cЭто команда для игроков."
+  no-player: "&cТакого игрока здесь не было."
+  not-here: "&cВ этом месте скупщик не работает."
+  buyer-block: "&cЭто скупщик. &7Сначала убери его: &f/buyerfy block remove"
+  balance: "&7Баланс: &f{sum}&7, заработано у скупщика: &f{earned}"
+  time: "&7Новые цены через &f{time}&7, новый сезон через &f{season}"
+  booster: "&aТвои продажи умножаются на {x}! &7Осталось &f{time}"
+
+# Сокращения для времени: дни, часы, минуты, секунды.
+time:
+  units: "д ч мин с"
+
+sell:
+  # {item} {amount} {price}
+  sold: "&aПродано: &f{item} &7x{amount} &7за &a{price}"
+  # Несколько товаров сразу: {kinds} видов, {amount} штук.
+  sold-many: "&aПродано &f{amount} &7шт. ({kinds} вид.) за &a{price}"
+  over: "&eНе продано из-за лимита: &f{count}"
+  nothing: "&7У тебя нет ничего, что покупает скупщик."
+  not-bought: "&7Сейчас скупщик это не покупает."
+  limit: "&eЛимит на этот товар исчерпан."
+  changed: "&eСезон сменился, посмотри новые товары."
+  too-little: "&eЗа это не дадут и самой мелкой монеты, принеси больше."
+  creative: "&cВ творческом режиме продавать нельзя."
+  cancelled: "&cПродажа отменена."
+  moved: "&cПредметы изменились во время продажи, попробуй ещё раз."
+  failed: "&cНе получилось заплатить, предметы остались у тебя."
+  no-economy: "&cЭкономика сейчас не работает, продать нельзя."
+  unfinished: "&eПрошлая продажа ещё проверяется, подожди минуту."
+  unknown: "&cСкупщик не знает товар &f{key}&c."
+  usage: "&7Продать: &f/buyerfy sell <hand, all или товар> [one, stack, all или число]"
+
+season:
+  off: "&7Сезонных товаров сейчас нет."
+
+ask:
+  search: "&eНапиши в чат, что ищешь, например &fалмаз"
+  price: "&eНапиши в чат цену за штуку: &f5 &eили от и до: &f4-6"
+  limit: "&eНапиши в чат лимит в штуках. &f0 &e- без лимита, &f- &e- как у всех"
+  cancel: "&7Передумал? Напиши &fотмена"
+  cancelled: "&7Отменено."
+
+announce:
+  # Каждая строка - строка в чате. [] - молчать.
+  rotation: ["<gradient:#FFD166:#7BE495>Скупщик</gradient> &7» &fНовые цены! &7Лимиты начались заново: &e/buyerfy"]
+  hot: ["<gradient:#FFD166:#7BE495>Скупщик</gradient> &7» &6Товар часа: &f{item} &a+{bonus}%"]
+  season:
+    - "<gradient:#FFD166:#FF8FA3>&lСезонные товары сменились!</gradient>"
+    - "&7Всю неделю дороже: &f{items}"
+    - "&eСмотреть: &f/buyerfy season"
+
+npc-name: "<gradient:#FFD166:#7BE495>&lСкупщик</gradient>"
+
+npc:
+  created: "&aСкупщик встал здесь."
+  removed: "&aСкупщик убран."
+  none: "&7Рядом нет скупщика."
+  empty: "&7Скупщиков в мире нет."
+  list: "&7Скупщики:"
+  usage: "&7Житель-скупщик: &f/buyerfy npc <create, remove, list>"
+  usage-block: "&7Посмотри на блок: &f/buyerfy block <add, remove>"
+  no-block: "&7Посмотри на блок скупщика поближе."
+  block-added: "&aТеперь этот блок открывает скупщика."
+  block-removed: "&aБлок снова обычный."
+
+top:
+  title: "&7Кто заработал больше всех:"
+  line: "&e{place}. &f{player} &7- &a{sum}"
+  empty: "&7Пока никто ничего не продал."
+
+history:
+  title: "&7Продажи &f{player}&7, страница &f{page}"
+  empty: "&7Продаж &f{player} &7здесь нет."
+  time: "dd.MM HH:mm"
+  # {state} пусто, если всё в порядке.
+  line: "&7{time} &f{goods} &7= &a{sum} &7(x{x}){state}"
+  season-mark: "&6★ &f"
+  open: " &eне завершена"
+  more: "&7Дальше: &f/buyerfy history {player} {page}"
+
+help:
+  player:
+    - "&f/buyerfy &7- меню скупщика"
+    - "&f/buyerfy season &7- сезонные товары"
+    - "&f/buyerfy sell <hand, all или товар> [число] &7- продать"
+    - "&f/buyerfy top, balance, time &7- лучшие, баланс, когда новые цены"
+  admin:
+    - "&f/buyerfy admin &7- настройка в меню"
+    - "&f/buyerfy set <товар> <от> [до] &7- цена, &flimit <товар> <штук> &7- лимит, &fremove <товар>"
+    - "&f/buyerfy additem <имя> <цена> [exact, name, material] [season] &7- предмет из руки"
+    - "&f/buyerfy rotate, hot [товар], season rotate, season set <товар> <цена>"
+    - "&f/buyerfy booster <игрок, all> <множитель> <минуты> &7или &foff"
+    - "&f/buyerfy open <игрок> [раздел, season], history <игрок> [страница], limits reset <игрок>"
+    - "&f/buyerfy npc <create, remove, list>, block <add, remove>"
+    - "&f/buyerfy eco <give, take, set, get> <игрок> [сумма], export <deluxemenus, chestcommands>, info, reload"
+
+admin:
+  reloaded: "&aФайлы прочитаны."
+  not-saved: "&cНе сохранилось, причина в консоли."
+  rotated: "&aЦены сменились."
+  season-rotated: "&aСезонные товары сменились."
+  season-price: "&aСезонная цена &f{key}&a: &f{price}"
+  hot: "&aТовар часа: &f{item}"
+  price: "&aЦена &f{key}&a: &f{price}"
+  limit: "&aЛимит &f{key}&a: &f{limit}"
+  added: "&aДобавлено: &f{key}&a, цена &f{price}"
+  removed: "&aУбрано: &f{key}"
+  exists: "&cТовар &f{key} &cуже есть."
+  unknown-item: "&cНет товара &f{key}&c."
+  bad-price: "&cЦена - это число больше нуля, например &f5 &cили &f4-6"
+  bad-number: "&cЗдесь нужно целое число."
+  empty-hand: "&cВозьми предмет в руку."
+  booster: "&aБустер x{x} для &f{player} &aна &f{time}"
+  booster-off: "&aБустер &f{player} &aснят."
+  limits-reset: "&aЛимиты &f{player} &aначались заново."
+  eco: "&aБаланс &f{player}&a: &f{sum}"
+  eco-failed: "&cНе получилось. Баланс &f{player}&c: &f{sum}"
+  exported: "&aГотово: &f{file}"
+  usage-set: "&7Цена: &f/buyerfy set <товар> <от> [до]"
+  usage-limit: "&7Лимит: &f/buyerfy limit <товар> <штук>"
+  usage-limits: "&7Начать лимиты заново: &f/buyerfy limits reset <игрок>"
+  usage-additem: "&7Предмет из руки: &f/buyerfy additem <имя латиницей> <цена> [exact, name, material] [season]"
+  usage-booster: "&7Бустер: &f/buyerfy booster <игрок, all> <множитель> <минуты> &7или &foff"
+  usage-history: "&7Продажи: &f/buyerfy history <игрок> [страница]"
+  usage-season: "&7Сезон: &f/buyerfy season rotate &7или &f/buyerfy season set <товар> <цена>"
+  usage-eco: "&7Своя экономика: &f/buyerfy eco <give, take, set, get> <игрок> [сумма]"
+  usage-export: "&7Меню для другого плагина: &f/buyerfy export <deluxemenus, chestcommands>"
+
+export:
+  price: "&7Цена: &a{price}"
+  limit: "&7Ещё можно продать: &f{limit}"
+
+gui:
+  common:
+    previous: {name: "&eНазад", lore: ["&7Страница {page} из {pages}"]}
+    next: {name: "&eДальше", lore: ["&7Страница {page} из {pages}"]}
+    back: {name: "&eНазад"}
+    limit-line: "&7Ещё можно продать: &f{left}&7/{limit}"
+    have-line: "&7У тебя: &f{have} &7= &a{sum}"
+  buyer:
+    title: "<gradient:#B8860B:#2E8B57>&lСкупщик</gradient>"
+    previous: {name: "&eНазад", lore: ["&7Страница {page} из {pages}"]}
+    next: {name: "&eДальше", lore: ["&7Страница {page} из {pages}"]}
+    everything: {name: "&eВсе товары", lore: ["&7Сейчас покупаем: &f{count}"]}
+    category: {name: "{name}", lore: ["&7Товаров: &f{count}"]}
+    goods:
+      name: "&f{name}"
+      # Строка из одного {слова} пропадает, если сказать нечего.
+      lore:
+        - "{hot}"
+        - "&7За штуку: &a{price} {trend}"
+        - "&7За {stack} шт: &a{stack-price}"
+        - "{demand}"
+        - "{bonus}"
+        - "{limit}"
+        - "{have}"
+        - ""
+        - "&eЛКМ &7стак, &eПКМ &7штуку, &eShift + ЛКМ &7всё"
+    trend: {up: "&a▲ {percent}%", down: "&c▼ {percent}%", same: ""}
+    demand-line: "&7Спрос: {color}{demand}%"
+    bonus-line: "&7Твоя надбавка: &6x{x} &7(уже в цене)"
+    hot-goods: "&6&lТовар часа &a+{bonus}%"
+    clock: {name: "&eЦены", lore: ["{next}", "{hot}"]}
+    next-line: "&7Новые цены через &f{time}"
+    hot-line: "&7Товар часа: &f{item} &a+{bonus}% &7ещё {time}"
+    search: {name: "&eПоиск", lore: ["&7Найти товар по названию"]}
+    search-off: {name: "&cУбрать поиск", lore: ["&7Ищем: &f{text}"]}
+    hand: {name: "&aПродать то, что в руке"}
+    all: {name: "&aПродать всё", lore: ["&7Всё из инвентаря, что покупает скупщик.", "&7Предметы с именем и чарами останутся."]}
+    season: {name: "<gradient:#FFD166:#FF8FA3>&lСезонные товары</gradient>", lore: ["&7Товаров недели: &f{count}", "&7Дороже обычного, цена одна для всех", "&7Сменятся через &f{time}"]}
+    me:
+      name: "&aТвой счёт"
+      lore: ["&7Баланс: &f{balance}", "&7Заработано у скупщика: &f{earned}", "&7Продано: &f{sold} &7шт.", "&7Множитель: &6x{multiplier}", "{boosters}"]
+    booster-line: "&6Бустер x{x} &7ещё {time}"
+    booster-all-line: "&6Общий бустер x{x} &7ещё {time}"
+    top: {name: "&eЛучшие продавцы", lore: ["{top}", "{admin}"]}
+    admin-line: "&cShift + клик: настройка"
+  season:
+    title: "<gradient:#C2185B:#B8860B>&lСезонные товары</gradient>"
+    info: {name: "&6Товары недели", lore: ["&7Цена одна для всех:", "&7ранг и бустеры её не меняют.", "&7Сменятся через &f{time}"]}
+    goods:
+      name: "&f{name}"
+      lore:
+        - "&7За штуку: &6{price}"
+        - "&7Обычная цена: &m{usual}"
+        - "&7За {stack} шт: &6{stack-price}"
+        - "{limit}"
+        - "{have}"
+        - ""
+        - "&eЛКМ &7стак, &eПКМ &7штуку, &eShift + ЛКМ &7всё"
+    empty: {name: "&7На этой неделе ничего нет"}
+    back: {name: "&eК обычным товарам"}
+    all: {name: "&aПродать все сезонные товары"}
+  admin:
+    title: "&lНастройка скупщика"
+    state-on: "&aвключено"
+    state-off: "&cвыключено"
+    usual: "как у всех"
+    goods: {name: "&eТовары и цены", lore: ["&7Всего: &f{count}"]}
+    season: {name: "&eСезонные товары", lore: ["&7В списке: &f{count}"]}
+    rotation: {name: "&eСмена цен", lore: ["&7Каждые &f{minutes} мин", "", "&eЛКМ &7+5 минут, &eПКМ &7-5 минут", "&eShift + клик &7сменить сейчас"]}
+    amount: {name: "&eТоваров за смену", lore: ["&7Сейчас: &f{items} &7(0 = все)", "", "&eЛКМ &7+5, &eПКМ &7-5"]}
+    hot: {name: "&eТовар часа", lore: ["{state}"]}
+    demand: {name: "&eСпрос", lore: ["{state}", "&7Чем больше продают, тем дешевле"]}
+    announce: {name: "&eСообщение о новых ценах", lore: ["{state}"]}
+    language: {name: "&eЯзык", lore: ["&f{language}", "&7Тексты: messages_{language}.yml"]}
+    npc: {name: "&eЖитель-скупщик", lore: ["&eЛКМ &7поставить здесь", "&eПКМ &7убрать ближайшего"]}
+    season-rotate: {name: "&eСменить сезонные товары", lore: ["&7Лимиты недели начнутся заново", "&eShift + клик"]}
+    reload: {name: "&eПрочитать файлы заново"}
+    one:
+      name: "&f{name}"
+      lore: ["&7Цена: &a{min} - {max}", "&7Лимит: &f{limit}", "&7Раздел: &f{category}", "&7Имя в файле: &f{key}", "", "&eНажми, чтобы изменить"]
+    one-look:
+      name: "&f{name}"
+      lore: ["&7Имя в файле: &f{key}", "&7Как узнаём: &f{match}"]
+    add: {name: "&aДобавить товар", lore: ["&7Нажми на предмет в своём инвентаре.", "&7Он останется у тебя."]}
+    price: {name: "&eЦена", lore: ["&a{min} - {max}"]}
+    limit: {name: "&eЛимит игрока", lore: ["&f{limit}"]}
+    day: {name: "&eЛимит на день", lore: ["&f{day}"]}
+    category: {name: "&eРаздел", lore: ["&f{category}", "&7Нажми, чтобы взять следующий"]}
+    always: {name: "&eВсегда в продаже", lore: ["{always}"]}
+    remove: {name: "&cУбрать товар", lore: ["&eShift + клик"]}
+  admin-goods: {title: "&lТовары и цены"}
+  admin-season: {title: "&lСезонные товары"}
+  admin-edit: {title: "&l{key}"}
+
+# Разделы меню.
+categories:
+  ores: "&#8AD8FFРуды и слитки"
+  stone: "&#C9CED6Камень и земля"
+  wood: "&#D9A066Дерево"
+  farm: "&#B6E36AУрожай"
+  animals: "&#FFB3A7Животноводство"
+  mobs: "&#C9A6FFДобыча с мобов"
+  fish: "&#6FD6E8Рыбалка и море"
+  far: "&#FF8A70Незер и Край"
+  other: "&fОстальное"
+
+# Названия товаров по имени из items.yml и season.yml. По ним работает и поиск.
+items:
+  COAL: "Уголь"
+  CHARCOAL: "Древесный уголь"
+  RAW_COPPER: "Необработанная медь"
+  COPPER_INGOT: "Медный слиток"
+  RAW_IRON: "Необработанное железо"
+  IRON_INGOT: "Железный слиток"
+  RAW_GOLD: "Необработанное золото"
+  GOLD_INGOT: "Золотой слиток"
+  REDSTONE: "Редстоун"
+  LAPIS_LAZULI: "Лазурит"
+  QUARTZ: "Кварц Незера"
+  AMETHYST_SHARD: "Осколок аметиста"
+  DIAMOND: "Алмаз"
+  EMERALD: "Изумруд"
+  COBBLESTONE: "Булыжник"
+  STONE: "Камень"
+  COBBLED_DEEPSLATE: "Колотый сланец"
+  GRANITE: "Гранит"
+  DIORITE: "Диорит"
+  ANDESITE: "Андезит"
+  TUFF: "Туф"
+  CALCITE: "Кальцит"
+  DIRT: "Земля"
+  SAND: "Песок"
+  RED_SAND: "Красный песок"
+  GRAVEL: "Гравий"
+  FLINT: "Кремень"
+  CLAY_BALL: "Комок глины"
+  OBSIDIAN: "Обсидиан"
+  SNOWBALL: "Снежок"
+  OAK_LOG: "Дубовое бревно"
+  SPRUCE_LOG: "Еловое бревно"
+  BIRCH_LOG: "Берёзовое бревно"
+  JUNGLE_LOG: "Тропическое бревно"
+  ACACIA_LOG: "Бревно акации"
+  DARK_OAK_LOG: "Бревно тёмного дуба"
+  MANGROVE_LOG: "Мангровое бревно"
+  CHERRY_LOG: "Вишнёвое бревно"
+  STICK: "Палка"
+  APPLE: "Яблоко"
+  WHEAT: "Пшеница"
+  WHEAT_SEEDS: "Семена пшеницы"
+  CARROT: "Морковь"
+  POTATO: "Картофель"
+  BEETROOT: "Свёкла"
+  MELON_SLICE: "Ломтик арбуза"
+  PUMPKIN: "Тыква"
+  SUGAR_CANE: "Сахарный тростник"
+  CACTUS: "Кактус"
+  BAMBOO: "Бамбук"
+  COCOA_BEANS: "Какао-бобы"
+  SWEET_BERRIES: "Сладкие ягоды"
+  GLOW_BERRIES: "Светящиеся ягоды"
+  RED_MUSHROOM: "Красный мухомор"
+  BROWN_MUSHROOM: "Коричневый гриб"
+  HONEYCOMB: "Пчелиная сота"
+  LEATHER: "Кожа"
+  FEATHER: "Перо"
+  EGG: "Яйцо"
+  WHITE_WOOL: "Белая шерсть"
+  BEEF: "Сырая говядина"
+  PORKCHOP: "Сырая свинина"
+  CHICKEN: "Сырая курятина"
+  MUTTON: "Сырая баранина"
+  RABBIT: "Сырая крольчатина"
+  RABBIT_HIDE: "Кроличья шкурка"
+  RABBIT_FOOT: "Кроличья лапка"
+  ROTTEN_FLESH: "Гнилая плоть"
+  BONE: "Кость"
+  STRING: "Нить"
+  SPIDER_EYE: "Паучий глаз"
+  GUNPOWDER: "Порох"
+  SLIME_BALL: "Слизь"
+  ENDER_PEARL: "Эндер-жемчуг"
+  PHANTOM_MEMBRANE: "Мембрана фантома"
+  ARROW: "Стрела"
+  INK_SAC: "Чернильный мешок"
+  COD: "Сырая треска"
+  SALMON: "Сырой лосось"
+  TROPICAL_FISH: "Тропическая рыба"
+  PUFFERFISH: "Иглобрюх"
+  KELP: "Ламинария"
+  LILY_PAD: "Кувшинка"
+  PRISMARINE_SHARD: "Осколок призмарина"
+  PRISMARINE_CRYSTALS: "Кристаллы призмарина"
+  NAUTILUS_SHELL: "Раковина наутилуса"
+  NETHERRACK: "Незерак"
+  SOUL_SAND: "Песок душ"
+  BASALT: "Базальт"
+  BLACKSTONE: "Чернит"
+  GLOWSTONE_DUST: "Светокаменная пыль"
+  NETHER_WART: "Незерский нарост"
+  MAGMA_CREAM: "Лавовый крем"
+  BLAZE_ROD: "Огненный стержень"
+  GHAST_TEAR: "Слеза гаста"
+  CRIMSON_STEM: "Багровый стебель"
+  WARPED_STEM: "Искажённый стебель"
+  END_STONE: "Камень Края"
+  CHORUS_FRUIT: "Плод хоруса"
+  SHULKER_SHELL: "Панцирь шалкера"
+  HONEY_BOTTLE: "Бутылочка мёда"
+  COOKIE: "Печенье"
+  CAKE: "Торт"
+  PUMPKIN_PIE: "Тыквенный пирог"
+  GOLDEN_CARROT: "Золотая морковь"
+  BREAD: "Хлеб"
+  BAKED_POTATO: "Печёный картофель"
+  COOKED_BEEF: "Стейк"
+  SNOW_BLOCK: "Снег"
+  ICE: "Лёд"
+  BLUE_ICE: "Синий лёд"
+  SPRUCE_SAPLING: "Саженец ели"
+  LANTERN: "Фонарь"
+  SUNFLOWER: "Подсолнух"
+  POPPY: "Мак"
+  CORNFLOWER: "Василёк"
+  WITHER_ROSE: "Роза визера"
+  LILY_OF_THE_VALLEY: "Ландыш"
+  PEONY: "Пион"
+  FIREWORK_ROCKET: "Фейерверк"
+  BOOK: "Книга"
+  PAINTING: "Картина"
+  CANDLE: "Свеча"
+  HEART_OF_THE_SEA: "Сердце моря"

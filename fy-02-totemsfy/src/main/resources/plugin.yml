@@ -1,0 +1,38 @@
+name: TotemsFy
+version: '${project.version}'
+main: me.tearsmilk.totemsfy.TotemsFyPlugin
+api-version: '1.16'
+folia-supported: true
+author: tearsmilk
+description: 26 totems with charges and unique abilities, a shop, custom items and a resource pack.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, StartyFy]
+
+commands:
+  totems:
+    description: TotemsFy main command.
+    aliases: [totem, tfy]
+    usage: /totems help
+
+permissions:
+  totemsfy.*:
+    description: Everything.
+    default: op
+    children:
+      totemsfy.admin: true
+  totemsfy.admin:
+    description: give, eco, reload, pack, export.
+    default: op
+    children:
+      totemsfy.use: true
+      totemsfy.shop: true
+      totemsfy.buy: true
+  totemsfy.use:
+    description: Totem abilities work for the player.
+    default: true
+  totemsfy.shop:
+    description: Open the built-in shop.
+    default: true
+  totemsfy.buy:
+    description: Buy totems.
+    default: true

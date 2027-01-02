@@ -1,0 +1,149 @@
+# ============================================================================
+#  ClanFy (fy-17) - автор tearsmilk, лицензия MIT
+#  https://github.com/tearsmilk/fyfy
+# ============================================================================
+#   menus.yml        предметы-кнопки в меню
+#   messages_*.yml   все тексты
+#   data/clans.txt   кланы и их казна, пишет плагин. Каждая строка - одно изменение
+#
+# После правок: /clan admin reload
+
+file-version: 2
+
+# ru_ru или en_en. Свой язык: скопируй файл, назови messages_имя.yml и впиши имя сюда.
+language: ru_ru
+
+style:
+  # Цвета меню и сообщений. В текстах они пишутся по имени: {#accent}.
+  palette:
+    main: "#C9D1DB"       # подсказки
+    soft: "#9AA4B2"       # обычный текст
+    dark: "#6F7885"       # линии и мелочи
+    deep: "#4A525E"       # заголовки окон
+    text: "#E8ECF1"       # имена и действия
+    accent: "#FFD54F"     # числа: баланс, очки, уровень, цены
+    good: "#8FD1A8"       # можно, получилось, вложить
+    bad: "#DC143C"        # нельзя, закрыто, забрать
+    info: "#7CC7FF"       # точка стоит
+    title: "#E8ECF1"      # начало переливов
+    title-end: "#9AA4B2"  # конец переливов
+
+economy:
+  # auto = деньги StartyFy, а если его нет, Vault. Или строго одно: startyfy, vault.
+  provider: auto
+  # Как писать деньги.
+  format: "{amount}⛃"
+
+create:
+  price: 5000000
+  # Сколько букв и цифр в названии.
+  shortest: 2
+  longest: 12
+  # Сколько секунд ждать название в чате.
+  seconds: 60
+
+members:
+  # Места участников, лидер не считается.
+  slots: 7
+  # Сколько мест можно открыть ещё, по одному, из казны.
+  extra-slots: 14
+  slot-price: 1000000
+
+# Роли. Лидер может всё. Удалить и передать клан, назначить заместителя может только он.
+roles:
+  # Сколько заместителей может быть в клане.
+  deputies: 2
+  # invite - звать, kick - исключать тех, кто ниже по роли, points - ставить клановые точки на свободные
+  # места (переносить их может только лидер),
+  # spend - тратить казну на очки, уровень и места, withdraw - забирать монеты себе,
+  # color - цвет брони, pvp - урон между своими.
+  deputy: {invite: true, kick: true, points: true, spend: true, withdraw: false, color: false, pvp: false}
+  member: {invite: false, kick: false, points: false, spend: false, withdraw: false, color: false, pvp: false}
+
+# Очки клана покупаются из казны.
+clan-points:
+  price: 15000
+  # На столько дороже с каждым уровнем клана.
+  price-per-level: 1000
+
+# Что нужно для следующего уровня: очки клана и монеты в казне, и то и другое снимается.
+# Уровней столько, сколько строк. Номера идут подряд от 2.
+levels:
+  2: {points: 1, coins: 100000}
+  3: {points: 2, coins: 150000}
+  4: {points: 3, coins: 200000}
+  5: {points: 4, coins: 250000}
+  6: {points: 5, coins: 300000}
+  7: {points: 6, coins: 350000}
+  8: {points: 7, coins: 400000}
+  9: {points: 8, coins: 450000}
+  10: {points: 9, coins: 500000}
+  11: {points: 10, coins: 550000}
+  12: {points: 11, coins: 600000}
+  13: {points: 12, coins: 650000}
+  14: {points: 13, coins: 700000}
+  15: {points: 14, coins: 750000}
+  16: {points: 15, coins: 800000}
+  17: {points: 16, coins: 850000}
+  18: {points: 17, coins: 900000}
+  19: {points: 18, coins: 950000}
+  20: {points: 19, coins: 1000000}
+
+# Клановые точки, куда можно телепортироваться.
+points:
+  # Сколько часов лидер должен отыграть с создания клана для 1-й, 2-й и 3-й точки.
+  hours: [0, 6, 14]
+  # Сколько секунд стоять на месте перед телепортом. Движение и урон прерывают.
+  warmup: 3
+
+# Цвет, в котором соклановцы видят броню друг друга. Ровно 21 место в меню. Названия - в messages_*.yml (colors).
+armor:
+  colors:
+    white: "#F9FFFE"
+    silver: "#C0C4CC"
+    gray: "#6B7280"
+    black: "#1D1D21"
+    brown: "#835432"
+    red: "#E53935"
+    crimson: "#DC143C"
+    orange: "#F9801D"
+    gold: "#FFC400"
+    yellow: "#FFEB3B"
+    lime: "#8BE04E"
+    green: "#2E9E3F"
+    emerald: "#10B981"
+    turquoise: "#14B8A6"
+    aqua: "#4FC3F7"
+    blue: "#2F6BFF"
+    navy: "#1E2A78"
+    purple: "#8932B8"
+    lavender: "#B39DDB"
+    magenta: "#D946EF"
+    pink: "#F48FB1"
+
+chat:
+  # Строка с этим знаком в начале уходит только клану. "" = только через /clan chat.
+  prefix: "#"
+  # У кого этот плейсхолдер отвечает yes или true, тот в муте и клану писать не может. Нужен PlaceholderAPI. "" = не проверять.
+  muted: "%startyfy_chat_muted%"
+  # Писать клановый чат в консоль.
+  log: true
+
+# Сколько секунд ждать ответа: приглашение в клан и вопросы ниже.
+answer-seconds: 60
+
+# Вопрос "вы действительно желаете...": создание и удаление клана, заместитель, передача лидерства.
+confirm:
+  # Через сколько секунд повторять его в чат, пока игрок не нажмёт кнопку.
+  repeat-seconds: 2.5
+
+# Кусочек с названием клана для таба, борда, чата и ника: %clanfy_tag%. Без клана он пустой.
+tag: "{#dark}[{#accent}{name}{#dark}]{#text} "
+
+# Звуки игры, "" = тихо.
+sounds:
+  done: entity.experience_orb.pickup
+  level: entity.player.levelup
+  request: block.note_block.bell
+  refused: block.note_block.bass
+  teleport: entity.enderman.teleport

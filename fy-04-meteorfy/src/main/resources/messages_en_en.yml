@@ -1,0 +1,204 @@
+# MeteorFy texts. Colours: &a, &#RRGGBB, <gradient:#a:#b>text</gradient>, <rainbow>.
+# Glyphs: {glyph:id}. An empty string "" switches a message off.
+# PlaceholderAPI placeholders work. Everybody sees the same boss bar and hologram, so there only those about the server do.
+# About the meteorite: {type} {rarity} {world} {x} {y} {z} {time} {blocks} {total} {buyer}
+prefix: "<gradient:#FFB347:#D7263D>&lMeteorFy</gradient> &8» &r"
+
+rarity:
+  common: "&#B8B8B8Common"
+  rare: "&#4FA8FFRare"
+  epic: "&#C26BFFEpic"
+  mythic: "&#FF5E7AMythic"
+  legendary: "<gradient:#FFE680:#FF8A00>Legendary</gradient>"
+
+announce:
+  summoned: "&f{buyer} &7summons a meteorite!"
+  coming: "{type} &8({rarity}&8) &7is heading for the ground. Impact in &f{time}&7: {world}&7, &e{x} {y} {z}"
+  countdown: "{type} &7lands in &f{time}&7, &e{x} {y} {z}"
+  falling: "&cThe meteorite enters the atmosphere, stay away from &e{x} {y} {z}&c!"
+  landed: "{type} &7has landed: {world}&7, &e{x} {y} {z}&7. The core is still hot."
+  mined-out: "&7The meteorite is mined out, the terrain comes back soon."
+  over: "{type} &7has turned to dust."
+  over-best: "{type} &7is gone. Best miner: &f{player}&7, &e{count} &7blocks"
+  burned: "{type} &7burned up in the atmosphere."
+
+title:
+  coming: ["{type}", "&7Impact in &f{time}"]
+  landed: ["<gradient:#FFB347:#D7263D>&lImpact!</gradient>", "&e{x} {y} {z}"]
+
+bossbar:
+  coming: "{type} &8| &fin {time} &8| &e{x} {y} {z}"
+  landed: "{type} &8| &f{time} left &8| &e{x} {y} {z} &8| &f{blocks}/{total}"
+
+# The arrow over the hotbar: {arrow} {distance}
+guide: "&f{arrow} &e{distance} m &7to the meteorite"
+
+hologram:
+  - "{type}"
+  - "&7Rarity: {rarity}"
+  - "&7Blocks: &f{blocks}&8/{total}"
+  - "&7Time left: &f{time}"
+
+mine:
+  hot-block: "&cThe core is hot, {time} s left."
+  hot-near: "&cToo hot! Step back from the meteorite."
+  protected: "&cOnly the meteorite itself can be mined here."
+  creative: "&cThe meteorite cannot be mined in creative mode."
+  money: "&aFound: &#FFD447{money}"
+
+shop:
+  title: "<gradient:#C2410C:#7C2D12>&lSummon a meteorite</gradient>"
+  lore:
+    - "&7{description}"
+    - ""
+    - "&#FFB347▪ &7Rarity: {rarity}"
+    - "&#FFB347▪ &7Size: &f{size} blocks"
+    - "&#FFB347▪ &7Stays for: &f{time}"
+    - "&#FFB347▪ &7Price: &#FFD447{price}"
+    - ""
+    - "{action}"
+  can-buy: "&a▶ Click to summon"
+  too-expensive: "&c{missing} more needed"
+  buttons:
+    previous: {name: "&eBack", lore: []}
+    next: {name: "&eNext", lore: []}
+    close: {name: "&cClose", lore: []}
+    balance: {name: "&#FFD447Balance: &f{balance}", lore: []}
+    queue: {name: "&eIn the queue: &f{queue}", lore: ["&7Meteorites fall one at a time"]}
+  bought: "&aSummon bought: {type} &afor &#FFD447{price}&a. Place in the queue: &f{place}"
+  no-money: "&cNot enough money: {price} needed, you have {balance}."
+  no-economy: "&cThe economy for this purchase is not available. Tell the staff."
+  no-place: "&cThere is nowhere for a meteorite to land now. Tell the staff, nothing was charged."
+  failed: "&cThe purchase failed, no money was spent."
+  not-sold: "&cThis meteorite is not for sale."
+  disabled: "&cThe shop is switched off."
+
+drops:
+  title: "<gradient:#C2410C:#7C2D12>&lOwn drops</gradient>"
+  title-type: "&0Drops: {type}"
+  all: {name: "<gradient:#FFE680:#FF8A00>All meteorites</gradient>"}
+  type-lore:
+    - "&#FFB347▪ &7Own items: &f{count}"
+    - "&#FFB347▪ &7Default loot: {default}"
+    - ""
+    - "&a▶ Open"
+  default-on: "&aon"
+  default-off: "&coff"
+  item-lore:
+    - ""
+    - "&#FFB347▪ &7Chance per block: &f{chance}%"
+    - "&#FFB347▪ &7From: &f{from}"
+    - "&#FFB347▪ &7Tell everybody: {announce}"
+    - ""
+    - "&eLMB &7higher chance, &eRMB &7lower"
+    - "&eShift+LMB &7which blocks"
+    - "&eShift+RMB &7tell everybody"
+    - "&eQ &7remove"
+  from: {any: "any block", core: "core only", shell: "shell only"}
+  announce-on: "&ayes"
+  announce-off: "&cno"
+  unreadable: "&cItem of another server version"
+  buttons:
+    back: {name: "&eBack to the meteorites", lore: []}
+    previous: {name: "&ePrevious", lore: []}
+    next: {name: "&eNext", lore: []}
+    close: {name: "&cClose", lore: []}
+    default: {name: "&eDefault loot: {default}", lore: ["&7Switch it off to drop only your items", "", "&a▶ Switch"]}
+    help:
+      name: "&eHow to add an item"
+      lore: ["&7Click it in your own inventory.", "&7A copy with all its data", "&7and amount is stored."]
+  found: "&f{player} &7dug up &f{item} &7x{amount} from the meteorite {type}"
+  help: "&e/meteor drops [type|all] &8- &7your own items in the loot"
+
+queue:
+  empty: "&7The queue is empty."
+  line: " &8{n}. {type} &8- &7{player}"
+  full: "&cThe queue is full, try later. No money was taken."
+  player-limit: "&cYou already have {max} in the queue, wait for them. No money was taken."
+  added: "&aAdded to the queue: {type}&a, place: &f{place}"
+  removed: "&aRemoved from the queue: &f{count}&a. Paid orders are refunded."
+  bad-number: "&cNo such number."
+  retry: "{type}&7: no place yet, trying again."
+  no-place: "{type}&c: no place was found, the meteorite will not come."
+  returned: "&aOrder removed: {type}&a. Returned &#FFD447{price}"
+  not-returned: "&cOrder removed: {type}&c, but {price} could not be returned. Tell the staff."
+
+info:
+  coming:
+    - "{type} &8({rarity}&8)"
+    - "&7Impact in &f{time}&7: {world}&7, &e{x} {y} {z}"
+  landed:
+    - "{type} &8({rarity}&8)"
+    - "&7Lies at {world}&7, &e{x} {y} {z}"
+    - "&7Blocks: &f{blocks}&8/{total}&7, &f{time} &7left"
+  next: "&7The next scheduled meteorite in &f{time}"
+  no-schedule: "&7No meteorite now. Summon your own: &e/meteor"
+  waiting: "&7The scheduled meteorite waits for players: at least &f{min}&7 needed"
+  waiting-short: "waits for players"
+
+# For %meteorfy_state%
+state:
+  none: "None"
+  searching: "Looking for a place"
+  countdown: "Coming"
+  falling: "Falling"
+  landed: "Landed"
+  restoring: "Fading"
+  over: "None"
+
+list:
+  line: " &8• &7{id} &8- {type} &8- {rarity} &8- &#FFD447{price}"
+
+admin:
+  started: "&aLooking for a place for {type}&a..."
+  busy: "&cA meteorite is active. Stop it with /meteor stop, or use the queue: /meteor queue add"
+  stopped: "&aThe meteorite is removed."
+  nothing: "&7No meteorite now."
+  no-place: "&cNo suitable place was found, the reasons are in the console."
+  mountain: "&cA volcano stands here. Wait until it is gone or choose another place."
+  start-usage: "&cUsage: /meteor start [type|random] [here | x z [world]]"
+  point-added: "&aPoint added. To make meteorites use points: landing.mode in config.yml"
+  point-removed: "&aPoint removed."
+  point-line: " &8{n}. &f{point}"
+  no-points: "&7No points. Stand on the place and run /meteor point add"
+
+eco:
+  balance: "&7Balance of {player}: &#FFD447{balance}"
+  usage: "&cUsage: /meteor eco <give|take|set|balance> <player> [amount] (built-in economy)"
+  refused: "&cRefused: wrong amount or not enough money. Balance of &f{player}&c: &f{balance}"
+  closed: "&cThe balance of &f{player}&c is closed: balances.yml has an error. See the console."
+
+export:
+  done: "&aMenu written: &f{file}"
+  usage: "&cUsage: /meteor export <deluxemenus|chestcommands>"
+
+general:
+  no-permission: "&cNo permission."
+  player-only: "&cPlayers only."
+  no-player: "&cPlayer not found."
+  no-type: "&cNo such meteorite. See /meteor list"
+  guide-on: "&aMeteorite hints are on."
+  guide-off: "&7Meteorite hints are hidden. Bring them back: /meteor guide"
+  reloaded: "&aReloaded, meteorites: {count}"
+  error: "&cCould not write the file, see the console."
+
+help:
+  player:
+    - "&e/meteor &8- &7the summon shop"
+    - "&e/meteor buy <id> &8- &7buy a summon"
+    - "&e/meteor info &8- &7where it is and when the next one comes"
+    - "&e/meteor list, queue, balance &8- &7types, queue, balance"
+    - "&e/meteor guide &8- &7hide or show the bar and the arrow"
+  admin:
+    - "&e/meteor &8- &7the summon shop"
+    - "&e/meteor buy <id> [player] &8- &7buy (the player pays)"
+    - "&e/meteor info, list, queue, guide, balance"
+    - "&e/meteor start [type|random] [here | x z [world]] &8- &7start now"
+    - "&e/meteor stop &8- &7remove the meteorite and restore the terrain"
+    - "&e/meteor queue add <type|random> [name] &8- &7free order"
+    - "&e/meteor queue remove <number>, clear &8- &7remove with a refund"
+    - "&e/meteor drops [type|all] &8- &7your own items in the loot"
+    - "&e/meteor point add, remove <number>, list &8- &7landing points"
+    - "&e/meteor eco <give|take|set|balance> <player> [amount] &8- &7built-in economy"
+    - "&e/meteor export <deluxemenus|chestcommands> &8- &7ready menu"
+    - "&e/meteor shop <player>, /meteor reload"

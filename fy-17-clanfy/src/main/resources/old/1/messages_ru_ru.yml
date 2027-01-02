@@ -1,0 +1,452 @@
+# Тексты ClanFy на русском. Строку "" плагин не отправляет.
+texts-version: 1
+# Цвета с именами лежат в config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end}.
+# Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
+# {n|очко|очка|очков} - слово к числу n.
+prefix: "<gradient:{#title}:{#title-end}>Кланы</gradient> {#dark}» "
+
+general:
+  nick: "<ник>"
+  only-players: "{#bad}Это команда для игроков."
+  no-permission: "{#bad}Нет прав."
+  not-here: "{#bad}{player} сейчас не в игре."
+  unknown: "{#bad}Нет такой команды. {#soft}Список: {#text}/clan help"
+  usage: "{#soft}Пиши так: {#text}{usage}"
+  reloaded: "{#good}Файлы перечитаны."
+  reloaded-errors: "{#bad}В файлах есть ошибка, она в консоли. Там, где ошибка, всё работает по-старому."
+  bad-sum: "{#bad}Это не похоже на сумму. {#soft}Например: {#text}1000{#soft}, {#text}50k{#soft}, {#text}2m"
+
+# Почему не получилось.
+answer:
+  no-clan: "{#bad}У тебя нет клана. {#soft}Создать или вступить: {#text}/clan"
+  has-clan: "{#bad}Клан уже есть."
+  not-leader: "{#bad}Это может только лидер клана."
+  name-length: "{#bad}В названии должно быть от {least} до {most} {most|символа|символов|символов}."
+  name-letters: "{#bad}В названии можно только буквы и цифры, без пробелов."
+  name-taken: "{#bad}Такое или очень похожее название уже занято."
+  no-bank: "{#bad}Деньги сейчас недоступны. {#soft}Попробуй чуть позже."
+  not-enough: "{#bad}Не хватает монет."
+  treasury-empty: "{#bad}В казне не хватает монет."
+  treasury-full: "{#bad}Столько в казну не поместится."
+  few-points: "{#bad}Не хватает очков клана."
+  max-level: "{#bad}Выше уровня уже нет."
+  full: "{#bad}В клане нет свободных мест. {#soft}Лидер может открыть новые: {#text}/clan members"
+  all-slots: "{#bad}Все места уже открыты."
+  not-member: "{#bad}Этого игрока нет в клане."
+  self: "{#bad}С собой так нельзя."
+  leader-leaves: "{#bad}Лидер не может просто уйти. {#soft}Сначала передай клан: {#text}/clan newleader <ник>{#soft}, или удали его: {#text}/clan delete"
+  spot-locked: "{#bad}Эта точка ещё закрыта."
+  failed: "{#bad}Не получилось. {#soft}Ничего не изменилось."
+
+create:
+  ask:
+    - ""
+    - "<gradient:{#title}:{#title-end}>Название клана</gradient>"
+    - "{#soft}Напиши его в чат: от {#accent}{least} {#soft}до {#accent}{most} {#soft}символов,"
+    - "{#soft}русские и английские буквы, цифры."
+    - "{#soft}Передумал: {#text}/clan cancel"
+    - ""
+  cancelled: "{#soft}Клан не создан."
+  done: "{#good}Клан {#accent}{clan} {#good}создан! {#soft}Позвать друзей: {#text}/clan invite <ник>"
+  everybody: "{#text}{player} {#soft}основал клан {#accent}{clan}"
+
+invite:
+  sent: "{#good}Приглашение ушло: {#text}{player}{#good}. {#soft}Ответить можно {n} {n|секунду|секунды|секунд}."
+  again: "{#bad}{player} ещё не ответил на прошлое приглашение."
+  busy: "{#bad}У {player} уже есть клан."
+  got: "{#text}{player} {#soft}зовёт тебя в клан {#accent}{clan}{#soft}. Ответить можно {n} {n|секунду|секунды|секунд}."
+  accept: "{#good}[Вступить]"
+  accept-hover: "{#soft}Вступить в клан {#accent}{clan}"
+  deny: "{#bad}[Отказаться]"
+  deny-hover: "{#soft}Отказаться"
+  none: "{#bad}Тебя никто не звал, или время вышло."
+  denied: "{#soft}Ты отказался."
+  denied-other: "{#text}{player} {#soft}не хочет в клан."
+  joined: "{#good}Добро пожаловать в клан {#accent}{clan}{#good}!"
+
+clan:
+  came: "{#text}{player} {#good}теперь в клане!"
+  left: "{#text}{player} {#soft}покинул клан."
+  left-self: "{#soft}Ты больше не в клане {#accent}{clan}{#soft}."
+  kicked: "{#bad}Лидер исключил {#text}{player}{#bad}."
+  kicked-self: "{#bad}Тебя исключили из клана {#accent}{clan}{#bad}."
+  gone: "{#bad}Клан {#accent}{clan} {#bad}распущен."
+  gone-coins: "{#soft}Монеты из казны вернулись тебе: {#accent}{sum}"
+  leader: "{#text}{player} {#soft}теперь лидер клана."
+  level: "{#good}Уровень клана вырос: {#accent}{level}"
+  point: "{#good}Куплено очко клана. {#soft}Всего: {#accent}{points}"
+  slot: "{#good}Открыто место для участника. {#soft}Всего мест: {#accent}{places}"
+  invested: "{#text}{player} {#good}вложил в казну {#accent}{sum}"
+  withdrawn: "{#text}{player} {#bad}забрал из казны {#accent}{sum}"
+  withdrawn-later: "{#soft}Монеты придут тебе чуть позже, экономика их пока не принимает."
+  color: "{#good}Цвет брони клана: {#text}{color}"
+  peace: "{#good}Урон между соклановцами выключен."
+  fight: "{#bad}Урон между соклановцами включён."
+
+# Подтверждения в чате.
+confirm:
+  leader: "{#soft}Лидером клана станет {#text}{player}{#soft}. Вернуть клан сможет только он сам."
+  delete: "{#bad}Клан {#accent}{clan} {#bad}исчезнет навсегда. {#soft}Казна вернётся тебе: {#accent}{sum}"
+  agree: "{#good}[Подтвердить]"
+  agree-hover: "{#soft}Да, я уверен"
+  refuse: "{#bad}[Отмена]"
+  refuse-hover: "{#soft}Ничего не менять"
+  none: "{#bad}Подтверждать нечего, или время вышло."
+  cancelled: "{#soft}Отменено."
+
+chat:
+  format: "<gradient:{#title}:{#title-end}>Клан-Чат</gradient> {#dark}┃ {#accent}{player}{#dark}: &#FFFFFF{text}"
+  muted: "{#bad}У тебя мут, клану писать тоже нельзя."
+  toggled-on: "{#good}Теперь ты пишешь только клану. {#soft}Вернуть обычный чат: {#text}/clan chat"
+  toggled-off: "{#soft}Ты снова пишешь в обычный чат."
+
+# Клановые точки.
+spot:
+  set: "{#good}Клановая точка {#accent}{n} {#good}поставлена здесь."
+  not-set: "{#bad}Клановая точка {n} ещё не поставлена."
+  no-such: "{#bad}Такой точки нет. {#soft}Они с номерами от 1 до {n}."
+  no-world: "{#bad}Мира, где стоит эта точка, сейчас нет."
+  wait: "{#soft}Не двигайся {#accent}{n} {n|секунду|секунды|секунд}{#soft}..."
+  bar: "{#soft}Телепорт через {#accent}{n}"
+  moved: "{#bad}Телепорт отменён: стой на месте и не получай урон."
+  there: "{#good}Ты на клановой точке."
+  failed: "{#bad}Телепорт не удался."
+
+# Подсветка брони.
+glow:
+  mode-off: "{#soft}Броня соклановцев выглядит как обычно."
+  mode-session: "{#good}Броня соклановцев в цвете клана, пока ты в игре."
+  mode-always: "{#good}Броня соклановцев всегда в цвете клана."
+
+admin:
+  no-clan: "{#bad}Нет клана с таким названием."
+  set: "{#good}Клан {#accent}{clan}{#good}: {what} = {#accent}{n}"
+  deleted: "{#good}Клан {#accent}{clan} {#good}удалён, казна ушла лидеру."
+  info:
+    - "{#main}{clan} {#soft}- уровень {#accent}{level}{#soft}, очков {#accent}{points}{#soft}, в казне {#accent}{treasury}"
+    - "{#soft}Лидер: {#text}{leader}{#soft}, участников: {#accent}{count}{#soft} из {#accent}{places}"
+    - "{#soft}Лидер отыграл часов: {#accent}{hours}"
+  help:
+    - "{#main}/clan admin"
+    - "{#text}info <клан> {#soft}- всё о клане"
+    - "{#text}delete <клан> {#soft}- удалить, казна уйдёт лидеру"
+    - "{#text}points <клан> <число> {#soft}- очки клана"
+    - "{#text}level <клан> <число> {#soft}- уровень"
+    - "{#text}treasury <клан> <сумма> {#soft}- монеты в казне"
+    - "{#text}reload {#soft}- перечитать файлы"
+
+help:
+  - "<gradient:{#title}:{#title-end}>Команды клана</gradient>"
+  - "{#text}/clan {#soft}- меню клана"
+  - "{#text}/clan create <название> {#soft}- создать клан"
+  - "{#text}/clan list {#soft}- все кланы"
+  - "{#text}/clan members {#soft}- участники"
+  - "{#text}/clan invite, kick <ник> {#soft}- позвать, исключить"
+  - "{#text}/clan money {#soft}- казна"
+  - "{#text}/clan invest, withdraw <сумма> {#soft}- вложить, забрать"
+  - "{#text}/clan sethome, home [номер] {#soft}- клановые точки"
+  - "{#text}/clan chat {#soft}- писать только клану, или {#text}#{#soft} в начале строки"
+  - "{#text}/clan glow {#soft}- цвет брони"
+  - "{#text}/clan pvp {#soft}- урон между своими"
+  - "{#text}/clan newleader <ник> {#soft}- передать клан"
+  - "{#text}/clan leave, delete {#soft}- уйти, распустить клан"
+
+role:
+  leader: "Лидер"
+  member: "Участник"
+
+time:
+  hours: "{n} {n|час|часа|часов}"
+  minutes: "{n} {n|минуту|минуты|минут}"
+
+colors:
+  white: "Белый"
+  silver: "Серебряный"
+  gray: "Серый"
+  black: "Чёрный"
+  brown: "Коричневый"
+  red: "Красный"
+  crimson: "Багровый"
+  orange: "Оранжевый"
+  gold: "Золотой"
+  yellow: "Жёлтый"
+  lime: "Салатовый"
+  green: "Зелёный"
+  emerald: "Изумрудный"
+  turquoise: "Бирюзовый"
+  aqua: "Голубой"
+  blue: "Синий"
+  navy: "Тёмно-синий"
+  purple: "Фиолетовый"
+  lavender: "Лавандовый"
+  magenta: "Пурпурный"
+  pink: "Розовый"
+
+gui:
+  # Строки, которые вставляются в описания.
+  lines:
+    # Участники в описании клана: столько ников в строке.
+    names-per-line: 2
+    names: "{#text}  {names}"
+    leader-only: "{#bad}Доступно только лидеру"
+    enough: "{#good}✔"
+    lacking: "{#bad}✖"
+    mode-now: "{#accent}✓ {mode}"
+    mode-other: "{#dark}• {mode}"
+    mode-off: "Выключена"
+    mode-session: "Включена временно"
+    mode-always: "Включена"
+  common:
+    back:
+      name: "{#main}Назад"
+      lore: []
+    close:
+      name: "{#main}Закрыть"
+      lore: []
+  start:
+    title: "{#deep}Клана пока нет"
+    create:
+      name: "<gradient:{#title}:{#title-end}>Создать клан</gradient>"
+      lore:
+        - "{#soft}Придумай название: буквы"
+        - "{#soft}русские и английские, цифры"
+        - ""
+        - "{#soft}Цена: {#accent}{price}"
+        - ""
+        - "{#text}► Нажми, чтобы создать"
+    list:
+      name: "<gradient:{#title}:{#title-end}>Все кланы</gradient>"
+      lore:
+        - "{#soft}Кто есть на сервере"
+        - "{#soft}и насколько силён"
+        - ""
+        - "{#text}► Нажми, чтобы открыть"
+  list:
+    title: "{#deep}Все кланы, {page} из {pages}"
+    clan:
+      name: "<gradient:{#title}:{#title-end}>{clan}</gradient> {#dark}┃ {#accent}{level} {#soft}уровень"
+      lore:
+        - "{#dark}┃ {#soft}Лидер: {#text}{leader}"
+        - "{#dark}┃ {#soft}Очков клана: {#accent}{points}"
+        - ""
+        - "{#soft}В клане {#accent}{count}{#soft}:"
+        - "{names}"
+    nobody:
+      name: "{#main}Кланов ещё нет"
+      lore:
+        - "{#soft}Твой может стать первым"
+    previous:
+      name: "{#text}Предыдущая страница"
+      lore: []
+    next:
+      name: "{#text}Следующая страница"
+      lore: []
+  main:
+    title: "{#deep}Клан {clan}"
+    upgrade:
+      name: "<gradient:{#title}:{#title-end}>Прокачка клана</gradient>"
+      lore:
+        - "{#soft}Уровень: {#accent}{level}"
+        - "{#soft}Очков клана: {#accent}{points}"
+        - ""
+        - "{#soft}Копите монеты в казне,"
+        - "{#soft}покупайте очки и растите"
+        - ""
+        - "{#text}► Нажми, чтобы открыть"
+    armor:
+      name: "<gradient:{#title}:{#title-end}>Цвет брони</gradient>"
+      lore:
+        - "{#soft}Броня своих видна в цвете"
+        - "{#soft}клана: в бою не спутаешь"
+        - ""
+        - "{#soft}Сейчас: {#accent}{color}"
+        - ""
+        - "{#text}► Нажми, чтобы открыть"
+    clan:
+      name: "<gradient:{#title}:{#title-end}>{clan}</gradient> {#dark}┃ {#accent}{level} {#soft}уровень"
+      lore:
+        - "{#dark}┃ {#soft}Лидер: {#text}{leader}"
+        - "{#dark}┃ {#soft}Очков клана: {#accent}{points}"
+        - ""
+        - "{#soft}В клане {#accent}{count}{#soft}:"
+        - "{names}"
+        - ""
+        - "{#text}► Нажми, чтобы открыть список"
+    spots:
+      name: "<gradient:{#title}:{#title-end}>Клановые точки</gradient>"
+      lore:
+        - "{#soft}Места, куда весь клан"
+        - "{#soft}может телепортироваться"
+        - ""
+        - "{#text}► Нажми, чтобы открыть"
+    treasury:
+      name: "<gradient:{#title}:{#title-end}>Казна клана</gradient>"
+      lore:
+        - "{#soft}Внутри: {#accent}{treasury}"
+        - ""
+        - "{#soft}Вложить может каждый,"
+        - "{#soft}забрать только лидер"
+        - ""
+        - "{#text}► Нажми, чтобы открыть"
+    list:
+      name: "<gradient:{#title}:{#title-end}>Все кланы</gradient>"
+      lore:
+        - "{#soft}Кто есть на сервере"
+        - "{#soft}и насколько силён"
+        - ""
+        - "{#text}► Нажми, чтобы открыть"
+    help:
+      name: "<gradient:{#title}:{#title-end}>Команды клана</gradient>"
+      lore:
+        - "{#text}/clan invite <ник> {#dark}- {#soft}позвать"
+        - "{#text}/clan kick <ник> {#dark}- {#soft}исключить"
+        - "{#text}/clan members {#dark}- {#soft}участники"
+        - "{#text}/clan leave {#dark}- {#soft}уйти"
+        - ""
+        - "{#text}/clan money {#dark}- {#soft}казна"
+        - "{#text}/clan invest <сумма> {#dark}- {#soft}вложить"
+        - "{#text}/clan withdraw <сумма> {#dark}- {#soft}забрать"
+        - ""
+        - "{#text}/clan sethome [номер] {#dark}- {#soft}точка"
+        - "{#text}/clan home [номер] {#dark}- {#soft}к точке"
+        - "{#text}/clan chat {#dark}- {#soft}чат клана"
+        - "{#text}/clan glow {#dark}- {#soft}цвет брони"
+        - "{#text}/clan pvp {#dark}- {#soft}урон по своим"
+        - "{#text}/clan list {#dark}- {#soft}все кланы"
+        - ""
+        - "{#text}/clan newleader <ник>"
+        - "{#text}/clan delete"
+  upgrade:
+    title: "{#deep}Прокачка клана"
+    level:
+      name: "<gradient:{#title}:{#title-end}>Уровень клана</gradient>"
+      lore:
+        - "{#soft}Сейчас: {#accent}{level}"
+        - ""
+        - "{#soft}Для уровня {#accent}{next} {#soft}нужно:"
+        - "{points-ok} {#accent}{need-points} {#soft}{need-points|очко|очка|очков} клана"
+        - "{coins-ok} {#accent}{need-coins} {#soft}в казне"
+        - ""
+        - "{#dark}Очки и монеты снимутся"
+        - ""
+        - "{action}"
+      action: "{#text}► Нажми, чтобы повысить"
+    highest:
+      name: "<gradient:{#title}:{#title-end}>Уровень клана</gradient>"
+      lore:
+        - "{#soft}Сейчас: {#accent}{level}"
+        - ""
+        - "{#good}Это самый высокий уровень"
+    point:
+      name: "<gradient:{#title}:{#title-end}>Очки клана</gradient>"
+      lore:
+        - "{#soft}У клана: {#accent}{points}"
+        - "{#soft}В казне: {#accent}{treasury}"
+        - ""
+        - "{#soft}Цена очка: {#accent}{price}"
+        - "{#dark}Оплата из казны"
+        - ""
+        - "{action}"
+      action: "{#text}► Нажми, чтобы купить одно"
+  armor:
+    title: "{#deep}Цвет брони клана"
+    color:
+      name: "{#text}{color}"
+      lore:
+        - "{action}"
+      action: "{#text}► Нажми, чтобы выбрать"
+      chosen: "{#good}✓ Это цвет вашего клана"
+    mode:
+      name: "<gradient:{#title}:{#title-end}>Подсветка брони</gradient>"
+      lore:
+        - "{#soft}Видишь ли ты броню своих"
+        - "{#soft}в цвете клана"
+        - ""
+        - "{modes}"
+        - ""
+        - "{#dark}Временно - пока ты в игре"
+        - ""
+        - "{#text}► Нажми, чтобы сменить"
+  members:
+    title: "{#deep}Участники клана"
+    clan:
+      name: "<gradient:{#title}:{#title-end}>{clan}</gradient> {#dark}┃ {#accent}{level} {#soft}уровень"
+      lore:
+        - "{#dark}┃ {#soft}Лидер: {#text}{leader}"
+        - "{#dark}┃ {#soft}Очков клана: {#accent}{points}"
+        - "{#dark}┃ {#soft}Мест: {#accent}{members} {#soft}из {#accent}{places}"
+    member:
+      name: "{#text}{player}"
+      lore:
+        - "{#soft}Участник, {online}"
+        - "{action}"
+      online: "{#good}в игре"
+      offline: "{#dark}не в игре"
+      action: "\n{#bad}► Нажми, чтобы исключить"
+    empty:
+      name: "{#main}Свободное место"
+      lore:
+        - "{#soft}Позвать: {#text}/clan invite <ник>"
+    locked:
+      name: "{#bad}Место закрыто"
+      lore:
+        - "{#soft}Открой его, чтобы позвать"
+        - "{#soft}ещё одного игрока"
+        - ""
+        - "{#soft}Цена: {#accent}{price}"
+        - "{#dark}Оплата из казны"
+        - ""
+        - "{action}"
+      action: "{#text}► Нажми, чтобы открыть место"
+  treasury:
+    title: "{#deep}Казна клана"
+    has:
+      name: "<gradient:{#title}:{#title-end}>В казне</gradient> {#accent}{treasury}"
+      lore:
+        - "{#soft}У тебя: {#accent}{balance}"
+        - ""
+        - "{#dark}Своя сумма:"
+        - "{#text}/clan invest <сумма>"
+        - "{#text}/clan withdraw <сумма>"
+    invest:
+      name: "{#good}► Вложить {#accent}{sum}"
+      lore: []
+    withdraw:
+      name: "{#bad}► Забрать {#accent}{sum}"
+      lore:
+        - "{action}"
+  spots:
+    title: "{#deep}Клановые точки"
+    set:
+      name: "{#info}Клановая точка {n}"
+      lore:
+        - "{#soft}Мир: {#accent}{world}"
+        - "{#soft}Место: {#accent}{x} {y} {z}"
+        - ""
+        - "{#text}► Нажми, чтобы отправиться"
+        - "{action}"
+      action: "{#text}► Shift + клик - перенести сюда"
+    free:
+      name: "{#bad}Клановая точка {n}"
+      lore:
+        - "{#soft}Ещё не поставлена"
+        - ""
+        - "{action}"
+      action: "{#text}► Нажми, чтобы поставить здесь"
+    locked:
+      name: "{#bad}Клановая точка {n} закрыта"
+      lore:
+        - "{#soft}Лидеру осталось отыграть"
+        - "{#accent}{time}"
+  confirm:
+    title: "{#deep}Точно исключить?"
+    what:
+      name: "{#text}{player}"
+      lore:
+        - "{#soft}Позвать обратно можно всегда"
+    agree:
+      name: "{#good}Да, исключить"
+      lore: []
+    refuse:
+      name: "{#bad}Нет, оставить"
+      lore: []

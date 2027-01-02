@@ -1,0 +1,88 @@
+# Texts of the special offers. An empty text "" is not sent.
+texts-version: 2
+# Colours with names are in config.yml (style.palette). {color} is the colour of the rarity in offers.yml.
+prefix: "<gradient:{#title}:{#title-end}>Offers</gradient> {#soft}» "
+
+off: "{#bad}The special offers are closed now."
+sold: "{#good}Sold: {#text}{item} {#soft}x{amount} {#good}for {#accent}{price}{#good}. {#soft}Limit: {#text}{left}/{limit}"
+none: "{#bad}You have none of these: {#text}{item}"
+limit: "{#bad}Your limit is used up: {#text}{item}{#bad}. {#soft}New goods in {#accent}{time}"
+changed: "{#main}The goods have just changed, look again."
+refreshed: "{#good}Everybody has new goods, all limits are free again. {#soft}Round {#text}{round}"
+info: "{#main}Round {#text}{round}{#main}, the next one in {#accent}{time}"
+usage: "{#soft}New goods for everybody: {#text}/buyer offers refresh"
+
+tiers:
+  common: "Common"
+  rare: "Rare"
+  ultra: "Ultra rare"
+  heads: "Mob head"
+
+menu:
+  title: "{#window}Special offers"
+  good:
+    name: "{color}{item} — {tier}"
+    # A line that is only one word disappears when there is nothing to say.
+    lore:
+      - ""
+      - "{color}● {#text}Limit: {color}{left}/{limit}"
+      - ""
+      - "{one}"
+      - "{many}"
+      - "{over}"
+    one: "{color}► {#text}Left click sells {amount} for {#accent}{price}"
+    many: "{color}► {#text}Right click sells {amount} for {#accent}{price}"
+    over: "{color}► {#soft}Your limit is used up, wait for new goods"
+  clock:
+    name: "{#accent}New goods"
+    lore:
+      - ""
+      - "{#accent}▍ {#text}The goods change every {hours} h."
+      - "{#accent}▍ {#text}Prices and all limits"
+      - "{#accent}▍ {#text}change with them."
+      - "{#accent}▍ {#text}Every player has his own."
+      - ""
+      - "{#accent}● {#text}New goods in {#accent}{time}"
+  back:
+    name: "{#main}Back"
+    lore: []
+
+items:
+  PHANTOM_MEMBRANE: "Phantom membrane"
+  SHULKER_SHELL: "Shulker shell"
+  GHAST_TEAR: "Ghast tear"
+  DISC_FRAGMENT_5: "Disc fragment"
+  ECHO_SHARD: "Echo shard"
+  EMERALD: "Emerald"
+  SLIME_BALL: "Slimeball"
+  GLISTERING_MELON_SLICE: "Glistering melon slice"
+  PRISMARINE_CRYSTALS: "Prismarine crystals"
+  RABBIT_FOOT: "Rabbit's foot"
+  MAGMA_CREAM: "Magma cream"
+  TURTLE_SCUTE: "Turtle scute"
+  HONEYCOMB: "Honeycomb"
+  BREEZE_ROD: "Breeze rod"
+  ARMADILLO_SCUTE: "Armadillo scute"
+  FERMENTED_SPIDER_EYE: "Fermented spider eye"
+  AMETHYST_SHARD: "Amethyst shard"
+  RAW_IRON: "Raw iron"
+  RAW_GOLD: "Raw gold"
+  GOLD_INGOT: "Gold ingot"
+  NAUTILUS_SHELL: "Nautilus shell"
+  BLAZE_ROD: "Blaze rod"
+  ENDER_PEARL: "Ender pearl"
+  QUARTZ: "Nether quartz"
+  PRISMARINE_SHARD: "Prismarine shard"
+  DIAMOND: "Diamond"
+  HEART_OF_THE_SEA: "Heart of the sea"
+  NETHER_STAR: "Nether star"
+  TOTEM_OF_UNDYING: "Totem of undying"
+  SNIFFER_EGG: "Sniffer egg"
+  ENCHANTED_GOLDEN_APPLE: "Enchanted golden apple"
+  HEAVY_CORE: "Heavy core"
+  TRIDENT: "Trident"
+  ZOMBIE_HEAD: "Zombie head"
+  CREEPER_HEAD: "Creeper head"
+  SKELETON_SKULL: "Skeleton skull"
+  PIGLIN_HEAD: "Piglin head"
+  WITHER_SKELETON_SKULL: "Wither skeleton skull"

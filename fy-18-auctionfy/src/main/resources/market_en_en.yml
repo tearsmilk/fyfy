@@ -1,0 +1,75 @@
+# Texts of the market: lots with a price, bought whole or by the piece, /ah sell.
+texts-version: 3
+
+market:
+  # Below the item in the auction list. A line that is only {unit} or {hints} disappears when there is nothing to say.
+  lore:
+    - ""
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Seller:</gradient> {#text}{seller}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Expires in:</gradient> {#text}{left}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Price:</gradient> {#accent}{price}"
+    - "{unit}"
+    - ""
+    - "{hints}"
+  # Only when the lot has more than one piece.
+  unit: "{#bar}┃ <gradient:{#silver}:{#silver-end}>Price per piece:</gradient> {#accent}{unit-price}"
+  hint-whole: "{#text}► Left-click to buy it all"
+  hint-pieces: "{#text}► Right-click to buy some pieces"
+  hint-only-whole: "<gradient:{#silver}:{#silver-end}>● This lot is sold only whole.</gradient>"
+  hint-own: "<gradient:{#silver}:{#silver-end}>● This is your lot.</gradient>"
+  # Below the item when buying it whole: no time.
+  confirm-lore:
+    - ""
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Seller:</gradient> {#text}{seller}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Price:</gradient> {#accent}{price}"
+    - "{unit}"
+  # Below the item when buying pieces; {n} how many, {sum} what they cost.
+  pieces-lore:
+    - ""
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Seller:</gradient> {#text}{seller}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Amount:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>of</gradient> {#accent}{max}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Price per piece:</gradient> {#accent}{unit-price}"
+    - "{#bar}┃ <gradient:{#silver}:{#silver-end}>Total:</gradient> {#accent}{sum}"
+    - ""
+    - "{#text}► Click to buy {n} {n|piece|pieces|pieces}"
+  # Time left: 11h 59m 36s
+  time:
+    hours: "{n}h "
+    minutes: "{n}m "
+    seconds: "{n}s"
+  total-too-high: "{#bad}The market price {price} {#bad}a piece makes more than {max}{#bad} in all. {#soft}Sell fewer pieces."
+  # The price is for all in the hand; less than 1 coin a piece only for a whole lot (full).
+  too-cheap: "{#bad}For {n} pieces the price must be at least {least}{#bad}: 1 coin a piece or more. {#soft}Or sell it whole: {#text}/ah sell <price> full"
+  auto-denied: "{#bad}Selling at the market price needs a privilege."
+  auto-none: "{#bad}Nobody sells this item now. {#soft}Name a price yourself: {#text}/ah sell <price of all>"
+  auto-price: "{#soft}Market price per piece: {#accent}{price}{#soft}, for all: {#accent}{total}"
+
+gui:
+  market-buy:
+    title: "{#window}Buying an item"
+    buy:
+      name: "{#good}► Buy"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Pieces:</gradient> {#accent}{amount}"
+        - "<gradient:{#silver}:{#silver-end}>Price:</gradient> {#accent}{price}"
+    cancel:
+      name: "{#bad}► Cancel"
+      lore: []
+  market-pieces:
+    title: "{#window}Buying an item"
+    minus-10:
+      name: "{#bad}-10"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Now:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>of</gradient> {#accent}{max}"
+    minus-1:
+      name: "{#bad}-1"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Now:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>of</gradient> {#accent}{max}"
+    plus-1:
+      name: "{#good}+1"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Now:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>of</gradient> {#accent}{max}"
+    plus-10:
+      name: "{#good}+10"
+      lore:
+        - "<gradient:{#silver}:{#silver-end}>Now:</gradient> {#accent}{n} <gradient:{#silver}:{#silver-end}>of</gradient> {#accent}{max}"

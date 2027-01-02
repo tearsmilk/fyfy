@@ -1,0 +1,248 @@
+# ============================================================================
+#  RelogFy (fy-07) - автор tearsmilk, лицензия MIT
+#  https://github.com/tearsmilk/fyfy
+# ============================================================================
+# Тексты лежат в messages_<язык>.yml, здесь только правила.
+# Не задавай ключи on / off / yes / no: YAML читает их как true и false.
+
+# Файл messages_<язык>.yml. В комплекте ru_ru и en_en, можно добавить свой.
+language: ru_ru
+
+# ---------------------------------------------------------------- метка боя
+tag:
+  # Сколько секунд длится бой. Каждый удар начинает отсчёт заново.
+  seconds: 20
+  # Группам можно дать своё время правом relogfy.time.<секунды>, например relogfy.time.10.
+  # Если таких прав несколько: min - берётся меньшее, max - большее.
+  time-permissions: min
+  # Что начинает бой между игроками.
+  causes:
+    melee: true
+    projectile: true        # стрелы, трезубцы, снежки, яйца, фейерверки
+    potion: true            # взрывные и оседающие зелья с вредным эффектом
+    pet: true               # волк или другой питомец игрока
+    tnt: true               # динамит, если известно, кто его поджёг
+    crystal: true           # кристалл Края, якорь возрождения, кровать
+    rod: true               # удочка
+    thorns: true            # шипы
+    magic: true             # молния трезубца, клыки заклинателя и прочее, у чего есть хозяин
+  # Мобы тоже начинают бой: none | attacked (моб ударил игрока) | any (и игрок ударил моба)
+  mobs: none
+  # Миры, где плагин никого не помечает.
+  ignored-worlds: []
+  # Не помечать там, где WorldGuard запрещает pvp.
+  ignore-no-pvp-regions: true
+  # Регионы WorldGuard, где бой не начинается (арены, дуэли).
+  ignored-regions: []
+  # Не помечать игроков в креативе и наблюдателей.
+  ignore-creative: true
+  # Соперник умер: бой заканчивается сразу, если других соперников нет.
+  end-on-kill: true
+
+# Защита новичков: первые N минут игры игрок не бьёт других и его не бьют.
+# Отказаться досрочно: /relog pvp
+newbie:
+  minutes: 0                # 0 - выключено
+
+# ------------------------------------------------------------------- показ
+display:
+  # Боковая панель. Чужая панель и команды (цвета ников) сохраняются и возвращаются после боя.
+  # На Folia API панелей нет: вместо неё работают полоска над хотбаром и босс-бар.
+  sidebar:
+    enabled: true
+    update-ticks: 10
+  actionbar:
+    enabled: true
+    # Длина и символы шкалы {bar}. Цвета символов - в файле языка.
+    bar-length: 20
+  bossbar:
+    enabled: true
+    style: SEGMENTED_10     # SOLID | SEGMENTED_6 | SEGMENTED_10 | SEGMENTED_12 | SEGMENTED_20
+    # Цвет по остатку времени, в процентах: от этого значения и выше.
+    colors:
+      60: GREEN
+      30: YELLOW
+      0: RED
+  title:
+    enabled: true
+    fade-in: 5
+    stay: 30
+    fade-out: 10
+  # Подсветка соперника. Ванильный эффект: его видят все вокруг, не только ты.
+  glow:
+    enabled: false
+  # Звуки: "ключ громкость высота". Пустая строка отключает.
+  sounds:
+    tag: "entity.ender_dragon.growl 0.4 1.6"
+    untag: "entity.player.levelup 0.6 1.4"
+    denied: "block.note_block.bass 0.7 0.7"
+
+# ------------------------------------------------------------ выход во время боя
+leave:
+  # Что делать, когда игрок вышел в бою. mode:
+  #   kill   - убить на месте, вещи выпадают, убийство засчитывается сопернику
+  #   npc    - оставить тело на npc.seconds. Убьют тело - вещи выпадут из него
+  #   grace  - дать grace.seconds, чтобы вернуться
+  #   punish - только деньги и команды, без смерти
+  #   none   - ничего
+  # money / commands: применять ли денежный штраф и команды из punishment ниже.
+  quit:
+    mode: kill
+    money: true
+    commands: true
+  # Клиент перестал отвечать (таймаут).
+  timeout:
+    mode: grace
+    money: false
+    commands: false
+  # Обрыв соединения с ошибкой. Различается только на Paper и его форках.
+  error:
+    mode: grace
+    money: false
+    commands: false
+  kick:
+    mode: none
+    money: false
+    commands: false
+    # За эти кики наказывать как за обычный выход: их можно вызвать самому.
+    # ЗАГЛАВНЫМИ - причина Paper (SPAM, ILLEGAL_CHARACTERS...), иначе часть текста кика.
+    # Повторный вход под тем же ником считается обрывом связи (error), а не киком.
+    as-quit: [SPAM, ILLEGAL_CHARACTERS, INVALID_PAYLOAD, ILLEGAL_ACTION, INVALID_ENTITY_ATTACKED, SELF_INTERACTION, INVALID_PLAYER_MOVEMENT, INVALID_VEHICLE_MOVEMENT, disconnect.spam, disconnect.illegal_characters]
+    # А за эти поступать как при обрыве связи (error): их легко вызвать нарочно, но бывают они и от лагов.
+    as-error: [FLYING_PLAYER, FLYING_VEHICLE, TOO_MANY_PENDING_CHATS, OUT_OF_ORDER_CHAT, UNSIGNED_CHAT, CHAT_VALIDATION_FAILED, EXPIRED_PROFILE_PUBLIC_KEY, RESOURCE_PACK_REJECTION, Flying is not enabled, multiplayer.disconnect.flying]
+  # При остановке и перезапуске сервера наказания нет никогда.
+
+  # Бой только с мобом: наказывать ли за выход.
+  punish-mob-combat: false
+  # Наказания нет, если соперник сам ушёл с сервера.
+  forgive-if-opponent-left: false
+
+  grace:
+    seconds: 60
+    # Оставить на это время тело: соперник может его убить.
+    body: true
+    # Не вернулся вовремя: kill - умрёт при следующем входе, вещи выпадут там, где он вышел. none - прощается.
+    after: kill
+
+  npc:
+    seconds: 30
+    # auto - Mannequin со скином игрока (Minecraft 1.21.9+), иначе кадавр с головой игрока.
+    # Можно указать моба: ZOMBIE, HUSK, VILLAGER...
+    entity: auto
+    # all - тело страдает от всего, как игрок; players - только от игроков.
+    damage-from: all
+    # Время вышло, тело не убили: survive - игрок остаётся цел, kill - умрёт при входе.
+    after: survive
+
+  # При keepInventory вещи из убитого не выпадают. true - выпадут всё равно.
+  ignore-keep-inventory: false
+  # Объявить всему серверу (текст в файле языка).
+  broadcast: true
+
+  punishment:
+    # Число или процент от баланса: 100 или "10%". Если денег меньше, забирается всё, что есть.
+    money: "10%"
+    currency: default
+    # Сколько из забранного получит соперник, в процентах.
+    to-opponent: 100
+    # Действия, список ниже в разделе hooks.
+    commands: []
+    #  - "[console] tempban {player} 10m Выход из боя"
+
+# ------------------------------------------------------------ правила в бою
+combat:
+  commands:
+    # deny - запрещены только команды из списка; allow - разрешены только они; none - без ограничений.
+    # Псевдонимы и вид /plugin:command учитываются сами. Можно с аргументом: "clan home".
+    mode: deny
+    list: [spawn, home, homes, tpa, tpaccept, tpahere, tpask, tpyes, back, rtp, warp, warps, tp, tppos, top, jump, hub, lobby, sethome, ec, enderchest, echest, craft, workbench, anvil, fly, god, gamemode, gm, heal, feed, kit, kits, repair, fix, vanish, v, logout, suicide, kill, clan home, f home, trade, ah]
+
+  teleports:
+    enabled: true
+    # Причины Bukkit. CHORUS_FRUIT действует и под новым именем CONSUMABLE_EFFECT.
+    denied-causes: [COMMAND, PLUGIN, NETHER_PORTAL, END_PORTAL, END_GATEWAY, SPECTATE]
+    # Телепорт плагином ближе этого числа блоков разрешён: так возвращают на место античиты.
+    short-distance: 8
+    # Любая смена мира запрещена, какой бы ни была причина.
+    deny-world-change: true
+
+  movement:
+    elytra: false           # true - нельзя летать на элитрах
+    riptide: false          # true - нельзя рывок тягуном
+    flight: true            # выключить полёт, после боя вернуть
+    god: true               # снять неуязвимость (ванильную и EssentialsX)
+    gamemode: true          # вернуть в выживание и запретить менять режим
+    invisibility: true      # снять невидимость и не давать новую
+
+  # Перезарядка предметов в бою, в секундах. -1 - запрещён совсем, 0 - без ограничений.
+  # item: материал, nexo:id, oraxen:id или itemsadder:namespace:id. Можно добавлять свои.
+  cooldowns:
+    # Жемчуг Края без ограничений. Нужна пауза между бросками: убери # в начале следующей строки.
+    # pearl: {item: ENDER_PEARL, seconds: 16}
+    chorus: {item: CHORUS_FRUIT, seconds: 20}
+    golden-apple: {item: GOLDEN_APPLE, seconds: 10}
+    enchanted-apple: {item: ENCHANTED_GOLDEN_APPLE, seconds: 60}
+    totem: {item: TOTEM_OF_UNDYING, seconds: 0}
+
+  containers:
+    enabled: true
+    # Типы инвентарей Bukkit.
+    denied: [ENDER_CHEST, SHULKER_BOX, CHEST, BARREL, HOPPER, DISPENSER, DROPPER]
+    # Меню других плагинов (магазины, аукционы) тоже закрыты.
+    plugin-menus: false
+
+  # Безопасные регионы WorldGuard: войти туда в бою нельзя.
+  regions:
+    enabled: true
+    # Считать безопасными и приваты без флага pvp: WorldGuard не даёт чужим бить в них игрока,
+    # и без этой настройки от погони можно спрятаться дома. false - только регионы с pvp deny.
+    private-regions: true
+    # Закрыть ещё и эти регионы, по имени.
+    also: []
+    # Стена, которую видит только сам игрок.
+    wall:
+      enabled: true
+      material: RED_STAINED_GLASS
+      radius: 5
+    push-back: 0.45
+
+  build:
+    deny-place: false
+    deny-break: false
+
+# ------------------------------------------------------------ награда за убийство
+reward:
+  enabled: false
+  money: 100
+  currency: default
+  # За одного и того же игрока не чаще, чем раз в N минут.
+  same-victim-minutes: 10
+
+economy:
+  # auto = vault, затем cmi, playerpoints, builtin (что найдётся первым).
+  # Или строго одна: vault | cmi | playerpoints | builtin
+  provider: auto
+  format:
+    vault: "{amount}$"
+    cmi: "{amount}$"
+    playerpoints: "{amount} поинтов"
+    builtin: "{amount} монет"
+  builtin:
+    start-balance: 0
+
+# ------------------------------------------------------------ свои действия
+# Выполняются по порядку. Подстановки: {player} {opponent} {cause} {time} {x} {y} {z} {world} и PlaceholderAPI.
+#   "[console] команда"            "[player] команда"          "[message] текст"
+#   "[broadcast] текст"            "[actionbar] текст"         "[sound] ключ громкость высота"
+#   "[title] заголовок|подзаголовок|5|30|10"                    "[potion] speed 2 10" (уровень, секунды)
+#   "[money] +50" или "[money] -50 playerpoints"
+# С "opponent:" действие получает соперник: "[opponent:message] {player} сбежал!"
+hooks:
+  tag: []
+  untag: []
+  leave: []
+  # {player} - убитый, {opponent} - убийца.
+  kill: []
+
+# Версия файла для обновлений плагина. Не менять.
+config-version: 2

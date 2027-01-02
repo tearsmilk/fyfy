@@ -1,0 +1,73 @@
+# Проклятый дождь: тьма, слабость и голод. Крыша, зонт или оберег помогают, за обереги платят.
+name: "{lang:curse.name}"
+description: ["{lang:curse.description.line1}", "{lang:curse.description.line2}", "{lang:curse.description.line3}"]
+rarity: mythic
+weight: 10
+duration: 2m
+zones: []
+min-players: 1
+
+visual:
+  weather: rain
+  time: night
+  bossbar-color: PURPLE
+  bossbar-style: SEGMENTED_12
+  particles: {type: dust, color: "#3B0A57", count: 16, radius: 8}
+
+protection:
+  helmet: false
+  items: [umbrella]
+  wear: 1
+
+drops:
+  rate: 0.35
+  radius: 10
+  height: 12
+  max-per-player: 5
+  max: 60
+  types:
+    amulet:
+      type: item
+      item: {item: SOUL_LANTERN, glint: true}
+      name: "{lang:curse.amulet}"
+      glow: true
+      value: 80-150
+      score: 5
+      lifetime: 25s
+
+triggers:
+  on-player-wet:
+    - every: 3s
+      do:
+        # Несколько имён через | : берётся первое, которое есть в этой версии игры.
+        - "potion darkness|blindness 1 5s"
+        - "potion slowness 1 5s"
+        - "potion weakness 1 5s"
+    - every: 8s
+      do:
+        - pick: 1
+          do:
+            - "damage 2 | if health > 4"
+            - "feed -3"
+            - "potion wither 1 3s | if health > 6"
+        - pick: 1
+          do: ["sound ambient.cave 1 0.6", "sound entity.ghast.ambient 0.5 0.5", "sound entity.enderman.stare 0.3 0.5"]
+  on-player-sheltered:
+    - "clear-potion darkness|blindness"
+    - "clear-potion slowness"
+    - "actionbar {lang:curse.safe} | cooldown 10s"
+  on-drop-pickup:
+    - "clear-potion darkness|blindness"
+    - "clear-potion slowness"
+    - "clear-potion weakness"
+    - "clear-potion wither"
+    - "heal 4"
+    - "money {value}"
+    - "actionbar {lang:curse.blessed}"
+    - "sound block.beacon.activate 0.8 1.5"
+
+shop:
+  sell: true
+  price: 8000
+  currency: default
+  icon: SOUL_LANTERN

@@ -1,0 +1,31 @@
+# Тексты боевых предметов. Строку "" плагин не отправляет.
+texts-version: 1
+# Цвета с именами лежат в config.yml Systematic (style.palette): {#text} (белый), {#accent} (числа), {#good} {#bad} {#dark} {#soft}.
+# Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
+# В строках предмета: {radius} {cooldown} {level} {seconds} {damage} {hearts}, {cooldown|секунда|секунды|секунд} - слово для числа.
+prefix: "<gradient:#E0F7FF:#4FC3F7>Предметы</gradient> {#dark}» "
+
+items:
+  komsnega:
+    name: "<gradient:#E0F7FF:#4FC3F7>Ком снега</gradient>"
+    lore:
+      - ""
+      - "&#8C8C8CОсобенности:"
+      - "{#text}▪ накладывает &#7FD8FFзамедление {#text}в радиусе &#7FD8FF{radius} {radius|блока|блоков|блоков}"
+      - "{#text}▪ наносит &#7FD8FFурон сквозь броню"
+      - "{#text}▪ продлевает &#7FD8FFрежим PvP"
+      - "{#text}▪ перезарядка &#7FD8FF{cooldown} {cooldown|секунда|секунды|секунд}"
+
+# Над панелью предметов.
+bar:
+  cooldown: "{#text}Можно будет бросить через &#7FD8FF{seconds} {#text}{seconds|секунду|секунды|секунд}"
+  area: "{#bad}Здесь боевые предметы не работают"
+
+command:
+  usage:
+    - "<gradient:#E0F7FF:#4FC3F7>Боевые предметы</gradient>"
+    - "&#7FD8FF► {#accent}/systematic item give <ник> <предмет> [кол-во] {#text}— выдать (предметы: {items})"
+  no-player: "{#text}Игрок {#accent}{player} {#text}не в сети"
+  no-item: "{#text}Нет предмета {#accent}{item}{#text}. Есть: {#accent}{items}"
+  bad-amount: "{#accent}{amount} {#text}- не число от 1 до 2304"
+  given: "{#text}Выдано {#accent}{amount} {#text}× {#accent}{item} {#text}игроку {#accent}{player}"

@@ -1,0 +1,23 @@
+# Предметы-кнопки. item: pebble (Штуковина), pebble-chest (её сундук), head:BASE64 (любая голова), материал, nexo:id, oraxen:id или itemsadder:namespace:id.
+# slot - место в меню от 0 до 53, -1 - убрать кнопку. Можно добавить custom-model-data: 1 и item-model: namespace:id.
+# Тексты и заголовки меню лежат в messages_<язык>.yml (gui.*).
+file-version: 3
+
+# Рамка вокруг меню и её углы.
+filler: {enabled: true, item: LIGHT_GRAY_STAINED_GLASS_PANE}
+corner: {enabled: true, item: WHITE_STAINED_GLASS_PANE}
+# Яркие стёкла справки: середина боков и низа.
+accent: {enabled: true, item: RED_STAINED_GLASS_PANE}
+
+common:
+  back: {item: ARROW, slot: 45}
+
+main:
+  what: {item: pebble, slot: 4}
+  chest: {item: pebble-chest, slot: 13}
+  grief: {item: TNT, slot: 19}
+  value: {item: MUSIC_DISC_5, slot: 21}
+  find: {item: CHEST, slot: 23}
+  amethysts: {item: "head:eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYTc5ZjhjOTI3NzZkNjQyZDExOWY5ZTkyMzYwYjFlNWI5NzFlNjZlNjE0MjhhM2UxYjMxMWQ4YjYxODVlNiJ9fX0=", slot: 25}
+  earn: {item: GOLD_INGOT, slot: 31}
+  close: {item: ARROW, slot: 44}

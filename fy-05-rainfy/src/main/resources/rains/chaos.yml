@@ -1,0 +1,65 @@
+# Дождь хаоса: падает всё подряд, каждые 15 секунд новая напасть или удача для всех сразу.
+name: "{lang:chaos.name}"
+description: ["{lang:chaos.description.line1}", "{lang:chaos.description.line2}"]
+rarity: legendary
+weight: 7
+duration: 2m
+zones: []
+min-players: 1
+
+visual:
+  weather: rain
+  time: none
+  bossbar-color: PURPLE
+  bossbar-style: SEGMENTED_20
+  particles: {type: witch, count: 10, radius: 9}
+
+protection:
+  helmet: false
+  items: [umbrella]
+  wear: 2
+
+drops:
+  rate: 2.5
+  radius: 9
+  height: 15
+  max-per-player: 18
+  max: 160
+  types:
+    coin: {type: item, item: {item: GOLD_INGOT, glint: true}, weight: 45, value: 50-120, name: "&#FFD447{value}", lifetime: 20s, score: 1, on-pickup: ["money {value}", "actionbar {lang:chaos.coin}"]}
+    bubble: {type: item, item: EXPERIENCE_BOTTLE, weight: 20, value: 20-40, name: "&#B6FF5C+{value}", lifetime: 20s, score: 1, on-pickup: ["xp {value}"]}
+    anvil: {type: block, block: ANVIL, weight: 6, damage: 4, aim: 15, fall-speed: 0.5, on-land: ["sound block.anvil.land 0.5 1"]}
+    rock: {type: block, block: MAGMA_BLOCK, weight: 8, damage: 3, aim: 10, on-land: ["explosion 3 2.5 0.8"], on-hit: ["ignite 2s"]}
+    snowball: {type: projectile, projectile: SNOWBALL, weight: 10, damage: 0.5, aim: 20, on-hit: ["freeze 1s"]}
+    chicken: {type: mob, mob: CHICKEN, weight: 7, lifetime: 20s, target: false, score: 0}
+    zombie: {type: mob, mob: ZOMBIE, baby: true, health: 8, weight: 4, lifetime: 30s, score: 2}
+
+triggers:
+  on-interval:
+    every: 15s
+    do:
+      # Группа без "to" выбирается один раз: всем достаётся одно и то же.
+      - pick: 1
+        do:
+          - {do: ["launch 1.2 | to wet", "potion slow_falling 1 10s | to wet", "title \"\" \"{lang:chaos.jump}\""]}
+          - {do: ["potion speed 4 12s | to wet", "title \"\" \"{lang:chaos.speed}\""]}
+          - {do: ["potion levitation 1 4s | to wet", "potion slow_falling 1 12s | to wet", "title \"\" \"{lang:chaos.fly}\""]}
+          - {do: ["spawn-drop chicken 5 | to wet", "title \"\" \"{lang:chaos.chickens}\""]}
+          - {do: ["spawn-drop coin 6 | to wet", "title \"\" \"{lang:chaos.coins}\""]}
+          - {do: ["spawn-drop rock 3 | to wet", "title \"\" \"{lang:chaos.rocks}\""]}
+          - {do: ["teleport random 10 | to wet", "sound entity.enderman.teleport", "title \"\" \"{lang:chaos.teleport}\""]}
+          - {do: ["heal 20 | to all", "feed 20 | to all", "title \"\" \"{lang:chaos.heal}\""]}
+          - {do: ["potion darkness|blindness 1 6s | to wet", "title \"\" \"{lang:chaos.dark}\""]}
+          - {do: ["random-potion strength,haste,regeneration,invisibility,weakness,slowness 2 12s | to wet", "title \"\" \"{lang:chaos.potion}\""]}
+  on-phase:
+    - at: 50
+      do: ["time night", "sound entity.wither.spawn 0.4 1.2"]
+  on-top-player:
+    - at: 1
+      do: ["money 1500", "item GOLDEN_APPLE 1", "message {lang:chaos.top}"]
+
+shop:
+  sell: true
+  price: 15000
+  currency: default
+  icon: TNT

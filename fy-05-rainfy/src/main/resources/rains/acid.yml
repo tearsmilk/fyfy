@@ -1,0 +1,54 @@
+# Кислотный дождь: урон и износ брони под открытым небом. Спасают крыша, шлем и зонт.
+name: "{lang:acid.name}"
+description: ["{lang:acid.description.line1}", "{lang:acid.description.line2}", "{lang:acid.description.line3}"]
+rarity: rare
+weight: 10
+duration: 2m
+zones: []
+min-players: 1
+
+visual:
+  weather: rain
+  time: none
+  bossbar-color: GREEN
+  bossbar-style: SOLID
+  particles: {type: dust, color: "#8CFF3D", count: 14, radius: 9}
+
+# Кто защищён под открытым небом. Для защищённого не срабатывает on-player-wet и в него не попадают капли.
+protection:
+  helmet: true             # любой шлем на голове
+  items: [umbrella]        # umbrella, материалы или nexo:id и т.п., в руке или на голове
+  wear: 1                  # прочности в секунду у того, что защищает
+
+drops:
+  rate: 3
+  radius: 8
+  height: 12
+  max-per-player: 12
+  max: 120
+  types:
+    acid-drop:
+      type: particle       # капля без сущности, сервер её почти не замечает
+      particle: dust
+      color: "#6BE02B"
+      damage: 1            # прямое попадание
+
+triggers:
+  on-player-wet:
+    - every: 1.5s
+      do:
+        - "damage 1"
+        - "particles dust 8 0.4 #6BE02B"
+        - "sound block.fire.extinguish 0.3 1.6"
+        - "actionbar {lang:acid.burn}"
+    # Отдельный ритм для брони. Не нужен износ - удали этот блок.
+    - every: 5s
+      do: ["wear 2"]
+  on-player-sheltered:
+    - "actionbar {lang:acid.safe} | cooldown 10s"
+
+shop:
+  sell: true
+  price: 3000
+  currency: default
+  icon: SLIME_BALL

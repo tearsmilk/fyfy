@@ -1,0 +1,478 @@
+# Texts of ClanFy in English. A line "" is not sent.
+texts-version: 6
+# Named colours are in config.yml (style.palette): {#main} {#soft} {#dark} {#deep} {#window} {#text} {#accent} {#good} {#bad} {#info} {#title} {#title-end}.
+# Your own work too: &a, &#RRGGBB, <gradient:#A:#B>text</gradient>.
+# {n|point|points|points} - the word for the number n.
+prefix: "<gradient:{#title}:{#title-end}>Clans</gradient> {#dark}» "
+
+general:
+  nick: "<name>"
+  only-players: "{#bad}This command is for players."
+  no-permission: "{#bad}You may not do that."
+  not-here: "{#bad}{player} is not online."
+  unknown: "{#bad}No such command. {#soft}All of them: {#text}/clan help"
+  usage: "{#soft}Write it like this: {#text}{usage}"
+  reloaded: "{#good}The files were read again."
+  reloaded-errors: "{#bad}A file has a mistake, see the console. That part goes on as before."
+  bad-sum: "{#bad}That is not a sum. {#soft}For example: {#text}1000{#soft}, {#text}50k{#soft}, {#text}2m"
+
+# Why it did not work.
+answer:
+  no-clan: "{#bad}You have no clan. {#soft}Make or join one: {#text}/clan"
+  has-clan: "{#bad}There is a clan already."
+  not-leader: "{#bad}Only the leader of the clan can do that."
+  not-deputy: "{#bad}Only the leader and the deputies can do that."
+  name-length: "{#bad}The name needs {least} to {most} {most|character|characters|characters}."
+  name-letters: "{#bad}Only letters and digits in the name, no spaces."
+  name-taken: "{#bad}This name or one that looks like it is taken."
+  no-bank: "{#bad}Money does not work right now. {#soft}Try a little later."
+  not-enough: "{#bad}You do not have enough coins."
+  treasury-empty: "{#bad}The treasury does not have enough coins."
+  treasury-full: "{#bad}The treasury cannot hold that much."
+  few-points: "{#bad}Not enough clan points."
+  max-level: "{#bad}There is no higher level."
+  paid-later: "{#soft}Your coins are taken, the rest follows a little later: the disk of the server is busy."
+  two-names: "{#bad}The clan has several members with this name. {#soft}Choose in the menu: {#text}/clan members"
+  full: "{#bad}The clan has no free place. {#soft}Open more: {#text}/clan members"
+  all-slots: "{#bad}All places are open."
+  not-member: "{#bad}This player is not in the clan."
+  move-spot: "{#bad}This point is set already, only the leader can move it."
+  same-rank: "{#bad}Only the leader can remove this player."
+  many-deputies: "{#bad}There can be {n} {n|deputy|deputies|deputies} at most. {#soft}End one: {#text}/clan deputy <name>"
+  self: "{#bad}Not with yourself."
+  leader-leaves: "{#bad}A leader cannot just go. {#soft}Pass the clan on: {#text}/clan newleader <name>{#soft}, or end it: {#text}/clan delete"
+  spot-locked: "{#bad}This point is still locked."
+  failed: "{#bad}That did not work. {#soft}Nothing has changed."
+
+create:
+  ask:
+    - ""
+    - "<gradient:{#title}:{#title-end}>The name of your clan</gradient>"
+    - "{#soft}Type it into the chat: {#accent}{least} {#soft}to {#accent}{most} {#soft}characters,"
+    - "{#soft}English and Russian letters, digits."
+    - "{#soft}Changed your mind: {#text}/clan cancel"
+    - ""
+  cancelled: "{#soft}No clan was made."
+  done: "{#good}The clan {#accent}{clan} {#good}is yours! {#soft}Ask friends: {#text}/clan invite <name>"
+  everybody: "{#text}{player} {#soft}has founded the clan {#accent}{clan}"
+
+invite:
+  sent: "{#good}Invitation sent: {#text}{player}{#good}. {#soft}It counts for {n} {n|second|seconds|seconds}."
+  again: "{#bad}{player} has not answered the last invitation yet."
+  busy: "{#bad}{player} already has a clan."
+  got: "{#text}{player} {#soft}invites you to the clan {#accent}{clan}{#soft}. You have {n} {n|second|seconds|seconds} to answer."
+  accept: "{#good}[Join]"
+  accept-hover: "{#soft}Join the clan {#accent}{clan}"
+  deny: "{#bad}[No, thanks]"
+  deny-hover: "{#soft}Say no"
+  none: "{#bad}Nobody has invited you, or the time is over."
+  denied: "{#soft}You said no."
+  denied-other: "{#text}{player} {#soft}does not want to join."
+  joined: "{#good}Welcome to the clan {#accent}{clan}{#good}!"
+
+clan:
+  came: "{#text}{player} {#good}is in the clan now!"
+  left: "{#text}{player} {#soft}has left the clan."
+  left-self: "{#soft}You are not in the clan {#accent}{clan} {#soft}any more."
+  kicked: "{#text}{player} {#bad}was removed from the clan."
+  kicked-self: "{#bad}You were removed from the clan {#accent}{clan}{#bad}."
+  gone: "{#bad}The clan {#accent}{clan} {#bad}is no more."
+  gone-coins: "{#soft}The coins of the treasury are yours again: {#accent}{sum}"
+  leader: "{#text}{player} {#soft}leads the clan now, {#text}{old} {#soft}is a deputy."
+  deputy: "{#text}{player} {#good}is a deputy of the leader now."
+  no-deputy: "{#text}{player} {#soft}is not a deputy any more."
+  level: "{#good}The clan has a new level: {#accent}{level}"
+  point: "{#good}One clan point bought. {#soft}Now: {#accent}{points}"
+  slot: "{#good}One more place for a member is open. {#soft}Now: {#accent}{places}"
+  invested: "{#text}{player} {#good}put {#accent}{sum} {#good}into the treasury"
+  withdrawn: "{#text}{player} {#bad}took {#accent}{sum} {#bad}from the treasury"
+  withdrawn-later: "{#soft}You get the coins a little later, the economy does not take them yet."
+  color: "{#good}Armour colour of the clan: {#text}{color}"
+  peace: "{#good}Members of the clan cannot hurt each other now."
+  fight: "{#bad}Members of the clan can hurt each other now."
+
+# Questions in the chat.
+confirm:
+  # What a question looks like. {question} is one of the lines below, {agree} and {refuse} are the buttons.
+  question:
+    - ""
+    - "{question}"
+    - ""
+    - "{#soft}   Choose below and click on it:"
+    - "{agree}"
+    - "{refuse}"
+  create: "{#title}► {#text}Do you really want to make the clan «{#accent}{clan}{#text}» for {#accent}{sum}{#text}?"
+  deputy: "{#title}► {#text}Do you really want to make {#accent}{player}{#text} a deputy of the clan?"
+  delete: "{#title}► {#text}Do you really want to delete the clan «{#accent}{clan}{#text}»?"
+  leader: "{#title}► {#text}Do you really want {#accent}{player}{#text} to lead the clan?"
+  agree: "{#good}   [CONFIRM]"
+  agree-hover: "{#soft}Yes, I am sure"
+  refuse: "{#bad}   [CANCEL]"
+  refuse-hover: "{#soft}Change nothing"
+  none: "{#bad}There is nothing to confirm, or the time is over."
+  late: "{#soft}The time is over, nothing has changed."
+  cancelled: "{#soft}Cancelled."
+
+chat:
+  format: "<gradient:{#title}:{#title-end}>Clan chat</gradient> {#dark}┃ {#accent}{player}{#dark}: &#FFFFFF{text}"
+  muted: "{#bad}You are muted, in the clan chat too."
+  toggled-on: "{#good}You write to your clan only now. {#soft}Back to the normal chat: {#text}/clan chat"
+  toggled-off: "{#soft}You write to the normal chat again."
+
+# Clan points to teleport to.
+spot:
+  set: "{#good}Clan point {#accent}{n} {#good}is here now."
+  not-set: "{#bad}Clan point {n} is not set yet."
+  no-such: "{#bad}There is no such point. {#soft}They have the numbers 1 to {n}."
+  no-world: "{#bad}The world of this point is not there right now."
+  wait: "{#soft}Do not move for {#accent}{n} {n|second|seconds|seconds}{#soft}..."
+  bar: "{#soft}Teleport in {#accent}{n}"
+  changed: "{#bad}Teleport cancelled: the point has changed, or you are not in the clan any more."
+  moved: "{#bad}Teleport cancelled: stand still and do not get hurt."
+  there: "{#good}You are at the clan point."
+  failed: "{#bad}The teleport did not work."
+
+# Armour colour.
+glow:
+  mode-off: "{#soft}The armour of your clan looks as usual."
+  mode-leader: "{#good}The armour of your clan is in its colour while the leader is online."
+  mode-always: "{#good}The armour of your clan is always in its colour."
+
+admin:
+  no-clan: "{#bad}No clan has this name."
+  set: "{#good}Clan {#accent}{clan}{#good}: {what} = {#accent}{n}"
+  deleted: "{#good}The clan {#accent}{clan} {#good}is deleted, the leader gets the treasury."
+  info:
+    - "{#main}{clan} {#soft}- level {#accent}{level}{#soft}, points {#accent}{points}{#soft}, treasury {#accent}{treasury}"
+    - "{#soft}Leader: {#text}{leader}{#soft}, members: {#accent}{count}{#soft} of {#accent}{places}"
+    - "{#soft}Hours the leader has played: {#accent}{hours}"
+  help:
+    - "{#main}/clan admin"
+    - "{#text}info <clan> {#soft}- all about it"
+    - "{#text}delete <clan> {#soft}- the leader gets the treasury"
+    - "{#text}points <clan> <number> {#soft}- clan points"
+    - "{#text}level <clan> <number> {#soft}- its level"
+    - "{#text}treasury <clan> <sum> {#soft}- coins in the treasury"
+    - "{#text}reload {#soft}- read the files again"
+
+help:
+  - "<gradient:{#title}:{#title-end}>Commands of the clan</gradient>"
+  - "{#text}/clan {#soft}- the menu"
+  - "{#text}/clan create <name> {#soft}- make a clan"
+  - "{#text}/clan list {#soft}- all clans"
+  - "{#text}/clan members {#soft}- the members"
+  - "{#text}/clan invite, kick <player> {#soft}- ask, remove"
+  - "{#text}/clan deputy <player> {#soft}- make or end a deputy"
+  - "{#text}/clan money {#soft}- the treasury"
+  - "{#text}/clan invest, withdraw <sum> {#soft}- put in, take out"
+  - "{#text}/clan sethome, home [number] {#soft}- clan points"
+  - "{#text}/clan chat {#soft}- write to the clan only, or start a line with {#text}#"
+  - "{#text}/clan glow {#soft}- armour colour"
+  - "{#text}/clan pvp {#soft}- damage between members"
+  - "{#text}/clan newleader <player> {#soft}- pass the clan on"
+  - "{#text}/clan leave, delete {#soft}- go, end the clan"
+
+role:
+  leader: "Leader"
+  deputy: "Deputy"
+  member: "Member"
+
+time:
+  hours: "{n} {n|hour|hours|hours}"
+  minutes: "{n} {n|minute|minutes|minutes}"
+
+colors:
+  white: "White"
+  silver: "Silver"
+  gray: "Gray"
+  black: "Black"
+  brown: "Brown"
+  red: "Red"
+  crimson: "Crimson"
+  orange: "Orange"
+  gold: "Gold"
+  yellow: "Yellow"
+  lime: "Lime"
+  green: "Green"
+  emerald: "Emerald"
+  turquoise: "Turquoise"
+  aqua: "Aqua"
+  blue: "Blue"
+  navy: "Navy"
+  purple: "Purple"
+  lavender: "Lavender"
+  magenta: "Magenta"
+  pink: "Pink"
+
+gui:
+  # Lines that go into the descriptions.
+  lines:
+    # Members in the description of a clan: so many names in a line.
+    names-per-line: 2
+    names: "{#text}  {names}"
+    leader-only: "{#bad}Only the leader can do this"
+    deputy-only: "{#bad}For the leader and deputies"
+    enough: "{#good}✔"
+    lacking: "{#bad}✖"
+    mode-now: "{#accent}✓ {mode}"
+    mode-other: "{#dark}• {mode}"
+    mode-off: "Off"
+    mode-leader: "On for now"
+    mode-always: "On"
+  common:
+    back:
+      name: "{#main}Back"
+      lore: []
+    close:
+      name: "{#main}Close"
+      lore: []
+  start:
+    title: "{#window}No clan yet"
+    create:
+      name: "<gradient:{#title}:{#title-end}>Make a clan</gradient>"
+      lore:
+        - "{#soft}Think of a name: English"
+        - "{#soft}and Russian letters, digits"
+        - ""
+        - "{#soft}Price: {#accent}{price}"
+        - ""
+        - "{#text}► Click to make it"
+    list:
+      name: "<gradient:{#title}:{#title-end}>All clans</gradient>"
+      lore:
+        - "{#soft}Who is on this server"
+        - "{#soft}and how strong they are"
+        - ""
+        - "{#text}► Click to open"
+  list:
+    title: "{#window}All clans, {page} of {pages}"
+    clan:
+      name: "<gradient:{#title}:{#title-end}>{clan}</gradient> {#dark}┃ {#soft}level {#accent}{level}"
+      lore:
+        - "{#dark}┃ {#soft}Leader: {#text}{leader}"
+        - "{#dark}┃ {#soft}Clan points: {#accent}{points}"
+        - ""
+        - "{#soft}In the clan {#accent}{count}{#soft}:"
+        - "{names}"
+    nobody:
+      name: "{#main}No clans yet"
+      lore:
+        - "{#soft}Yours can be the first"
+    previous:
+      name: "{#text}Previous page"
+      lore: []
+    next:
+      name: "{#text}Next page"
+      lore: []
+  main:
+    title: "{#window}Clan {clan}"
+    upgrade:
+      name: "<gradient:{#title}:{#title-end}>Upgrades</gradient>"
+      lore:
+        - "{#soft}Level: {#accent}{level}"
+        - "{#soft}Clan points: {#accent}{points}"
+        - ""
+        - "{#soft}Save coins in the treasury,"
+        - "{#soft}buy points and grow"
+        - ""
+        - "{#text}► Click to open"
+    armor:
+      name: "<gradient:{#title}:{#title-end}>Armour colour</gradient>"
+      lore:
+        - "{#soft}See your own people in the"
+        - "{#soft}colour of the clan in a fight"
+        - ""
+        - "{#soft}Now: {#accent}{color}"
+        - ""
+        - "{#text}► Click to open"
+    clan:
+      name: "<gradient:{#title}:{#title-end}>{clan}</gradient> {#dark}┃ {#soft}level {#accent}{level}"
+      lore:
+        - "{#dark}┃ {#soft}Leader: {#text}{leader}"
+        - "{#dark}┃ {#soft}Clan points: {#accent}{points}"
+        - ""
+        - "{#soft}In the clan {#accent}{count}{#soft}:"
+        - "{names}"
+        - ""
+        - "{#text}► Click for the members"
+    spots:
+      name: "<gradient:{#title}:{#title-end}>Clan points</gradient>"
+      lore:
+        - "{#soft}Places the whole clan"
+        - "{#soft}can teleport to"
+        - ""
+        - "{#text}► Click to open"
+    treasury:
+      name: "<gradient:{#title}:{#title-end}>Treasury</gradient>"
+      lore:
+        - "{#soft}Inside: {#accent}{treasury}"
+        - ""
+        - "{#soft}Everybody can put coins in,"
+        - "{#soft}only the leader takes them"
+        - ""
+        - "{#text}► Click to open"
+    list:
+      name: "<gradient:{#title}:{#title-end}>All clans</gradient>"
+      lore:
+        - "{#soft}Who is on this server"
+        - "{#soft}and how strong they are"
+        - ""
+        - "{#text}► Click to open"
+    help:
+      name: "<gradient:{#title}:{#title-end}>Commands</gradient>"
+      lore:
+        - "{#text}/clan invite <player> {#dark}- {#soft}ask"
+        - "{#text}/clan kick <player> {#dark}- {#soft}remove"
+        - "{#text}/clan deputy <player> {#dark}- {#soft}deputy"
+        - "{#text}/clan members {#dark}- {#soft}members"
+        - "{#text}/clan leave {#dark}- {#soft}go"
+        - ""
+        - "{#text}/clan money {#dark}- {#soft}treasury"
+        - "{#text}/clan invest <sum> {#dark}- {#soft}put in"
+        - "{#text}/clan withdraw <sum> {#dark}- {#soft}take out"
+        - ""
+        - "{#text}/clan sethome [number] {#dark}- {#soft}set point"
+        - "{#text}/clan home [number] {#dark}- {#soft}go there"
+        - "{#text}/clan chat {#dark}- {#soft}clan chat"
+        - "{#text}/clan glow {#dark}- {#soft}armour colour"
+        - "{#text}/clan pvp {#dark}- {#soft}friendly fire"
+        - "{#text}/clan list {#dark}- {#soft}all clans"
+        - ""
+        - "{#text}/clan newleader <player>"
+        - "{#text}/clan delete"
+  upgrade:
+    title: "{#window}Upgrades of the clan"
+    level:
+      name: "<gradient:{#title}:{#title-end}>Clan level</gradient>"
+      lore:
+        - "{#soft}Now: {#accent}{level}"
+        - ""
+        - "{#soft}Level {#accent}{next} {#soft}needs:"
+        - "{points-ok} {#accent}{need-points} {#soft}clan {need-points|point|points|points}"
+        - "{coins-ok} {#accent}{need-coins} {#soft}in the treasury"
+        - ""
+        - "{#dark}Points and coins are used up"
+        - ""
+        - "{action}"
+      action: "{#text}► Click for the next level"
+    highest:
+      name: "<gradient:{#title}:{#title-end}>Clan level</gradient>"
+      lore:
+        - "{#soft}Now: {#accent}{level}"
+        - ""
+        - "{#good}This is the highest level"
+    point:
+      name: "<gradient:{#title}:{#title-end}>Clan points</gradient>"
+      lore:
+        - "{#soft}The clan has: {#accent}{points}"
+        - "{#soft}Treasury: {#accent}{treasury}"
+        - ""
+        - "{#soft}One point costs {#accent}{price}"
+        - "{#dark}Paid from the treasury"
+        - ""
+        - "{action}"
+      action: "{#text}► Click to buy one"
+  armor:
+    title: "{#window}Armour colour of the clan"
+    color:
+      name: "{#text}{color}"
+      lore:
+        - "{action}"
+      action: "{#text}► Click to choose"
+      chosen: "{#good}✓ The colour of your clan"
+    mode:
+      name: "<gradient:{#title}:{#title-end}>Show the colour</gradient>"
+      lore:
+        - "{#soft}Whether you see your people"
+        - "{#soft}in the colour of the clan"
+        - ""
+        - "{modes}"
+        - ""
+        - "{#dark}For now - while the leader is on"
+        - ""
+        - "{#text}► Click to change"
+  members:
+    title: "{#window}Members of the clan"
+    clan:
+      name: "<gradient:{#title}:{#title-end}>{clan}</gradient> {#dark}┃ {#soft}level {#accent}{level}"
+      lore:
+        - "{#dark}┃ {#soft}Leader: {#text}{leader}"
+        - "{#dark}┃ {#soft}Clan points: {#accent}{points}"
+        - "{#dark}┃ {#soft}Places: {#accent}{members} {#soft}of {#accent}{places}"
+    member:
+      name: "{#dark}┃ {#soft}Member of the clan: {#text}{player}"
+      lore:
+        - "{#dark}┃ {#soft}Role: {#accent}{role}"
+        - "{actions}"
+      # Only those who can do it see these lines.
+      kick: "{#text}► Right click to remove this member."
+      deputy: "{#text}► Shift + right click to make a deputy."
+      no-deputy: "{#text}► Shift + right click to end being a deputy."
+      pass: "{#text}► Shift + left click to pass the clan on."
+    empty:
+      name: "{#main}Free place"
+      lore:
+        - "{#soft}Ask: {#text}/clan invite <player>"
+    locked:
+      name: "{#bad}Locked place"
+      lore:
+        - "{#soft}Open it to ask"
+        - "{#soft}one more player"
+        - ""
+        - "{#soft}Price: {#accent}{price}"
+        - "{#dark}Paid from the treasury"
+        - ""
+        - "{action}"
+      action: "{#text}► Click to open a place"
+  treasury:
+    title: "{#window}Treasury of the clan"
+    has:
+      name: "<gradient:{#title}:{#title-end}>Treasury</gradient> {#accent}{treasury}"
+      lore:
+        - "{#soft}You have: {#accent}{balance}"
+        - ""
+        - "{#dark}Any other sum:"
+        - "{#text}/clan invest <sum>"
+        - "{#text}/clan withdraw <sum>"
+    invest:
+      name: "{#good}► Put in {#accent}{sum}"
+      lore: []
+    withdraw:
+      name: "{#bad}► Take {#accent}{sum}"
+      lore:
+        - "{action}"
+  spots:
+    title: "{#window}Clan points"
+    set:
+      name: "{#info}Clan point {n}"
+      lore:
+        - "{#soft}World: {#accent}{world}"
+        - "{#soft}Place: {#accent}{x} {y} {z}"
+        - ""
+        - "{#text}► Click to go there"
+        - "{action}"
+      action: "{#text}► Shift + click - move it here"
+    free:
+      name: "{#bad}Clan point {n}"
+      lore:
+        - "{#soft}Not set yet"
+        - ""
+        - "{action}"
+      action: "{#text}► Click to set it here"
+    locked:
+      name: "{#bad}Clan point {n} is locked"
+      lore:
+        - "{#soft}The leader has to play"
+        - "{#accent}{time} {#soft}more"
+  confirm:
+    title: "{#window}Really remove?"
+    what:
+      name: "{#text}{player}"
+      lore:
+        - "{#soft}You can always ask again"
+    agree:
+      name: "{#good}Yes, remove"
+      lore: []
+    refuse:
+      name: "{#bad}No, keep"
+      lore: []

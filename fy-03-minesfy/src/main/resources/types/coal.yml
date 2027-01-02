@@ -1,0 +1,7 @@
+rarity: common
+kind: fill
+# Доли блоков в процентах. "a|b" - если блока a нет в этой версии игры, берётся b.
+blocks:
+  stone: 50
+  coal_ore: 40
+  coal_block: 10

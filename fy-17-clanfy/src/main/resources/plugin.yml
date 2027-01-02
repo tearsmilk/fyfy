@@ -1,0 +1,29 @@
+name: ClanFy
+version: '${project.version}'
+main: me.tearsmilk.clanfy.ClanFyPlugin
+api-version: '26.3'
+author: tearsmilk
+description: Clans with a treasury, levels, clan points to teleport to, their own chat and armour in one colour.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [StartyFy, Vault, PlaceholderAPI, Nexo, Oraxen, ItemsAdder]
+
+commands:
+  clan:
+    description: Your clan.
+    usage: /clan
+    aliases: [clans]
+    permission: clanfy.use
+
+permissions:
+  clanfy.use:
+    description: /clan.
+    default: true
+  clanfy.create:
+    description: Make a clan.
+    default: true
+  clanfy.instant:
+    description: To the clan points without standing still.
+    default: false
+  clanfy.admin:
+    description: /clan admin.
+    default: op

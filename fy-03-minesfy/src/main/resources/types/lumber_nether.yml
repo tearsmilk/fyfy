@@ -1,0 +1,11 @@
+rarity: epic
+kind: lumber
+# Стволы: высота от-до, шаг сетки (одно дерево на клетку) и шанс дерева в клетке.
+height: 5-9
+spacing: 4
+density: 85
+# Доли блоков в процентах. "a|b" - если блока a нет в этой версии игры, берётся b.
+blocks:
+  crimson_stem: 50
+  warped_stem: 40
+  shroomlight: 10

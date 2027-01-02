@@ -1,0 +1,64 @@
+# Основа: спавн, варпы, дома, телепорты, деньги, наборы, личные сообщения.
+config-version: 1
+enabled: true
+# true = работать, даже если стоит другой плагин с тем же (Essentials, CMI).
+force: false
+
+teleport:
+  # Сколько секунд стоять на месте перед телепортом. 0 = сразу.
+  # Право startyfy.teleport.instant убирает ожидание.
+  wait-seconds: 3
+  # Сколько секунд после удара другого игрока нельзя телепортироваться. 0 = можно всегда.
+  combat-seconds: 10
+  # /back возвращает и на место смерти.
+  back-after-death: true
+
+spawn:
+  # Точка ставится командой /setspawn.
+  first-join: true
+  every-join: false
+  # После смерти, если нет кровати.
+  after-death: true
+
+homes:
+  # Сколько домов можно. Больше: право startyfy.homes.5 (любое число) или startyfy.homes.unlimited
+  default: 3
+  # /home без домов ведёт к кровати.
+  bed: true
+
+# Сколько секунд ждёт ответа /tpa.
+tpa-seconds: 60
+# На сколько блоков видит /near.
+near-blocks: 200
+# Самый маленький перевод /pay.
+pay-min: 1
+# Звук личного сообщения. "" = без звука.
+msg-sound: "entity.experience_orb.pickup"
+
+# Набор для нового игрока. "" = без набора.
+first-join-kit: "start"
+# Наборы. Предмет: НАЗВАНИЕ КОЛИЧЕСТВО, можно nexo:id, oraxen:id, itemsadder:pack:id.
+# Со своими чарами и именами проще так: возьми вещи и напиши /kit create имя 1d
+# cooldown: 30m, 12h, 1d или once (один раз). permission: true = нужно право startyfy.kits.<имя>
+kits:
+  start:
+    title: "&aДля начала"
+    icon: "WOODEN_SWORD"
+    items:
+      - "STONE_SWORD 1"
+      - "STONE_PICKAXE 1"
+      - "STONE_AXE 1"
+      - "BREAD 16"
+      - "TORCH 16"
+    cooldown: "1d"
+    permission: false
+    price: 0
+  food:
+    title: "&6Еда"
+    icon: "COOKED_BEEF"
+    items:
+      - "COOKED_BEEF 16"
+      - "GOLDEN_CARROT 4"
+    cooldown: "2h"
+    permission: false
+    price: 0

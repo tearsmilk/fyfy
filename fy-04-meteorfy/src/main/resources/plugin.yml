@@ -1,0 +1,43 @@
+name: MeteorFy
+version: '${project.version}'
+main: me.tearsmilk.meteorfy.MeteorFyPlugin
+api-version: '1.16'
+folia-supported: true
+author: tearsmilk
+description: Meteorites that fall by schedule, by command or as a purchase, with loot and terrain that comes back.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [Vault, PlayerPoints, CMI, PlaceholderAPI, WorldGuard, Nexo, Oraxen, ItemsAdder, DeluxeMenus, ChestCommands, StartyFy]
+
+commands:
+  meteor:
+    description: MeteorFy main command.
+    aliases: [meteorite, meteorfy]
+    usage: /meteor help
+
+permissions:
+  meteorfy.*:
+    description: Everything.
+    default: op
+    children:
+      meteorfy.admin: true
+  meteorfy.admin:
+    description: start, stop, drops, queue, points, eco, export, reload.
+    default: op
+    children:
+      meteorfy.use: true
+  meteorfy.use:
+    description: All player permissions.
+    default: true
+    children:
+      meteorfy.shop: true
+      meteorfy.buy: true
+      meteorfy.mine: true
+  meteorfy.shop:
+    description: Open the built-in shop.
+    default: true
+  meteorfy.buy:
+    description: Buy a summon.
+    default: true
+  meteorfy.mine:
+    description: Mine blocks of a meteorite.
+    default: true

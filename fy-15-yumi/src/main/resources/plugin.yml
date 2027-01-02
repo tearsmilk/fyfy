@@ -1,0 +1,47 @@
+name: Yumi
+version: '${project.version}'
+main: me.tearsmilk.yumi.YumiPlugin
+api-version: '1.16'
+folia-supported: true
+load: STARTUP
+author: tearsmilk
+description: Groups and permissions, for ever or for a time.
+website: https://github.com/tearsmilk/fyfy
+softdepend: [Vault, PlaceholderAPI, LuckPerms]
+
+commands:
+  yumi:
+    description: Groups and permissions.
+    usage: /yumi help
+
+permissions:
+  yumi.use:
+    description: See the own groups and how long they last.
+    default: true
+  yumi.admin:
+    description: Everything except handing out "*" and the permissions of this plugin.
+    default: op
+    children:
+      yumi.admin.info: true
+      yumi.admin.group: true
+      yumi.admin.permission: true
+      yumi.admin.edit: true
+      yumi.admin.reload: true
+  yumi.admin.info:
+    description: /yumi list, /yumi user, /yumi group info.
+    default: op
+  yumi.admin.group:
+    description: Give, take and set groups.
+    default: op
+  yumi.admin.permission:
+    description: Permissions of a player.
+    default: op
+  yumi.admin.edit:
+    description: Create, change and delete groups.
+    default: op
+  yumi.admin.reload:
+    description: Read the files again.
+    default: op
+  yumi.admin.full:
+    description: May also hand out "*" and yumi.*. Not even operators have it, only the console gives it.
+    default: false

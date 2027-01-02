@@ -1,0 +1,183 @@
+# ============================================================================
+#  AuctionFy (fy-18) - автор tearsmilk, лицензия MIT
+#  https://github.com/tearsmilk/fyfy
+# ============================================================================
+#   categories.yml       какие предметы в какой категории
+#   menus*.yml           кнопки в меню
+#   *_ru_ru.yml          все тексты
+#   data/auction.db      лоты и просроченные предметы, пишет плагин
+#   data/money.txt       незаконченные платежи, пишет плагин
+#
+# После правок: /ah reload. Для storage нужен перезапуск сервера.
+
+file-version: 4
+
+# ru_ru или en_en. Свой язык: скопируй файлы *_ru_ru.yml, назови *_имя.yml и впиши имя сюда.
+language: ru_ru
+
+style:
+  # Цвета меню и сообщений. В текстах они пишутся по имени: {#accent}.
+  palette:
+    main: "#C9D1DB"       # подсказки
+    soft: "#9AA4B2"       # обычный текст
+    dark: "#6F7885"       # линии и мелочи
+    deep: "#4A525E"       # заголовки окон
+    text: "#E8ECF1"       # имена и действия
+    accent: "#FFD54F"     # цены и числа
+    good: "#8FD1A8"       # можно, получилось
+    bad: "#DC143C"        # нельзя, ошибка
+    info: "#7CC7FF"       # ставки
+    title: "#E8ECF1"      # начало переливов
+    title-end: "#9AA4B2"  # конец переливов
+    silver: "#E8ECF1"     # серебро: начало перелива обычного текста меню
+    silver-end: "#9AA4B2" # серебро: конец перелива
+    accent-light: "#FFECB3" # конец золотого перелива
+    bar: "#DC143C"        # полоска ┃ в описаниях
+    window: "#555555"     # заголовки окон: тёмно-серый
+
+storage:
+  # file = всё на этом сервере. mysql = MySQL или MariaDB, один аукцион на несколько серверов.
+  type: file
+  # При переходе с file на mysql лоты этого сервера сами переедут в общий аукцион. Обратно не переезжают.
+  # Имя этого сервера: буквы, цифры, - и _. У каждого из связанных своё, иначе аукцион не откроется.
+  # "" = придумать самому и запомнить в data/server.txt.
+  server: ""
+  file:
+    # Как часто проверять время лотов и платежи, в секундах.
+    seconds: 2
+  mysql:
+    host: 127.0.0.1
+    port: 3306
+    database: auction
+    user: auction
+    password: ""
+    prefix: "ah_"
+    options: "useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8&connectTimeout=5000&socketTimeout=15000"
+    # Как часто узнавать, что изменилось на других серверах.
+    seconds: 2
+
+economy:
+  # auto = деньги StartyFy, а если его нет, Vault. Или строго одно: startyfy, vault.
+  provider: auto
+  # Как писать деньги.
+  format: "{amount}⛃"
+
+# Комиссия с продажи в процентах.
+tax: 0
+
+# Самая большая цена лота на рынке.
+max-price: 1000000000
+
+# Сколько часов лот висит. long-hours - самое большое время ставок с правом auctionfy.long.
+market:
+  hours: 12
+  long-hours: 24
+
+# Сколько часов предмет ждёт в просроченных, потом он пропадает. Купленное и выигранное не пропадает.
+keep:
+  hours: 24
+  long-hours: 48
+
+# Штуковины: своё время, право auctionfy.long на них не действует. В ставки их нельзя.
+pebbles:
+  minutes: 30
+  keep-hours: 3
+
+# /ah sell auto (право auctionfy.auto): дешевле самого дешёвого такого же товара.
+auto:
+  minus: 1000
+  # Если самый дешёвый дешевле border, то на столько.
+  small-minus: 100
+  border: 1000
+  min: 1
+  max: 50000000
+
+bids:
+  max-start: 50000000
+  max-step: 5000000
+  # Больше этого ставка быть не может.
+  most: 1000000000
+  shortest-minutes: 60
+
+# Сколько лотов у игрока может висеть сразу. Берётся самое большое из подходящих.
+# Ещё можно правом: auctionfy.limit.20
+limits:
+  default: 4
+  groups:
+    chaos: 6
+    aura: 7
+    holly: 8
+    crystal: 10
+    wizard: 12
+    demon: 15
+    succub: 18
+    hype: 25
+
+# Что нельзя выставить. Пишется как в categories.yml.
+forbidden: []
+# Предмет с большим содержимым, например шалкер с книгами, не больше стольких байт.
+max-item-bytes: 200000
+
+# Названия предметов для /ah search. Сервер знает только английские, остальные плагин один раз
+# скачивает с сайта игры в data/. fetch: false = не скачивать.
+names:
+  language: ru_ru
+  fetch: true
+
+news:
+  # Сколько строк о продажах показать при входе.
+  most-lines: 15
+# Сколько последних продаж показывает /ah hist.
+history-lines: 15
+# Сколько дней хранить историю продаж.
+history-days: 30
+# Часовой пояс дат, например Europe/Moscow. "" = как у сервера.
+time-zone: ""
+
+# Звуки игры: "звук громкость высота", громкость 0-1, высота 0.5-2. "" = тихо.
+# Игрок может выключить их себе: /ah sound
+sounds:
+  # Открыть аукцион.
+  open: block.amethyst_block.chime 0.5 1.1
+  # Страница поиска: /ah search, /ah player.
+  search: entity.villager.work_cartographer 0.5 1.0
+  # Торги / Ставки.
+  mode: block.amethyst_block.resonate 0.4 1.2
+  # Страницы, сортировка, категории, обновить.
+  page: item.book.page_turn 0.5 1.0
+  sort: block.azalea_leaves.step 0.6 1.0
+  category: block.cherry_leaves.step 0.6 1.1
+  refresh: block.moss_carpet.step 0.6 1.0
+  # Помощь (бумага и /ah help), назад и отмена.
+  help: entity.villager.work_librarian 0.5 1.0
+  back: item.book.put 0.5 1.0
+  # Товары на продаже, просроченные товары.
+  own: block.chiseled_bookshelf.insert 0.5 1.0
+  box: block.chiseled_bookshelf.pickup 0.5 1.0
+  # Открыть лот со ставками, покупку целиком, покупку поштучно.
+  lot: block.enchantment_table.use 0.4 1.3
+  confirm: block.amethyst_cluster.place 0.5 1.1
+  pieces: block.large_amethyst_bud.place 0.5 1.0
+  # Кнопки +1 +10 -1 -10 при покупке поштучно.
+  plus-1: item.bundle.insert 0.5 1.2
+  plus-10: item.bundle.insert 0.5 1.5
+  minus-1: item.bundle.remove_one 0.5 1.0
+  minus-10: item.bundle.remove_one 0.5 0.8
+  # Куплено целиком, куплено поштучно.
+  bought: entity.villager.yes 0.5 1.0
+  bought-pieces: entity.villager.trade 0.5 1.2
+  # Выставить, снять с продажи, забрать из просроченных.
+  put: entity.allay.item_given 0.5 1.0
+  withdrawn: item.bundle.drop_contents 0.5 1.0
+  taken: block.small_amethyst_bud.place 0.6 1.0
+  # Ставка сделана, вашу ставку перебили, ваша ставка победила.
+  bid: block.amethyst_cluster.hit 0.5 1.1
+  outbid: entity.villager.ambient 0.5 0.9
+  won: entity.villager.celebrate 0.5 1.0
+  # У вас купили, ваш товар не купили.
+  sold: block.note_block.chime 0.4 1.2
+  expired: block.amethyst_block.step 0.5 0.9
+  # Нельзя.
+  refused: entity.villager.no 0.5 1.0
+  # Прочее: /ah sound.
+  click: block.medium_amethyst_bud.place 0.5 1.3

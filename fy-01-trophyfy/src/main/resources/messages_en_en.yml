@@ -1,0 +1,101 @@
+# ============================================================================
+#  TrophyFy messages (en_en) — fully customizable.  Placeholders in {braces}.
+#  Colors: '&' codes and hex '&#RRGGBB'.  Set a value to "" to hide a line.
+#  Glyphs: write {glyph:name} to insert a resource-pack glyph from
+#          Nexo / Oraxen / ItemsAdder (whichever is installed).
+# ============================================================================
+
+prefix: "&#FFD447&lTrophy&#FF8A3D&lFy &8» &r"
+
+general:
+  no-permission: "&cYou don't have permission to do that."
+  player-only: "&cOnly players can use this."
+  reload: "&aConfiguration reloaded."
+  unknown-command: "&cUnknown sub-command. Use &e/trophy help&c."
+
+units: {h: "h", m: "m", s: "s"}
+
+hunt:
+  started: "&aThe trophy hunt has begun!"
+  stopped: "&eThe trophy hunt has ended."
+  already-running: "&cA hunt is already running."
+  not-running: "&cNo hunt is running right now."
+  not-enough-players: "&cNeed at least &e{min}&c eligible players (eligible now: {online}). Eligible = survival/adventure, allowed world and trophyfy.eligible."
+  no-eligible: "&7No eligible players to carry a trophy right now."
+
+bearer:
+  new-broadcast: "&6{player} &eis now carrying a trophy! Hunt them down for the reward."
+  new-title: "&#FFD447You hold a trophy!"
+  new-subtitle: "&7Survive and earn — others are coming for you."
+  income-actionbar: "&a+{amount}{currency} &7(x{multiplier}) &8| held {time}"
+  bossbar: "&#FFD447Trophy &7| held {time} &8| &ax{multiplier}"
+  lost: "&cYour trophy was taken by {killer}!"
+  logout-dropped: "&e{player} logged out and dropped their trophy."
+
+kill:
+  steal-broadcast: "&c{killer} &7stole a trophy from &c{victim}&7!"
+  steal-reward: "&aYou stole a trophy and earned &e{amount}{currency}&a!"
+  bounty-broadcast: "&c{killer} &7claimed the bounty on &c{victim}&7!"
+  bounty-reward: "&aBounty claimed: &e{amount}{currency}&a!"
+
+round:
+  winner: "&6Round over! &e{player} &6won with &a{amount}{currency}&6 earned."
+  no-winner: "&eRound over — nobody earned anything this time."
+
+status:
+  header: "&8&m        &r &#FFD447Trophy&#FF8A3DFy &7status &8&m        "
+  no-hunt: "&7No hunt is active."
+  bearers-line: "&7Bearers (&e{count}&7): &f{players}"
+  no-bearers: "&7No active trophy bearers."
+  your-stats: "&7You — earned &a{earned}{currency}&7, steals &e{kills}&7, longest hold &b{hold}&7."
+
+top:
+  categories: {earned: "earned", steals: "steals", hold: "longest hold"}
+  header: "&8&m      &r &#FFD447Top &7— {category} &8&m      "
+  line: "&7{rank}. &f{player} &8» &e{value}"
+  empty: "&7No records yet."
+
+track:
+  success: "&aCompass now points at &e{player} &7(&f{distance}m&7)."
+  none: "&7There are no trophy bearers to track."
+  no-compass: "&cHold a compass to track a bearer."
+
+admin:
+  give-success: "&a{player} is now carrying a trophy."
+  remove-success: "&e{player} is no longer carrying a trophy."
+  target-not-found: "&cPlayer not found or offline."
+  already-bearer: "&c{player} is already a bearer."
+  not-bearer: "&c{player} is not a bearer."
+  not-eligible: "&c{player} is not eligible (world/game-mode)."
+
+economy:
+  builtin-only: "&cThis command only works with the built-in economy."
+  balance-self: "&7Your balance: &a{amount}{currency}&7."
+  balance-other: "&7{player}'s balance: &a{amount}{currency}&7."
+  fallback-warning: "&eNo money economy found — rewards are paid as experience."
+
+combat:
+  tagged: "&cYou're in combat! Logging out now means death ({time}s)."
+  command-blocked: "&cYou can't use this command while in combat."
+  logout-death: "&c{player} logged out in combat and died!"
+
+trophy:
+  picked-up: "&aYou picked up a trophy — income started!"
+  dropped: "&e{player} dropped a trophy — grab it!"
+
+region:
+  left: "&cYou left the event region."
+  left-dropped: "&cYou left the event region and dropped the trophy."
+
+help:
+  header: "&8&m      &r &#FFD447Trophy&#FF8A3DFy &7help &8&m      "
+  lines:
+    - "&e/trophy status &8- &7show the current hunt and your stats"
+    - "&e/trophy top [earned|steals|hold] &8- &7leaderboards"
+    - "&e/trophy track &8- &7point your compass at the nearest bearer"
+    - "&e/trophy balance [player] &8- &7built-in economy balance"
+    - "&e/trophy start &8- &7start a hunt &8(admin)"
+    - "&e/trophy stop &8- &7stop the hunt &8(admin)"
+    - "&e/trophy give <player> &8- &7make a player a bearer &8(admin)"
+    - "&e/trophy remove <player> &8- &7remove a bearer &8(admin)"
+    - "&e/trophy reload &8- &7reload config &8(admin)"

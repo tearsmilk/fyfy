@@ -1,0 +1,10 @@
+rarity: legendary
+kind: fill
+# Доли блоков в процентах. "a|b" - если блока a нет в этой версии игры, берётся b.
+blocks:
+  end_stone: 30
+  purpur_block: 20
+  diamond_block: 22
+  emerald_block: 14
+  ancient_debris: 10
+  netherite_block: 4
