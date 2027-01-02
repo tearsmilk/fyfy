@@ -56,11 +56,16 @@ public final class SystematicPlugin extends JavaPlugin {
     private static final String TRADE = "mechanics/trade.yml";
     private static final String TITLES = "mechanics/titles.yml";
     private static final String EXCHANGE = "mechanics/exchange.yml";
+    private static final String TRAPS = "traps/config.yml";
+    private static final String TRAP_TEXTS = "traps/messages.yml";
+    private me.tearsmilk.systematic.trap.TrapMechanic traps;
+    private me.tearsmilk.systematic.trap.TrapListener trapListener;
     private me.tearsmilk.systematic.bourse.Bourse bourse;
     private YamlConfiguration exchangeSettings;
     private me.tearsmilk.systematic.title.TitleBook titleBook;
     private me.tearsmilk.systematic.title.TitleMechanic titles;
     private boolean titlesRead;
+    private boolean trapsRead;
     private Sched sched;
     private volatile Messages messages;
     private Icons icons;
@@ -99,6 +104,7 @@ public final class SystematicPlugin extends JavaPlugin {
             return;
         }
         titles = new me.tearsmilk.systematic.title.TitleMechanic(this, titleBook);
+        traps = new me.tearsmilk.systematic.trap.TrapMechanic(this);
         sched = new Sched(this);
         icons = new Icons(this);
         menuListener = new MenuListener(this);
@@ -131,6 +137,13 @@ public final class SystematicPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new me.tearsmilk.systematic.title.TagPlaces(this, titles), this);
         command("tituls", new me.tearsmilk.systematic.command.TitlesCommand(this, titles, new me.tearsmilk.systematic.title.TitleMenu(this, titles)));
         command("credits", new me.tearsmilk.systematic.command.CreditsCommand(this, credits));
+        traps.recover();
+        trapListener = new me.tearsmilk.systematic.trap.TrapListener(this, traps);
+        getServer().getPluginManager().registerEvents(trapListener, this);
+        command("trap", new me.tearsmilk.systematic.trap.TrapCommand(traps, this::reloadAll));
+        me.tearsmilk.systematic.trap.TrapRecipe.install(traps, getLogger());
+        traps.ready(true);
+        Systematic.traps(traps);
         sched.globalTimer(trades::tick, 5L);
         Systematic.pebbles(pebbles);
         Systematic.credits(credits);
@@ -159,6 +172,11 @@ public final class SystematicPlugin extends JavaPlugin {
         Systematic.credits((me.tearsmilk.systematic.api.Credits) null);
         Systematic.titles(null);
         Systematic.values(null);
+        Systematic.traps(null);
+        if (traps != null) {
+            traps.ready(false);
+            traps.removeAll(); // the blocks go back at once, the journal is left empty
+        }
         if (menuListener != null) {
             menuListener.closeAll(true);
         }
@@ -195,6 +213,7 @@ public final class SystematicPlugin extends JavaPlugin {
     private void second() {
         menuListener.refresh();
         pebbles.second();
+        trapListener.second();
         trades.second();
         if (bourse != null) {
             bourse.second();
@@ -219,6 +238,8 @@ public final class SystematicPlugin extends JavaPlugin {
         reloadConfig();
         loadFiles();
         pebbles.load(pebbleSettings);
+        me.tearsmilk.systematic.trap.TrapRecipe.install(traps, getLogger());
+        getServer().getOnlinePlayers().forEach(trapListener::refresh);
         return correct;
     }
 
@@ -251,8 +272,8 @@ public final class SystematicPlugin extends JavaPlugin {
 
     /** Files of an older version: the new ones with the changes of the owner in them. The jar has the old originals. */
     private void upgrade() {
-        for (String name : new String[] {"config.yml", "menus.yml", PEBBLES, TRADE, TITLES, EXCHANGE, "messages_ru_ru.yml", "messages_en_en.yml"}) {
-            boolean texts = name.startsWith("messages");
+        for (String name : new String[] {"config.yml", "menus.yml", PEBBLES, TRADE, TITLES, EXCHANGE, TRAPS, "messages_ru_ru.yml", "messages_en_en.yml", TRAP_TEXTS}) {
+            boolean texts = name.startsWith("messages") || name.endsWith("/messages.yml");
             List<String> lost = new ArrayList<>();
             String key = texts ? "texts-version" : "file-version";
             File file = new File(getDataFolder(), name);
@@ -299,7 +320,10 @@ public final class SystematicPlugin extends JavaPlugin {
 
     private void loadFiles() {
         upgrade();
-        for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml", "menus.yml", PEBBLES, TRADE, TITLES, EXCHANGE}) {
+        if (!new File(getDataFolder(), TRAPS).exists() && !new File(getDataFolder(), "traps/trap_one.schem").exists()) {
+            saveResource("traps/trap_one.schem", false); // the shape of the trap, only with the first config: a file he took out stays out
+        }
+        for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml", "menus.yml", PEBBLES, TRADE, TITLES, EXCHANGE, TRAPS, TRAP_TEXTS}) {
             if (!new File(getDataFolder(), name).exists()) {
                 saveResource(name, false);
             }
@@ -342,6 +366,22 @@ public final class SystematicPlugin extends JavaPlugin {
             titles.load(titleSettings != null ? titleSettings : bundled(TITLES), problems);
             problems.forEach(p -> getLogger().warning(p));
             titlesRead = true;
+        }
+        YamlConfiguration trapSettings = readFile(TRAPS);
+        YamlConfiguration trapTexts = readFile(TRAP_TEXTS);
+        if (trapSettings != null || !trapsRead) {
+            YamlConfiguration conf = trapSettings != null ? trapSettings : bundled(TRAPS);
+            conf.setDefaults(bundled(TRAPS));
+            YamlConfiguration words = trapTexts != null ? trapTexts : bundled(TRAP_TEXTS);
+            words.setDefaults(bundled(TRAP_TEXTS));
+            List<String> problems = new ArrayList<>();
+            traps.load(conf, words, problems);
+            problems.forEach(p -> {
+                correct = false;
+                errors.add(p);
+                getLogger().warning(p);
+            });
+            trapsRead = true;
         }
     }
 
@@ -470,6 +510,11 @@ public final class SystematicPlugin extends JavaPlugin {
 
     public PebbleMechanic pebbles() {
         return pebbles;
+    }
+
+    /** Traps (трапки); null before the start. */
+    public me.tearsmilk.systematic.trap.TrapMechanic traps() {
+        return traps;
     }
 
     public PebbleMenus pebbleMenus() {

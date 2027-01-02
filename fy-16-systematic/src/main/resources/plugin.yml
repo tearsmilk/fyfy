@@ -39,7 +39,19 @@ commands:
     usage: /trade
     permission: systematic.trade
 
+  trap:
+    description: Traps, for admins.
+    usage: /trap give <player> [amount] | /trap reload
+    aliases: [traps]
+    permission: systematic.trap.admin
+
 permissions:
+  systematic.trap:
+    description: Use a trap item.
+    default: true
+  systematic.trap.admin:
+    description: /trap give and /trap reload.
+    default: op
   systematic.exchange:
     description: /exchange.
     default: true

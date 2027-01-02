@@ -125,6 +125,81 @@ public final class Systematic {
         titles = next == null ? NO_TITLES : next;
     }
 
+    private static final Traps NO_TRAPS = new Traps() {
+        @Override
+        public boolean isReady() {
+            return false;
+        }
+
+        @Override
+        public boolean isTrap(ItemStack item) {
+            return false;
+        }
+
+        @Override
+        public ItemStack create(int amount) {
+            throw new IllegalStateException("Systematic is off");
+        }
+
+        @Override
+        public boolean canTrapAt(org.bukkit.Location at) {
+            return false;
+        }
+
+        @Override
+        public void blockArea(String id, org.bukkit.World world, int x1, int y1, int z1, int x2, int y2, int z2) {
+            PENDING_AREAS.put(id, new Object[] {world.getName(), x1, y1, z1, x2, y2, z2});
+        }
+
+        @Override
+        public void unblockArea(String id) {
+            PENDING_AREAS.remove(id);
+        }
+
+        @Override
+        public java.util.Map<String, String> blockedAreas() {
+            return java.util.Map.of();
+        }
+
+        @Override
+        public boolean isTrapBlock(org.bukkit.block.Block block) {
+            return false;
+        }
+
+        @Override
+        public boolean isInsideTrap(org.bukkit.Location at) {
+            return false;
+        }
+
+        @Override
+        public boolean place(Player player) {
+            return false;
+        }
+    };
+    /** Areas given while the plugin was still off: they are taken over when it starts. */
+    private static final java.util.Map<String, Object[]> PENDING_AREAS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile Traps traps = NO_TRAPS;
+
+    /** The traps. Never null; {@link Traps#isReady()} says whether they work. */
+    public static Traps traps() {
+        return traps;
+    }
+
+    /** Set by the plugin itself; areas given before are handed over. */
+    public static void traps(Traps next) {
+        traps = next == null ? NO_TRAPS : next;
+        if (next != null) {
+            for (java.util.Map.Entry<String, Object[]> e : PENDING_AREAS.entrySet()) {
+                Object[] a = e.getValue();
+                org.bukkit.World w = org.bukkit.Bukkit.getWorld((String) a[0]);
+                if (w != null) {
+                    next.blockArea(e.getKey(), w, (int) a[1], (int) a[2], (int) a[3], (int) a[4], (int) a[5], (int) a[6]);
+                }
+            }
+            PENDING_AREAS.clear();
+        }
+    }
+
     private static volatile BiFunction<UUID, String, String> values;
 
     /**
