@@ -287,6 +287,18 @@ final class PrivateBlocks implements Listener {
 
     /** @param claim the name of the claim the block held, or null; it is written under the description */
     ItemStack item(Kind k, Player p, int worn, int bonus, String claim) {
+        if (plain && k.durability <= 0 && !k.hidden) {
+            return new ItemStack(k.block); // tiers 1-4 are plain blocks of the game: placed, they are the claim
+        }
+        return display(k, p, worn, bonus, claim);
+    }
+
+    /** The item with the name and description of its tier, for menus (and the strong tiers themselves). */
+    ItemStack display(Kind k, Player p) {
+        return display(k, p, 0, 0, null);
+    }
+
+    private ItemStack display(Kind k, Player p, int worn, int bonus, String claim) {
         String button = plugin.messages().raw("gui.claims.block-" + k.id + ".name", null) != null ? "block-" + k.id : "private-block";
         ItemStack i = plugin.icons().text(Icons.look(k.look, k.block), p, "claims", button, k.values(plugin, Math.max(0, k.durability + bonus - worn), k.durability + bonus));
         ItemMeta m = i.getItemMeta();
@@ -577,7 +589,7 @@ final class PrivateBlocks implements Listener {
         ItemMeta hand = event.getItemInHand().getItemMeta();
         Integer worn = hand == null ? null : hand.getPersistentDataContainer().get(wornKey, PersistentDataType.INTEGER);
         Integer bonus = hand == null ? null : hand.getPersistentDataContainer().get(bonusKey, PersistentDataType.INTEGER);
-        if (k.durability > 0 && hand != null && !hand.getPersistentDataContainer().has(baseKey, PersistentDataType.INTEGER) && k.former > k.durability) {
+        if (k.durability > 0 && hand != null && ours(event.getItemInHand()) && !hand.getPersistentDataContainer().has(baseKey, PersistentDataType.INTEGER) && k.former > k.durability) {
             bonus = (bonus == null ? 0 : bonus) + k.former - k.durability; // made while the block was stronger
         }
         if (k.durability > 0 && (worn != null && worn > 0 || bonus != null && bonus > 0)) {
@@ -675,17 +687,12 @@ final class PrivateBlocks implements Listener {
 
     /** The item that an old claim block item is now, or null when it is not one. */
     ItemStack converted(ItemStack i) {
-        if (plain && i != null && i.getType() != Material.AIR && !i.hasItemMeta()) {
-            Kind k = plainKind(i.getType());
-            if (k != null) { // a plain block of the game of a claim tier: it is that claim block
-                ItemStack out = item(k, null);
-                out.setAmount(i.getAmount());
-                return out;
-            }
-            return null;
-        }
         String id = kindOf(i);
         if (id != null && kinds.containsKey(id)) {
+            Kind k = kinds.get(id);
+            if (plain && k.durability <= 0 && !k.hidden) { // a claim item of tiers 1-4 from before: now the plain block
+                return new ItemStack(k.block, i.getAmount());
+            }
             return neutral(i, null); // a block of an older version still naming its old claim
         }
         if (id == null || !GONE.contains(id)) {
@@ -767,6 +774,9 @@ final class PrivateBlocks implements Listener {
         /** A natural ore mined with Silk Touch becomes the claim block of its kind. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDrop(BlockDropItemEvent event) {
+        if (plain) {
+            return; // the ore stays an ore: placed, it is the claim block anyway
+        }
         Player p = event.getPlayer();
         ItemStack tool = p.getInventory().getItemInMainHand();
         if (tool == null || !tool.containsEnchantment(Enchantment.SILK_TOUCH)) {
@@ -802,11 +812,7 @@ final class PrivateBlocks implements Listener {
                 return;
             }
         }
-        ItemStack result = event.getInventory().getResult();
-        ItemStack now = converted(result);
-        if (now != null && kindOf(result) == null) { // 9 iron ingots make the tiny claim block
-            event.getInventory().setResult(now);
-        }
+
     }
 
     /** A claim block made from a recipe of the game (9 netherite ingots), never placed, worn or upgraded: it may go back. */

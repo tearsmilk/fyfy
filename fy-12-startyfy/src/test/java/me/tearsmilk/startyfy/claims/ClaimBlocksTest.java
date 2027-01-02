@@ -50,8 +50,8 @@ public class ClaimBlocksTest {
         assertEquals(31, y.getInt("private-blocks.list.protected.size"));
         assertEquals(4, y.getInt("private-blocks.list.unique.durability"));
         assertEquals(Arrays.asList("EMERALD_ORE", "DEEPSLATE_EMERALD_ORE"), y.getStringList("private-blocks.list.large.silk-touch"));
-        assertEquals(Arrays.asList("III", "IBI", "III"), y.getStringList("private-blocks.list.tiny.recipe.shape"));
-        assertEquals("IRON_INGOT", y.getString("private-blocks.list.tiny.recipe.keys.I"));
+        assertFalse("plain crafts stay plain: no recipes of claim blocks", y.contains("private-blocks.list.tiny.recipe"));
+        assertFalse(y.contains("private-blocks.list.protected.replaces-vanilla"));
         assertTrue("comments stay", next.contains("# Блоки-приваты"));
         assertSame("once", next, TierUpgrade.apply(next));
     }
