@@ -118,6 +118,24 @@ public class ShapeTest {
     }
 
     @Test
+    public void theSecondFile() throws Exception {
+        Shape s = Shape.load(new java.io.File("src/main/resources/traps/trap_two.schem"), false);
+        assertEquals(new Box(-3, -1, -3, 3, 5, 3), s.frameAt(0, 0, 0));
+        assertEquals(s.frameAt(0, 0, 0), Shape.load(new java.io.File("src/main/resources/traps/trap_two.schem"), true).frameAt(0, 0, 0));
+        for (Shape.Cell c : s.cells()) {
+            assertTrue("nothing inside: " + c, Math.abs(c.dx()) == 3 || Math.abs(c.dz()) == 3 || c.dy() == -1 || c.dy() == 5);
+        }
+    }
+
+    @Test
+    public void theFrameKeepsTheAir() throws Exception {
+        Shape s = Shape.load(new java.io.File("src/main/resources/traps/trap_one.schem"), false);
+        assertEquals(new Box(-3, -1, -3, 3, 5, 3), s.frameAt(0, 0, 0));
+        assertEquals("the hole in the roof is air", null, s.byPlace().get(Box.key(0, 5, 0)));
+        assertEquals(343 - 125 - 1, s.cells().size());
+    }
+
+    @Test
     public void spongeVersion3() throws Exception {
         Map<String, Object> root = map("Schematic", map("Version", 3, "Width", (short) 3, "Height", (short) 2, "Length", (short) 3,
                 "Offset", new int[] {-1, -1, -1}, "Blocks", map("Palette", PALETTE, "Data", blocks())));

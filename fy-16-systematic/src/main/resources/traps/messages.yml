@@ -1,20 +1,52 @@
-# Тексты трапки. Строку "" плагин не отправляет.
-texts-version: 1
+# Тексты трапок и ливалки. Строку "" плагин не отправляет.
+texts-version: 2
 # Цвета с именами лежат в config.yml Systematic (style.palette): {#title} {#title-end} (серебро), {#accent} (числа), {#good} {#bad} {#dark} {#soft} {#text}.
 # Можно писать и свои: &a, &#RRGGBB, <gradient:#A:#B>текст</gradient>.
 # {seconds|секунда|секунды|секунд} - слово для числа.
 prefix: "<gradient:#FF4D6D:#9B0D23>Трапка</gradient> {#dark}» "
 
-# Предмет. {width} {length} {height} - размер (ширина, длина, высота), {duration} - сколько стоит, {cooldown} - перезарядка, в секундах.
-item:
-  name: "<gradient:#FF4D6D:#9B0D23>Трапка</gradient>"
+# Трапки по видам из config.yml (types.<вид>). {width} {length} {height} - размер (ширина, длина, высота),
+# {duration} - сколько стоит, {cooldown} - перезарядка, в секундах.
+types:
+  trap1:
+    name: "<gradient:#FFE082:#FFB300>Трапка</gradient>"
+    lore:
+      - "&#8C8C8CТрапка — {width}x{length}"
+      - ""
+      - "<gradient:#FFE082:#FFB300>Кастомная боевая трапка</gradient>"
+      - "<gradient:{#title}:{#title-end}>▪ Ставит вокруг коробку из плачущего обсидиана,</gradient>"
+      - "<gradient:{#title}:{#title-end}>   базальта, туфовых стен и глубинных ступенек</gradient>"
+      - "<gradient:{#title}:{#title-end}>▪ Проламывает преграды и откатывает местность через</gradient> {#accent}{duration} сек."
+      - "<gradient:{#title}:{#title-end}>▪ Внутри</gradient> {#bad}запрещено ставить и ломать блоки"
+      - "{#accent}▪ ПКМ: <gradient:{#title}:{#title-end}>активировать вокруг себя</gradient>"
+  trap2:
+    name: "<gradient:#FFE082:#FFB300>Трапка II</gradient>"
+    lore:
+      - "&#8C8C8CТрапка — {width}x{length}"
+      - ""
+      - "<gradient:#FFE082:#FFB300>Кастомная боевая трапка</gradient>"
+      - "<gradient:{#title}:{#title-end}>▪ Ставит вокруг коробку из серы, киновари</gradient>"
+      - "<gradient:{#title}:{#title-end}>   и укреплённого глубинного сланца</gradient>"
+      - "<gradient:{#title}:{#title-end}>▪ Проламывает преграды и откатывает местность через</gradient> {#accent}{duration} сек."
+      - "<gradient:{#title}:{#title-end}>▪ Внутри</gradient> {#bad}запрещено ставить и ломать блоки<gradient:{#title}:{#title-end}>, но можно ливнуть</gradient>"
+      - "{#accent}▪ ПКМ: <gradient:{#title}:{#title-end}>активировать вокруг себя</gradient>"
+
+# Ливалка. {chance} - шанс в процентах, {cooldown} - секунд между двумя.
+livalka:
+  name: "<gradient:#FFE082:#FFB300>Ливалка</gradient>"
   lore:
+    - "&#8C8C8CЭкстренный выход из трапок и регионов"
     - ""
-    - "&#DC143C┃ <gradient:{#title}:{#title-end}>Размер —</gradient> {#accent}{width}x{length}"
-    - "&#DC143C┃ <gradient:{#title}:{#title-end}>Длительность —</gradient> {#accent}{duration} <gradient:{#title}:{#title-end}>{duration|секунда|секунды|секунд}</gradient>"
-    - "&#DC143C┃ <gradient:{#title}:{#title-end}>Перезарядка —</gradient> {#accent}{cooldown} <gradient:{#title}:{#title-end}>{cooldown|секунда|секунды|секунд}</gradient>"
-    - ""
-    - "&#DC143C► <gradient:{#title}:{#title-end}>ПКМ — запереть всех вокруг себя</gradient>"
+    - "<gradient:{#title}:{#title-end}>▪</gradient> {#accent}ПКМ: <gradient:{#title}:{#title-end}>с шансом</gradient> {#accent}{chance}% <gradient:{#title}:{#title-end}>поднимает на поверхность</gradient>"
+    - "<gradient:{#title}:{#title-end}>▪ Работает только в регионе или в ловушке</gradient>"
+    - "<gradient:{#title}:{#title-end}>▪ Пропадает после использования</gradient>"
+  # над панелью предметов
+  done: "{#good}Ты на поверхности"
+  unlucky: "{#bad}Не повезло, ливалка сгорела"
+  not-here: "<gradient:{#title}:{#title-end}>Ливалка работает только в ловушке или в чужом регионе</gradient>"
+  not-this-trap: "{#bad}Из этой ловушки ливалкой не уйти"
+  no-surface: "{#bad}Наверху нет места, ливалка сгорела"
+  cooldown: "<gradient:{#title}:{#title-end}>Ливалка будет готова через</gradient> {#accent}{seconds} <gradient:{#title}:{#title-end}>{seconds|секунду|секунды|секунд}</gradient>"
 
 # Над панелью предметов.
 bar:
@@ -24,12 +56,13 @@ bar:
   ready: "<gradient:{#title}:{#title-end}>Трапка снова готова</gradient>"
   pearl: "{#bad}Из ловушки не уйти эндер-жемчугом"
   chorus: "{#bad}Из ловушки не уйти плодом коруса"
+  build: "{#bad}В ловушке нельзя ставить и ломать блоки"
 
 # В чат, когда поставить нельзя. Трапка при этом остаётся у игрока.
 use:
   world: "<gradient:{#title}:{#title-end}>В этом мире трапки не работают</gradient>"
   area: "<gradient:{#title}:{#title-end}>Здесь трапки не работают</gradient>"
-  claim: "<gradient:{#title}:{#title-end}>Здесь чужой приват, трапку не поставить</gradient>"
+  claim: "{#bad}Тут чужой приват"
   overlap: "<gradient:{#title}:{#title-end}>Здесь уже стоит другая ловушка</gradient>"
   height: "<gradient:{#title}:{#title-end}>Слишком высоко или слишком низко для ловушки</gradient>"
   room: "<gradient:{#title}:{#title-end}>Вокруг нет места для стен</gradient>"
@@ -39,12 +72,15 @@ use:
 command:
   usage:
     - "<gradient:#FF4D6D:#9B0D23>Трапки</gradient>"
-    - "&#DC143C► {#accent}/trap give <ник> [кол-во] <gradient:{#title}:{#title-end}>— выдать трапки</gradient>"
+    - "&#DC143C► {#accent}/trap give <ник> [вид] [кол-во] <gradient:{#title}:{#title-end}>— выдать трапки (вид: {types})</gradient>"
+    - "&#DC143C► {#accent}/trap give <ник> livalka [кол-во] <gradient:{#title}:{#title-end}>— выдать ливалки</gradient>"
     - "&#DC143C► {#accent}/trap reload <gradient:{#title}:{#title-end}>— перечитать файлы</gradient>"
   no-permission: "<gradient:{#title}:{#title-end}>Нет права</gradient>"
   no-player: "<gradient:{#title}:{#title-end}>Игрок</gradient> {#accent}{player} <gradient:{#title}:{#title-end}>не в сети</gradient>"
   bad-amount: "{#accent}{amount} <gradient:{#title}:{#title-end}>- не число от 1 до 2304</gradient>"
-  given: "<gradient:{#title}:{#title-end}>Выдано</gradient> {#accent}{amount} <gradient:{#title}:{#title-end}>{amount|трапка|трапки|трапок} игроку</gradient> {#accent}{player}"
+  given: "<gradient:{#title}:{#title-end}>Выдано</gradient> {#accent}{amount} <gradient:{#title}:{#title-end}>{amount|трапка|трапки|трапок}</gradient> {#accent}{type} <gradient:{#title}:{#title-end}>игроку</gradient> {#accent}{player}"
+  given-livalka: "<gradient:{#title}:{#title-end}>Выдано</gradient> {#accent}{amount} <gradient:{#title}:{#title-end}>{amount|ливалка|ливалки|ливалок} игроку</gradient> {#accent}{player}"
+  no-type: "<gradient:{#title}:{#title-end}>Нет вида</gradient> {#accent}{type}<gradient:{#title}:{#title-end}>. Есть:</gradient> {#accent}{types}<gradient:{#title}:{#title-end}>, livalka</gradient>"
   dropped: "<gradient:{#title}:{#title-end}>Инвентарь полон, лишнее упало под ноги:</gradient> {#accent}{amount}"
   reloaded: "{#good}Файлы перечитаны"
   reload-errors: "{#bad}Файлы перечитаны, но есть ошибки - смотри консоль"

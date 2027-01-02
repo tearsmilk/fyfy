@@ -22,6 +22,7 @@ public final class Journal {
         y.options().setHeader(List.of("Traps that stand now. TrapFy takes them away by this file after a crash. Do not edit."));
         for (Trap t : traps) {
             ConfigurationSection s = y.createSection("traps." + t.id());
+            s.set("type", t.type());
             s.set("world", t.world());
             s.set("owner", t.owner().toString());
             s.set("box", t.box().text());
@@ -31,11 +32,7 @@ public final class Journal {
                 lines.add(p.x() + " " + p.y() + " " + p.z() + " " + p.before() + " " + p.after());
             }
             s.set("placed", lines);
-            List<String> near = new ArrayList<>(t.near().size());
-            for (Trap.Near n : t.near()) {
-                near.add(n.x() + " " + n.y() + " " + n.z() + " " + n.before());
-            }
-            s.set("near", near);
+            s.set("carve", t.carve());
         }
         return y.saveToString();
     }
@@ -62,16 +59,8 @@ public final class Journal {
                     }
                     placed.add(new Trap.Placed(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]), p[3], p[4]));
                 }
-                List<Trap.Near> near = new ArrayList<>();
-                for (String line : s.getStringList("near")) {
-                    String[] p = line.split(" ");
-                    if (p.length != 4) {
-                        throw new IllegalArgumentException("not \"x y z before\": " + line);
-                    }
-                    near.add(new Trap.Near(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]), p[3]));
-                }
-                out.add(new Trap(id, s.getString("world"), UUID.fromString(s.getString("owner")), Box.parse(s.getString("box")),
-                        s.getLong("until"), placed, near));
+                out.add(new Trap(id, s.getString("type", ""), s.getString("world"), UUID.fromString(s.getString("owner")), Box.parse(s.getString("box")),
+                        s.getLong("until"), placed, s.getBoolean("carve", false)));
             } catch (RuntimeException e) {
                 problems.add("trap " + id + ": " + e);
             }

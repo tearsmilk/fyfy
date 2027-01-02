@@ -19,7 +19,13 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.block.structure.Mirror;
+import org.bukkit.block.structure.StructureRotation;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.structure.Structure;
+import org.bukkit.util.BlockVector;
+
+import java.nio.file.Files;
 
 import java.io.File;
 import java.io.IOException;
@@ -60,6 +66,11 @@ public final class TrapMechanic implements Traps {
     /** Traps of worlds that are not loaded now: they are taken away when the world comes. */
     private final Map<String, Trap> waiting = new LinkedHashMap<>();
     private final Map<String, BukkitTask> tasks = new HashMap<>();
+    /** Traps taken away whose world has not been saved since: after a crash they would stand again, the journal keeps them. */
+    private final Map<String, Trap> unsaved = new LinkedHashMap<>();
+    private final Map<String, Structure> snapshots = new HashMap<>();
+    /** World name, then block: the trap whose box this block touches from outside. */
+    private final Map<String, Map<Long, Trap>> guarded = new HashMap<>();
     /** World name, then block: the trap that holds it. With lock-existing also the blocks that stood on the shell before. */
     private final Map<String, Map<Long, Trap>> locked = new HashMap<>();
     /** Areas of other plugins by their id. */
@@ -100,18 +111,19 @@ public final class TrapMechanic implements Traps {
     // ---------------------------------------------------------------- up
 
     /** @return null when it stands now */
-    public Refusal tryPlace(Player p) {
+    public Refusal tryPlace(Player p, TrapType type) {
         Settings s = settings;
         World w = p.getWorld();
         if (s.disabledIn(w.getName())) {
             return Refusal.WORLD;
         }
         Location at = p.getLocation();
-        Shape shape = s.shape();
+        Shape shape = type.shape();
         int fx = at.getBlockX();
         int fy = at.getBlockY();
         int fz = at.getBlockZ();
-        Box box = shape.at(fx, fy, fz);
+        boolean carve = type.carve();
+        Box box = carve ? shape.frameAt(fx, fy, fz) : shape.at(fx, fy, fz);
         if (box.minY() < w.getMinHeight() || box.maxY() >= w.getMaxHeight()) {
             return Refusal.HEIGHT;
         }
@@ -124,18 +136,42 @@ public final class TrapMechanic implements Traps {
             }
         }
         List<Trap.Placed> placed = new ArrayList<>();
-        for (Shape.Cell c : shape.cells()) {
-            Block here = w.getBlockAt(fx + c.dx(), fy + c.dy(), fz + c.dz());
-            if (fillable(here)) {
-                placed.add(new Trap.Placed(here.getX(), here.getY(), here.getZ(), here.getBlockData().getAsString(), c.data()));
+        List<long[]> lockedCells = new ArrayList<>();
+        if (carve) {
+            Map<Long, String> want = shape.byPlace();
+            for (int x = box.minX(); x <= box.maxX(); x++) {
+                for (int y = box.minY(); y <= box.maxY(); y++) {
+                    for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                        lockedCells.add(new long[] {x, y, z});
+                        Block here = w.getBlockAt(x, y, z);
+                        if (s.neverReplace(here.getType())) {
+                            continue;
+                        }
+                        String after = want.getOrDefault(Box.key(x - fx, y - fy, z - fz), "minecraft:air");
+                        String before = here.getBlockData().getAsString();
+                        if (!before.equals(after)) {
+                            placed.add(new Trap.Placed(x, y, z, before, after));
+                        }
+                    }
+                }
+            }
+        } else {
+            for (Shape.Cell c : shape.cells()) {
+                Block here = w.getBlockAt(fx + c.dx(), fy + c.dy(), fz + c.dz());
+                if (fillable(here)) {
+                    placed.add(new Trap.Placed(here.getX(), here.getY(), here.getZ(), here.getBlockData().getAsString(), c.data()));
+                    lockedCells.add(new long[] {here.getX(), here.getY(), here.getZ()});
+                } else if (s.lockExisting()) {
+                    lockedCells.add(new long[] {here.getX(), here.getY(), here.getZ()});
+                }
             }
         }
         if (placed.isEmpty()) {
             return Refusal.ROOM;
         }
-        if (s.claims()) {
-            for (Trap.Placed b : placed) {
-                if (!Claims.canBuild(p, new Location(w, b.x(), b.y(), b.z()))) {
+        if (s.claims()) { // every block it would change or hold
+            for (long[] b : lockedCells) {
+                if (!Claims.canBuild(p, new Location(w, b[0], b[1], b[2]))) {
                     return Refusal.CLAIM;
                 }
             }
@@ -145,58 +181,153 @@ public final class TrapMechanic implements Traps {
         if (event.isCancelled()) {
             return Refusal.EVENT;
         }
-        Trap trap = new Trap(UUID.randomUUID().toString().substring(0, 8), w.getName(), p.getUniqueId(), box,
-                System.currentTimeMillis() + s.duration() * 1000L, List.copyOf(placed), near(w, placed));
+        Trap trap = new Trap(UUID.randomUUID().toString().substring(0, 8), type.id(), w.getName(), p.getUniqueId(), box,
+                System.currentTimeMillis() + type.duration() * 1000L, List.copyOf(placed), carve);
+        if (carve) { // everything that stands there, with the contents of chests, on the disk before one block changes
+            try {
+                Structure snap = Bukkit.getStructureManager().createStructure();
+                snap.fill(new Location(w, box.minX(), box.minY(), box.minZ()), new BlockVector(box.width(), box.height(), box.maxZ() - box.minZ() + 1), false);
+                File f = snapshot(trap.id());
+                Files.createDirectories(f.getParentFile().toPath());
+                Bukkit.getStructureManager().saveStructure(f, snap);
+                snapshots.put(trap.id(), snap);
+            } catch (IOException | RuntimeException e) {
+                log.severe("traps/snapshots: the place of a trap could not be saved, the trap does not go up: " + e);
+                return Refusal.DISK;
+            }
+        }
         active.put(trap.id(), trap);
         if (!save()) { // not one block that the journal does not know
             active.remove(trap.id());
+            forget(trap);
             return Refusal.DISK;
         }
-        Map<String, BlockData> made = new HashMap<>();
-        for (Trap.Placed b : placed) {
-            w.getBlockAt(b.x(), b.y(), b.z()).setBlockData(made.computeIfAbsent(b.after(), Bukkit::createBlockData), false);
-        }
         Map<Long, Trap> index = locked.computeIfAbsent(w.getName(), k -> new HashMap<>());
-        if (s.lockExisting()) {
-            for (Shape.Cell c : shape.cells()) {
-                index.put(Box.key(fx + c.dx(), fy + c.dy(), fz + c.dz()), trap);
+        for (long[] b : lockedCells) {
+            index.put(Box.key((int) b[0], (int) b[1], (int) b[2]), trap);
+        }
+        guard(w, trap, true);
+        Map<String, BlockData> made = new HashMap<>();
+        List<Trap.Placed> order = new ArrayList<>(placed);
+        order.sort((a, b) -> Integer.compare(b.y(), a.y())); // from the top: nothing above loses its hold first
+        for (Trap.Placed b : order) {
+            Block here = w.getBlockAt(b.x(), b.y(), b.z());
+            empty(here);
+            here.setBlockData(made.computeIfAbsent(b.after(), Bukkit::createBlockData), false);
+        }
+        pushIn(w, box);
+        effect(w, box, s.create());
+        tasks.put(trap.id(), Bukkit.getScheduler().runTaskLater(plugin, () -> remove(trap, true), type.duration() * 20L));
+        return null;
+    }
+
+    /** A chest or the like that is taken away for the time: its things are in the snapshot, nothing falls out. Only this half of a double chest. */
+    private static void empty(Block b) {
+        org.bukkit.block.BlockState st = b.getState(false);
+        if (st instanceof org.bukkit.block.Chest chest) {
+            chest.getBlockInventory().clear();
+        } else if (st instanceof org.bukkit.inventory.BlockInventoryHolder h) {
+            h.getInventory().clear();
+        }
+    }
+
+    /** Whoever stands where a wall goes is put into the room, so that nobody is sealed into the blocks. */
+    private static void pushIn(World w, Box box) {
+        if (box.width() < 3 || box.height() < 3) {
+            return;
+        }
+        org.bukkit.util.BoundingBox area = new org.bukkit.util.BoundingBox(box.minX(), box.minY(), box.minZ(), box.maxX() + 1, box.maxY() + 1, box.maxZ() + 1);
+        for (org.bukkit.entity.Entity e : w.getNearbyEntities(area)) {
+            if (!(e instanceof org.bukkit.entity.LivingEntity)) {
+                continue; // frames, paintings, stands stay where they are
             }
-        } else {
-            for (Trap.Placed b : placed) {
-                index.put(Box.key(b.x(), b.y(), b.z()), trap);
+            Location l = e.getLocation();
+            if (box.inside(l.getX(), l.getY(), l.getZ())) {
+                continue;
+            }
+            Location to = l.clone();
+            to.setX(Math.clamp(l.getX(), box.minX() + 1.5, box.maxX() - 0.5));
+            to.setZ(Math.clamp(l.getZ(), box.minZ() + 1.5, box.maxZ() - 0.5));
+            to.setY(Math.clamp(l.getY(), box.minY() + 1, Math.max(box.minY() + 1, box.maxY() - 2)));
+            e.teleport(to, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN);
+        }
+    }
+
+    /** After a trap: whoever is now inside a block goes up to the first place where he can stand. */
+    private static void rescue(World w, Box box) {
+        org.bukkit.util.BoundingBox area = new org.bukkit.util.BoundingBox(box.minX() - 1, box.minY() - 1, box.minZ() - 1, box.maxX() + 2, box.maxY() + 2, box.maxZ() + 2);
+        for (org.bukkit.entity.Entity e : w.getNearbyEntities(area)) {
+            if (!(e instanceof org.bukkit.entity.LivingEntity)) {
+                continue;
+            }
+            Location l = e.getLocation();
+            Block feet = l.getBlock();
+            Block head = feet.getRelative(0, 1, 0);
+            if (!feet.isPassable() || !head.isPassable()) {
+                Location up = surface(l);
+                if (up != null) {
+                    e.teleport(up, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN);
+                }
             }
         }
-        effect(w, box, s.create());
-        tasks.put(trap.id(), Bukkit.getScheduler().runTaskLater(plugin, () -> remove(trap, true), s.duration() * 20L));
+    }
+
+    /** The first place to stand above the highest block straight over this place, the way he looks kept. Null when there is none. */
+    public static Location surface(Location at) {
+        return surface(at, Integer.MIN_VALUE);
+    }
+
+    /**
+     * @param above not lower than this (over the roof of a trap). When the block under that place is open (a hole in
+     *              the roof), the places around it are tried.
+     */
+    public static Location surface(Location at, int above) {
+        World w = at.getWorld();
+        int bx = at.getBlockX();
+        int bz = at.getBlockZ();
+        int[][] around = {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+        for (int[] d : around) {
+            int x = bx + d[0];
+            int z = bz + d[1];
+            for (int y = Math.max(w.getHighestBlockYAt(x, z) + 1, Math.max(above, w.getMinHeight() + 1)); y < w.getMaxHeight() - 1; y++) {
+                if (!w.getBlockAt(x, y - 1, z).isPassable() && w.getBlockAt(x, y, z).isPassable() && w.getBlockAt(x, y + 1, z).isPassable()) {
+                    Location out = at.clone();
+                    out.set(x + 0.5, y, z + 0.5);
+                    return out;
+                }
+                if (y > Math.max(w.getHighestBlockYAt(x, z) + 1, above) + 3) {
+                    break; // open air over it: the next place around
+                }
+            }
+        }
         return null;
     }
 
     private static final int[][] SIDES = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
 
-    /** The blocks beside the trap's own that have a state: they may change when a neighbour of theirs is updated. */
-    private static List<Trap.Near> near(World w, List<Trap.Placed> placed) {
-        java.util.Set<Long> mine = new java.util.HashSet<>();
-        for (Trap.Placed b : placed) {
-            mine.add(Box.key(b.x(), b.y(), b.z()));
-        }
-        java.util.Set<Long> seen = new java.util.HashSet<>();
-        List<Trap.Near> out = new ArrayList<>();
-        for (Trap.Placed b : placed) {
-            for (int[] d : SIDES) {
-                int x = b.x() + d[0];
-                int y = b.y() + d[1];
-                int z = b.z() + d[2];
-                long k = Box.key(x, y, z);
-                if (mine.contains(k) || !seen.add(k) || y < w.getMinHeight() || y >= w.getMaxHeight()) {
-                    continue;
-                }
-                String data = w.getBlockAt(x, y, z).getBlockData().getAsString();
-                if (data.indexOf('[') > 0) {
-                    out.add(new Trap.Near(x, y, z, data));
+    /** The blocks around the box: no updates reach them while the trap stands (a fence does not join it, sand above does not fall in). */
+    private void guard(World w, Trap trap, boolean on) {
+        Map<Long, Trap> g = guarded.computeIfAbsent(w.getName(), k -> new HashMap<>());
+        Box b = trap.box();
+        for (int x = b.minX() - 1; x <= b.maxX() + 1; x++) {
+            for (int y = b.minY() - 1; y <= b.maxY() + 1; y++) {
+                for (int z = b.minZ() - 1; z <= b.maxZ() + 1; z++) {
+                    if (b.contains(x, y, z)) {
+                        continue;
+                    }
+                    int out = (x < b.minX() || x > b.maxX() ? 1 : 0) + (y < b.minY() || y > b.maxY() ? 1 : 0) + (z < b.minZ() || z > b.maxZ() ? 1 : 0);
+                    if (out != 1) {
+                        continue; // edges and corners touch no block of the box
+                    }
+                    long k = Box.key(x, y, z);
+                    if (on) {
+                        g.put(k, trap);
+                    } else {
+                        g.remove(k, trap);
+                    }
                 }
             }
         }
-        return List.copyOf(out);
     }
 
     /** Air and plants: short grass, flowers, saplings, snow in a layer. Never water, fire, a block with contents or anything solid. */
@@ -218,7 +349,20 @@ public final class TrapMechanic implements Traps {
 
     // ---------------------------------------------------------------- down
 
-    /** Everything the trap put in goes back to what was there. */
+    private File snapshot(String id) {
+        return new File(plugin.getDataFolder(), "traps/snapshots/" + id + ".nbt");
+    }
+
+    /** The snapshot goes. */
+    private void forget(Trap trap) {
+        snapshots.remove(trap.id());
+        File f = snapshot(trap.id());
+        if (f.exists() && !f.delete()) {
+            log.warning("traps/snapshots/" + f.getName() + " could not be deleted");
+        }
+    }
+
+    /** Everything the trap put in goes back to what was there. The journal keeps it until the world is saved. */
     public void remove(Trap trap, boolean effects) {
         if (active.remove(trap.id()) == null) {
             return;
@@ -235,26 +379,58 @@ public final class TrapMechanic implements Traps {
         if (w == null) {
             waiting.put(trap.id(), trap);
         } else {
+            guard(w, trap, false);
             restore(w, trap);
+            rescue(w, trap.box());
             if (effects) {
                 effect(w, trap.box(), settings.remove());
             }
+            unsaved.put(trap.id(), trap);
         }
         save();
     }
 
-    /** Only blocks that are still the trap's own go back: nothing somebody else put there is overwritten. */
-    private void restore(World w, Trap trap) {
+    /**
+     * Back to what was there. Only what is still the trap's own: after a crash it may have been back already (the world
+     * was saved after it), then nothing is done again.
+     */
+    /** @return whether anything was put back */
+    private boolean restore(World w, Trap trap) {
+        if (trap.carve()) {
+            int still = 0;
+            for (Trap.Placed b : trap.placed()) {
+                if (w.getBlockAt(b.x(), b.y(), b.z()).getBlockData().getAsString().equals(b.after())) {
+                    still++;
+                }
+            }
+            if (still * 2 < trap.placed().size()) {
+                return false; // it is back already
+            }
+            Structure snap = snapshots.get(trap.id());
+            try {
+                if (snap == null) {
+                    snap = Bukkit.getStructureManager().loadStructure(snapshot(trap.id()));
+                }
+                for (Trap.Placed b : trap.placed()) { // first the trap's own blocks go, so that nothing of them is left anywhere
+                    w.getBlockAt(b.x(), b.y(), b.z()).setType(Material.AIR, false);
+                }
+                snap.place(new Location(w, trap.box().minX(), trap.box().minY(), trap.box().minZ()), false, StructureRotation.NONE, Mirror.NONE, 0, 1f, new java.util.Random(1));
+                return true;
+            } catch (IOException | RuntimeException e) {
+                log.severe("Trap " + trap.id() + ": its snapshot cannot be read (" + e + "), the blocks go back one by one, things in chests of the box are lost");
+            }
+        }
         int back = 0;
         for (Trap.Placed b : trap.placed()) {
             Block here = w.getBlockAt(b.x(), b.y(), b.z());
+            String now = here.getBlockData().getAsString();
             Material mine;
             try {
                 mine = Bukkit.createBlockData(b.after()).getMaterial();
             } catch (IllegalArgumentException e) {
                 mine = null;
             }
-            if (mine != null && here.getType() != mine) {
+            if (mine != null && here.getType() != mine || trap.carve() && !now.equals(b.after())) {
                 continue;
             }
             BlockData before;
@@ -266,23 +442,29 @@ public final class TrapMechanic implements Traps {
             here.setBlockData(before, false);
             back++;
         }
-        for (Trap.Near n : trap.near()) { // after the trap's own: a fence beside it connects to nothing again
-            Block here = w.getBlockAt(n.x(), n.y(), n.z());
-            try {
-                BlockData before = Bukkit.createBlockData(n.before());
-                if (here.getType() == before.getMaterial() && !here.getBlockData().matches(before)) {
-                    here.setBlockData(before, false);
-                }
-            } catch (IllegalArgumentException e) {
-                // a block of another version: left as it is
+        if (back < trap.placed().size() && !trap.carve()) {
+            log.fine("Trap " + trap.id() + ": " + (trap.placed().size() - back) + " blocks were no longer the trap's and stay as they are");
+        }
+        return back > 0;
+    }
+
+    /** A world was saved: the traps taken away in it are on the disk as they are now, the journal forgets them. */
+    public void worldSaved(World w) {
+        boolean any = false;
+        for (Iterator<Trap> it = unsaved.values().iterator(); it.hasNext(); ) {
+            Trap t = it.next();
+            if (t.world().equals(w.getName())) {
+                it.remove();
+                forget(t);
+                any = true;
             }
         }
-        if (back < trap.placed().size()) {
-            log.warning("Trap " + trap.id() + " in " + trap.world() + ": " + (trap.placed().size() - back) + " blocks were no longer the trap's and stay as they are");
+        if (any) {
+            save();
         }
     }
 
-    /** At the start: traps the journal still has stood when the server went down. They go at once. */
+    /** At the start: traps the journal still has. Those that stood go at once; those already gone are left alone. */
     public void recover() {
         byte[] content;
         try {
@@ -314,8 +496,11 @@ public final class TrapMechanic implements Traps {
             if (w == null) {
                 waiting.put(t.id(), t);
             } else {
-                restore(w, t);
-                done++;
+                if (restore(w, t)) {
+                    rescue(w, t.box());
+                    done++;
+                }
+                unsaved.put(t.id(), t);
             }
         }
         if (done > 0) {
@@ -335,6 +520,7 @@ public final class TrapMechanic implements Traps {
             if (t.world().equals(w.getName())) {
                 restore(w, t);
                 it.remove();
+                unsaved.put(t.id(), t);
                 any = true;
             }
         }
@@ -353,6 +539,7 @@ public final class TrapMechanic implements Traps {
     private boolean save() {
         Collection<Trap> all = new ArrayList<>(active.values());
         all.addAll(waiting.values());
+        all.addAll(unsaved.values());
         try {
             if (all.isEmpty()) {
                 if (journal.exists() && !journal.delete()) {
@@ -365,6 +552,16 @@ public final class TrapMechanic implements Traps {
         } catch (IOException e) {
             log.severe("traps/journal.yml could not be written: " + e);
             return false;
+        }
+    }
+
+    /** Sound and particles at a place. */
+    static void effect(World w, Location c, Settings.Effect e) {
+        if (e.sound() != null) {
+            w.playSound(c, e.sound(), SoundCategory.PLAYERS, e.volume(), e.pitch());
+        }
+        if (e.particle() != null && e.count() > 0) {
+            w.spawnParticle(e.particle(), c.clone().add(0, 1, 0), e.count(), 0.4, 0.6, 0.4, 0.05);
         }
     }
 
@@ -388,6 +585,33 @@ public final class TrapMechanic implements Traps {
         }
         Map<Long, Trap> index = locked.get(b.getWorld().getName());
         return index == null || index.isEmpty() ? null : index.get(Box.key(b.getX(), b.getY(), b.getZ()));
+    }
+
+    /** The trap whose box this block touches from outside, or null. */
+    public Trap guardedBy(Block b) {
+        if (active.isEmpty()) {
+            return null;
+        }
+        Map<Long, Trap> g = guarded.get(b.getWorld().getName());
+        return g == null || g.isEmpty() ? null : g.get(Box.key(b.getX(), b.getY(), b.getZ()));
+    }
+
+    /** The standing trap whose box has this block, or null. */
+    public Trap boxOf(Location at) {
+        if (active.isEmpty() || at == null || at.getWorld() == null) {
+            return null;
+        }
+        String w = at.getWorld().getName();
+        for (Trap t : active.values()) {
+            if (t.world().equals(w) && t.box().contains(at.getBlockX(), at.getBlockY(), at.getBlockZ())) {
+                return t;
+            }
+        }
+        return null;
+    }
+
+    public boolean anyActive() {
+        return !active.isEmpty();
     }
 
     /** The trap this place is inside of, or null. */
@@ -448,7 +672,7 @@ public final class TrapMechanic implements Traps {
 
     @Override
     public ItemStack create(int amount) {
-        return item.create(amount);
+        return item.create(settings.first(), amount);
     }
 
     @Override
@@ -457,7 +681,7 @@ public final class TrapMechanic implements Traps {
             return false;
         }
         Settings s = settings;
-        return free(at.getWorld(), s.shape().at(at.getBlockX(), at.getBlockY(), at.getBlockZ()));
+        return free(at.getWorld(), s.first().shape().at(at.getBlockX(), at.getBlockY(), at.getBlockZ()));
     }
 
     @Override
@@ -495,6 +719,42 @@ public final class TrapMechanic implements Traps {
 
     @Override
     public boolean place(Player player) {
-        return tryPlace(player) == null;
+        return tryPlace(player, settings.first()) == null;
+    }
+
+    @Override
+    public boolean place(Player player, String type) {
+        TrapType t = settings.type(type);
+        return t != null && tryPlace(player, t) == null;
+    }
+
+    @Override
+    public java.util.List<String> types() {
+        return settings.types().stream().map(TrapType::id).toList();
+    }
+
+    @Override
+    public ItemStack create(String type, int amount) {
+        TrapType t = settings.type(type);
+        if (t == null) {
+            throw new IllegalArgumentException("no trap " + type + " in traps/config.yml");
+        }
+        return item.create(t, amount);
+    }
+
+    @Override
+    public ItemStack createEscape(int amount) {
+        return item.createEscape(amount);
+    }
+
+    @Override
+    public boolean isEscapeItem(ItemStack stack) {
+        return TrapItem.isEscape(stack);
+    }
+
+    @Override
+    public String trapType(ItemStack stack) {
+        TrapType t = item.type(stack);
+        return t == null ? null : t.id();
     }
 }

@@ -147,4 +147,24 @@ public class UpgradeTest {
         assertTrue(y.getString("general.reloaded-error") != null);
         assertEquals("[]", lost.toString());
     }
+
+    /** Version 1 of traps/config.yml had one trap: what the owner changed there is found and can be written at its new place. */
+    @Test
+    public void trapsOfVersionOne() throws Exception {
+        String before = jar("old/1/traps/config.yml");
+        String own = before.replace("duration: 15", "duration: 20").replace("  - \"I\"\n    - \"I\"", "  - \"I\"\n    - \"I\"");
+        java.util.Map<String, Object> changed = Upgrade.changed(own, before);
+        assertEquals(java.util.Map.of("trap.duration", 20), changed);
+        String now = jar("traps/config.yml");
+        File f = dir.newFile("traps.yml");
+        Files.writeString(f.toPath(), own);
+        assertNotNull(Upgrade.file(f, "file-version", v -> before, now, true, lost));
+        String next = Upgrade.put(Files.readString(f.toPath()), "types.trap1.duration", 20, lost);
+        YamlConfiguration y = new YamlConfiguration();
+        y.loadFromString(next);
+        assertEquals(20, y.getInt("types.trap1.duration"));
+        assertEquals("the second kind keeps its own", 15, y.getInt("types.trap2.duration"));
+        assertEquals(2, y.getInt("file-version"));
+        assertTrue(next.contains("# Можно ли уйти из неё ливалкой."));
+    }
 }

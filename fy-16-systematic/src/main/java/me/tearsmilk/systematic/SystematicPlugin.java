@@ -43,6 +43,7 @@ import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -286,7 +287,19 @@ public final class SystematicPlugin extends JavaPlugin {
                         getLogger().info(PEBBLES + ": /ah sell and /auction sell are not blocked any more, the auction takes pebbles itself");
                     }
                 }
+                Map<String, Object> moved = name.equals(TRAPS) || name.equals(TRAP_TEXTS) ? trapsMoved(file, name, key) : Map.of();
                 File copy = Upgrade.file(file, key, v -> text("old/" + v + "/" + name), text(name), !texts, lost);
+                if (copy != null && !moved.isEmpty()) { // version 1 had one trap: its settings go to types.trap1
+                    String next = Files.readString(file.toPath());
+                    for (Map.Entry<String, Object> m : moved.entrySet()) {
+                        next = Upgrade.put(next, m.getKey(), m.getValue(), lost);
+                    }
+                    lost.removeIf(l -> moved.keySet().stream().anyMatch(k -> k.startsWith(l) || l.startsWith(trapsOld(k))));
+                    SafeFile.write(file, next);
+                }
+                if (copy != null && name.equals(TRAPS) && !new File(getDataFolder(), "traps/trap_two.schem").exists()) {
+                    saveResource("traps/trap_two.schem", false);
+                }
                 if (copy != null) {
                     getLogger().info(name + " is brought up to date, your own changes are in it. The old file is " + copy.getName());
                     if (!lost.isEmpty()) {
@@ -301,6 +314,43 @@ public final class SystematicPlugin extends JavaPlugin {
             } catch (IOException e) {
                 getLogger().warning("Could not bring " + name + " up to date: " + e);
             }
+        }
+    }
+
+    /** Where the keys of version 1 of traps/config.yml and traps/messages.yml live now. */
+    private static String trapsNew(String old) {
+        if (old.startsWith("item.") || old.startsWith("recipe.")) {
+            return "types.trap1." + (old.startsWith("item.") ? old.substring(5) : old);
+        }
+        if (old.matches("trap\\.(width|height|block|shape|anchor|duration|cooldown)")) {
+            return "types.trap1." + old.substring(5);
+        }
+        return null;
+    }
+
+    /** The key of version 1 for a key of today that {@link #trapsNew} made. */
+    private static String trapsOld(String now) {
+        String rest = now.substring("types.trap1.".length());
+        return rest.startsWith("recipe.") ? rest : rest.matches("material|glow|model") ? "item." + rest : "trap." + rest;
+    }
+
+    /** What the owner changed in version 1 of a traps file, at the keys of today. */
+    private Map<String, Object> trapsMoved(File file, String name, String key) {
+        try {
+            byte[] content = SafeFile.read(file);
+            if (content == null || SafeFile.parse(content).getInt(key, 1) != 1) {
+                return Map.of();
+            }
+            Map<String, Object> out = new java.util.LinkedHashMap<>();
+            Upgrade.changed(SafeFile.text(content), text("old/1/" + name)).forEach((k, v) -> {
+                String to = trapsNew(k);
+                if (to != null) {
+                    out.put(to, v);
+                }
+            });
+            return out;
+        } catch (IOException | InvalidConfigurationException e) {
+            return Map.of();
         }
     }
 
@@ -320,8 +370,12 @@ public final class SystematicPlugin extends JavaPlugin {
 
     private void loadFiles() {
         upgrade();
-        if (!new File(getDataFolder(), TRAPS).exists() && !new File(getDataFolder(), "traps/trap_one.schem").exists()) {
-            saveResource("traps/trap_one.schem", false); // the shape of the trap, only with the first config: a file he took out stays out
+        if (!new File(getDataFolder(), TRAPS).exists()) { // the shapes of the traps, only with the first config: a file he took out stays out
+            for (String shape : new String[] {"traps/trap_one.schem", "traps/trap_two.schem"}) {
+                if (!new File(getDataFolder(), shape).exists()) {
+                    saveResource(shape, false);
+                }
+            }
         }
         for (String name : new String[] {"messages_ru_ru.yml", "messages_en_en.yml", "menus.yml", PEBBLES, TRADE, TITLES, EXCHANGE, TRAPS, TRAP_TEXTS}) {
             if (!new File(getDataFolder(), name).exists()) {

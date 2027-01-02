@@ -129,6 +129,27 @@ public final class Upgrade {
         return copy;
     }
 
+    /**
+     * The settings the owner changed from the original of his version, by their path with dots, lists as a whole.
+     * For keys that a new version keeps somewhere else.
+     */
+    public static Map<String, Object> changed(String own, String before) throws InvalidConfigurationException {
+        Map<String, Object> mine = values(own);
+        Map<String, Object> old = values(before);
+        Map<String, Object> out = new LinkedHashMap<>();
+        mine.forEach((k, v) -> {
+            if (!k.endsWith("-version") && !v.equals(old.get(k))) {
+                out.put(k.replace('\n', '.'), v);
+            }
+        });
+        return out;
+    }
+
+    /** One setting written into the text, comments kept. @param path with dots */
+    public static String put(String text, String path, Object value, List<String> lost) throws InvalidConfigurationException {
+        return set(text, path.replace('.', '\n'), value, lost);
+    }
+
     /** As it stands behind a key. */
     static String flow(Object value) {
         if (value instanceof ConfigurationSection) {

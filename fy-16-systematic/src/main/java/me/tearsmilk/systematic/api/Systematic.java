@@ -175,6 +175,36 @@ public final class Systematic {
         public boolean place(Player player) {
             return false;
         }
+
+        @Override
+        public boolean place(Player player, String type) {
+            return false;
+        }
+
+        @Override
+        public java.util.List<String> types() {
+            return java.util.List.of();
+        }
+
+        @Override
+        public ItemStack create(String type, int amount) {
+            throw new IllegalStateException("Systematic is off");
+        }
+
+        @Override
+        public ItemStack createEscape(int amount) {
+            throw new IllegalStateException("Systematic is off");
+        }
+
+        @Override
+        public boolean isEscapeItem(ItemStack item) {
+            return false;
+        }
+
+        @Override
+        public String trapType(ItemStack item) {
+            return null;
+        }
     };
     /** Areas given while the plugin was still off: they are taken over when it starts. */
     private static final java.util.Map<String, Object[]> PENDING_AREAS = new java.util.concurrent.ConcurrentHashMap<>();

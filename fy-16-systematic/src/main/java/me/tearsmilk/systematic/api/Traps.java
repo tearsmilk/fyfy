@@ -19,7 +19,7 @@ public interface Traps {
 
     boolean isTrap(ItemStack item);
 
-    /** @return a new stack of trap items, at most 64 */
+    /** @return a new stack of trap items of the first kind, at most 64 */
     ItemStack create(int amount);
 
     /**
@@ -46,6 +46,23 @@ public interface Traps {
     /** Whether this place is inside a standing trap. */
     boolean isInsideTrap(Location at);
 
-    /** Puts a trap up around him as if he had used one, without item and cooldown. @return whether it stands */
+    /** Puts a trap of the first kind up around him as if he had used one, without item and cooldown. @return whether it stands */
     boolean place(Player player);
+
+    /** The same with a kind of traps/config.yml. @return whether it stands; false for an unknown kind */
+    boolean place(Player player, String type);
+
+    /** The ids of the kinds, in the order of traps/config.yml. */
+    java.util.List<String> types();
+
+    /** @throws IllegalArgumentException for an unknown kind */
+    ItemStack create(String type, int amount);
+
+    /** The escape item (Ливалка), at most 64. */
+    ItemStack createEscape(int amount);
+
+    boolean isEscapeItem(ItemStack item);
+
+    /** The kind of a trap item, null when it is none. */
+    String trapType(ItemStack item);
 }

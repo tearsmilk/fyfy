@@ -18,7 +18,7 @@ import java.util.Set;
  * from a Sponge schematic (.schem, as WorldEdit writes it, versions 1 to 3) or a structure file of the game (.nbt).
  * Air in the file means: leave that place alone. Pure data, no world.
  */
-public record Shape(List<Cell> cells, int minX, int minY, int minZ, int maxX, int maxY, int maxZ, String source) {
+public record Shape(List<Cell> cells, int minX, int minY, int minZ, int maxX, int maxY, int maxZ, String source, Box frame) {
 
     /** A block of the shape: where, relative to the feet, and its block data as the game writes it. */
     public record Cell(int dx, int dy, int dz, String data) {}
@@ -28,6 +28,11 @@ public record Shape(List<Cell> cells, int minX, int minY, int minZ, int maxX, in
     private static final Set<String> NOTHING = Set.of("minecraft:air", "minecraft:cave_air", "minecraft:void_air", "minecraft:structure_void");
 
     static Shape of(List<Cell> cells, String source) throws IOException {
+        return of(cells, source, null);
+    }
+
+    /** @param frame the whole box of the file relative to the feet, air included; null = just around the blocks */
+    static Shape of(List<Cell> cells, String source, Box frame) throws IOException {
         if (cells.isEmpty()) {
             throw new IOException("there is not one block in it, only air");
         }
@@ -41,7 +46,14 @@ public record Shape(List<Cell> cells, int minX, int minY, int minZ, int maxX, in
             hi[1] = Math.max(hi[1], c.dy);
             hi[2] = Math.max(hi[2], c.dz);
         }
-        return new Shape(List.copyOf(cells), lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], source);
+        Box around = new Box(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]);
+        if (frame == null) {
+            frame = around;
+        } else {
+            frame = new Box(Math.min(frame.minX(), lo[0]), Math.min(frame.minY(), lo[1]), Math.min(frame.minZ(), lo[2]),
+                    Math.max(frame.maxX(), hi[0]), Math.max(frame.maxY(), hi[1]), Math.max(frame.maxZ(), hi[2]));
+        }
+        return new Shape(List.copyOf(cells), lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], source, frame);
     }
 
     /** The built-in hollow box: the floor under the feet, the user in the middle. */
@@ -60,6 +72,20 @@ public record Shape(List<Cell> cells, int minX, int minY, int minZ, int maxX, in
     /** Where it stands for a user with his feet in this block. */
     public Box at(int x, int y, int z) {
         return new Box(x + minX, y + minY, z + minZ, x + maxX, y + maxY, z + maxZ);
+    }
+
+    /** The whole box of the file (air included) for a user with his feet in this block: what a carving trap takes. */
+    public Box frameAt(int x, int y, int z) {
+        return new Box(x + frame.minX(), y + frame.minY(), z + frame.minZ(), x + frame.maxX(), y + frame.maxY(), z + frame.maxZ());
+    }
+
+    /** The block data by place relative to the feet ({@link Box#key}); a place that is not in it is air. */
+    public Map<Long, String> byPlace() {
+        Map<Long, String> out = new HashMap<>();
+        for (Cell c : cells) {
+            out.put(Box.key(c.dx, c.dy, c.dz), c.data);
+        }
+        return out;
     }
 
     public int sizeX() {
@@ -150,7 +176,7 @@ public record Shape(List<Cell> cells, int minX, int minY, int minZ, int maxX, in
             }
             index++;
         }
-        return of(cells, source);
+        return of(cells, source, new Box(-origin[0], -origin[1], -origin[2], w - 1 - origin[0], h - 1 - origin[1], l - 1 - origin[2]));
     }
 
     /** Where the feet of the user go, from the lowest corner of the file. */
@@ -210,7 +236,7 @@ public record Shape(List<Cell> cells, int minX, int minY, int minZ, int maxX, in
                 cells.add(new Cell(num(pos.get(0), 0) - ox, num(pos.get(1), 0) - 1, num(pos.get(2), 0) - oz, name));
             }
         }
-        return of(cells, source);
+        return of(cells, source, new Box(-ox, -1, -oz, w - 1 - ox, h - 2, l - 1 - oz));
     }
 
     private static void size(int w, int h, int l) throws IOException {
