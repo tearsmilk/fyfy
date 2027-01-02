@@ -262,4 +262,13 @@ public class ClaimBlocksTest {
         assertEquals(a.boosts, b.boosts);
         assertEquals(a.members(), b.members());
     }
+
+    @Test
+    public void namesOfTheExplosionsOnEveryVersion() {
+        assertEquals("tnt", PrivateBlocks.source("TNT"));
+        assertEquals("tnt", PrivateBlocks.source("PRIMED_TNT"));
+        assertEquals("tnt_minecart", PrivateBlocks.source("MINECART_TNT"));
+        assertEquals("tnt_minecart", PrivateBlocks.source("TNT_MINECART"));
+        assertEquals("creeper", PrivateBlocks.source("CREEPER"));
+    }
 }

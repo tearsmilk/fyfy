@@ -1,5 +1,6 @@
 # Texts of the claims
 claims:
+  block-blown: "&cThe claim block of &f{claim} &cwas blown up by TNT and dropped, the claim is gone."
   block-converted: "&7This old claim block is a new one now. Place it again."
   merged: "&aMerged into &f{group}&a: &f{claims}&a. Blocks in the group: &f{count}"
   merge-none: "&7No claim of the same kind and owner touches this one."

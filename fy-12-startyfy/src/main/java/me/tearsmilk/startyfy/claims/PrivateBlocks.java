@@ -197,6 +197,11 @@ final class PrivateBlocks implements Listener {
         }
         kinds = out;
         plain = s != null && s.getBoolean("plain-blocks-too");
+        java.util.Set<String> by = new java.util.HashSet<>();
+        for (String x : s == null || !s.contains("blown-by") ? java.util.Arrays.asList("tnt", "tnt_minecart") : s.getStringList("blown-by")) {
+            by.add(source(x.trim()));
+        }
+        blownBy = by;
         if (live) {
             recipes();
         }
@@ -397,24 +402,83 @@ final class PrivateBlocks implements Listener {
         if (left > 0) {
             return left;
         }
-        if (!claims.index().remove(c)) {
-            return 0; // another hit took it in this moment: it dropped there, once
-        }
-        claims.save();
-        b.setType(Material.AIR);
-        // the claim is gone, the block falls to the ground for anyone to pick up: full durability, bought durability kept
-        b.getWorld().dropItemNaturally(b.getLocation().add(0.5, 0.5, 0.5), item(k, null, 0, c.bonus, c.name));
-        for (java.util.UUID owner : c.owners()) {
-            Player p = Bukkit.getPlayer(owner);
-            if (p != null) {
-                plugin.messages().send(p, "claims.block-destroyed", "claim", c.name);
-            }
-        }
-        plugin.getLogger().info("The claim block of " + c.name + " (" + k.id + ") was destroyed by explosives and dropped at " + b.getWorld().getName() + " " + b.getX() + " " + b.getY() + " " + b.getZ());
+        knockOut(c, k, b, "claims.block-destroyed", "explosives");
         return 0;
     }
 
-    private Kind placed(ItemStack hand) {
+    /**
+     * The claim is gone and its block falls to the ground as the claim item for anyone to pick up: full durability, bought
+     * durability kept. Once: only the call that really removed the claim drops it. On the thread of the block.
+     */
+    private boolean knockOut(Claim c, Kind k, Block b, String message, String by) {
+        if (!claims.index().remove(c)) {
+            return false;
+        }
+        claims.save();
+        b.setType(Material.AIR);
+        ItemStack drop = item(k, null, 0, c.bonus, c.name);
+        org.bukkit.Location at = b.getLocation().add(0.5, 0.5, 0.5);
+        // a tick later: the explosion that knocked it out would blow the item away too
+        plugin.sched().regionLater(at, () -> at.getWorld().dropItemNaturally(at, drop), 1L);
+        for (java.util.UUID owner : c.owners()) {
+            Player p = Bukkit.getPlayer(owner);
+            if (p != null) {
+                plugin.messages().send(p, message, "claim", c.name);
+            }
+        }
+        plugin.getLogger().info("The claim block of " + c.name + " (" + k.id + ") was knocked out by " + by + " and dropped at " + b.getWorld().getName() + " " + b.getX() + " " + b.getY() + " " + b.getZ());
+        return true;
+    }
+
+    // ---------------------------------------------------------------- TNT
+
+    /** Explosions that knock out the claim blocks without durability (tiers 1-4): entity types, lower case. */
+    private volatile java.util.Set<String> blownBy = new java.util.HashSet<>(java.util.Arrays.asList("tnt", "tnt_minecart"));
+    /** Claim blocks an explosion reached, kept from its first look until its end. */
+    private final Map<org.bukkit.event.entity.EntityExplodeEvent, List<Block>> reached = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /** The same names on every version: PRIMED_TNT and MINECART_TNT were the names before 1.20.5. */
+    static String source(String type) {
+        String t = type.toLowerCase(Locale.ROOT);
+        return t.equals("primed_tnt") ? "tnt" : t.equals("minecart_tnt") ? "tnt_minecart" : t;
+    }
+
+    /** Before any protection takes blocks out of the list: which weak claim blocks the TNT really reached. */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onBlast(org.bukkit.event.entity.EntityExplodeEvent event) {
+        if (!blownBy.contains(source(event.getEntityType().name()))) {
+            return;
+        }
+        List<Block> weak = new ArrayList<>();
+        for (Block b : event.blockList()) {
+            Claim c = of(b);
+            Kind k = c == null ? null : kind(c.kind);
+            if (k != null && k.durability <= 0 && stands(c, b)) {
+                weak.add(b);
+            }
+        }
+        if (!weak.isEmpty()) {
+            reached.put(event, weak);
+        }
+    }
+
+    /** After it: those claim blocks fall out, whatever the rules of the claim did to the rest. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onBlasted(org.bukkit.event.entity.EntityExplodeEvent event) {
+        List<Block> weak = reached.remove(event);
+        if (weak == null || event.isCancelled()) {
+            return;
+        }
+        for (Block b : weak) {
+            Claim c = of(b);
+            Kind k = c == null ? null : kind(c.kind);
+            if (k != null && k.durability <= 0 && stands(c, b)) {
+                knockOut(c, k, b, "claims.block-blown", "TNT");
+            }
+        }
+    }
+
+        private Kind placed(ItemStack hand) {
         if (hand.hasItemMeta()) {
             String id = hand.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
             if (id != null) {
