@@ -300,6 +300,11 @@ final class PrivateBlocks implements Listener {
         if (k.durability > 0) {
             m.getPersistentDataContainer().set(baseKey, PersistentDataType.INTEGER, k.durability);
         }
+        if (!k.hidden) {
+            List<String> lore = m.hasLore() ? new ArrayList<>(m.getLore()) : new ArrayList<>();
+            lore.add(Messages.format(p, plugin.messages().raw("claims.item-sneak", "&#9AA4B2Shift + поставить — обычный блок")));
+            m.setLore(lore);
+        }
         if (claim != null) {
             m.getPersistentDataContainer().set(nameKey, PersistentDataType.STRING, claim);
             List<String> lore = m.hasLore() ? new ArrayList<>(m.getLore()) : new ArrayList<>();
@@ -531,6 +536,13 @@ final class PrivateBlocks implements Listener {
             }
             return;
         }
+        if (p.isSneaking()) { // Shift + place: a plain block of the game, no claim (beacons, decoration)
+            if (k.hidden || !plainItem(event.getItemInHand())) {
+                event.setCancelled(true);
+                plugin.messages().send(p, k.hidden ? "claims.sneak-hidden" : "claims.sneak-upgraded");
+            }
+            return;
+        }
         if (!p.hasPermission("startyfy.claims.create")) {
             event.setCancelled(true);
         }
@@ -543,7 +555,7 @@ final class PrivateBlocks implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlaced(BlockPlaceEvent event) {
         Kind k = placed(event.getItemInHand());
-        if (k == null || !event.canBuild()) {
+        if (k == null || !event.canBuild() || event.getPlayer().isSneaking()) {
             return;
         }
         Player p = event.getPlayer();

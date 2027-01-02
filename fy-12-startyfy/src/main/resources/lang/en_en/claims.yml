@@ -1,5 +1,8 @@
 # Texts of the claims
 claims:
+  item-sneak: "&#9AA4B2Shift + place: a plain block"
+  sneak-upgraded: "&cThis block has bought durability or damage: it cannot go down as a plain block, that would be lost."
+  sneak-hidden: "&cThe unique claim block cannot go down as a plain block."
   height-cube: "{size} ({half} up and down)"
   block-overlaps: "&cThe claim &f{claim}&c (owner &f{owner}&c) is here: claims must not overlap. Move &f{move}&c block(s) away; right next to its border is fine."
   block-blown: "&cThe claim block of &f{claim} &cwas blown up by TNT and dropped, the claim is gone."
