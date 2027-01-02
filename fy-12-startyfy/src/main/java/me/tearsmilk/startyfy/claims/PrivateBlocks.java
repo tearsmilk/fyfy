@@ -417,7 +417,7 @@ final class PrivateBlocks implements Listener {
         }
         claims.save();
         b.setType(Material.AIR);
-        ItemStack drop = item(k, null, 0, c.bonus, c.name);
+        ItemStack drop = item(k, null, 0, c.bonus, null); // a neutral block: whoever takes it makes a claim of his own
         org.bukkit.Location at = b.getLocation().add(0.5, 0.5, 0.5);
         // a tick later: the explosion that knocked it out would blow the item away too
         plugin.sched().regionLater(at, () -> at.getWorld().dropItemNaturally(at, drop), 1L);
@@ -486,8 +486,18 @@ final class PrivateBlocks implements Listener {
                 return kinds.get(id);
             }
         }
-        for (Kind k : plain ? kinds.values() : Collections.<Kind>emptyList()) {
-            if (k.block == hand.getType()) {
+        return plain ? plainKind(hand.getType()) : null;
+    }
+
+    /** The tier a plain block of the game is (iron block: the tiny one; deepslate emerald ore: the large one), or null. Never a hidden tier. */
+    Kind plainKind(Material m) {
+        for (Kind k : kinds.values()) {
+            if (!k.hidden && k.block == m) {
+                return k;
+            }
+        }
+        for (Kind k : kinds.values()) {
+            if (!k.hidden && k.silk.contains(m)) {
                 return k;
             }
         }
@@ -546,9 +556,7 @@ final class PrivateBlocks implements Listener {
         while (claims.index().byName(name + "-" + n) != null) {
             n++;
         }
-        String was = event.getItemInHand().hasItemMeta() ? event.getItemInHand().getItemMeta().getPersistentDataContainer().get(nameKey, PersistentDataType.STRING) : null;
-        String use = was != null && was.startsWith(name + "-") && ClaimsModule.NAME.matcher(was).matches() && claims.index().byName(was) == null ? was : name + "-" + n; // his own old name only
-        Claim c = claims.make(p, use, b.getWorld(), box, new int[] {b.getX(), b.getY(), b.getZ()}, k.id);
+        Claim c = claims.make(p, name + "-" + n, b.getWorld(), box, new int[] {b.getX(), b.getY(), b.getZ()}, k.id);
         if (c == null) {
             event.setCancelled(true); // the server puts the block back into his hand
             return;
@@ -630,8 +638,9 @@ final class PrivateBlocks implements Listener {
         event.setDropItems(false);
         event.setExpToDrop(0);
         if (p.getGameMode() != GameMode.CREATIVE) {
+            // never tied to the old claim: it may be sold, whoever places it makes a claim of his own
             b.getWorld().dropItemNaturally(b.getLocation(), k == null || plain && k.price == 0 && k.shape == null && k.silk.isEmpty() && k.durability == 0
-                    ? instead(b.getType(), 1) : item(k, p, c.wear, c.bonus, c.name));
+                    ? instead(b.getType(), 1) : item(k, p, c.wear, c.bonus, null));
         }
     }
 
@@ -654,8 +663,20 @@ final class PrivateBlocks implements Listener {
 
     /** The item that an old claim block item is now, or null when it is not one. */
     ItemStack converted(ItemStack i) {
+        if (plain && i != null && i.getType() != Material.AIR && !i.hasItemMeta()) {
+            Kind k = plainKind(i.getType());
+            if (k != null) { // a plain block of the game of a claim tier: it is that claim block
+                ItemStack out = item(k, null);
+                out.setAmount(i.getAmount());
+                return out;
+            }
+            return null;
+        }
         String id = kindOf(i);
-        if (id == null || !GONE.contains(id) || kinds.containsKey(id)) {
+        if (id != null && kinds.containsKey(id)) {
+            return neutral(i, null); // a block of an older version still naming its old claim
+        }
+        if (id == null || !GONE.contains(id)) {
             return null;
         }
         return instead(i.getType(), i.getAmount());
@@ -708,7 +729,27 @@ final class PrivateBlocks implements Listener {
         ItemStack now = converted(event.getItem().getItemStack());
         if (now != null) {
             event.getItem().setItemStack(now);
+            return;
         }
+        ItemStack neutral = neutral(event.getItem().getItemStack(), event.getEntity().getUniqueId());
+        if (neutral != null) {
+            event.getItem().setItemStack(neutral);
+        }
+    }
+
+    /** An item of an older version with the name of its old claim: without the name line, worn and bought durability kept. null = nothing to change. */
+    ItemStack neutral(ItemStack i, java.util.UUID taker) {
+        ItemMeta m = i == null ? null : i.getItemMeta();
+        String name = m == null ? null : m.getPersistentDataContainer().get(nameKey, PersistentDataType.STRING);
+        Kind k = name == null ? null : kind(kindOf(i));
+        if (k == null) {
+            return null;
+        }
+        Integer worn = m.getPersistentDataContainer().get(wornKey, PersistentDataType.INTEGER);
+        Integer bonus = m.getPersistentDataContainer().get(bonusKey, PersistentDataType.INTEGER);
+        ItemStack out = item(k, null, worn == null ? 0 : worn, bonus == null ? 0 : bonus, null);
+        out.setAmount(i.getAmount());
+        return out;
     }
 
         /** A natural ore mined with Silk Touch becomes the claim block of its kind. */
@@ -749,13 +790,18 @@ final class PrivateBlocks implements Listener {
                 return;
             }
         }
+        ItemStack result = event.getInventory().getResult();
+        ItemStack now = converted(result);
+        if (now != null && kindOf(result) == null) { // 9 iron ingots make the tiny claim block
+            event.getInventory().setResult(now);
+        }
     }
 
     /** A claim block made from a recipe of the game (9 netherite ingots), never placed, worn or upgraded: it may go back. */
     private boolean reversible(ItemStack i) {
         Kind k = kind(kindOf(i));
         ItemMeta m = i.getItemMeta();
-        return k != null && !k.replaces.isEmpty() && m != null && !m.getPersistentDataContainer().has(wornKey, PersistentDataType.INTEGER)
+        return k != null && (!k.replaces.isEmpty() || plain && plainKind(i.getType()) == k) && m != null && !m.getPersistentDataContainer().has(wornKey, PersistentDataType.INTEGER)
                 && !m.getPersistentDataContainer().has(bonusKey, PersistentDataType.INTEGER);
     }
 
